@@ -1,0 +1,235 @@
+<?php
+
+$ll = 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_db.xlf:product';
+
+$general = '--div--;core.form.tabs:general, product_type, title, slug, sku, attribute_set';
+$media = '--div--;' . $ll . '.tab.media, images';
+$links = '--div--;' . $ll . '.tab.links, links_related, links_upsell, links_crosssell';
+$options = '--div--;' . $ll . '.tab.custom_options, custom_options';
+$tier = '--div--;' . $ll . '.tab.tier_prices, tier_prices';
+$rest = '--div--;core.form.tabs:categories, categories, --div--;core.form.tabs:access, hidden, starttime, endtime, --div--;core.form.tabs:language, sys_language_uid, l10n_parent';
+
+return [
+    'ctrl' => [
+        'title' => $ll,
+        'label' => 'title',
+        'label_alt' => 'sku',
+        'label_alt_force' => true,
+        'tstamp' => 'tstamp',
+        'crdate' => 'crdate',
+        'delete' => 'deleted',
+        'sortby' => 'sorting',
+        'type' => 'product_type',
+        'languageField' => 'sys_language_uid',
+        'transOrigPointerField' => 'l10n_parent',
+        'transOrigDiffSourceField' => 'l10n_diffsource',
+        'translationSource' => 'l10n_source',
+        'enablecolumns' => ['disabled' => 'hidden', 'starttime' => 'starttime', 'endtime' => 'endtime'],
+        'typeicon_classes' => ['default' => 'mimetypes-x-content-text'],
+    ],
+    'columns' => [
+        'product_type' => [
+            'label' => $ll . '.product_type',
+            'config' => [
+                'type' => 'select',
+                'renderType' => 'selectSingle',
+                'items' => [
+                    ['label' => $ll . '.product_type.simple', 'value' => 'simple'],
+                    ['label' => $ll . '.product_type.configurable', 'value' => 'configurable'],
+                    ['label' => $ll . '.product_type.virtual', 'value' => 'virtual'],
+                    ['label' => $ll . '.product_type.downloadable', 'value' => 'downloadable'],
+                    ['label' => $ll . '.product_type.grouped', 'value' => 'grouped'],
+                    ['label' => $ll . '.product_type.bundle', 'value' => 'bundle'],
+                ],
+                'default' => 'simple',
+            ],
+        ],
+        'title' => [
+            'label' => $ll . '.title',
+            'config' => ['type' => 'input', 'size' => 50, 'max' => 255, 'required' => true],
+        ],
+        'slug' => [
+            'label' => $ll . '.slug',
+            'config' => [
+                'type' => 'slug',
+                'generatorOptions' => ['fields' => ['title'], 'replacements' => ['/' => '-']],
+                'fallbackCharacter' => '-',
+                'eval' => 'uniqueInSite',
+            ],
+        ],
+        'sku' => [
+            'label' => $ll . '.sku',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'input', 'size' => 30, 'max' => 64, 'required' => true],
+        ],
+        'price' => [
+            'label' => $ll . '.price',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'number', 'format' => 'decimal'],
+        ],
+        'special_price' => [
+            'label' => $ll . '.special_price',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'number', 'format' => 'decimal', 'nullable' => true, 'default' => null],
+        ],
+        'stock' => [
+            'label' => $ll . '.stock',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'number'],
+        ],
+        'attribute_set' => [
+            'label' => $ll . '.attribute_set',
+            'l10n_mode' => 'exclude',
+            'config' => [
+                'type' => 'select',
+                'renderType' => 'selectSingle',
+                'foreign_table' => 'tx_wscommerce_domain_model_attributeset',
+                'items' => [['label' => '', 'value' => 0]],
+            ],
+        ],
+        'parent' => [
+            'label' => $ll . '.parent',
+            'l10n_mode' => 'exclude',
+            'config' => [
+                'type' => 'group',
+                'allowed' => 'tx_wscommerce_domain_model_product',
+                'size' => 1,
+                'maxitems' => 1,
+                'relationship' => 'manyToOne',
+            ],
+        ],
+        'weight' => [
+            'label' => $ll . '.weight',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'number', 'format' => 'decimal'],
+        ],
+        'price_type' => [
+            'label' => $ll . '.price_type',
+            'description' => $ll . '.price_type.description',
+            'l10n_mode' => 'exclude',
+            'config' => [
+                'type' => 'select',
+                'renderType' => 'selectSingle',
+                'items' => [
+                    ['label' => $ll . '.price_type.dynamic', 'value' => 'dynamic'],
+                    ['label' => $ll . '.price_type.fixed', 'value' => 'fixed'],
+                ],
+                'default' => 'dynamic',
+            ],
+        ],
+        'links_related' => [
+            'label' => $ll . '.links_related',
+            'l10n_mode' => 'exclude',
+            'config' => [
+                'type' => 'inline',
+                'foreign_table' => 'tx_wscommerce_domain_model_productlink',
+                'foreign_field' => 'product',
+                'foreign_sortby' => 'sorting',
+                'foreign_match_fields' => ['link_type' => 'related'],
+                'appearance' => ['useSortable' => true, 'collapseAll' => true],
+            ],
+        ],
+        'links_upsell' => [
+            'label' => $ll . '.links_upsell',
+            'l10n_mode' => 'exclude',
+            'config' => [
+                'type' => 'inline',
+                'foreign_table' => 'tx_wscommerce_domain_model_productlink',
+                'foreign_field' => 'product',
+                'foreign_sortby' => 'sorting',
+                'foreign_match_fields' => ['link_type' => 'upsell'],
+                'appearance' => ['useSortable' => true, 'collapseAll' => true],
+            ],
+        ],
+        'links_crosssell' => [
+            'label' => $ll . '.links_crosssell',
+            'l10n_mode' => 'exclude',
+            'config' => [
+                'type' => 'inline',
+                'foreign_table' => 'tx_wscommerce_domain_model_productlink',
+                'foreign_field' => 'product',
+                'foreign_sortby' => 'sorting',
+                'foreign_match_fields' => ['link_type' => 'crosssell'],
+                'appearance' => ['useSortable' => true, 'collapseAll' => true],
+            ],
+        ],
+        'links_grouped' => [
+            'label' => $ll . '.links_grouped',
+            'l10n_mode' => 'exclude',
+            'config' => [
+                'type' => 'inline',
+                'foreign_table' => 'tx_wscommerce_domain_model_productlink',
+                'foreign_field' => 'product',
+                'foreign_sortby' => 'sorting',
+                'foreign_match_fields' => ['link_type' => 'grouped'],
+                'overrideChildTca' => ['types' => ['0' => ['showitem' => 'linked_product, default_qty']]],
+                'appearance' => ['useSortable' => true, 'collapseAll' => true],
+            ],
+        ],
+        'bundle_options' => [
+            'label' => $ll . '.bundle_options',
+            'config' => [
+                'type' => 'inline',
+                'foreign_table' => 'tx_wscommerce_domain_model_bundleoption',
+                'foreign_field' => 'product',
+                'foreign_sortby' => 'sorting',
+                'appearance' => ['useSortable' => true, 'collapseAll' => true],
+            ],
+        ],
+        'downloadable_links' => [
+            'label' => $ll . '.downloadable_links',
+            'config' => [
+                'type' => 'inline',
+                'foreign_table' => 'tx_wscommerce_domain_model_downloadablelink',
+                'foreign_field' => 'product',
+                'foreign_sortby' => 'sorting',
+                'appearance' => ['useSortable' => true, 'collapseAll' => true],
+            ],
+        ],
+        'custom_options' => [
+            'label' => $ll . '.custom_options',
+            'config' => [
+                'type' => 'inline',
+                'foreign_table' => 'tx_wscommerce_domain_model_customoption',
+                'foreign_field' => 'product',
+                'foreign_sortby' => 'sorting',
+                'appearance' => ['useSortable' => true, 'collapseAll' => true],
+            ],
+        ],
+        'tier_prices' => [
+            'label' => $ll . '.tier_prices',
+            'l10n_mode' => 'exclude',
+            'config' => [
+                'type' => 'inline',
+                'foreign_table' => 'tx_wscommerce_domain_model_tierprice',
+                'foreign_field' => 'product',
+                'foreign_default_sortby' => 'customer_group, min_qty',
+                'appearance' => ['useSortable' => true, 'collapseAll' => true],
+            ],
+        ],
+        'images' => [
+            'label' => $ll . '.images',
+            'config' => ['type' => 'file', 'allowed' => 'common-image-types'],
+        ],
+        'categories' => [
+            'label' => $ll . '.categories',
+            'config' => ['type' => 'category'],
+        ],
+    ],
+    'types' => [
+        // own price, stock and weight; may be a variant of a configurable product
+        'simple' => ['showitem' => implode(', ', [$general, '--palette--;;prices, --palette--;;stock, parent', $media, $options, $tier, $links, $rest])],
+        // price, stock and SKU live on the child products (parent field)
+        'configurable' => ['showitem' => implode(', ', [$general, $media, $options, $links, $rest])],
+        // no shipping, no weight
+        'virtual' => ['showitem' => implode(', ', [$general, '--palette--;;prices, stock', $media, $options, $tier, $links, $rest])],
+        'downloadable' => ['showitem' => implode(', ', [$general, '--palette--;;prices', '--div--;' . $ll . '.tab.downloads, downloadable_links', $media, $tier, $links, $rest])],
+        // container for independent products, each one becomes its own cart line
+        'grouped' => ['showitem' => implode(', ', [$general, '--div--;' . $ll . '.tab.grouped, links_grouped', $media, $links, $rest])],
+        'bundle' => ['showitem' => implode(', ', [$general, 'price_type, --palette--;;prices', '--div--;' . $ll . '.tab.bundle, bundle_options', $media, $options, $links, $rest])],
+    ],
+    'palettes' => [
+        'prices' => ['showitem' => 'price, special_price'],
+        'stock' => ['showitem' => 'stock, weight'],
+    ],
+];

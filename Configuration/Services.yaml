@@ -1,0 +1,13 @@
+services:
+  _defaults:
+    autowire: true
+    autoconfigure: true
+    public: false
+
+  WapplerSystems\Commerce\:
+    resource: '../Classes/*'
+
+  # itemsProcFunc classes are created via GeneralUtility::makeInstance: must be public for DI
+  WapplerSystems\Commerce\Tca\:
+    resource: '../Classes/Tca/*'
+    public: true

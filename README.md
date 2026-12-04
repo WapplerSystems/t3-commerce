@@ -1,0 +1,103 @@
+# ws_commerce — E-commerce for TYPO3 v14
+
+**Status: alpha.** The data model (schema + TCA) is in place; services, backend module, cart, checkout and
+frontend are being built. Not for production use yet.
+
+A shop extension for TYPO3 v14 with a catalog as flexible as Magento's: freely definable attributes grouped in
+attribute sets, values stored in typed tables (EAV), product listing and faceted search via Meilisearch, all six
+Magento product types, and a payment layer that is extended through a provider interface and PSR-14 events.
+
+- Composer: `wapplersystems/commerce`
+- Extension key: `ws_commerce`
+- TYPO3 `^14.3`, PHP `^8.3`
+
+## Data model
+
+**Products** keep their *static* attributes as real columns — SKU, price, special price, stock, weight,
+attribute set, parent — because checkout, sorting and stock need them fast and typed.
+
+**Attributes, options, attribute sets and groups** are regular TCA records, so translation, permissions,
+history and the reference index work out of the box. An attribute defines its input type (text, textarea,
+integer, decimal, yes/no, date, select, multiselect), a unit and flags: required, value per language,
+filterable, searchable, sortable, comparable, variant axis. Groups become tabs when editing a product.
+
+**Attribute values** live in six fixed tables, one per backend type:
+
+| Table | Value column |
+|---|---|
+| `tx_wscommerce_product_value_varchar` | `varchar(255)` |
+| `tx_wscommerce_product_value_int` | `int` |
+| `tx_wscommerce_product_value_decimal` | `decimal(20,6)` |
+| `tx_wscommerce_product_value_text` | `mediumtext` |
+| `tx_wscommerce_product_value_datetime` | `datetime` |
+| `tx_wscommerce_product_value_option` | one row per chosen option (instead of comma-separated IDs) |
+
+Each row is `(product, attribute, language, value)` with `UNIQUE (product, attribute, language)`;
+language `0` is the fallback for all languages.
+
+### Why the schema is fixed
+
+The TYPO3 database analyzer manages *every* table of the default connection. Anything created at runtime — a
+table per attribute, a column per attribute, Magento-style flat tables — is proposed for removal
+(`zzz_deleted_…`). So a new attribute is always a new **row**, never a new column or table; flat read models are
+replaced by Meilisearch. There are no foreign keys; cleanup happens in code. The dev command
+`wscommerce:schema:check` prints what the analyzer would change (and with `--apply=<filter>` applies only
+matching ADD/CHANGE statements); after installing, it must report nothing for `wscommerce`.
+
+## Product types
+
+| Type | Behaviour |
+|---|---|
+| `simple` | Own price, stock, weight; may be a variant of a configurable product |
+| `configurable` | Parent product; the customer picks values of the variant-axis attributes, the matching child is sold |
+| `virtual` | Like simple, without shipping and weight |
+| `downloadable` | Virtual plus files released after payment through a personal, expiring, counted token link |
+| `grouped` | Collection of independent products with suggested quantities; each becomes its own cart line |
+| `bundle` | Options (dropdown, radio, checkbox, multi; required/optional) with selections; price dynamic or fixed plus surcharges |
+
+For all types: product links (related, up-sell, cross-sell — same table as grouped), custom options per product
+(text, textarea, file, date, dropdown, radio, checkbox, multi; fixed or percentage surcharge, SKU suffix) and
+tier / customer-group prices.
+
+Each type will be a class registered by DI tag (`ws_commerce.product_type`) that defines shippability, stock
+handling, backend field groups, price calculation, how it is added to the cart, its search document and what
+happens after payment. New types (subscription, rental, voucher) plug in without touching the core.
+
+## Payment
+
+Payment providers implement `PaymentProviderInterface` (DI tag `ws_commerce.payment_provider`):
+availability, `initiate()` (redirect, embedded form or completed immediately), return handling, webhooks on
+`/_commerce/payment/{provider}/webhook` and optional refunds. Built in: invoice, prepayment, cash on pickup.
+Payment service providers ship as separate packages.
+
+PSR-14 events: `ModifyAvailablePaymentMethodsEvent`, `BeforePaymentInitiatedEvent`,
+`PaymentStatusChangedEvent`, `OrderPlacedEvent`.
+
+Tables: payment methods (TCA: provider, fee fixed/percent, min/max order total, currencies, billing countries,
+customer groups), payment transactions (one row per authorize/capture/sale/refund) and webhook events with
+`UNIQUE (provider, event_id)` so duplicate deliveries are processed once. API credentials belong in site
+settings or environment variables, never in records.
+
+## Meilisearch
+
+Planned: a dedicated product index per site and language (the site-search index of `wapplersystems/meilisearch`
+stays separate), filterable/sortable/searchable attributes derived from the attribute flags. Listing, facets and
+search read from Meilisearch; product detail, cart and checkout read from the database so price and stock are
+authoritative.
+
+## TYPO3 v14 pitfalls found while building the schema
+
+- Never name an index `parent`: the core adds `INDEX parent (pid)` to every TCA table → permanent diff.
+- TCA `type => group` generates `longtext`; relation columns that need an index are declared as `int` in
+  `ext_tables.sql`.
+- `ORDER BY` inside `foreign_table_where` breaks the query (the core appends further conditions).
+- A `displayCond` on a field set by `foreign_match_fields` hides it on new inline children — use
+  `overrideChildTca` on the inline field instead.
+- `nullable` alone is not enough: new records start with NULL only with `'default' => null`, otherwise an empty
+  field is saved as `0`.
+- `itemsProcFunc` items carry LLL keys; sort with `sortItems` (after translation). `itemsProcFunc` classes must
+  be public services.
+
+## License
+
+GPL-2.0-or-later

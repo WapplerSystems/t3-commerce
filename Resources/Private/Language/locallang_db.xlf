@@ -1,0 +1,487 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" datatype="plaintext" original="locallang_db.xlf" product-name="ws_commerce">
+		<body>
+			<trans-unit id="product">
+				<source>Product</source>
+			</trans-unit>
+			<trans-unit id="product.product_type">
+				<source>Product type</source>
+			</trans-unit>
+			<trans-unit id="product.product_type.simple">
+				<source>Simple product</source>
+			</trans-unit>
+			<trans-unit id="product.product_type.configurable">
+				<source>Configurable product (variants)</source>
+			</trans-unit>
+			<trans-unit id="product.title">
+				<source>Title</source>
+			</trans-unit>
+			<trans-unit id="product.slug">
+				<source>URL segment</source>
+			</trans-unit>
+			<trans-unit id="product.sku">
+				<source>SKU</source>
+			</trans-unit>
+			<trans-unit id="product.price">
+				<source>Price</source>
+			</trans-unit>
+			<trans-unit id="product.special_price">
+				<source>Special price</source>
+			</trans-unit>
+			<trans-unit id="product.stock">
+				<source>Stock</source>
+			</trans-unit>
+			<trans-unit id="product.attribute_set">
+				<source>Attribute set</source>
+			</trans-unit>
+			<trans-unit id="product.parent">
+				<source>Parent product (variant of)</source>
+			</trans-unit>
+			<trans-unit id="product.images">
+				<source>Images</source>
+			</trans-unit>
+			<trans-unit id="product.categories">
+				<source>Categories</source>
+			</trans-unit>
+			<trans-unit id="product.tab.media">
+				<source>Media</source>
+			</trans-unit>
+			<trans-unit id="attribute">
+				<source>Attribute</source>
+			</trans-unit>
+			<trans-unit id="attribute.code">
+				<source>Code</source>
+			</trans-unit>
+			<trans-unit id="attribute.code.description">
+				<source>Technical name, lower case, a-z, 0-9 and underscore. Used as field name in the search index.</source>
+			</trans-unit>
+			<trans-unit id="attribute.label">
+				<source>Label</source>
+			</trans-unit>
+			<trans-unit id="attribute.frontend_input">
+				<source>Input type</source>
+			</trans-unit>
+			<trans-unit id="attribute.frontend_input.description">
+				<source>Determines the editing field and the value table. Do not change once values exist.</source>
+			</trans-unit>
+			<trans-unit id="attribute.frontend_input.text">
+				<source>Text (single line)</source>
+			</trans-unit>
+			<trans-unit id="attribute.frontend_input.textarea">
+				<source>Text (multi line)</source>
+			</trans-unit>
+			<trans-unit id="attribute.frontend_input.number">
+				<source>Whole number</source>
+			</trans-unit>
+			<trans-unit id="attribute.frontend_input.decimal">
+				<source>Decimal number</source>
+			</trans-unit>
+			<trans-unit id="attribute.frontend_input.boolean">
+				<source>Yes/No</source>
+			</trans-unit>
+			<trans-unit id="attribute.frontend_input.date">
+				<source>Date</source>
+			</trans-unit>
+			<trans-unit id="attribute.frontend_input.select">
+				<source>Selection (one option)</source>
+			</trans-unit>
+			<trans-unit id="attribute.frontend_input.multiselect">
+				<source>Selection (several options)</source>
+			</trans-unit>
+			<trans-unit id="attribute.unit">
+				<source>Unit</source>
+			</trans-unit>
+			<trans-unit id="attribute.options">
+				<source>Options</source>
+			</trans-unit>
+			<trans-unit id="attribute.is_required">
+				<source>Required</source>
+			</trans-unit>
+			<trans-unit id="attribute.is_translatable">
+				<source>Value differs per language</source>
+			</trans-unit>
+			<trans-unit id="attribute.is_filterable">
+				<source>Filter in product list</source>
+			</trans-unit>
+			<trans-unit id="attribute.is_searchable">
+				<source>Included in full-text search</source>
+			</trans-unit>
+			<trans-unit id="attribute.is_sortable">
+				<source>Product list can be sorted by it</source>
+			</trans-unit>
+			<trans-unit id="attribute.is_comparable">
+				<source>Shown in product comparison</source>
+			</trans-unit>
+			<trans-unit id="attribute.is_variant_axis">
+				<source>Variants differ by this attribute</source>
+			</trans-unit>
+			<trans-unit id="attribute.tab.behaviour">
+				<source>Behaviour</source>
+			</trans-unit>
+			<trans-unit id="attribute.tab.search">
+				<source>Search and listing</source>
+			</trans-unit>
+			<trans-unit id="attributeoption">
+				<source>Attribute option</source>
+			</trans-unit>
+			<trans-unit id="attributeoption.label">
+				<source>Label</source>
+			</trans-unit>
+			<trans-unit id="attributeoption.swatch">
+				<source>Colour swatch</source>
+			</trans-unit>
+			<trans-unit id="attributeset">
+				<source>Attribute set</source>
+			</trans-unit>
+			<trans-unit id="attributeset.title">
+				<source>Title</source>
+			</trans-unit>
+			<trans-unit id="attributeset.groups">
+				<source>Groups</source>
+			</trans-unit>
+			<trans-unit id="attributegroup">
+				<source>Attribute group</source>
+			</trans-unit>
+			<trans-unit id="attributegroup.title">
+				<source>Title</source>
+			</trans-unit>
+			<trans-unit id="attributegroup.title.description">
+				<source>Shown as tab when editing a product</source>
+			</trans-unit>
+			<trans-unit id="attributegroup.attributes">
+				<source>Attributes</source>
+			</trans-unit>
+			<trans-unit id="product.product_type.virtual">
+				<source>Virtual product (no shipping)</source>
+			</trans-unit>
+			<trans-unit id="product.product_type.downloadable">
+				<source>Downloadable product</source>
+			</trans-unit>
+			<trans-unit id="product.product_type.grouped">
+				<source>Grouped product</source>
+			</trans-unit>
+			<trans-unit id="product.product_type.bundle">
+				<source>Bundle product</source>
+			</trans-unit>
+			<trans-unit id="product.weight">
+				<source>Weight (kg)</source>
+			</trans-unit>
+			<trans-unit id="product.price_type">
+				<source>Bundle price</source>
+			</trans-unit>
+			<trans-unit id="product.price_type.description">
+				<source>Dynamic: sum of the chosen products. Fixed: own price plus the surcharges of the selections.</source>
+			</trans-unit>
+			<trans-unit id="product.price_type.dynamic">
+				<source>Dynamic</source>
+			</trans-unit>
+			<trans-unit id="product.price_type.fixed">
+				<source>Fixed</source>
+			</trans-unit>
+			<trans-unit id="product.links_related">
+				<source>Related products</source>
+			</trans-unit>
+			<trans-unit id="product.links_upsell">
+				<source>Up-sell products</source>
+			</trans-unit>
+			<trans-unit id="product.links_crosssell">
+				<source>Cross-sell products</source>
+			</trans-unit>
+			<trans-unit id="product.links_grouped">
+				<source>Products in this group</source>
+			</trans-unit>
+			<trans-unit id="product.bundle_options">
+				<source>Bundle options</source>
+			</trans-unit>
+			<trans-unit id="product.downloadable_links">
+				<source>Downloads</source>
+			</trans-unit>
+			<trans-unit id="product.custom_options">
+				<source>Custom options</source>
+			</trans-unit>
+			<trans-unit id="product.tier_prices">
+				<source>Tier and customer group prices</source>
+			</trans-unit>
+			<trans-unit id="product.tab.links">
+				<source>Related products</source>
+			</trans-unit>
+			<trans-unit id="product.tab.custom_options">
+				<source>Custom options</source>
+			</trans-unit>
+			<trans-unit id="product.tab.tier_prices">
+				<source>Tier prices</source>
+			</trans-unit>
+			<trans-unit id="product.tab.downloads">
+				<source>Downloads</source>
+			</trans-unit>
+			<trans-unit id="product.tab.grouped">
+				<source>Grouped products</source>
+			</trans-unit>
+			<trans-unit id="product.tab.bundle">
+				<source>Bundle</source>
+			</trans-unit>
+			<trans-unit id="productlink">
+				<source>Product link</source>
+			</trans-unit>
+			<trans-unit id="productlink.linked_product">
+				<source>Product</source>
+			</trans-unit>
+			<trans-unit id="productlink.default_qty">
+				<source>Default quantity</source>
+			</trans-unit>
+			<trans-unit id="bundleoption">
+				<source>Bundle option</source>
+			</trans-unit>
+			<trans-unit id="bundleoption.title">
+				<source>Title</source>
+			</trans-unit>
+			<trans-unit id="bundleoption.input_type">
+				<source>Input type</source>
+			</trans-unit>
+			<trans-unit id="bundleoption.input_type.select">
+				<source>Dropdown</source>
+			</trans-unit>
+			<trans-unit id="bundleoption.input_type.radio">
+				<source>Radio buttons</source>
+			</trans-unit>
+			<trans-unit id="bundleoption.input_type.checkbox">
+				<source>Checkboxes</source>
+			</trans-unit>
+			<trans-unit id="bundleoption.input_type.multi">
+				<source>Multiple select</source>
+			</trans-unit>
+			<trans-unit id="bundleoption.is_required">
+				<source>Required</source>
+			</trans-unit>
+			<trans-unit id="bundleoption.selections">
+				<source>Selections</source>
+			</trans-unit>
+			<trans-unit id="bundleselection">
+				<source>Bundle selection</source>
+			</trans-unit>
+			<trans-unit id="bundleselection.selection_product">
+				<source>Product</source>
+			</trans-unit>
+			<trans-unit id="bundleselection.default_qty">
+				<source>Default quantity</source>
+			</trans-unit>
+			<trans-unit id="bundleselection.can_change_qty">
+				<source>Customer can change quantity</source>
+			</trans-unit>
+			<trans-unit id="bundleselection.is_default">
+				<source>Preselected</source>
+			</trans-unit>
+			<trans-unit id="bundleselection.price">
+				<source>Surcharge</source>
+			</trans-unit>
+			<trans-unit id="bundleselection.price.description">
+				<source>Only used for bundles with fixed price.</source>
+			</trans-unit>
+			<trans-unit id="bundleselection.price_type">
+				<source>Surcharge type</source>
+			</trans-unit>
+			<trans-unit id="bundleselection.price_type.fixed">
+				<source>Fixed amount</source>
+			</trans-unit>
+			<trans-unit id="bundleselection.price_type.percent">
+				<source>Percent</source>
+			</trans-unit>
+			<trans-unit id="downloadablelink">
+				<source>Download</source>
+			</trans-unit>
+			<trans-unit id="downloadablelink.title">
+				<source>Title</source>
+			</trans-unit>
+			<trans-unit id="downloadablelink.file">
+				<source>File</source>
+			</trans-unit>
+			<trans-unit id="downloadablelink.file.description">
+				<source>Store the file in a non-public file storage; it is delivered only via a personal download link after payment.</source>
+			</trans-unit>
+			<trans-unit id="downloadablelink.sample">
+				<source>Sample (public)</source>
+			</trans-unit>
+			<trans-unit id="downloadablelink.price">
+				<source>Price (if purchasable separately)</source>
+			</trans-unit>
+			<trans-unit id="downloadablelink.max_downloads">
+				<source>Max. downloads</source>
+			</trans-unit>
+			<trans-unit id="downloadablelink.expiry_days">
+				<source>Valid for days</source>
+			</trans-unit>
+			<trans-unit id="downloadablelink.zero_unlimited">
+				<source>0 = unlimited</source>
+			</trans-unit>
+			<trans-unit id="customoption">
+				<source>Custom option</source>
+			</trans-unit>
+			<trans-unit id="customoption.title">
+				<source>Title</source>
+			</trans-unit>
+			<trans-unit id="customoption.input_type">
+				<source>Input type</source>
+			</trans-unit>
+			<trans-unit id="customoption.input_type.field">
+				<source>Text field</source>
+			</trans-unit>
+			<trans-unit id="customoption.input_type.area">
+				<source>Text area</source>
+			</trans-unit>
+			<trans-unit id="customoption.input_type.file">
+				<source>File upload</source>
+			</trans-unit>
+			<trans-unit id="customoption.input_type.date">
+				<source>Date</source>
+			</trans-unit>
+			<trans-unit id="customoption.input_type.dropdown">
+				<source>Dropdown</source>
+			</trans-unit>
+			<trans-unit id="customoption.input_type.radio">
+				<source>Radio buttons</source>
+			</trans-unit>
+			<trans-unit id="customoption.input_type.checkbox">
+				<source>Checkboxes</source>
+			</trans-unit>
+			<trans-unit id="customoption.input_type.multiple">
+				<source>Multiple select</source>
+			</trans-unit>
+			<trans-unit id="customoption.is_required">
+				<source>Required</source>
+			</trans-unit>
+			<trans-unit id="customoption.price">
+				<source>Surcharge</source>
+			</trans-unit>
+			<trans-unit id="customoption.price_type">
+				<source>Surcharge type</source>
+			</trans-unit>
+			<trans-unit id="customoption.price_type.fixed">
+				<source>Fixed amount</source>
+			</trans-unit>
+			<trans-unit id="customoption.price_type.percent">
+				<source>Percent of product price</source>
+			</trans-unit>
+			<trans-unit id="customoption.sku_suffix">
+				<source>SKU suffix</source>
+			</trans-unit>
+			<trans-unit id="customoption.max_characters">
+				<source>Max. characters</source>
+			</trans-unit>
+			<trans-unit id="customoption.zero_unlimited">
+				<source>0 = unlimited</source>
+			</trans-unit>
+			<trans-unit id="customoption.file_extensions">
+				<source>Allowed file extensions</source>
+			</trans-unit>
+			<trans-unit id="customoption.option_values">
+				<source>Values</source>
+			</trans-unit>
+			<trans-unit id="customoptionvalue">
+				<source>Custom option value</source>
+			</trans-unit>
+			<trans-unit id="customoptionvalue.title">
+				<source>Title</source>
+			</trans-unit>
+			<trans-unit id="customoptionvalue.price">
+				<source>Surcharge</source>
+			</trans-unit>
+			<trans-unit id="customoptionvalue.price_type">
+				<source>Surcharge type</source>
+			</trans-unit>
+			<trans-unit id="customoptionvalue.sku_suffix">
+				<source>SKU suffix</source>
+			</trans-unit>
+			<trans-unit id="tierprice">
+				<source>Tier price</source>
+			</trans-unit>
+			<trans-unit id="tierprice.customer_group">
+				<source>Customer group</source>
+			</trans-unit>
+			<trans-unit id="tierprice.customer_group.all">
+				<source>All customers</source>
+			</trans-unit>
+			<trans-unit id="tierprice.min_qty">
+				<source>From quantity</source>
+			</trans-unit>
+			<trans-unit id="tierprice.value">
+				<source>Price / discount</source>
+			</trans-unit>
+			<trans-unit id="tierprice.value_type">
+				<source>Type</source>
+			</trans-unit>
+			<trans-unit id="tierprice.value_type.fixed">
+				<source>Fixed price per unit</source>
+			</trans-unit>
+			<trans-unit id="tierprice.value_type.discount">
+				<source>Discount in percent</source>
+			</trans-unit>
+			<trans-unit id="paymentmethod">
+				<source>Payment method</source>
+			</trans-unit>
+			<trans-unit id="paymentmethod.title">
+				<source>Title</source>
+			</trans-unit>
+			<trans-unit id="paymentmethod.description">
+				<source>Description</source>
+			</trans-unit>
+			<trans-unit id="paymentmethod.description.description">
+				<source>Shown in the checkout below the payment method.</source>
+			</trans-unit>
+			<trans-unit id="paymentmethod.provider">
+				<source>Provider</source>
+			</trans-unit>
+			<trans-unit id="paymentmethod.provider.description">
+				<source>Technical implementation. Provider packages (e.g. Payrexx, Stripe) add more entries.</source>
+			</trans-unit>
+			<trans-unit id="paymentmethod.provider.invoice">
+				<source>Invoice</source>
+			</trans-unit>
+			<trans-unit id="paymentmethod.provider.prepayment">
+				<source>Prepayment</source>
+			</trans-unit>
+			<trans-unit id="paymentmethod.provider.cash">
+				<source>Cash on pickup</source>
+			</trans-unit>
+			<trans-unit id="paymentmethod.fee">
+				<source>Fee</source>
+			</trans-unit>
+			<trans-unit id="paymentmethod.fee_type">
+				<source>Fee type</source>
+			</trans-unit>
+			<trans-unit id="paymentmethod.fee_type.fixed">
+				<source>Fixed amount</source>
+			</trans-unit>
+			<trans-unit id="paymentmethod.fee_type.percent">
+				<source>Percent of order total</source>
+			</trans-unit>
+			<trans-unit id="paymentmethod.min_order_total">
+				<source>Minimum order total</source>
+			</trans-unit>
+			<trans-unit id="paymentmethod.max_order_total">
+				<source>Maximum order total</source>
+			</trans-unit>
+			<trans-unit id="paymentmethod.empty_no_limit">
+				<source>Empty = no limit</source>
+			</trans-unit>
+			<trans-unit id="paymentmethod.empty_all">
+				<source>Empty = all</source>
+			</trans-unit>
+			<trans-unit id="paymentmethod.currencies">
+				<source>Currencies</source>
+			</trans-unit>
+			<trans-unit id="paymentmethod.currencies.description">
+				<source>ISO codes, comma-separated. Empty = all.</source>
+			</trans-unit>
+			<trans-unit id="paymentmethod.countries">
+				<source>Countries (billing address)</source>
+			</trans-unit>
+			<trans-unit id="paymentmethod.customer_groups">
+				<source>Customer groups</source>
+			</trans-unit>
+			<trans-unit id="paymentmethod.tab.conditions">
+				<source>Conditions</source>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

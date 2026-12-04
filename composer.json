@@ -1,0 +1,15 @@
+{
+  "name": "wapplersystems/commerce",
+  "type": "typo3-cms-extension",
+  "description": "E-commerce for TYPO3: flexible catalog with attributes and attribute sets (EAV), Meilisearch listing, cart and checkout",
+  "license": "GPL-2.0-or-later",
+  "authors": [{"name": "Sven Wappler", "role": "Developer", "homepage": "https://wappler.systems"}],
+  "require": {
+    "php": "^8.3",
+    "typo3/cms-core": "^14.3",
+    "typo3/cms-backend": "^14.3"
+  },
+  "suggest": {"wapplersystems/meilisearch": "Product listing and faceted search"},
+  "autoload": {"psr-4": {"WapplerSystems\\Commerce\\": "Classes/"}},
+  "extra": {"typo3/cms": {"extension-key": "ws_commerce"}}
+}

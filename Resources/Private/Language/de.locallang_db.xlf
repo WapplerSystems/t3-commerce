@@ -1,0 +1,647 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" target-language="de" datatype="plaintext" original="locallang_db.xlf" product-name="ws_commerce">
+		<body>
+			<trans-unit id="product" approved="yes">
+				<source>Product</source>
+				<target>Produkt</target>
+			</trans-unit>
+			<trans-unit id="product.product_type" approved="yes">
+				<source>Product type</source>
+				<target>Produkttyp</target>
+			</trans-unit>
+			<trans-unit id="product.product_type.simple" approved="yes">
+				<source>Simple product</source>
+				<target>Einfaches Produkt</target>
+			</trans-unit>
+			<trans-unit id="product.product_type.configurable" approved="yes">
+				<source>Configurable product (variants)</source>
+				<target>Konfigurierbares Produkt (Varianten)</target>
+			</trans-unit>
+			<trans-unit id="product.title" approved="yes">
+				<source>Title</source>
+				<target>Titel</target>
+			</trans-unit>
+			<trans-unit id="product.slug" approved="yes">
+				<source>URL segment</source>
+				<target>URL-Segment</target>
+			</trans-unit>
+			<trans-unit id="product.sku" approved="yes">
+				<source>SKU</source>
+				<target>Artikelnummer</target>
+			</trans-unit>
+			<trans-unit id="product.price" approved="yes">
+				<source>Price</source>
+				<target>Preis</target>
+			</trans-unit>
+			<trans-unit id="product.special_price" approved="yes">
+				<source>Special price</source>
+				<target>Aktionspreis</target>
+			</trans-unit>
+			<trans-unit id="product.stock" approved="yes">
+				<source>Stock</source>
+				<target>Lagerbestand</target>
+			</trans-unit>
+			<trans-unit id="product.attribute_set" approved="yes">
+				<source>Attribute set</source>
+				<target>Attributset</target>
+			</trans-unit>
+			<trans-unit id="product.parent" approved="yes">
+				<source>Parent product (variant of)</source>
+				<target>Elternprodukt (Variante von)</target>
+			</trans-unit>
+			<trans-unit id="product.images" approved="yes">
+				<source>Images</source>
+				<target>Bilder</target>
+			</trans-unit>
+			<trans-unit id="product.categories" approved="yes">
+				<source>Categories</source>
+				<target>Kategorien</target>
+			</trans-unit>
+			<trans-unit id="product.tab.media" approved="yes">
+				<source>Media</source>
+				<target>Medien</target>
+			</trans-unit>
+			<trans-unit id="attribute" approved="yes">
+				<source>Attribute</source>
+				<target>Attribut</target>
+			</trans-unit>
+			<trans-unit id="attribute.code" approved="yes">
+				<source>Code</source>
+				<target>Code</target>
+			</trans-unit>
+			<trans-unit id="attribute.code.description" approved="yes">
+				<source>Technical name, lower case, a-z, 0-9 and underscore. Used as field name in the search index.</source>
+				<target>Technischer Name, Kleinbuchstaben, a-z, 0-9 und Unterstrich. Wird als Feldname im Suchindex verwendet.</target>
+			</trans-unit>
+			<trans-unit id="attribute.label" approved="yes">
+				<source>Label</source>
+				<target>Bezeichnung</target>
+			</trans-unit>
+			<trans-unit id="attribute.frontend_input" approved="yes">
+				<source>Input type</source>
+				<target>Eingabetyp</target>
+			</trans-unit>
+			<trans-unit id="attribute.frontend_input.description" approved="yes">
+				<source>Determines the editing field and the value table. Do not change once values exist.</source>
+				<target>Bestimmt Eingabefeld und Wertetabelle. Nicht mehr ändern, sobald Werte existieren.</target>
+			</trans-unit>
+			<trans-unit id="attribute.frontend_input.text" approved="yes">
+				<source>Text (single line)</source>
+				<target>Text (einzeilig)</target>
+			</trans-unit>
+			<trans-unit id="attribute.frontend_input.textarea" approved="yes">
+				<source>Text (multi line)</source>
+				<target>Text (mehrzeilig)</target>
+			</trans-unit>
+			<trans-unit id="attribute.frontend_input.number" approved="yes">
+				<source>Whole number</source>
+				<target>Ganzzahl</target>
+			</trans-unit>
+			<trans-unit id="attribute.frontend_input.decimal" approved="yes">
+				<source>Decimal number</source>
+				<target>Dezimalzahl</target>
+			</trans-unit>
+			<trans-unit id="attribute.frontend_input.boolean" approved="yes">
+				<source>Yes/No</source>
+				<target>Ja/Nein</target>
+			</trans-unit>
+			<trans-unit id="attribute.frontend_input.date" approved="yes">
+				<source>Date</source>
+				<target>Datum</target>
+			</trans-unit>
+			<trans-unit id="attribute.frontend_input.select" approved="yes">
+				<source>Selection (one option)</source>
+				<target>Auswahl (eine Option)</target>
+			</trans-unit>
+			<trans-unit id="attribute.frontend_input.multiselect" approved="yes">
+				<source>Selection (several options)</source>
+				<target>Auswahl (mehrere Optionen)</target>
+			</trans-unit>
+			<trans-unit id="attribute.unit" approved="yes">
+				<source>Unit</source>
+				<target>Einheit</target>
+			</trans-unit>
+			<trans-unit id="attribute.options" approved="yes">
+				<source>Options</source>
+				<target>Optionen</target>
+			</trans-unit>
+			<trans-unit id="attribute.is_required" approved="yes">
+				<source>Required</source>
+				<target>Pflichtfeld</target>
+			</trans-unit>
+			<trans-unit id="attribute.is_translatable" approved="yes">
+				<source>Value differs per language</source>
+				<target>Wert je Sprache unterschiedlich</target>
+			</trans-unit>
+			<trans-unit id="attribute.is_filterable" approved="yes">
+				<source>Filter in product list</source>
+				<target>Filter in der Produktliste</target>
+			</trans-unit>
+			<trans-unit id="attribute.is_searchable" approved="yes">
+				<source>Included in full-text search</source>
+				<target>In der Volltextsuche</target>
+			</trans-unit>
+			<trans-unit id="attribute.is_sortable" approved="yes">
+				<source>Product list can be sorted by it</source>
+				<target>Produktliste danach sortierbar</target>
+			</trans-unit>
+			<trans-unit id="attribute.is_comparable" approved="yes">
+				<source>Shown in product comparison</source>
+				<target>Im Produktvergleich anzeigen</target>
+			</trans-unit>
+			<trans-unit id="attribute.is_variant_axis" approved="yes">
+				<source>Variants differ by this attribute</source>
+				<target>Varianten unterscheiden sich darin</target>
+			</trans-unit>
+			<trans-unit id="attribute.tab.behaviour" approved="yes">
+				<source>Behaviour</source>
+				<target>Verhalten</target>
+			</trans-unit>
+			<trans-unit id="attribute.tab.search" approved="yes">
+				<source>Search and listing</source>
+				<target>Suche und Liste</target>
+			</trans-unit>
+			<trans-unit id="attributeoption" approved="yes">
+				<source>Attribute option</source>
+				<target>Attributoption</target>
+			</trans-unit>
+			<trans-unit id="attributeoption.label" approved="yes">
+				<source>Label</source>
+				<target>Bezeichnung</target>
+			</trans-unit>
+			<trans-unit id="attributeoption.swatch" approved="yes">
+				<source>Colour swatch</source>
+				<target>Farbmuster</target>
+			</trans-unit>
+			<trans-unit id="attributeset" approved="yes">
+				<source>Attribute set</source>
+				<target>Attributset</target>
+			</trans-unit>
+			<trans-unit id="attributeset.title" approved="yes">
+				<source>Title</source>
+				<target>Titel</target>
+			</trans-unit>
+			<trans-unit id="attributeset.groups" approved="yes">
+				<source>Groups</source>
+				<target>Gruppen</target>
+			</trans-unit>
+			<trans-unit id="attributegroup" approved="yes">
+				<source>Attribute group</source>
+				<target>Attributgruppe</target>
+			</trans-unit>
+			<trans-unit id="attributegroup.title" approved="yes">
+				<source>Title</source>
+				<target>Titel</target>
+			</trans-unit>
+			<trans-unit id="attributegroup.title.description" approved="yes">
+				<source>Shown as tab when editing a product</source>
+				<target>Wird beim Bearbeiten eines Produkts als Reiter angezeigt</target>
+			</trans-unit>
+			<trans-unit id="attributegroup.attributes" approved="yes">
+				<source>Attributes</source>
+				<target>Attribute</target>
+			</trans-unit>
+			<trans-unit id="product.product_type.virtual" approved="yes">
+				<source>Virtual product (no shipping)</source>
+				<target>Virtuelles Produkt (ohne Versand)</target>
+			</trans-unit>
+			<trans-unit id="product.product_type.downloadable" approved="yes">
+				<source>Downloadable product</source>
+				<target>Download-Produkt</target>
+			</trans-unit>
+			<trans-unit id="product.product_type.grouped" approved="yes">
+				<source>Grouped product</source>
+				<target>Gruppiertes Produkt</target>
+			</trans-unit>
+			<trans-unit id="product.product_type.bundle" approved="yes">
+				<source>Bundle product</source>
+				<target>Bundle-Produkt</target>
+			</trans-unit>
+			<trans-unit id="product.weight" approved="yes">
+				<source>Weight (kg)</source>
+				<target>Gewicht (kg)</target>
+			</trans-unit>
+			<trans-unit id="product.price_type" approved="yes">
+				<source>Bundle price</source>
+				<target>Bundle-Preis</target>
+			</trans-unit>
+			<trans-unit id="product.price_type.description" approved="yes">
+				<source>Dynamic: sum of the chosen products. Fixed: own price plus the surcharges of the selections.</source>
+				<target>Dynamisch: Summe der gewählten Produkte. Fest: eigener Preis plus Aufpreise der Auswahlen.</target>
+			</trans-unit>
+			<trans-unit id="product.price_type.dynamic" approved="yes">
+				<source>Dynamic</source>
+				<target>Dynamisch</target>
+			</trans-unit>
+			<trans-unit id="product.price_type.fixed" approved="yes">
+				<source>Fixed</source>
+				<target>Fest</target>
+			</trans-unit>
+			<trans-unit id="product.links_related" approved="yes">
+				<source>Related products</source>
+				<target>Verwandte Produkte</target>
+			</trans-unit>
+			<trans-unit id="product.links_upsell" approved="yes">
+				<source>Up-sell products</source>
+				<target>Upsell-Produkte</target>
+			</trans-unit>
+			<trans-unit id="product.links_crosssell" approved="yes">
+				<source>Cross-sell products</source>
+				<target>Cross-Sell-Produkte</target>
+			</trans-unit>
+			<trans-unit id="product.links_grouped" approved="yes">
+				<source>Products in this group</source>
+				<target>Produkte dieser Gruppe</target>
+			</trans-unit>
+			<trans-unit id="product.bundle_options" approved="yes">
+				<source>Bundle options</source>
+				<target>Bundle-Optionen</target>
+			</trans-unit>
+			<trans-unit id="product.downloadable_links" approved="yes">
+				<source>Downloads</source>
+				<target>Downloads</target>
+			</trans-unit>
+			<trans-unit id="product.custom_options" approved="yes">
+				<source>Custom options</source>
+				<target>Individuelle Optionen</target>
+			</trans-unit>
+			<trans-unit id="product.tier_prices" approved="yes">
+				<source>Tier and customer group prices</source>
+				<target>Staffel- und Kundengruppenpreise</target>
+			</trans-unit>
+			<trans-unit id="product.tab.links" approved="yes">
+				<source>Related products</source>
+				<target>Verknüpfte Produkte</target>
+			</trans-unit>
+			<trans-unit id="product.tab.custom_options" approved="yes">
+				<source>Custom options</source>
+				<target>Individuelle Optionen</target>
+			</trans-unit>
+			<trans-unit id="product.tab.tier_prices" approved="yes">
+				<source>Tier prices</source>
+				<target>Staffelpreise</target>
+			</trans-unit>
+			<trans-unit id="product.tab.downloads" approved="yes">
+				<source>Downloads</source>
+				<target>Downloads</target>
+			</trans-unit>
+			<trans-unit id="product.tab.grouped" approved="yes">
+				<source>Grouped products</source>
+				<target>Gruppierte Produkte</target>
+			</trans-unit>
+			<trans-unit id="product.tab.bundle" approved="yes">
+				<source>Bundle</source>
+				<target>Bundle</target>
+			</trans-unit>
+			<trans-unit id="productlink" approved="yes">
+				<source>Product link</source>
+				<target>Produktverknüpfung</target>
+			</trans-unit>
+			<trans-unit id="productlink.linked_product" approved="yes">
+				<source>Product</source>
+				<target>Produkt</target>
+			</trans-unit>
+			<trans-unit id="productlink.default_qty" approved="yes">
+				<source>Default quantity</source>
+				<target>Vorgeschlagene Menge</target>
+			</trans-unit>
+			<trans-unit id="bundleoption" approved="yes">
+				<source>Bundle option</source>
+				<target>Bundle-Option</target>
+			</trans-unit>
+			<trans-unit id="bundleoption.title" approved="yes">
+				<source>Title</source>
+				<target>Titel</target>
+			</trans-unit>
+			<trans-unit id="bundleoption.input_type" approved="yes">
+				<source>Input type</source>
+				<target>Eingabetyp</target>
+			</trans-unit>
+			<trans-unit id="bundleoption.input_type.select" approved="yes">
+				<source>Dropdown</source>
+				<target>Dropdown</target>
+			</trans-unit>
+			<trans-unit id="bundleoption.input_type.radio" approved="yes">
+				<source>Radio buttons</source>
+				<target>Radiobuttons</target>
+			</trans-unit>
+			<trans-unit id="bundleoption.input_type.checkbox" approved="yes">
+				<source>Checkboxes</source>
+				<target>Checkboxen</target>
+			</trans-unit>
+			<trans-unit id="bundleoption.input_type.multi" approved="yes">
+				<source>Multiple select</source>
+				<target>Mehrfachauswahl</target>
+			</trans-unit>
+			<trans-unit id="bundleoption.is_required" approved="yes">
+				<source>Required</source>
+				<target>Pflicht</target>
+			</trans-unit>
+			<trans-unit id="bundleoption.selections" approved="yes">
+				<source>Selections</source>
+				<target>Auswahlen</target>
+			</trans-unit>
+			<trans-unit id="bundleselection" approved="yes">
+				<source>Bundle selection</source>
+				<target>Bundle-Auswahl</target>
+			</trans-unit>
+			<trans-unit id="bundleselection.selection_product" approved="yes">
+				<source>Product</source>
+				<target>Produkt</target>
+			</trans-unit>
+			<trans-unit id="bundleselection.default_qty" approved="yes">
+				<source>Default quantity</source>
+				<target>Standardmenge</target>
+			</trans-unit>
+			<trans-unit id="bundleselection.can_change_qty" approved="yes">
+				<source>Customer can change quantity</source>
+				<target>Kunde kann Menge ändern</target>
+			</trans-unit>
+			<trans-unit id="bundleselection.is_default" approved="yes">
+				<source>Preselected</source>
+				<target>Vorausgewählt</target>
+			</trans-unit>
+			<trans-unit id="bundleselection.price" approved="yes">
+				<source>Surcharge</source>
+				<target>Aufpreis</target>
+			</trans-unit>
+			<trans-unit id="bundleselection.price.description" approved="yes">
+				<source>Only used for bundles with fixed price.</source>
+				<target>Nur bei Bundles mit festem Preis.</target>
+			</trans-unit>
+			<trans-unit id="bundleselection.price_type" approved="yes">
+				<source>Surcharge type</source>
+				<target>Art des Aufpreises</target>
+			</trans-unit>
+			<trans-unit id="bundleselection.price_type.fixed" approved="yes">
+				<source>Fixed amount</source>
+				<target>Fester Betrag</target>
+			</trans-unit>
+			<trans-unit id="bundleselection.price_type.percent" approved="yes">
+				<source>Percent</source>
+				<target>Prozent</target>
+			</trans-unit>
+			<trans-unit id="downloadablelink" approved="yes">
+				<source>Download</source>
+				<target>Download</target>
+			</trans-unit>
+			<trans-unit id="downloadablelink.title" approved="yes">
+				<source>Title</source>
+				<target>Titel</target>
+			</trans-unit>
+			<trans-unit id="downloadablelink.file" approved="yes">
+				<source>File</source>
+				<target>Datei</target>
+			</trans-unit>
+			<trans-unit id="downloadablelink.file.description" approved="yes">
+				<source>Store the file in a non-public file storage; it is delivered only via a personal download link after payment.</source>
+				<target>Datei in einem nicht öffentlichen Speicher ablegen; sie wird nach der Zahlung nur über einen persönlichen Download-Link ausgeliefert.</target>
+			</trans-unit>
+			<trans-unit id="downloadablelink.sample" approved="yes">
+				<source>Sample (public)</source>
+				<target>Leseprobe (öffentlich)</target>
+			</trans-unit>
+			<trans-unit id="downloadablelink.price" approved="yes">
+				<source>Price (if purchasable separately)</source>
+				<target>Preis (falls einzeln kaufbar)</target>
+			</trans-unit>
+			<trans-unit id="downloadablelink.max_downloads" approved="yes">
+				<source>Max. downloads</source>
+				<target>Max. Downloads</target>
+			</trans-unit>
+			<trans-unit id="downloadablelink.expiry_days" approved="yes">
+				<source>Valid for days</source>
+				<target>Gültig (Tage)</target>
+			</trans-unit>
+			<trans-unit id="downloadablelink.zero_unlimited" approved="yes">
+				<source>0 = unlimited</source>
+				<target>0 = unbegrenzt</target>
+			</trans-unit>
+			<trans-unit id="customoption" approved="yes">
+				<source>Custom option</source>
+				<target>Individuelle Option</target>
+			</trans-unit>
+			<trans-unit id="customoption.title" approved="yes">
+				<source>Title</source>
+				<target>Titel</target>
+			</trans-unit>
+			<trans-unit id="customoption.input_type" approved="yes">
+				<source>Input type</source>
+				<target>Eingabetyp</target>
+			</trans-unit>
+			<trans-unit id="customoption.input_type.field" approved="yes">
+				<source>Text field</source>
+				<target>Textfeld</target>
+			</trans-unit>
+			<trans-unit id="customoption.input_type.area" approved="yes">
+				<source>Text area</source>
+				<target>Textbereich</target>
+			</trans-unit>
+			<trans-unit id="customoption.input_type.file" approved="yes">
+				<source>File upload</source>
+				<target>Datei-Upload</target>
+			</trans-unit>
+			<trans-unit id="customoption.input_type.date" approved="yes">
+				<source>Date</source>
+				<target>Datum</target>
+			</trans-unit>
+			<trans-unit id="customoption.input_type.dropdown" approved="yes">
+				<source>Dropdown</source>
+				<target>Dropdown</target>
+			</trans-unit>
+			<trans-unit id="customoption.input_type.radio" approved="yes">
+				<source>Radio buttons</source>
+				<target>Radiobuttons</target>
+			</trans-unit>
+			<trans-unit id="customoption.input_type.checkbox" approved="yes">
+				<source>Checkboxes</source>
+				<target>Checkboxen</target>
+			</trans-unit>
+			<trans-unit id="customoption.input_type.multiple" approved="yes">
+				<source>Multiple select</source>
+				<target>Mehrfachauswahl</target>
+			</trans-unit>
+			<trans-unit id="customoption.is_required" approved="yes">
+				<source>Required</source>
+				<target>Pflicht</target>
+			</trans-unit>
+			<trans-unit id="customoption.price" approved="yes">
+				<source>Surcharge</source>
+				<target>Aufpreis</target>
+			</trans-unit>
+			<trans-unit id="customoption.price_type" approved="yes">
+				<source>Surcharge type</source>
+				<target>Art des Aufpreises</target>
+			</trans-unit>
+			<trans-unit id="customoption.price_type.fixed" approved="yes">
+				<source>Fixed amount</source>
+				<target>Fester Betrag</target>
+			</trans-unit>
+			<trans-unit id="customoption.price_type.percent" approved="yes">
+				<source>Percent of product price</source>
+				<target>Prozent vom Produktpreis</target>
+			</trans-unit>
+			<trans-unit id="customoption.sku_suffix" approved="yes">
+				<source>SKU suffix</source>
+				<target>Artikelnummer-Zusatz</target>
+			</trans-unit>
+			<trans-unit id="customoption.max_characters" approved="yes">
+				<source>Max. characters</source>
+				<target>Max. Zeichen</target>
+			</trans-unit>
+			<trans-unit id="customoption.zero_unlimited" approved="yes">
+				<source>0 = unlimited</source>
+				<target>0 = unbegrenzt</target>
+			</trans-unit>
+			<trans-unit id="customoption.file_extensions" approved="yes">
+				<source>Allowed file extensions</source>
+				<target>Erlaubte Dateiendungen</target>
+			</trans-unit>
+			<trans-unit id="customoption.option_values" approved="yes">
+				<source>Values</source>
+				<target>Werte</target>
+			</trans-unit>
+			<trans-unit id="customoptionvalue" approved="yes">
+				<source>Custom option value</source>
+				<target>Optionswert</target>
+			</trans-unit>
+			<trans-unit id="customoptionvalue.title" approved="yes">
+				<source>Title</source>
+				<target>Titel</target>
+			</trans-unit>
+			<trans-unit id="customoptionvalue.price" approved="yes">
+				<source>Surcharge</source>
+				<target>Aufpreis</target>
+			</trans-unit>
+			<trans-unit id="customoptionvalue.price_type" approved="yes">
+				<source>Surcharge type</source>
+				<target>Art des Aufpreises</target>
+			</trans-unit>
+			<trans-unit id="customoptionvalue.sku_suffix" approved="yes">
+				<source>SKU suffix</source>
+				<target>Artikelnummer-Zusatz</target>
+			</trans-unit>
+			<trans-unit id="tierprice" approved="yes">
+				<source>Tier price</source>
+				<target>Staffelpreis</target>
+			</trans-unit>
+			<trans-unit id="tierprice.customer_group" approved="yes">
+				<source>Customer group</source>
+				<target>Kundengruppe</target>
+			</trans-unit>
+			<trans-unit id="tierprice.customer_group.all" approved="yes">
+				<source>All customers</source>
+				<target>Alle Kunden</target>
+			</trans-unit>
+			<trans-unit id="tierprice.min_qty" approved="yes">
+				<source>From quantity</source>
+				<target>Ab Menge</target>
+			</trans-unit>
+			<trans-unit id="tierprice.value" approved="yes">
+				<source>Price / discount</source>
+				<target>Preis / Rabatt</target>
+			</trans-unit>
+			<trans-unit id="tierprice.value_type" approved="yes">
+				<source>Type</source>
+				<target>Art</target>
+			</trans-unit>
+			<trans-unit id="tierprice.value_type.fixed" approved="yes">
+				<source>Fixed price per unit</source>
+				<target>Fester Stückpreis</target>
+			</trans-unit>
+			<trans-unit id="tierprice.value_type.discount" approved="yes">
+				<source>Discount in percent</source>
+				<target>Rabatt in Prozent</target>
+			</trans-unit>
+			<trans-unit id="paymentmethod" approved="yes">
+				<source>Payment method</source>
+				<target>Zahlungsart</target>
+			</trans-unit>
+			<trans-unit id="paymentmethod.title" approved="yes">
+				<source>Title</source>
+				<target>Titel</target>
+			</trans-unit>
+			<trans-unit id="paymentmethod.description" approved="yes">
+				<source>Description</source>
+				<target>Beschreibung</target>
+			</trans-unit>
+			<trans-unit id="paymentmethod.description.description" approved="yes">
+				<source>Shown in the checkout below the payment method.</source>
+				<target>Wird im Checkout unter der Zahlungsart angezeigt.</target>
+			</trans-unit>
+			<trans-unit id="paymentmethod.provider" approved="yes">
+				<source>Provider</source>
+				<target>Anbieter</target>
+			</trans-unit>
+			<trans-unit id="paymentmethod.provider.description" approved="yes">
+				<source>Technical implementation. Provider packages (e.g. Payrexx, Stripe) add more entries.</source>
+				<target>Technische Umsetzung. Zahlungsdienst-Pakete (z. B. Payrexx, Stripe) ergänzen weitere Einträge.</target>
+			</trans-unit>
+			<trans-unit id="paymentmethod.provider.invoice" approved="yes">
+				<source>Invoice</source>
+				<target>Rechnung</target>
+			</trans-unit>
+			<trans-unit id="paymentmethod.provider.prepayment" approved="yes">
+				<source>Prepayment</source>
+				<target>Vorkasse</target>
+			</trans-unit>
+			<trans-unit id="paymentmethod.provider.cash" approved="yes">
+				<source>Cash on pickup</source>
+				<target>Barzahlung bei Abholung</target>
+			</trans-unit>
+			<trans-unit id="paymentmethod.fee" approved="yes">
+				<source>Fee</source>
+				<target>Gebühr</target>
+			</trans-unit>
+			<trans-unit id="paymentmethod.fee_type" approved="yes">
+				<source>Fee type</source>
+				<target>Art der Gebühr</target>
+			</trans-unit>
+			<trans-unit id="paymentmethod.fee_type.fixed" approved="yes">
+				<source>Fixed amount</source>
+				<target>Fester Betrag</target>
+			</trans-unit>
+			<trans-unit id="paymentmethod.fee_type.percent" approved="yes">
+				<source>Percent of order total</source>
+				<target>Prozent vom Bestellwert</target>
+			</trans-unit>
+			<trans-unit id="paymentmethod.min_order_total" approved="yes">
+				<source>Minimum order total</source>
+				<target>Mindestbestellwert</target>
+			</trans-unit>
+			<trans-unit id="paymentmethod.max_order_total" approved="yes">
+				<source>Maximum order total</source>
+				<target>Höchstbestellwert</target>
+			</trans-unit>
+			<trans-unit id="paymentmethod.empty_no_limit" approved="yes">
+				<source>Empty = no limit</source>
+				<target>Leer = keine Grenze</target>
+			</trans-unit>
+			<trans-unit id="paymentmethod.empty_all" approved="yes">
+				<source>Empty = all</source>
+				<target>Leer = alle</target>
+			</trans-unit>
+			<trans-unit id="paymentmethod.currencies" approved="yes">
+				<source>Currencies</source>
+				<target>Währungen</target>
+			</trans-unit>
+			<trans-unit id="paymentmethod.currencies.description" approved="yes">
+				<source>ISO codes, comma-separated. Empty = all.</source>
+				<target>ISO-Codes, kommagetrennt. Leer = alle.</target>
+			</trans-unit>
+			<trans-unit id="paymentmethod.countries" approved="yes">
+				<source>Countries (billing address)</source>
+				<target>Länder (Rechnungsadresse)</target>
+			</trans-unit>
+			<trans-unit id="paymentmethod.customer_groups" approved="yes">
+				<source>Customer groups</source>
+				<target>Kundengruppen</target>
+			</trans-unit>
+			<trans-unit id="paymentmethod.tab.conditions" approved="yes">
+				<source>Conditions</source>
+				<target>Bedingungen</target>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>
