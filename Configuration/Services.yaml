@@ -11,3 +11,8 @@ services:
   WapplerSystems\Commerce\Tca\:
     resource: '../Classes/Tca/*'
     public: true
+
+  # DataHandler hooks are created via GeneralUtility::makeInstance: must be public for DI
+  WapplerSystems\Commerce\Hooks\:
+    resource: '../Classes/Hooks/*'
+    public: true
