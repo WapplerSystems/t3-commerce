@@ -1,0 +1,73 @@
+<?php
+
+declare(strict_types=1);
+
+namespace WapplerSystems\Commerce\Pricing;
+
+use Doctrine\DBAL\ArrayParameterType;
+use Psr\EventDispatcher\EventDispatcherInterface;
+use TYPO3\CMS\Core\Database\Connection;
+use TYPO3\CMS\Core\Database\ConnectionPool;
+use TYPO3\CMS\Core\Database\Query\Restriction\DeletedRestriction;
+use WapplerSystems\Commerce\Pricing\Event\ModifyCalculatedPriceEvent;
+
+/**
+ * Unit price of a product with its own price (simple, virtual, downloadable, variant of a configurable).
+ *
+ * Candidates: base price, special price, every tier price that matches the customer's groups (or "all", group 0)
+ * and the quantity. The CHEAPEST wins – reductions do not stack (Magento behaviour). Tier "discount" is a
+ * percentage off the base price. Catalog price rules will add further candidates here (concept 6a).
+ */
+final class PriceCalculator
+{
+    private const TIER_TABLE = 'tx_wscommerce_domain_model_tierprice';
+
+    public function __construct(
+        private readonly ConnectionPool $connectionPool,
+        private readonly EventDispatcherInterface $eventDispatcher,
+    ) {}
+
+    /** @param array<string, mixed> $product raw default-language product row */
+    public function calculate(array $product, PriceContext $context): PriceResult
+    {
+        $base = new Amount((string)($product['price'] ?? '0'));
+        $result = new PriceResult($base, $base, 'base', $context->quantity, (int)$product['uid']);
+
+        $special = $product['special_price'] ?? null;
+        if ($special !== null && $special !== '') {
+            $special = new Amount((string)$special);
+            if ($special->isLessThan($result->unitPrice)) {
+                $result = $result->with($special, 'special');
+            }
+        }
+
+        foreach ($this->findTierPrices((int)$product['uid'], $context) as $tier) {
+            $price = $tier['value_type'] === 'discount'
+                ? $base->percentOff((string)$tier['value'])
+                : new Amount((string)$tier['value']);
+            if ($price->isLessThan($result->unitPrice)) {
+                $result = $result->with($price, 'tier');
+            }
+        }
+
+        $event = $this->eventDispatcher->dispatch(new ModifyCalculatedPriceEvent($product, $context, $result));
+        return $event->getResult();
+    }
+
+    /** @return list<array{value: string, value_type: string}> */
+    private function findTierPrices(int $product, PriceContext $context): array
+    {
+        $qb = $this->connectionPool->getQueryBuilderForTable(self::TIER_TABLE);
+        $qb->getRestrictions()->removeAll()->add(new DeletedRestriction());
+        return $qb->select('value', 'value_type')
+            ->from(self::TIER_TABLE)
+            ->where(
+                $qb->expr()->eq('product', $qb->createNamedParameter($product, Connection::PARAM_INT)),
+                $qb->expr()->in('customer_group', $qb->createNamedParameter([0, ...$context->customerGroups], ArrayParameterType::INTEGER)),
+                // decimal comparison in SQL: min_qty is decimal(12,4), the quantity is bound as a string
+                $qb->expr()->lte('min_qty', $qb->createNamedParameter($context->quantity)),
+            )
+            ->executeQuery()
+            ->fetchAllAssociative();
+    }
+}

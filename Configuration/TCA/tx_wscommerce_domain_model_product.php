@@ -41,6 +41,8 @@ return [
                     ['label' => $ll . '.product_type.grouped', 'value' => 'grouped'],
                     ['label' => $ll . '.product_type.bundle', 'value' => 'bundle'],
                 ],
+                // types of other extensions (ProductTypeRegistry)
+                'itemsProcFunc' => \WapplerSystems\Commerce\Tca\ProductTypeItems::class . '->addItems',
                 'default' => 'simple',
             ],
         ],

@@ -4,6 +4,8 @@
 # Do not name an index "parent": TYPO3 adds INDEX parent (pid) to every TCA table itself.
 #
 CREATE TABLE tx_wscommerce_domain_model_product (
+	# explicit: with an itemsProcFunc the core cannot derive the length and would make it longtext
+	product_type varchar(255) DEFAULT 'simple' NOT NULL,
 	sku varchar(64) DEFAULT '' NOT NULL,
 	price decimal(12,4) DEFAULT '0.0000' NOT NULL,
 	special_price decimal(12,4) DEFAULT NULL,
