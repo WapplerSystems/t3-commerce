@@ -9,7 +9,10 @@
     "typo3/cms-core": "^14.3",
     "typo3/cms-backend": "^14.3"
   },
-  "suggest": {"wapplersystems/meilisearch": "Product listing and faceted search"},
+  "suggest": {
+    "wapplersystems/meilisearch": "Product listing and faceted search",
+    "typo3/cms-scheduler": "Expire the attribute value history with the \"Table garbage collection\" task"
+  },
   "autoload": {"psr-4": {"WapplerSystems\\Commerce\\": "Classes/"}},
   "extra": {"typo3/cms": {"extension-key": "ws_commerce"}}
 }

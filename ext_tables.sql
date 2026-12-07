@@ -231,3 +231,23 @@ CREATE TABLE tx_wscommerce_payment_event (
 	UNIQUE KEY provider_event (provider,event_id),
 	KEY transaction_uid (transaction_uid)
 );
+
+#
+# Change log of attribute values, runtime table without TCA (sys_history only renders TCA columns).
+# One row per changed attribute; values as JSON. attribute_code is kept in case the attribute is deleted.
+# Expired rows can be removed by the scheduler task "Table garbage collection" (registered in TCA/Overrides).
+#
+CREATE TABLE tx_wscommerce_value_history (
+	uid int(11) unsigned NOT NULL auto_increment,
+	tstamp int(11) unsigned DEFAULT '0' NOT NULL,
+	product int(11) unsigned DEFAULT '0' NOT NULL,
+	language int(11) DEFAULT '0' NOT NULL,
+	attribute int(11) unsigned DEFAULT '0' NOT NULL,
+	attribute_code varchar(64) DEFAULT '' NOT NULL,
+	old_value mediumtext,
+	new_value mediumtext,
+	userid int(11) unsigned DEFAULT '0' NOT NULL,
+	originaluserid int(11) unsigned DEFAULT '0' NOT NULL,
+	PRIMARY KEY (uid),
+	KEY product_tstamp (product,tstamp)
+);

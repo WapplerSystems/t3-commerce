@@ -77,25 +77,11 @@ final class ValueRepository
             throw new \InvalidArgumentException('Product uid must be > 0 and language >= 0', 1765100005);
         }
 
-        /** @var array<int, string|int|array|null> $normalized attribute uid => storage form */
-        $normalized = [];
-        $errors = [];
-        foreach ($values as $key => $value) {
-            try {
-                $attribute = $this->attributes->get($key);
-                if (!$attribute->acceptsLanguage($language)) {
-                    throw InvalidValueException::create($attribute, 'not_translatable', sprintf('attribute is not translatable, language %d not allowed', $language));
-                }
-                $normalized[$attribute->uid] = $this->normalizer->normalize($attribute, $value);
-            } catch (InvalidValueException $e) {
-                $errors[$e->attributeCode] = $e;
-            } catch (UnknownAttributeException) {
-                $errors[(string)$key] = new InvalidValueException((string)$key, 'unknown_attribute', 'unknown attribute');
-            }
+        $normalized = $this->normalize($values, $language);
+        if ($normalized->errors !== []) {
+            throw new ValueValidationFailedException($normalized->errors);
         }
-        if ($errors !== []) {
-            throw new ValueValidationFailedException($errors);
-        }
+        $normalized = $normalized->values;
         if ($normalized === []) {
             return [];
         }
@@ -115,6 +101,32 @@ final class ValueRepository
             }
             return $changes;
         });
+    }
+
+    /**
+     * Validates and converts values to storage form without writing. Used by save() and by callers that add
+     * their own rules (attribute set, required) and want to report all errors together.
+     *
+     * @param array<int|string, mixed> $values attribute uid or code => value
+     */
+    public function normalize(array $values, int $language = 0): NormalizedValues
+    {
+        $normalized = [];
+        $errors = [];
+        foreach ($values as $key => $value) {
+            try {
+                $attribute = $this->attributes->get($key);
+                if (!$attribute->acceptsLanguage($language)) {
+                    throw InvalidValueException::create($attribute, 'not_translatable', sprintf('attribute is not translatable, language %d not allowed', $language));
+                }
+                $normalized[$attribute->uid] = $this->normalizer->normalize($attribute, $value);
+            } catch (InvalidValueException $e) {
+                $errors[$e->attributeCode] = $e;
+            } catch (UnknownAttributeException) {
+                $errors[(string)$key] = new InvalidValueException((string)$key, 'unknown_attribute', 'unknown attribute');
+            }
+        }
+        return new NormalizedValues($normalized, $errors);
     }
 
     /** Removes all values of a product in all languages (hard delete of the product). */

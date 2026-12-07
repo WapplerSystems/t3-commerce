@@ -5,3 +5,7 @@ defined('TYPO3') or die();
 // copy values with the product, remove them on hard delete (the value tables have no foreign keys)
 $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processCmdmapClass']['ws_commerce']
     = \WapplerSystems\Commerce\Hooks\DataHandlerValueHook::class;
+
+// unique attribute codes, no storage-type change while values exist
+$GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processDatamapClass']['ws_commerce']
+    = \WapplerSystems\Commerce\Hooks\AttributeDataHandlerHook::class;
