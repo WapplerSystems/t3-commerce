@@ -39,6 +39,13 @@ class CheckoutFormFactory extends AbstractCommerceFormFactory
         if (!($context['needsShippingAddress'] ?? true)) {
             array_push($remove, 'shipping_same', 'shipping');
         }
+        // address book: only for customer accounts with addresses; saving only for customer accounts
+        if (($context['addressBook'] ?? []) === []) {
+            array_push($remove, 'billing_book', 'shipping_book');
+        }
+        if (!($context['loggedIn'] ?? false)) {
+            $remove[] = 'save_addresses';
+        }
         foreach ((array)($context['hiddenFields'] ?? []) as $identifier) {
             if (!in_array($identifier, self::ESSENTIAL, true)) {
                 $remove[] = (string)$identifier;
@@ -59,14 +66,20 @@ class CheckoutFormFactory extends AbstractCommerceFormFactory
         $freeLabel = (string)($context['freeLabel'] ?? '');
         $couponMessage = (string)($context['couponMessage'] ?? '');
         $belowMinimum = (bool)($context['belowMinimum'] ?? false);
+        $addressBook = is_array($context['addressBook'] ?? null) ? $context['addressBook'] : [];
         $termsLabel = (string)($context['termsLabel'] ?? '');
 
-        return self::walk($configuration, static function (array $element) use ($values, $countries, $shippingMethods, $paymentMethods, $required, $optional, $recalculateName, $termsLabel, $currency, $freeLabel, $couponMessage, $belowMinimum): array {
+        return self::walk($configuration, static function (array $element) use ($values, $countries, $shippingMethods, $paymentMethods, $required, $optional, $recalculateName, $termsLabel, $currency, $freeLabel, $couponMessage, $belowMinimum, $addressBook): array {
             $identifier = (string)($element['identifier'] ?? '');
             if (array_key_exists($identifier, $values) && !in_array($element['type'] ?? '', ['Fieldset', 'CommerceDetails', 'CommerceFieldset'], true)) {
                 $element['defaultValue'] = $values[$identifier];
             }
             switch ($identifier) {
+                case 'billing_book':
+                case 'shipping_book':
+                    $element['properties']['options'] = $addressBook;
+                    $element['defaultValue'] = '';
+                    break;
                 case 'billing_country':
                 case 'shipping_country':
                     $element['properties']['options'] = $countries;

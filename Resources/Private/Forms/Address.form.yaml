@@ -1,0 +1,101 @@
+# Address of the address book (customer account). AddressFormFactory fills the countries of the shop and the values
+# of an address being edited. Own copy: site setting commerce.forms.address.
+identifier: commerceAddress
+type: Form
+prototypeName: standard
+label: ''
+renderingOptions:
+  submitButtonLabel: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:address.save'
+  controllerAction: editAddress
+finishers:
+  - identifier: CommerceSaveAddress
+renderables:
+  - type: Page
+    identifier: page
+    label: ''
+    renderables:
+      - type: Text
+        identifier: company
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.company'
+        properties:
+          fluidAdditionalAttributes:
+            autocomplete: organization
+            maxlength: '255'
+        validators:
+          - identifier: StringLength
+            options:
+              maximum: 255
+      - type: Text
+        identifier: first_name
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.first_name'
+        properties:
+          fluidAdditionalAttributes:
+            autocomplete: given-name
+            maxlength: '100'
+        validators:
+          - identifier: NotEmpty
+          - identifier: StringLength
+            options:
+              maximum: 100
+      - type: Text
+        identifier: last_name
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.last_name'
+        properties:
+          fluidAdditionalAttributes:
+            autocomplete: family-name
+            maxlength: '100'
+        validators:
+          - identifier: NotEmpty
+          - identifier: StringLength
+            options:
+              maximum: 100
+      - type: Text
+        identifier: street
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.street'
+        properties:
+          fluidAdditionalAttributes:
+            autocomplete: street-address
+            maxlength: '255'
+        validators:
+          - identifier: NotEmpty
+          - identifier: StringLength
+            options:
+              maximum: 255
+      - type: Text
+        identifier: zip
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.zip'
+        properties:
+          fluidAdditionalAttributes:
+            autocomplete: postal-code
+            maxlength: '20'
+        validators:
+          - identifier: NotEmpty
+          - identifier: StringLength
+            options:
+              maximum: 20
+      - type: Text
+        identifier: city
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.city'
+        properties:
+          fluidAdditionalAttributes:
+            autocomplete: address-level2
+            maxlength: '100'
+        validators:
+          - identifier: NotEmpty
+          - identifier: StringLength
+            options:
+              maximum: 100
+      - type: SingleSelect
+        identifier: country
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.country'
+        properties:
+          fluidAdditionalAttributes:
+            autocomplete: country
+        validators:
+          - identifier: NotEmpty
+      - type: Checkbox
+        identifier: default_billing
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:address.defaultBilling'
+      - type: Checkbox
+        identifier: default_shipping
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:address.defaultShipping'

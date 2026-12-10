@@ -41,6 +41,7 @@ final class CheckoutController extends ActionController
         private readonly LanguageServiceFactory $languageServiceFactory,
         private readonly \WapplerSystems\Commerce\Payment\PaymentService $payments,
         private readonly \WapplerSystems\Commerce\Checkout\CheckoutSubmission $submission,
+        private readonly \WapplerSystems\Commerce\Customer\AddressBook $addressBook,
     ) {}
 
     public function showAction(): ResponseInterface
@@ -80,7 +81,7 @@ final class CheckoutController extends ActionController
         $submitted = $this->submittedValues();
         if ($this->isPost() && $submitted !== null && ($cart = $this->session->getCart()) !== null) {
             $state = $this->carts->getCheckout((int)$cart['uid']);
-            $this->carts->setCheckout((int)$cart['uid'], ['data' => CheckoutFormValues::toData($submitted)->toArray(), 'extra' => self::extra($submitted)] + $state);
+            $this->carts->setCheckout((int)$cart['uid'], ['data' => CheckoutFormValues::toData($this->fromAddressBook($submitted))->toArray(), 'extra' => self::extra($submitted)] + $state);
         }
         return $this->backToCheckout();
     }
@@ -124,6 +125,11 @@ final class CheckoutController extends ActionController
                         ? $label('checkout.coupon.error.' . $summary->discount->couponError, [$data->coupon])
                         : $label('checkout.coupon.applied', [$data->coupon])),
                     'needsShipping' => $summary->needsShipping,
+                    'loggedIn' => $this->feUser() > 0,
+                    'addressBook' => array_column(array_map(
+                        static fn(array $row) => ['uid' => (string)$row['uid'], 'label' => \WapplerSystems\Commerce\Customer\AddressBook::label($row)],
+                        $this->addressBook->findForUser($this->feUser())
+                    ), 'label', 'uid'),
                     'belowMinimum' => $summary->belowMinimum,
                     'needsShippingAddress' => $summary->needsShippingAddress,
                     'termsLabel' => $settings->termsPid > 0
@@ -138,6 +144,30 @@ final class CheckoutController extends ActionController
                 ],
             ],
         ];
+    }
+
+    /**
+     * An address picked from the address book (billing_book / shipping_book) replaces the entered address fields; the
+     * select itself only acts once (it is not stored).
+     *
+     * @param array<string, mixed> $submitted
+     * @return array<string, mixed>
+     */
+    private function fromAddressBook(array $submitted): array
+    {
+        foreach (['billing', 'shipping'] as $prefix) {
+            $row = $this->addressBook->find($this->feUser(), (int)($submitted[$prefix . '_book'] ?? 0));
+            if ($row === null) {
+                continue;
+            }
+            foreach (\WapplerSystems\Commerce\Customer\AddressBook::fields($row) as $field => $value) {
+                $submitted[$prefix . '_' . $field] = $value;
+            }
+            if ($prefix === 'shipping') {
+                $submitted['shipping_same'] = '';
+            }
+        }
+        return $submitted;
     }
 
     /** @return array<string, mixed>|null submitted values of the checkout form by identifier (null: nothing submitted) */
@@ -194,6 +224,22 @@ final class CheckoutController extends ActionController
      */
     private function prefill(CheckoutSettings $settings): CheckoutData
     {
+        // address book: the default addresses (if their country is offered here)
+        $billing = $this->addressBook->findDefault($this->feUser(), 'billing');
+        if ($billing !== null && in_array((string)$billing['country'], $settings->countries, true)) {
+            $shipping = $this->addressBook->findDefault($this->feUser(), 'shipping');
+            $differs = $shipping !== null && (int)$shipping['uid'] !== (int)$billing['uid'] && in_array((string)$shipping['country'], $settings->countries, true);
+            $user = $this->request->getAttribute('frontend.user');
+            $userRow = $user instanceof FrontendUserAuthentication && is_array($user->user) ? $user->user : [];
+            $last = $this->orderRepository->findLatestForCustomer($this->feUser(), $this->site()->getIdentifier());
+            return CheckoutData::fromArray([
+                'email' => $last['email'] ?? ($userRow['email'] ?? ''),
+                'phone' => $last['phone'] ?? ($userRow['telephone'] ?? ''),
+                'shipping_same' => $differs ? 0 : 1,
+                'billing' => \WapplerSystems\Commerce\Customer\AddressBook::fields($billing),
+                'shipping' => $differs ? \WapplerSystems\Commerce\Customer\AddressBook::fields($shipping) : ['country' => $settings->countries[0] ?? ''],
+            ]);
+        }
         $last = $this->orderRepository->findLatestForCustomer($this->feUser(), $this->site()->getIdentifier());
         if ($last !== null) {
             $allowed = static fn(string $country): string => in_array($country, $settings->countries, true) ? $country : ($settings->countries[0] ?? '');

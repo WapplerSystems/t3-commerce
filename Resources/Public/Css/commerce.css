@@ -368,3 +368,12 @@ a.wsc-button { text-decoration: none; }
 .wsc-additional-fields { display: grid; gap: .4rem; margin: var(--wsc-gap) 0 0; }
 .wsc-additional-fields dt { font-weight: 600; }
 .wsc-additional-fields dd { margin: 0; }
+/* address book */
+.wsc-addresses { list-style: none; margin: 0 0 var(--wsc-gap); padding: 0; display: grid; gap: var(--wsc-gap); grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); }
+.wsc-addresses__item { display: flex; flex-direction: column; gap: .5rem; padding: 1rem; border: 1px solid var(--wsc-border); border-radius: var(--wsc-radius); background: var(--wsc-surface); color: var(--wsc-card-text); }
+.wsc-addresses__text { margin: 0; }
+.wsc-addresses__badges { display: flex; flex-wrap: wrap; gap: .35rem; margin: 0; }
+.wsc-addresses__badges:empty { display: none; }
+.wsc-addresses__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; margin-top: auto; }
+.wsc-addresses__actions form { margin: 0; }
+.wsc-account__nav { margin: 0 0 var(--wsc-gap); }

@@ -1247,6 +1247,98 @@
 				<source>E.g. DE123456789 or CHE-123.456.789 MWST</source>
 				<target>Z. B. DE123456789 oder CHE-123.456.789 MWST</target>
 			</trans-unit>
+			<trans-unit id="address.title" approved="yes">
+				<source>Address book</source>
+				<target>Adressbuch</target>
+			</trans-unit>
+			<trans-unit id="address.none" approved="yes">
+				<source>No addresses saved yet. Addresses are saved with your next order, or add one here.</source>
+				<target>Noch keine Adressen gespeichert. Adressen werden mit Ihrer nächsten Bestellung gespeichert, oder legen Sie hier eine an.</target>
+			</trans-unit>
+			<trans-unit id="address.add" approved="yes">
+				<source>Add address</source>
+				<target>Adresse hinzufügen</target>
+			</trans-unit>
+			<trans-unit id="address.edit" approved="yes">
+				<source>Edit</source>
+				<target>Bearbeiten</target>
+			</trans-unit>
+			<trans-unit id="address.editTitle" approved="yes">
+				<source>Edit address</source>
+				<target>Adresse bearbeiten</target>
+			</trans-unit>
+			<trans-unit id="address.delete" approved="yes">
+				<source>Delete</source>
+				<target>Löschen</target>
+			</trans-unit>
+			<trans-unit id="address.confirmDelete" approved="yes">
+				<source>Delete this address?</source>
+				<target>Diese Adresse löschen?</target>
+			</trans-unit>
+			<trans-unit id="address.deleted" approved="yes">
+				<source>The address has been deleted.</source>
+				<target>Die Adresse wurde gelöscht.</target>
+			</trans-unit>
+			<trans-unit id="address.save" approved="yes">
+				<source>Save address</source>
+				<target>Adresse speichern</target>
+			</trans-unit>
+			<trans-unit id="address.saved" approved="yes">
+				<source>The address has been saved.</source>
+				<target>Die Adresse wurde gespeichert.</target>
+			</trans-unit>
+			<trans-unit id="address.error" approved="yes">
+				<source>The address could not be saved.</source>
+				<target>Die Adresse konnte nicht gespeichert werden.</target>
+			</trans-unit>
+			<trans-unit id="address.back" approved="yes">
+				<source>Back to the address book</source>
+				<target>Zurück zum Adressbuch</target>
+			</trans-unit>
+			<trans-unit id="address.defaultBilling" approved="yes">
+				<source>Default billing address</source>
+				<target>Standard-Rechnungsadresse</target>
+			</trans-unit>
+			<trans-unit id="address.defaultShipping" approved="yes">
+				<source>Default delivery address</source>
+				<target>Standard-Lieferadresse</target>
+			</trans-unit>
+			<trans-unit id="address.isDefaultBilling" approved="yes">
+				<source>Billing address</source>
+				<target>Rechnungsadresse</target>
+			</trans-unit>
+			<trans-unit id="address.isDefaultShipping" approved="yes">
+				<source>Delivery address</source>
+				<target>Lieferadresse</target>
+			</trans-unit>
+			<trans-unit id="address.makeDefaultBilling" approved="yes">
+				<source>Use for billing</source>
+				<target>Als Rechnungsadresse verwenden</target>
+			</trans-unit>
+			<trans-unit id="address.makeDefaultShipping" approved="yes">
+				<source>Use for delivery</source>
+				<target>Als Lieferadresse verwenden</target>
+			</trans-unit>
+			<trans-unit id="address.defaultSet.billing" approved="yes">
+				<source>The default billing address has been changed.</source>
+				<target>Die Standard-Rechnungsadresse wurde geändert.</target>
+			</trans-unit>
+			<trans-unit id="address.defaultSet.shipping" approved="yes">
+				<source>The default delivery address has been changed.</source>
+				<target>Die Standard-Lieferadresse wurde geändert.</target>
+			</trans-unit>
+			<trans-unit id="checkout.addressBook" approved="yes">
+				<source>From the address book</source>
+				<target>Aus dem Adressbuch</target>
+			</trans-unit>
+			<trans-unit id="checkout.addressBook.choose" approved="yes">
+				<source>Choose an address …</source>
+				<target>Adresse wählen …</target>
+			</trans-unit>
+			<trans-unit id="checkout.saveAddresses" approved="yes">
+				<source>Save the addresses in my address book</source>
+				<target>Adressen in meinem Adressbuch speichern</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

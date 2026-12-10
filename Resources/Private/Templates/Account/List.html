@@ -3,6 +3,7 @@
 <f:section name="Main">
     <div class="wsc-account">
         <h2 class="wsc-section__title"><f:translate key="account.title" extensionName="WsCommerce" /></h2>
+        <f:if condition="{loggedIn}"><p class="wsc-account__nav"><f:link.action action="addresses"><f:translate key="address.title" extensionName="WsCommerce" /></f:link.action></p></f:if>
         <f:if condition="{loggedIn}">
             <f:then>
                 <f:if condition="{orders}">

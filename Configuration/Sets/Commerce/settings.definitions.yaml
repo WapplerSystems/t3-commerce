@@ -139,6 +139,12 @@ settings:
     category: commerce.forms
     type: string
     default: 'EXT:ws_commerce/Resources/Private/Forms/ProductOptions.form.yaml'
+  commerce.forms.address:
+    label: 'Form: address book'
+    description: 'Form definition (EXT:form) of an address in the address book of the customer account. Copy EXT:ws_commerce/Resources/Private/Forms/Address.form.yaml to adapt it.'
+    category: commerce.forms
+    type: string
+    default: 'EXT:ws_commerce/Resources/Private/Forms/Address.form.yaml'
   commerce.forms.return:
     label: 'Form: return request'
     description: 'Form definition (EXT:form) of the return request. Copy EXT:ws_commerce/Resources/Private/Forms/Return.form.yaml to adapt fields, texts and validators.'

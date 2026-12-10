@@ -58,6 +58,8 @@ prototypes:
         implementationClassName: WapplerSystems\Commerce\Form\Finisher\ReturnRequestFinisher
       CommercePlaceOrder:
         implementationClassName: WapplerSystems\Commerce\Form\Finisher\PlaceOrderFinisher
+      CommerceSaveAddress:
+        implementationClassName: WapplerSystems\Commerce\Form\Finisher\SaveAddressFinisher
       CommerceAddToCart:
         implementationClassName: WapplerSystems\Commerce\Form\Finisher\AddToCartFinisher
     validatorsDefinition:

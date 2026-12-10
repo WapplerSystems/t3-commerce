@@ -205,7 +205,7 @@ extra CSS (`commerce.css` only carries a zero-specificity fallback). Each form i
   (`CommerceCheckout`: cart unchanged since it was shown, methods still available, coupon, countries).
 
 **Extending a form** – the event `Form\Event\ModifyCommerceFormEvent` is dispatched by every factory before the form is
-built (`formType` `checkout` / `return` / `productOptions`, the definition as array, the runtime data, the request):
+built (`formType` `checkout` / `return` / `productOptions` / `address`, the definition as array, the runtime data, the request):
 
 ```php
 #[AsEventListener]
@@ -376,6 +376,21 @@ is a felogin element on the same page. Set the page as `commerce.accountPid` –
 - **Checkout prefill:** a logged-in customer's next checkout starts with the contact data and addresses of the last
   order on the site; without an order the fe_users fields are used.
 - Pages are sent with `Cache-Control: no-store, private`.
+
+### Address book
+
+Customer accounts have an address book (account → *Address book*): add, edit (EXT:form form `Address.form.yaml`,
+site setting `commerce.forms.address`), delete and choose the default billing and delivery address. The first address
+becomes the default for both; a deleted default passes to the newest address.
+
+In the checkout a logged-in customer
+
+- starts with the default addresses (without address book: the addresses of the last order, else fe_users),
+- can pick an address from the address book for billing and delivery (`billing_book` / `shipping_book`),
+- stores the order's addresses with "Save the addresses in my address book" (checked by default, no duplicates).
+
+Deleting a frontend user deletes their address book (DataHandler); orders keep their own copy of the addresses.
+`Customer\AddressBook` is a public service for imports and project code.
 
 ## Invoice and Swiss QR bill
 

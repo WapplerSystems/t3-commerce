@@ -70,6 +70,9 @@ services:
     public: true
   WapplerSystems\Commerce\Numbering\NumberRangeService:
     public: true
+  # address book of customer accounts: entry point for imports and project code
+  WapplerSystems\Commerce\Customer\AddressBook:
+    public: true
   WapplerSystems\Commerce\Returns\ReturnService:
     public: true
   WapplerSystems\Commerce\Returns\ReturnRepository:

@@ -4,7 +4,8 @@
 # order as additional field (label + value) – add fields here or in a copy (site setting commerce.forms.checkout).
 #
 # Identifiers the shop reads: email, phone, buyer_reference, buyer_vat_id, billing_*/shipping_* (company, first_name,
-# last_name, street, zip, city, country), shipping_same, shipping_method, payment_method, coupon, comment, terms.
+# last_name, street, zip, city, country), shipping_same, shipping_method, payment_method, coupon, comment, terms;
+# for customer accounts billing_book / shipping_book (pick from the address book) and save_addresses.
 identifier: commerceCheckout
 type: Form
 prototypeName: standard
@@ -87,6 +88,13 @@ renderables:
         identifier: billing
         label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.billing'
         renderables:
+          - type: SingleSelect
+            identifier: billing_book
+            label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.addressBook'
+            properties:
+              prependOptionLabel: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.addressBook.choose'
+              fluidAdditionalAttributes:
+                data-wsc-recalculate: '1'
           - type: Text
             identifier: billing_company
             label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.company'
@@ -183,6 +191,13 @@ renderables:
             renderingOptions:
               enabled: false
         renderables:
+          - type: SingleSelect
+            identifier: shipping_book
+            label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.addressBook'
+            properties:
+              prependOptionLabel: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.addressBook.choose'
+              fluidAdditionalAttributes:
+                data-wsc-recalculate: '1'
           - type: Text
             identifier: shipping_company
             label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.company'
@@ -263,6 +278,10 @@ renderables:
                 data-wsc-recalculate: '1'
             validators:
               - identifier: NotEmpty
+      - type: Checkbox
+        identifier: save_addresses
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.saveAddresses'
+        defaultValue: 1
       - type: CommerceMethod
         identifier: shipping_method
         label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.shippingMethod'

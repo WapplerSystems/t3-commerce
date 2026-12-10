@@ -40,6 +40,7 @@ final class AccountController extends ActionController
         private readonly \WapplerSystems\Commerce\Refund\CreditMemoRepository $memos,
         private readonly \WapplerSystems\Commerce\Returns\ReturnService $returnService,
         private readonly \WapplerSystems\Commerce\Returns\ReturnRepository $returns,
+        private readonly \WapplerSystems\Commerce\Customer\AddressBook $addressBook,
     ) {}
 
     public function listAction(int $page = 1): ResponseInterface
@@ -130,6 +131,71 @@ final class AccountController extends ActionController
             }
         }
         return $this->redirectToUri($this->uriBuilder->reset()->setTargetPageUid($cartPid)->setCreateAbsoluteUri(true)->build(), null, 303);
+    }
+
+    /** Address book: the addresses of the account with their defaults. */
+    public function addressesAction(): ResponseInterface
+    {
+        $feUser = $this->feUser();
+        $this->view->assignMultiple([
+            'loggedIn' => $feUser > 0,
+            'addresses' => $this->addressBook->findForUser($feUser),
+            'countries' => $this->countries(CheckoutSettings::fromSite($this->site())),
+            'settings' => $this->settings,
+        ]);
+        return $this->privateResponse();
+    }
+
+    /** New address ($address 0) or change one – an EXT:form form (Address.form.yaml or commerce.forms.address). */
+    public function editAddressAction(int $address = 0): ResponseInterface
+    {
+        $feUser = $this->feUser();
+        $row = $address > 0 ? $this->addressBook->find($feUser, $address) : null;
+        if ($feUser <= 0 || ($address > 0 && $row === null)) {
+            return $this->redirect('addresses');
+        }
+        $countries = $this->countries(CheckoutSettings::fromSite($this->site()));
+        $values = $row !== null
+            ? \WapplerSystems\Commerce\Customer\AddressBook::fields($row) + ['default_billing' => (int)$row['default_billing'], 'default_shipping' => (int)$row['default_shipping']]
+            : ['country' => (string)array_key_first($countries)];
+        $this->view->assignMultiple([
+            'loggedIn' => true,
+            'address' => $row,
+            'addressForm' => [
+                'persistenceIdentifier' => (string)$this->site()->getSettings()->get('commerce.forms.address', 'EXT:ws_commerce/Resources/Private/Forms/Address.form.yaml'),
+                'factory' => \WapplerSystems\Commerce\Form\Factory\AddressFormFactory::class,
+                'override' => [
+                    'renderingOptions' => [
+                        'controllerAction' => 'editAddress',
+                        'additionalParams' => ['tx_wscommerce_account' => ['address' => $address]],
+                    ],
+                    \WapplerSystems\Commerce\Form\Factory\AbstractCommerceFormFactory::CONTEXT => [
+                        'address' => $address,
+                        'values' => $values,
+                        'countries' => $countries,
+                        'redirect' => $this->uriBuilder->reset()->setCreateAbsoluteUri(true)->uriFor('addresses'),
+                        'flashQueue' => $this->getFlashMessageQueue()->getIdentifier(),
+                    ],
+                ],
+            ],
+        ]);
+        return $this->privateResponse();
+    }
+
+    public function deleteAddressAction(int $address = 0): ResponseInterface
+    {
+        if ($this->request->getMethod() === 'POST' && $this->addressBook->delete($this->feUser(), $address)) {
+            $this->addFlashMessage(\TYPO3\CMS\Extbase\Utility\LocalizationUtility::translate('address.deleted', 'WsCommerce') ?? '', '', \TYPO3\CMS\Core\Type\ContextualFeedbackSeverity::OK);
+        }
+        return $this->redirect('addresses');
+    }
+
+    public function defaultAddressAction(int $address = 0, string $type = ''): ResponseInterface
+    {
+        if ($this->request->getMethod() === 'POST' && $this->addressBook->setDefault($this->feUser(), $address, $type)) {
+            $this->addFlashMessage(\TYPO3\CMS\Extbase\Utility\LocalizationUtility::translate('address.defaultSet.' . $type, 'WsCommerce') ?? '', '', \TYPO3\CMS\Core\Type\ContextualFeedbackSeverity::OK);
+        }
+        return $this->redirect('addresses');
     }
 
     /**

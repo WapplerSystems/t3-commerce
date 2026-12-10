@@ -539,6 +539,26 @@ CREATE TABLE tx_wscommerce_return (
 	KEY status (status)
 );
 
+# Address book of customer accounts (fe_users): addresses for the checkout, one default for billing and one for
+# shipping. Runtime table, maintained by the customer in the account and by the checkout ("save in address book").
+CREATE TABLE tx_wscommerce_address (
+	uid int(11) unsigned NOT NULL auto_increment,
+	crdate int(11) unsigned DEFAULT '0' NOT NULL,
+	tstamp int(11) unsigned DEFAULT '0' NOT NULL,
+	fe_user int(11) unsigned DEFAULT '0' NOT NULL,
+	company varchar(255) DEFAULT '' NOT NULL,
+	first_name varchar(100) DEFAULT '' NOT NULL,
+	last_name varchar(100) DEFAULT '' NOT NULL,
+	street varchar(255) DEFAULT '' NOT NULL,
+	zip varchar(20) DEFAULT '' NOT NULL,
+	city varchar(100) DEFAULT '' NOT NULL,
+	country char(2) DEFAULT '' NOT NULL,
+	default_billing smallint(5) unsigned DEFAULT '0' NOT NULL,
+	default_shipping smallint(5) unsigned DEFAULT '0' NOT NULL,
+	PRIMARY KEY (uid),
+	KEY fe_user (fe_user)
+);
+
 # Gapless counters (order numbers), runtime table. Incremented with UPDATE ... value = value + 1 in the order
 # transaction: a failed order rolls the number back with it.
 CREATE TABLE tx_wscommerce_sequence (

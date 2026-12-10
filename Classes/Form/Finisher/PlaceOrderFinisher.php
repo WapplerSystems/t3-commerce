@@ -34,6 +34,7 @@ final class PlaceOrderFinisher extends AbstractFinisher
         private readonly CartRepository $carts,
         private readonly FlashMessageService $flashMessageService,
         private readonly UriBuilder $uriBuilder,
+        private readonly \WapplerSystems\Commerce\Customer\AddressBook $addressBook,
     ) {}
 
     protected function executeInternal()
@@ -55,6 +56,19 @@ final class PlaceOrderFinisher extends AbstractFinisher
             $placed = $this->orders->place($result['data'], $result['summary'], $result['settings'], $request->getAttribute('site'), $request->getAttribute('language'), CheckoutSubmission::feUser($request));
         } catch (CartException $e) {
             $this->back('checkout.error.cart.' . $e->reason, $e->arguments, $context);
+        }
+        // customer account: the addresses of the order go into the address book (no duplicates)
+        $feUser = CheckoutSubmission::feUser($request);
+        if ($feUser > 0 && (bool)($this->finisherContext->getFormValues()['save_addresses'] ?? false)) {
+            $firstAddresses = $this->addressBook->findForUser($feUser) === [];
+            $this->addressBook->remember($feUser, $result['data']->billing);
+            if ($result['summary']->needsShippingAddress && !$result['data']->shippingSame) {
+                $delivery = $this->addressBook->remember($feUser, $result['data']->shipping);
+                // a new address book: the order's delivery address is the default delivery address
+                if ($firstAddresses && $delivery > 0) {
+                    $this->addressBook->setDefault($feUser, $delivery, 'shipping');
+                }
+            }
         }
         $target = $placed['payment']->redirectUrl ?? $this->uriBuilder->reset()->setRequest($request)->setCreateAbsoluteUri(true)
             ->uriFor('confirmation', ['order' => $placed['token']], 'Checkout', 'WsCommerce', 'Checkout');

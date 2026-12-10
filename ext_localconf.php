@@ -17,6 +17,9 @@ $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['proc
 // readable weight rates of shipping methods
 $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processDatamapClass']['ws_commerce_shipping']
     = \WapplerSystems\Commerce\Hooks\ShippingMethodDataHandlerHook::class;
+// deleting a frontend user deletes their address book
+$GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processCmdmapClass']['ws_commerce_customer']
+    = \WapplerSystems\Commerce\Hooks\CustomerDataHandlerHook::class;
 
 // frontend plugins (content elements wscommerce_productlist / wscommerce_productdetail)
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::configurePlugin(
@@ -82,8 +85,8 @@ $GLOBALS['TYPO3_CONF_VARS']['FE']['cacheHash']['excludedParameters'][] = '^tx_ws
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::configurePlugin(
     'WsCommerce',
     'Account',
-    [\WapplerSystems\Commerce\Controller\AccountController::class => 'list,show,reorder'],
-    [\WapplerSystems\Commerce\Controller\AccountController::class => 'list,show,reorder'],
+    [\WapplerSystems\Commerce\Controller\AccountController::class => 'list,show,reorder,addresses,editAddress,deleteAddress,defaultAddress'],
+    [\WapplerSystems\Commerce\Controller\AccountController::class => 'list,show,reorder,addresses,editAddress,deleteAddress,defaultAddress'],
     \TYPO3\CMS\Extbase\Utility\ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT
 );
 

@@ -1,0 +1,12 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:formvh="http://typo3.org/ns/TYPO3/CMS/Form/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="Default" />
+<f:section name="Main">
+    <div class="wsc-account">
+        <p><f:link.action action="addresses">&lsaquo; <f:translate key="address.back" extensionName="WsCommerce" /></f:link.action></p>
+        <h2 class="wsc-section__title"><f:translate key="{f:if(condition: address, then: 'address.editTitle', else: 'address.add')}" extensionName="WsCommerce" /></h2>
+        <div class="wsc-form">
+            <formvh:render persistenceIdentifier="{addressForm.persistenceIdentifier}" factoryClass="{addressForm.factory}" overrideConfiguration="{addressForm.override}" />
+        </div>
+    </div>
+</f:section>
+</html>

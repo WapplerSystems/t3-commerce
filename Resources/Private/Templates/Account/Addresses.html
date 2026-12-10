@@ -1,0 +1,62 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="Default" />
+<f:section name="Main">
+    <f:asset.script identifier="ws-commerce-account" src="EXT:ws_commerce/Resources/Public/JavaScript/account.js" defer="1" />
+    <div class="wsc-account">
+        <p><f:link.action action="list">&lsaquo; <f:translate key="account.back" extensionName="WsCommerce" /></f:link.action></p>
+        <h2 class="wsc-section__title"><f:translate key="address.title" extensionName="WsCommerce" /></h2>
+        <f:flashMessages as="messages">
+            <div class="wsc-notices" role="status"><f:for each="{messages}" as="message"><p class="wsc-notice wsc-notice--{f:if(condition: '{message.severity.value} == 2', then: 'error', else: 'ok')}">{message.message}</p></f:for></div>
+        </f:flashMessages>
+        <f:if condition="{loggedIn}">
+            <f:then>
+                <f:if condition="{addresses}">
+                    <f:then>
+                        <ul class="wsc-addresses">
+                            <f:for each="{addresses}" as="address">
+                                <li class="wsc-addresses__item">
+                                    <p class="wsc-addresses__text">
+                                        <f:if condition="{address.company}">{address.company}<br></f:if>
+                                        {address.first_name} {address.last_name}<br>{address.street}<br>{address.zip} {address.city}<br>{countries.{address.country}}
+                                    </p>
+                                    <p class="wsc-addresses__badges">
+                                        <f:if condition="{address.default_billing}"><span class="wsc-badge wsc-badge--paid"><f:translate key="address.isDefaultBilling" extensionName="WsCommerce" /></span></f:if>
+                                        <f:if condition="{address.default_shipping}"><span class="wsc-badge wsc-badge--paid"><f:translate key="address.isDefaultShipping" extensionName="WsCommerce" /></span></f:if>
+                                    </p>
+                                    <div class="wsc-addresses__actions">
+                                        <f:link.action action="editAddress" arguments="{address: address.uid}" class="wsc-button wsc-button--secondary"><f:translate key="address.edit" extensionName="WsCommerce" /><span class="wsc-visually-hidden">: {address.first_name} {address.last_name}, {address.street}</span></f:link.action>
+                                        <f:if condition="!{address.default_billing}">
+                                            <form method="post" action="{f:uri.page()}">
+                                                <input type="hidden" name="tx_wscommerce_account[action]" value="defaultAddress" />
+                                                <input type="hidden" name="tx_wscommerce_account[address]" value="{address.uid}" />
+                                                <input type="hidden" name="tx_wscommerce_account[type]" value="billing" />
+                                                <button type="submit" class="wsc-button wsc-button--link"><f:translate key="address.makeDefaultBilling" extensionName="WsCommerce" /></button>
+                                            </form>
+                                        </f:if>
+                                        <f:if condition="!{address.default_shipping}">
+                                            <form method="post" action="{f:uri.page()}">
+                                                <input type="hidden" name="tx_wscommerce_account[action]" value="defaultAddress" />
+                                                <input type="hidden" name="tx_wscommerce_account[address]" value="{address.uid}" />
+                                                <input type="hidden" name="tx_wscommerce_account[type]" value="shipping" />
+                                                <button type="submit" class="wsc-button wsc-button--link"><f:translate key="address.makeDefaultShipping" extensionName="WsCommerce" /></button>
+                                            </form>
+                                        </f:if>
+                                        <form method="post" action="{f:uri.page()}" data-wsc-confirm="{f:translate(key: 'address.confirmDelete', extensionName="WsCommerce")}">
+                                            <input type="hidden" name="tx_wscommerce_account[action]" value="deleteAddress" />
+                                            <input type="hidden" name="tx_wscommerce_account[address]" value="{address.uid}" />
+                                            <button type="submit" class="wsc-button wsc-button--link"><f:translate key="address.delete" extensionName="WsCommerce" /><span class="wsc-visually-hidden">: {address.first_name} {address.last_name}, {address.street}</span></button>
+                                        </form>
+                                    </div>
+                                </li>
+                            </f:for>
+                        </ul>
+                    </f:then>
+                    <f:else><p class="wsc-empty"><f:translate key="address.none" extensionName="WsCommerce" /></p></f:else>
+                </f:if>
+                <p><f:link.action action="editAddress" class="wsc-button"><f:translate key="address.add" extensionName="WsCommerce" /></f:link.action></p>
+            </f:then>
+            <f:else><p class="wsc-empty"><f:translate key="account.loginRequired" extensionName="WsCommerce" /></p></f:else>
+        </f:if>
+    </div>
+</f:section>
+</html>

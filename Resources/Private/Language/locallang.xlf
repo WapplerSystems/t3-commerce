@@ -936,6 +936,75 @@
 			<trans-unit id="checkout.field.buyerVatId.hint">
 				<source>E.g. DE123456789 or CHE-123.456.789 MWST</source>
 			</trans-unit>
+			<trans-unit id="address.title">
+				<source>Address book</source>
+			</trans-unit>
+			<trans-unit id="address.none">
+				<source>No addresses saved yet. Addresses are saved with your next order, or add one here.</source>
+			</trans-unit>
+			<trans-unit id="address.add">
+				<source>Add address</source>
+			</trans-unit>
+			<trans-unit id="address.edit">
+				<source>Edit</source>
+			</trans-unit>
+			<trans-unit id="address.editTitle">
+				<source>Edit address</source>
+			</trans-unit>
+			<trans-unit id="address.delete">
+				<source>Delete</source>
+			</trans-unit>
+			<trans-unit id="address.confirmDelete">
+				<source>Delete this address?</source>
+			</trans-unit>
+			<trans-unit id="address.deleted">
+				<source>The address has been deleted.</source>
+			</trans-unit>
+			<trans-unit id="address.save">
+				<source>Save address</source>
+			</trans-unit>
+			<trans-unit id="address.saved">
+				<source>The address has been saved.</source>
+			</trans-unit>
+			<trans-unit id="address.error">
+				<source>The address could not be saved.</source>
+			</trans-unit>
+			<trans-unit id="address.back">
+				<source>Back to the address book</source>
+			</trans-unit>
+			<trans-unit id="address.defaultBilling">
+				<source>Default billing address</source>
+			</trans-unit>
+			<trans-unit id="address.defaultShipping">
+				<source>Default delivery address</source>
+			</trans-unit>
+			<trans-unit id="address.isDefaultBilling">
+				<source>Billing address</source>
+			</trans-unit>
+			<trans-unit id="address.isDefaultShipping">
+				<source>Delivery address</source>
+			</trans-unit>
+			<trans-unit id="address.makeDefaultBilling">
+				<source>Use for billing</source>
+			</trans-unit>
+			<trans-unit id="address.makeDefaultShipping">
+				<source>Use for delivery</source>
+			</trans-unit>
+			<trans-unit id="address.defaultSet.billing">
+				<source>The default billing address has been changed.</source>
+			</trans-unit>
+			<trans-unit id="address.defaultSet.shipping">
+				<source>The default delivery address has been changed.</source>
+			</trans-unit>
+			<trans-unit id="checkout.addressBook">
+				<source>From the address book</source>
+			</trans-unit>
+			<trans-unit id="checkout.addressBook.choose">
+				<source>Choose an address …</source>
+			</trans-unit>
+			<trans-unit id="checkout.saveAddresses">
+				<source>Save the addresses in my address book</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>
