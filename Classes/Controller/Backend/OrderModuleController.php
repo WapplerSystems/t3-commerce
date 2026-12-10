@@ -1,0 +1,245 @@
+<?php
+
+declare(strict_types=1);
+
+namespace WapplerSystems\Commerce\Controller\Backend;
+
+use Psr\Http\Message\ResponseInterface;
+use Psr\Http\Message\ServerRequestInterface;
+use TYPO3\CMS\Backend\Attribute\AsController;
+use TYPO3\CMS\Backend\Routing\UriBuilder;
+use TYPO3\CMS\Backend\Template\ModuleTemplate;
+use TYPO3\CMS\Backend\Template\ModuleTemplateFactory;
+use TYPO3\CMS\Backend\Utility\BackendUtility;
+use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
+use TYPO3\CMS\Core\Database\Connection;
+use TYPO3\CMS\Core\Database\ConnectionPool;
+use TYPO3\CMS\Core\Database\Query\QueryBuilder;
+use TYPO3\CMS\Core\Database\Query\Restriction\DeletedRestriction;
+use TYPO3\CMS\Core\Http\RedirectResponse;
+use TYPO3\CMS\Core\Localization\LanguageService;
+use TYPO3\CMS\Core\Messaging\FlashMessage;
+use TYPO3\CMS\Core\Messaging\FlashMessageService;
+use TYPO3\CMS\Core\Type\Bitmask\Permission;
+use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
+use WapplerSystems\Commerce\Order\Exception\OrderTransitionException;
+use WapplerSystems\Commerce\Order\OrderRepository;
+use WapplerSystems\Commerce\Order\OrderStatus;
+use WapplerSystems\Commerce\Order\OrderWorkflow;
+
+/**
+ * Backend module "Shop > Orders": the orders of the folder chosen in the page tree.
+ * list (filters: status, payment status, search; 50 per page) → show (customer, items, totals, history, actions)
+ * → change (POST, through OrderWorkflow) → back to show with a flash message.
+ * Reading needs show access to the folder and select access to the table; changing is checked by OrderWorkflow.
+ */
+#[AsController]
+final class OrderModuleController
+{
+    private const ROUTE = 'commerce_orders';
+    private const PER_PAGE = 50;
+    private const LL = 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:';
+
+    public function __construct(
+        private readonly ModuleTemplateFactory $moduleTemplateFactory,
+        private readonly ConnectionPool $connectionPool,
+        private readonly OrderRepository $orders,
+        private readonly OrderWorkflow $workflow,
+        private readonly UriBuilder $uriBuilder,
+        private readonly FlashMessageService $flashMessageService,
+    ) {}
+
+    public function handleRequest(ServerRequestInterface $request): ResponseInterface
+    {
+        $params = array_merge($request->getQueryParams(), (array)($request->getParsedBody() ?? []));
+        $id = (int)($params['id'] ?? 0);
+        $view = $this->moduleTemplateFactory->create($request);
+        $view->setTitle($this->label('mlang_orders.title'));
+        // amounts in the language of the backend user
+        $locale = (string)($this->languageService()->getLocale() ?? 'en');
+        $view->assign('locale', $locale === 'default' ? 'en' : $locale);
+        $page = $id > 0 ? BackendUtility::readPageAccess($id, $this->user()->getPagePermsClause(Permission::PAGE_SHOW)) : false;
+        if ($page !== false && $page !== []) {
+            $view->getDocHeaderComponent()->setPageBreadcrumb($page);
+        }
+        if ($page === false || $page === [] || !$this->user()->check('tables_select', OrderRepository::TABLE)) {
+            $view->assign('noAccess', $id > 0);
+            return $view->renderResponse('Backend/Order/Index');
+        }
+
+        return match ((string)($params['action'] ?? '')) {
+            'show' => $this->show($view, $id, (int)($params['order'] ?? 0)),
+            'change' => $this->change($request, $id, $params),
+            default => $this->list($view, $id, $params),
+        };
+    }
+
+    private function list(ModuleTemplate $view, int $id, array $params): ResponseInterface
+    {
+        $filter = [
+            'status' => in_array($params['status'] ?? '', OrderStatus::STATUSES, true) ? $params['status'] : '',
+            'payment' => in_array($params['payment'] ?? '', OrderStatus::PAYMENT_STATUSES, true) ? $params['payment'] : '',
+            'search' => mb_substr(trim((string)($params['search'] ?? '')), 0, 100),
+        ];
+        $count = (int)$this->listQuery($id, $filter)->count('uid')->executeQuery()->fetchOne();
+        $pages = max(1, (int)ceil($count / self::PER_PAGE));
+        $current = min($pages, max(1, (int)($params['page'] ?? 1)));
+        $rows = $this->listQuery($id, $filter)
+            ->select('uid', 'order_number', 'crdate', 'status', 'payment_status', 'email', 'billing_first_name', 'billing_last_name', 'billing_company', 'grand_total', 'currency', 'shipping_title', 'payment_title')
+            ->orderBy('crdate', 'DESC')->addOrderBy('uid', 'DESC')
+            ->setMaxResults(self::PER_PAGE)
+            ->setFirstResult(($current - 1) * self::PER_PAGE)
+            ->executeQuery()
+            ->fetchAllAssociative();
+        foreach ($rows as &$row) {
+            $row['url'] = $this->url(['id' => $id, 'action' => 'show', 'order' => $row['uid']]);
+        }
+        $view->assignMultiple([
+            'id' => $id,
+            'orders' => $rows,
+            'count' => $count,
+            'filter' => $filter,
+            'statuses' => OrderStatus::STATUSES,
+            'paymentStatuses' => OrderStatus::PAYMENT_STATUSES,
+            'formUrl' => $this->url(['id' => $id]),
+            'pagination' => [
+                'current' => $current,
+                'pages' => $pages,
+                'previous' => $current > 1 ? $this->url(['id' => $id, 'page' => $current - 1] + array_filter($filter)) : null,
+                'next' => $current < $pages ? $this->url(['id' => $id, 'page' => $current + 1] + array_filter($filter)) : null,
+            ],
+        ]);
+        return $view->renderResponse('Backend/Order/List');
+    }
+
+    private function show(ModuleTemplate $view, int $id, int $uid): ResponseInterface
+    {
+        $order = $this->orders->findByUid($uid);
+        if ($order === null || (int)$order['pid'] !== $id) {
+            $this->flash($this->label('error.not_found'), ContextualFeedbackSeverity::ERROR);
+            return new RedirectResponse($this->url(['id' => $id]));
+        }
+        $history = $this->workflow->findHistory($uid);
+        foreach ($history as &$entry) {
+            $entry['user'] = (string)(BackendUtility::getRecord('be_users', (int)$entry['be_user'], 'username', '', false)['username'] ?? '');
+        }
+        $actions = [];
+        foreach ([OrderStatus::FIELD_STATUS, OrderStatus::FIELD_PAYMENT] as $field) {
+            foreach (OrderStatus::next($field, (string)$order[$field]) as $to) {
+                $actions[$field][] = ['to' => $to, 'mail' => OrderWorkflow::hasMail($field, $to)];
+            }
+        }
+        $backButton = $view->getDocHeaderComponent()->getButtonBar()->makeLinkButton()
+            ->setHref($this->url(['id' => $id]))
+            ->setTitle($this->label('back'))
+            ->setShowLabelText(true)
+            ->setIcon($this->iconFactory()->getIcon('actions-view-go-back', \TYPO3\CMS\Core\Imaging\IconSize::SMALL));
+        $view->getDocHeaderComponent()->getButtonBar()->addButton($backButton);
+        $view->assignMultiple([
+            'id' => $id,
+            'order' => $order,
+            'items' => $this->orders->findItems($uid),
+            'taxLines' => json_decode((string)$order['tax_breakdown'], true) ?: [],
+            'history' => $history,
+            'actions' => $actions,
+            'canChange' => $this->workflow->canChange($order, $this->user()),
+            'changeUrl' => $this->url(['id' => $id]),
+            // prepayment not paid yet: shipping is possible, but worth a warning
+            'warnUnpaid' => $order['payment_provider'] === 'prepayment' && $order['payment_status'] !== 'paid',
+        ]);
+        return $view->renderResponse('Backend/Order/Show');
+    }
+
+    private function change(ServerRequestInterface $request, int $id, array $params): ResponseInterface
+    {
+        $uid = (int)($params['order'] ?? 0);
+        $back = $this->url(['id' => $id, 'action' => 'show', 'order' => $uid]);
+        if ($request->getMethod() !== 'POST') {
+            return new RedirectResponse($back);
+        }
+        $order = $this->orders->findByUid($uid);
+        if ($order === null || (int)$order['pid'] !== $id) {
+            $this->flash($this->label('error.not_found'), ContextualFeedbackSeverity::ERROR);
+            return new RedirectResponse($this->url(['id' => $id]));
+        }
+        $field = (string)($params['field'] ?? '');
+        $to = (string)($params['to'] ?? '');
+        try {
+            $result = $this->workflow->change(
+                $uid,
+                $field,
+                $to,
+                $this->user(),
+                (string)($params['comment'] ?? ''),
+                (bool)($params['notify'] ?? false),
+                (string)($params['tracking'] ?? ''),
+                (string)($params['expected'] ?? ''),
+            );
+            $this->flash(sprintf($this->label('changed'), $this->label($field . '.' . $to)), ContextualFeedbackSeverity::OK);
+            if ($result['mailError'] !== null) {
+                $this->flash(sprintf($this->label('error.mail'), $result['mailError']), ContextualFeedbackSeverity::WARNING);
+            } elseif ((bool)($params['notify'] ?? false) && OrderWorkflow::hasMail($field, $to)) {
+                $this->flash(sprintf($this->label('mailSent'), (string)$order['email']), ContextualFeedbackSeverity::INFO);
+            }
+        } catch (OrderTransitionException $e) {
+            $this->flash($this->label('error.' . $e->reason), ContextualFeedbackSeverity::ERROR);
+        }
+        return new RedirectResponse($back);
+    }
+
+    /** @param array{status: string, payment: string, search: string} $filter */
+    private function listQuery(int $id, array $filter): QueryBuilder
+    {
+        $qb = $this->connectionPool->getQueryBuilderForTable(OrderRepository::TABLE);
+        $qb->getRestrictions()->removeAll()->add(new DeletedRestriction());
+        $qb->from(OrderRepository::TABLE)->where($qb->expr()->eq('pid', $qb->createNamedParameter($id, Connection::PARAM_INT)));
+        if ($filter['status'] !== '') {
+            $qb->andWhere($qb->expr()->eq('status', $qb->createNamedParameter($filter['status'])));
+        }
+        if ($filter['payment'] !== '') {
+            $qb->andWhere($qb->expr()->eq('payment_status', $qb->createNamedParameter($filter['payment'])));
+        }
+        if ($filter['search'] !== '') {
+            $like = '%' . $qb->escapeLikeWildcards($filter['search']) . '%';
+            $qb->andWhere($qb->expr()->or(
+                ...array_map(
+                    static fn(string $field) => $qb->expr()->like($field, $qb->createNamedParameter($like)),
+                    ['order_number', 'email', 'billing_last_name', 'billing_first_name', 'billing_company', 'billing_city']
+                )
+            ));
+        }
+        return $qb;
+    }
+
+    private function url(array $parameters): string
+    {
+        return (string)$this->uriBuilder->buildUriFromRoute(self::ROUTE, $parameters);
+    }
+
+    private function flash(string $message, ContextualFeedbackSeverity $severity): void
+    {
+        $this->flashMessageService->getMessageQueueByIdentifier()->enqueue(
+            new FlashMessage($message, '', $severity, true)
+        );
+    }
+
+    private function label(string $key): string
+    {
+        return $this->languageService()->sL(self::LL . $key) ?: $key;
+    }
+
+    private function iconFactory(): \TYPO3\CMS\Core\Imaging\IconFactory
+    {
+        return \TYPO3\CMS\Core\Utility\GeneralUtility::makeInstance(\TYPO3\CMS\Core\Imaging\IconFactory::class);
+    }
+
+    private function user(): BackendUserAuthentication
+    {
+        return $GLOBALS['BE_USER'];
+    }
+
+    private function languageService(): LanguageService
+    {
+        return $GLOBALS['LANG'];
+    }
+}

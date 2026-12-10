@@ -692,6 +692,21 @@
 			<trans-unit id="order_item.product">
 				<source>Product record</source>
 			</trans-unit>
+			<trans-unit id="order.tracking_number">
+				<source>Tracking number</source>
+			</trans-unit>
+			<trans-unit id="order.paid_at">
+				<source>Paid on</source>
+			</trans-unit>
+			<trans-unit id="order.shipped_at">
+				<source>Shipped on</source>
+			</trans-unit>
+			<trans-unit id="order.completed_at">
+				<source>Completed on</source>
+			</trans-unit>
+			<trans-unit id="order.canceled_at">
+				<source>Canceled on</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

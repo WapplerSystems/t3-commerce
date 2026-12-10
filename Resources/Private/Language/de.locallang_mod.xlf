@@ -1,0 +1,324 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" target-language="de" datatype="plaintext" original="EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf" product-name="ws_commerce">
+		<header/>
+		<body>
+			<trans-unit id="mlang_main.title" approved="yes">
+				<source>Shop</source>
+				<target>Shop</target>
+			</trans-unit>
+			<trans-unit id="mlang_main.description" approved="yes">
+				<source>Orders and shop administration</source>
+				<target>Bestellungen und Shop-Verwaltung</target>
+			</trans-unit>
+			<trans-unit id="mlang_orders.title" approved="yes">
+				<source>Orders</source>
+				<target>Bestellungen</target>
+			</trans-unit>
+			<trans-unit id="mlang_orders.description" approved="yes">
+				<source>Process orders: status, payment, shipping, cancellation</source>
+				<target>Bestellungen bearbeiten: Status, Zahlung, Versand, Storno</target>
+			</trans-unit>
+			<trans-unit id="mlang_orders.shortDescription" approved="yes">
+				<source>Process orders</source>
+				<target>Bestellungen bearbeiten</target>
+			</trans-unit>
+			<trans-unit id="chooseFolder" approved="yes">
+				<source>Choose the folder with the orders in the page tree.</source>
+				<target>Wählen Sie im Seitenbaum den Ordner mit den Bestellungen.</target>
+			</trans-unit>
+			<trans-unit id="error.no_page_access" approved="yes">
+				<source>You have no access to this page or to orders.</source>
+				<target>Sie haben keinen Zugriff auf diese Seite oder auf Bestellungen.</target>
+			</trans-unit>
+			<trans-unit id="error.not_found" approved="yes">
+				<source>The order was not found in this folder.</source>
+				<target>Die Bestellung wurde in diesem Ordner nicht gefunden.</target>
+			</trans-unit>
+			<trans-unit id="error.not_allowed" approved="yes">
+				<source>This change is not possible in the current status.</source>
+				<target>Diese Änderung ist im aktuellen Status nicht möglich.</target>
+			</trans-unit>
+			<trans-unit id="error.changed_meanwhile" approved="yes">
+				<source>Someone else changed the order in the meantime. Please check the current status.</source>
+				<target>Die Bestellung wurde inzwischen von jemand anderem geändert. Bitte prüfen Sie den aktuellen Status.</target>
+			</trans-unit>
+			<trans-unit id="error.no_access" approved="yes">
+				<source>You may not change orders in this folder.</source>
+				<target>Sie dürfen Bestellungen in diesem Ordner nicht ändern.</target>
+			</trans-unit>
+			<trans-unit id="error.mail" approved="yes">
+				<source>The change was saved, but the mail to the customer failed: %s</source>
+				<target>Die Änderung ist gespeichert, aber die Mail an die Kundin konnte nicht gesendet werden: %s</target>
+			</trans-unit>
+			<trans-unit id="changed" approved="yes">
+				<source>Saved: %s</source>
+				<target>Gespeichert: %s</target>
+			</trans-unit>
+			<trans-unit id="mailSent" approved="yes">
+				<source>Mail sent to %s.</source>
+				<target>Mail an %s gesendet.</target>
+			</trans-unit>
+			<trans-unit id="back" approved="yes">
+				<source>Back to the list</source>
+				<target>Zurück zur Liste</target>
+			</trans-unit>
+			<trans-unit id="filter.search" approved="yes">
+				<source>Search</source>
+				<target>Suche</target>
+			</trans-unit>
+			<trans-unit id="filter.search.placeholder" approved="yes">
+				<source>Number, name, e-mail, city</source>
+				<target>Nummer, Name, E-Mail, Ort</target>
+			</trans-unit>
+			<trans-unit id="filter.all" approved="yes">
+				<source>All</source>
+				<target>Alle</target>
+			</trans-unit>
+			<trans-unit id="filter.apply" approved="yes">
+				<source>Filter</source>
+				<target>Filtern</target>
+			</trans-unit>
+			<trans-unit id="list.count" approved="yes">
+				<source>%d orders</source>
+				<target>%d Bestellungen</target>
+			</trans-unit>
+			<trans-unit id="list.empty" approved="yes">
+				<source>No orders found.</source>
+				<target>Keine Bestellungen gefunden.</target>
+			</trans-unit>
+			<trans-unit id="pagination" approved="yes">
+				<source>Pages</source>
+				<target>Seiten</target>
+			</trans-unit>
+			<trans-unit id="pagination.previous" approved="yes">
+				<source>Previous</source>
+				<target>Zurück</target>
+			</trans-unit>
+			<trans-unit id="pagination.next" approved="yes">
+				<source>Next</source>
+				<target>Weiter</target>
+			</trans-unit>
+			<trans-unit id="pagination.page" approved="yes">
+				<source>Page %1$d of %2$d</source>
+				<target>Seite %1$d von %2$d</target>
+			</trans-unit>
+			<trans-unit id="order" approved="yes">
+				<source>Order</source>
+				<target>Bestellung</target>
+			</trans-unit>
+			<trans-unit id="order_number" approved="yes">
+				<source>Order</source>
+				<target>Bestellung</target>
+			</trans-unit>
+			<trans-unit id="orderedAt" approved="yes">
+				<source>ordered on %s</source>
+				<target>bestellt am %s</target>
+			</trans-unit>
+			<trans-unit id="date" approved="yes">
+				<source>Date</source>
+				<target>Datum</target>
+			</trans-unit>
+			<trans-unit id="customer" approved="yes">
+				<source>Customer</source>
+				<target>Kunde</target>
+			</trans-unit>
+			<trans-unit id="total" approved="yes">
+				<source>Total</source>
+				<target>Gesamt</target>
+			</trans-unit>
+			<trans-unit id="subtotal" approved="yes">
+				<source>Goods</source>
+				<target>Warenwert</target>
+			</trans-unit>
+			<trans-unit id="shipping" approved="yes">
+				<source>Shipping</source>
+				<target>Versand</target>
+			</trans-unit>
+			<trans-unit id="paymentFee" approved="yes">
+				<source>Payment fee</source>
+				<target>Zahlungsgebühr</target>
+			</trans-unit>
+			<trans-unit id="taxIncl" approved="yes">
+				<source>incl. %s %% VAT</source>
+				<target>inkl. %s %% MWST</target>
+			</trans-unit>
+			<trans-unit id="taxExcl" approved="yes">
+				<source>plus %s %% VAT</source>
+				<target>zzgl. %s %% MWST</target>
+			</trans-unit>
+			<trans-unit id="product" approved="yes">
+				<source>Product</source>
+				<target>Produkt</target>
+			</trans-unit>
+			<trans-unit id="quantity" approved="yes">
+				<source>Qty.</source>
+				<target>Menge</target>
+			</trans-unit>
+			<trans-unit id="unitPrice" approved="yes">
+				<source>Unit price</source>
+				<target>Einzelpreis</target>
+			</trans-unit>
+			<trans-unit id="taxRate" approved="yes">
+				<source>VAT</source>
+				<target>MWST</target>
+			</trans-unit>
+			<trans-unit id="billing" approved="yes">
+				<source>Billing address</source>
+				<target>Rechnungsadresse</target>
+			</trans-unit>
+			<trans-unit id="shippingAddress" approved="yes">
+				<source>Shipping address</source>
+				<target>Lieferadresse</target>
+			</trans-unit>
+			<trans-unit id="noShippingAddress" approved="yes">
+				<source>Same as billing address, pickup or no shipping.</source>
+				<target>Wie Rechnungsadresse, Abholung oder ohne Versand.</target>
+			</trans-unit>
+			<trans-unit id="methods" approved="yes">
+				<source>Shipping and payment</source>
+				<target>Versand und Zahlung</target>
+			</trans-unit>
+			<trans-unit id="trackingNumber" approved="yes">
+				<source>Tracking number</source>
+				<target>Sendungsnummer</target>
+			</trans-unit>
+			<trans-unit id="customerComment" approved="yes">
+				<source>Comment of the customer</source>
+				<target>Bemerkung der Kundin</target>
+			</trans-unit>
+			<trans-unit id="actions" approved="yes">
+				<source>Next step</source>
+				<target>Nächster Schritt</target>
+			</trans-unit>
+			<trans-unit id="comment" approved="yes">
+				<source>Comment (also in the mail)</source>
+				<target>Kommentar (auch in der Mail)</target>
+			</trans-unit>
+			<trans-unit id="notify" approved="yes">
+				<source>Inform the customer by e-mail (%s)</source>
+				<target>Kundin per E-Mail informieren (%s)</target>
+			</trans-unit>
+			<trans-unit id="cancelHint" approved="yes">
+				<source>Canceling gives the stock of the items back. A payment already received must be refunded separately.</source>
+				<target>Storno legt den Bestand der Positionen zurück. Eine bereits erhaltene Zahlung muss separat erstattet werden.</target>
+			</trans-unit>
+			<trans-unit id="warnUnpaid" approved="yes">
+				<source>Prepayment: the payment has not been received yet.</source>
+				<target>Vorkasse: Die Zahlung ist noch nicht eingegangen.</target>
+			</trans-unit>
+			<trans-unit id="noActions" approved="yes">
+				<source>The order is closed; no further steps.</source>
+				<target>Die Bestellung ist abgeschlossen; keine weiteren Schritte.</target>
+			</trans-unit>
+			<trans-unit id="readOnly" approved="yes">
+				<source>You can view this order but not change it.</source>
+				<target>Sie können diese Bestellung ansehen, aber nicht ändern.</target>
+			</trans-unit>
+			<trans-unit id="history" approved="yes">
+				<source>History</source>
+				<target>Verlauf</target>
+			</trans-unit>
+			<trans-unit id="history.placed" approved="yes">
+				<source>Order placed</source>
+				<target>Bestellung eingegangen</target>
+			</trans-unit>
+			<trans-unit id="notified" approved="yes">
+				<source>Customer informed</source>
+				<target>Kundin informiert</target>
+			</trans-unit>
+			<trans-unit id="status" approved="yes">
+				<source>Status</source>
+				<target>Status</target>
+			</trans-unit>
+			<trans-unit id="payment_status" approved="yes">
+				<source>Payment</source>
+				<target>Zahlung</target>
+			</trans-unit>
+			<trans-unit id="status.new" approved="yes">
+				<source>New</source>
+				<target>Neu</target>
+			</trans-unit>
+			<trans-unit id="status.processing" approved="yes">
+				<source>In progress</source>
+				<target>In Bearbeitung</target>
+			</trans-unit>
+			<trans-unit id="status.shipped" approved="yes">
+				<source>Shipped</source>
+				<target>Versendet</target>
+			</trans-unit>
+			<trans-unit id="status.completed" approved="yes">
+				<source>Completed</source>
+				<target>Abgeschlossen</target>
+			</trans-unit>
+			<trans-unit id="status.canceled" approved="yes">
+				<source>Canceled</source>
+				<target>Storniert</target>
+			</trans-unit>
+			<trans-unit id="payment_status.pending" approved="yes">
+				<source>Open</source>
+				<target>Offen</target>
+			</trans-unit>
+			<trans-unit id="payment_status.paid" approved="yes">
+				<source>Paid</source>
+				<target>Bezahlt</target>
+			</trans-unit>
+			<trans-unit id="payment_status.failed" approved="yes">
+				<source>Failed</source>
+				<target>Fehlgeschlagen</target>
+			</trans-unit>
+			<trans-unit id="payment_status.refunded" approved="yes">
+				<source>Refunded</source>
+				<target>Erstattet</target>
+			</trans-unit>
+			<trans-unit id="action.status.processing" approved="yes">
+				<source>Start processing</source>
+				<target>In Bearbeitung nehmen</target>
+			</trans-unit>
+			<trans-unit id="action.status.shipped" approved="yes">
+				<source>Mark as shipped</source>
+				<target>Als versendet markieren</target>
+			</trans-unit>
+			<trans-unit id="action.status.completed" approved="yes">
+				<source>Complete</source>
+				<target>Abschliessen</target>
+			</trans-unit>
+			<trans-unit id="action.status.canceled" approved="yes">
+				<source>Cancel order</source>
+				<target>Bestellung stornieren</target>
+			</trans-unit>
+			<trans-unit id="action.payment_status.paid" approved="yes">
+				<source>Payment received</source>
+				<target>Zahlung eingegangen</target>
+			</trans-unit>
+			<trans-unit id="action.payment_status.failed" approved="yes">
+				<source>Payment failed</source>
+				<target>Zahlung fehlgeschlagen</target>
+			</trans-unit>
+			<trans-unit id="action.payment_status.refunded" approved="yes">
+				<source>Payment refunded</source>
+				<target>Zahlung erstattet</target>
+			</trans-unit>
+			<trans-unit id="nextStep" approved="yes">
+				<source>Next step</source>
+				<target>Nächster Schritt</target>
+			</trans-unit>
+			<trans-unit id="apply" approved="yes">
+				<source>Apply</source>
+				<target>Ausführen</target>
+			</trans-unit>
+			<trans-unit id="trackingHint" approved="yes">
+				<source>Only for "shipped"; shown in the shipping mail.</source>
+				<target>Nur bei „versendet“; steht in der Versandmail.</target>
+			</trans-unit>
+			<trans-unit id="notifyHint.status" approved="yes">
+				<source>Mails exist for "shipped" and "canceled".</source>
+				<target>Mails gibt es für „versendet“ und „storniert“.</target>
+			</trans-unit>
+			<trans-unit id="notifyHint.payment_status" approved="yes">
+				<source>A mail exists for "payment received".</source>
+				<target>Eine Mail gibt es für „Zahlung eingegangen“.</target>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

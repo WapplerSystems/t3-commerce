@@ -922,6 +922,26 @@
 				<source>Product record</source>
 				<target>Produktdatensatz</target>
 			</trans-unit>
+			<trans-unit id="order.tracking_number" approved="yes">
+				<source>Tracking number</source>
+				<target>Sendungsnummer</target>
+			</trans-unit>
+			<trans-unit id="order.paid_at" approved="yes">
+				<source>Paid on</source>
+				<target>Bezahlt am</target>
+			</trans-unit>
+			<trans-unit id="order.shipped_at" approved="yes">
+				<source>Shipped on</source>
+				<target>Versendet am</target>
+			</trans-unit>
+			<trans-unit id="order.completed_at" approved="yes">
+				<source>Completed on</source>
+				<target>Abgeschlossen am</target>
+			</trans-unit>
+			<trans-unit id="order.canceled_at" approved="yes">
+				<source>Canceled on</source>
+				<target>Storniert am</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

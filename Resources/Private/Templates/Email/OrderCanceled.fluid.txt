@@ -1,0 +1,16 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="ShopEmail" />
+<f:section name="Subject"><f:format.raw><f:translate key="mail.status.canceled.subject" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: order.order_number, 1: siteTitle}" /></f:format.raw></f:section>
+<f:section name="Main"><f:format.raw><f:translate key="mail.status.canceled.title" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: order.order_number}" />
+
+<f:translate key="mail.greeting" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: '{order.billing_first_name} {order.billing_last_name}'}" />
+
+<f:translate key="mail.status.canceled.text" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: order.order_number}" />
+<f:if condition="{comment}">
+{comment}
+</f:if>
+<f:for each="{items}" as="item">{item.quantity} x {item.title}: <commerce:price amount="{item.row_total}" currency="{order.currency}" locale="{locale}" />
+</f:for><f:translate key="checkout.grandTotal" extensionName="WsCommerce" languageKey="{languageKey}" />: <commerce:price amount="{order.grand_total}" currency="{order.currency}" locale="{locale}" />
+
+<f:translate key="mail.status.closing" extensionName="WsCommerce" languageKey="{languageKey}" /></f:format.raw></f:section>
+</html>

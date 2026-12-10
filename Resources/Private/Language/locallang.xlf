@@ -355,10 +355,43 @@
 				<source>Hello %s,</source>
 			</trans-unit>
 			<trans-unit id="mail.intro">
-				<source>thank you for your order. We have received it as follows:</source>
+				<source>Thank you for your order. We have received it as follows:</source>
 			</trans-unit>
 			<trans-unit id="mail.introShop">
 				<source>A new order has been placed:</source>
+			</trans-unit>
+			<trans-unit id="mail.status.shipped.subject">
+				<source>Your order %1$s has been shipped</source>
+			</trans-unit>
+			<trans-unit id="mail.status.shipped.title">
+				<source>Order %s shipped</source>
+			</trans-unit>
+			<trans-unit id="mail.status.shipped.text">
+				<source>Your order %s has left our warehouse today.</source>
+			</trans-unit>
+			<trans-unit id="mail.status.tracking">
+				<source>Tracking number:</source>
+			</trans-unit>
+			<trans-unit id="mail.status.canceled.subject">
+				<source>Your order %1$s has been canceled</source>
+			</trans-unit>
+			<trans-unit id="mail.status.canceled.title">
+				<source>Order %s canceled</source>
+			</trans-unit>
+			<trans-unit id="mail.status.canceled.text">
+				<source>Your order %s has been canceled. If you have already paid, we will refund the amount.</source>
+			</trans-unit>
+			<trans-unit id="mail.status.paid.subject">
+				<source>Payment received for order %1$s</source>
+			</trans-unit>
+			<trans-unit id="mail.status.paid.title">
+				<source>Payment received</source>
+			</trans-unit>
+			<trans-unit id="mail.status.paid.text">
+				<source>We have received your payment for order %s. Thank you!</source>
+			</trans-unit>
+			<trans-unit id="mail.status.closing">
+				<source>Kind regards</source>
 			</trans-unit>
 		</body>
 	</file>

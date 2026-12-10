@@ -472,12 +472,56 @@
 				<target>Guten Tag %s</target>
 			</trans-unit>
 			<trans-unit id="mail.intro" approved="yes">
-				<source>thank you for your order. We have received it as follows:</source>
-				<target>vielen Dank für Ihre Bestellung. Wir haben sie wie folgt erhalten:</target>
+				<source>Thank you for your order. We have received it as follows:</source>
+				<target>Vielen Dank für Ihre Bestellung. Wir haben sie wie folgt erhalten:</target>
 			</trans-unit>
 			<trans-unit id="mail.introShop" approved="yes">
 				<source>A new order has been placed:</source>
 				<target>Es ist eine neue Bestellung eingegangen:</target>
+			</trans-unit>
+			<trans-unit id="mail.status.shipped.subject" approved="yes">
+				<source>Your order %1$s has been shipped</source>
+				<target>Ihre Bestellung %1$s ist unterwegs</target>
+			</trans-unit>
+			<trans-unit id="mail.status.shipped.title" approved="yes">
+				<source>Order %s shipped</source>
+				<target>Bestellung %s versendet</target>
+			</trans-unit>
+			<trans-unit id="mail.status.shipped.text" approved="yes">
+				<source>Your order %s has left our warehouse today.</source>
+				<target>Ihre Bestellung %s hat heute unser Lager verlassen.</target>
+			</trans-unit>
+			<trans-unit id="mail.status.tracking" approved="yes">
+				<source>Tracking number:</source>
+				<target>Sendungsnummer:</target>
+			</trans-unit>
+			<trans-unit id="mail.status.canceled.subject" approved="yes">
+				<source>Your order %1$s has been canceled</source>
+				<target>Ihre Bestellung %1$s wurde storniert</target>
+			</trans-unit>
+			<trans-unit id="mail.status.canceled.title" approved="yes">
+				<source>Order %s canceled</source>
+				<target>Bestellung %s storniert</target>
+			</trans-unit>
+			<trans-unit id="mail.status.canceled.text" approved="yes">
+				<source>Your order %s has been canceled. If you have already paid, we will refund the amount.</source>
+				<target>Ihre Bestellung %s wurde storniert. Falls Sie bereits bezahlt haben, erstatten wir Ihnen den Betrag.</target>
+			</trans-unit>
+			<trans-unit id="mail.status.paid.subject" approved="yes">
+				<source>Payment received for order %1$s</source>
+				<target>Zahlung für Bestellung %1$s erhalten</target>
+			</trans-unit>
+			<trans-unit id="mail.status.paid.title" approved="yes">
+				<source>Payment received</source>
+				<target>Zahlung erhalten</target>
+			</trans-unit>
+			<trans-unit id="mail.status.paid.text" approved="yes">
+				<source>We have received your payment for order %s. Thank you!</source>
+				<target>Wir haben Ihre Zahlung für die Bestellung %s erhalten. Vielen Dank!</target>
+			</trans-unit>
+			<trans-unit id="mail.status.closing" approved="yes">
+				<source>Kind regards</source>
+				<target>Freundliche Grüsse</target>
 			</trans-unit>
 		</body>
 	</file>

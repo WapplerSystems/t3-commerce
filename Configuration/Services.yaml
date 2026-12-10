@@ -36,3 +36,6 @@ services:
     public: true
   WapplerSystems\Commerce\Order\OrderRepository:
     public: true
+  # status changes: also used by payment provider packages (payment status from webhooks)
+  WapplerSystems\Commerce\Order\OrderWorkflow:
+    public: true

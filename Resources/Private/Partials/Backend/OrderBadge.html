@@ -1,0 +1,8 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:core="http://typo3.org/ns/TYPO3/CMS/Core/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>Arguments: field (status|payment_status), value</f:comment>
+<f:variable name="classes" value="{
+    status: {new: 'badge-info', processing: 'badge-warning', shipped: 'badge-primary', completed: 'badge-success', canceled: 'badge-secondary'},
+    payment_status: {pending: 'badge-warning', paid: 'badge-success', failed: 'badge-danger', refunded: 'badge-secondary'}
+}" />
+<span class="badge {classes.{field}.{value}}"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:{field}.{value}" /></span>
+</html>

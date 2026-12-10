@@ -9,12 +9,18 @@ use Symfony\Component\Mime\Address;
 use TYPO3\CMS\Core\Mail\FluidEmail;
 use TYPO3\CMS\Core\Mail\MailerInterface;
 use TYPO3\CMS\Core\Site\Entity\Site;
+use TYPO3\CMS\Core\Site\Entity\SiteLanguage;
 use TYPO3\CMS\Core\Utility\MailUtility;
 use WapplerSystems\Commerce\Checkout\CheckoutSettings;
 
 /**
- * Order confirmation to the customer and a copy to the shop (site setting commerce.mail.shopEmail).
- * Templates: EXT:ws_commerce/Resources/Private/Templates/Email/OrderConfirmation.fluid.(html|txt), registered in
+ * Mails about an order, always in the language of the order (also when sent from the backend: the templates get
+ * languageKey and locale instead of relying on the request).
+ *
+ * - OrderConfirmation: customer + copy to the shop (commerce.mail.shopEmail)
+ * - OrderShipped, OrderCanceled, PaymentReceived: customer, sent from the backend module on request
+ *
+ * Templates: EXT:ws_commerce/Resources/Private/Templates/Email/<Name>.fluid.(html|txt), registered in
  * $GLOBALS['TYPO3_CONF_VARS']['MAIL']['templateRootPaths'] – override them there with a higher key.
  */
 final class OrderMailer
@@ -27,43 +33,65 @@ final class OrderMailer
      */
     public function sendConfirmation(array $order, array $items, CheckoutSettings $settings, Site $site): void
     {
-        $from = $settings->mailFrom !== ''
-            ? new Address($settings->mailFrom, $settings->mailFromName)
-            : new Address(MailUtility::getSystemFromAddress(), MailUtility::getSystemFromName() ?? '');
-        $variables = [
-            'order' => $order,
-            'items' => $items,
-            'taxLines' => json_decode((string)($order['tax_breakdown'] ?? '[]'), true) ?: [],
-            'bankDetails' => $settings->bankDetails,
-            // name of the shop in the subject: website title, else sender name, else host
-            'siteTitle' => trim((string)($site->getConfiguration()['websiteTitle'] ?? '')) ?: ($settings->mailFromName ?: $site->getBase()->getHost()),
-        ];
-
-        $customer = $this->email('OrderConfirmation', $variables + ['forShop' => false])
-            ->from($from)
-            ->to(new Address((string)$order['email'], trim($order['billing_first_name'] . ' ' . $order['billing_last_name'])));
+        $this->send('OrderConfirmation', $order, $items, $settings, $site, false);
         if ($settings->shopEmail !== '') {
-            $customer->replyTo(new Address($settings->shopEmail));
-        }
-        $this->mailer->send($customer);
-
-        if ($settings->shopEmail !== '') {
-            $shop = $this->email('OrderConfirmation', $variables + ['forShop' => true])
-                ->from($from)
-                ->to(new Address($settings->shopEmail))
-                ->replyTo(new Address((string)$order['email']));
-            $this->mailer->send($shop);
+            $this->send('OrderConfirmation', $order, $items, $settings, $site, true);
         }
     }
 
-    private function email(string $template, array $variables): FluidEmail
+    /**
+     * @param 'OrderShipped'|'OrderCanceled'|'PaymentReceived' $template
+     * @param array<string, mixed> $order
+     * @param list<array<string, mixed>> $items
+     */
+    public function sendStatusMail(string $template, array $order, array $items, CheckoutSettings $settings, Site $site, string $comment = ''): void
     {
-        $email = (new FluidEmail())->format(FluidEmail::FORMAT_BOTH)->setTemplate($template)->assignMultiple($variables);
+        $this->send($template, $order, $items, $settings, $site, false, $comment);
+    }
+
+    private function send(string $template, array $order, array $items, CheckoutSettings $settings, Site $site, bool $forShop, string $comment = ''): void
+    {
+        $language = $this->language($site, (int)($order['order_language'] ?? 0));
+        $from = $settings->mailFrom !== ''
+            ? new Address($settings->mailFrom, $settings->mailFromName)
+            : new Address(MailUtility::getSystemFromAddress(), MailUtility::getSystemFromName() ?? '');
+        $email = (new FluidEmail())
+            ->format(FluidEmail::FORMAT_BOTH)
+            ->setTemplate($template)
+            ->assignMultiple([
+                'order' => $order,
+                'items' => $items,
+                'taxLines' => json_decode((string)($order['tax_breakdown'] ?? '[]'), true) ?: [],
+                'bankDetails' => $settings->bankDetails,
+                // name of the shop in the subject: website title, else sender name, else host
+                'siteTitle' => trim((string)($site->getConfiguration()['websiteTitle'] ?? '')) ?: ($settings->mailFromName ?: $site->getBase()->getHost()),
+                'forShop' => $forShop,
+                'comment' => $comment,
+                'languageKey' => $language->getTypo3Language(),
+                'locale' => (string)$language->getLocale(),
+            ])
+            ->from($from);
         $request = $GLOBALS['TYPO3_REQUEST'] ?? null;
         if ($request instanceof ServerRequestInterface) {
-            // translations, number formats and links in the language of the order
             $email->setRequest($request);
         }
-        return $email;
+        if ($forShop) {
+            $email->to(new Address($settings->shopEmail))->replyTo(new Address((string)$order['email']));
+        } else {
+            $email->to(new Address((string)$order['email'], trim($order['billing_first_name'] . ' ' . $order['billing_last_name'])));
+            if ($settings->shopEmail !== '') {
+                $email->replyTo(new Address($settings->shopEmail));
+            }
+        }
+        $this->mailer->send($email);
+    }
+
+    private function language(Site $site, int $id): SiteLanguage
+    {
+        try {
+            return $site->getLanguageById($id);
+        } catch (\InvalidArgumentException) {
+            return $site->getDefaultLanguage();
+        }
     }
 }

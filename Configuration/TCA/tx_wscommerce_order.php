@@ -1,8 +1,8 @@
 <?php
 
 /*
- * Orders: read-only in the backend for now. Status changes have consequences (stock back on cancel, download release
- * on payment, mails) and come with the backend module – an editable select here would change the status without them.
+ * Orders: read-only in FormEngine. Status changes have consequences (stock back on cancel, mails, events) and are
+ * made in the backend module "Shop > Orders" (OrderWorkflow) – an editable select here would skip them.
  */
 $ll = 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_db.xlf:order';
 $text = static fn(string $field, int $size = 30): array => [
@@ -27,6 +27,8 @@ return [
     'ctrl' => [
         'title' => $ll,
         'label' => 'order_number',
+        // no editing, hiding or deleting through FormEngine / list module (accounting data); OrderWorkflow writes directly
+        'readOnly' => true,
         'label_alt' => 'billing_last_name, grand_total',
         'label_alt_force' => true,
         'tstamp' => 'tstamp',
@@ -71,6 +73,11 @@ return [
             'config' => ['type' => 'check', 'readOnly' => true],
         ],
         'shipping_title' => $text('shipping_title'),
+        'tracking_number' => $text('tracking_number'),
+        'paid_at' => ['label' => $ll . '.paid_at', 'config' => ['type' => 'datetime', 'readOnly' => true]],
+        'shipped_at' => ['label' => $ll . '.shipped_at', 'config' => ['type' => 'datetime', 'readOnly' => true]],
+        'completed_at' => ['label' => $ll . '.completed_at', 'config' => ['type' => 'datetime', 'readOnly' => true]],
+        'canceled_at' => ['label' => $ll . '.canceled_at', 'config' => ['type' => 'datetime', 'readOnly' => true]],
         'payment_title' => $text('payment_title'),
         'payment_provider' => $text('payment_provider', 15),
         'currency' => $text('currency', 5),
@@ -98,7 +105,7 @@ return [
         '0' => ['showitem' => implode(', ', [
             '--div--;' . $ll . '.tab.order, --palette--;;head, items, --palette--;;totals, comment',
             '--div--;' . $ll . '.tab.customer, email, phone, fe_user, --palette--;' . $ll . '.billing;billing, shipping_same, --palette--;' . $ll . '.shipping;shipping',
-            '--div--;' . $ll . '.tab.methods, shipping_title, --palette--;;payment',
+            '--div--;' . $ll . '.tab.methods, shipping_title, tracking_number, --palette--;;payment, --palette--;;dates',
         ])],
     ],
     'palettes' => [
@@ -107,5 +114,6 @@ return [
         'billing' => ['showitem' => 'billing_company, --linebreak--, billing_first_name, billing_last_name, --linebreak--, billing_street, --linebreak--, billing_zip, billing_city, billing_country'],
         'shipping' => ['showitem' => 'shipping_company, --linebreak--, shipping_first_name, shipping_last_name, --linebreak--, shipping_street, --linebreak--, shipping_zip, shipping_city, shipping_country'],
         'payment' => ['showitem' => 'payment_title, payment_provider'],
+        'dates' => ['showitem' => 'paid_at, shipped_at, --linebreak--, completed_at, canceled_at'],
     ],
 ];

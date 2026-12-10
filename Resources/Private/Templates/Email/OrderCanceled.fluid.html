@@ -1,0 +1,18 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="ShopEmail" />
+<f:comment>Status mail "canceled" from the backend module. Variables: order, items, comment (from the shop), languageKey, locale, siteTitle</f:comment>
+<f:section name="Subject"><f:format.raw><f:translate key="mail.status.canceled.subject" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: order.order_number, 1: siteTitle}" /></f:format.raw></f:section>
+<f:section name="Main">
+    <h1 style="font-size:22px;margin:0 0 16px;"><f:translate key="mail.status.canceled.title" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: order.order_number}" /></h1>
+    <p><f:translate key="mail.greeting" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: '{order.billing_first_name} {order.billing_last_name}'}" /></p>
+    <p><f:translate key="mail.status.canceled.text" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: order.order_number}" /></p>
+    <f:if condition="{comment}"><p style="background:#f4f4f4;padding:12px;border-radius:4px;"><f:format.nl2br>{comment}</f:format.nl2br></p></f:if>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:16px 0;">
+        <f:for each="{items}" as="item">
+            <tr><td style="padding:6px 0;border-bottom:1px solid #dddddd;">{item.quantity} × {item.title}</td><td style="padding:6px 0;border-bottom:1px solid #dddddd;text-align:right;white-space:nowrap;"><commerce:price amount="{item.row_total}" currency="{order.currency}" locale="{locale}" /></td></tr>
+        </f:for>
+        <tr><td style="padding:8px 0;"><strong><f:translate key="checkout.grandTotal" extensionName="WsCommerce" languageKey="{languageKey}" /></strong></td><td style="padding:8px 0;text-align:right;"><strong><commerce:price amount="{order.grand_total}" currency="{order.currency}" locale="{locale}" /></strong></td></tr>
+    </table>
+    <p><f:translate key="mail.status.closing" extensionName="WsCommerce" languageKey="{languageKey}" /></p>
+</f:section>
+</html>

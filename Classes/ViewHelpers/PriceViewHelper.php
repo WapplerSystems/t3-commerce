@@ -18,6 +18,7 @@ final class PriceViewHelper extends AbstractViewHelper
     {
         $this->registerArgument('amount', 'string', 'Decimal string, e.g. "1234.50"', true);
         $this->registerArgument('currency', 'string', 'ISO 4217 code', false, 'EUR');
+        $this->registerArgument('locale', 'string', 'Locale (e.g. de-CH); default: language of the current site request. Mails from the backend pass the order language.', false, '');
     }
 
     public function render(): string
@@ -28,7 +29,7 @@ final class PriceViewHelper extends AbstractViewHelper
             ? $this->renderingContext->getAttribute(\Psr\Http\Message\ServerRequestInterface::class)
             : null;
         $language = $request?->getAttribute('language');
-        $locale = $language instanceof SiteLanguage ? (string)$language->getLocale() : 'en-US';
+        $locale = (string)$this->arguments['locale'] ?: ($language instanceof SiteLanguage ? (string)$language->getLocale() : 'en-US');
         $formatter = new \NumberFormatter($locale, \NumberFormatter::CURRENCY);
         $formatted = $formatter->formatCurrency((float)$amount, $currency);
         return $formatted === false ? $amount . ' ' . $currency : $formatted;

@@ -362,7 +362,13 @@ CREATE TABLE tx_wscommerce_order (
 	tax_breakdown text,
 	comment text,
 	access_token_hash char(64) DEFAULT '' NOT NULL,
+	tracking_number varchar(255) DEFAULT '' NOT NULL,
+	paid_at int(11) unsigned DEFAULT '0' NOT NULL,
+	shipped_at int(11) unsigned DEFAULT '0' NOT NULL,
+	completed_at int(11) unsigned DEFAULT '0' NOT NULL,
+	canceled_at int(11) unsigned DEFAULT '0' NOT NULL,
 	UNIQUE KEY order_number (order_number),
+	KEY status (status,payment_status),
 	KEY fe_user (fe_user),
 	KEY access_token_hash (access_token_hash)
 );
@@ -393,4 +399,20 @@ CREATE TABLE tx_wscommerce_sequence (
 	name varchar(64) DEFAULT '' NOT NULL,
 	value int(11) unsigned DEFAULT '0' NOT NULL,
 	PRIMARY KEY (name)
+);
+
+# Processing history of an order, runtime table: one row per status change (who, when, from, to, comment,
+# customer notified). Written by OrderWorkflow, shown in the backend module.
+CREATE TABLE tx_wscommerce_order_history (
+	uid int(11) unsigned NOT NULL auto_increment,
+	crdate int(11) unsigned DEFAULT '0' NOT NULL,
+	order_uid int(11) unsigned DEFAULT '0' NOT NULL,
+	be_user int(11) unsigned DEFAULT '0' NOT NULL,
+	field varchar(32) DEFAULT '' NOT NULL,
+	old_value varchar(32) DEFAULT '' NOT NULL,
+	new_value varchar(32) DEFAULT '' NOT NULL,
+	comment text,
+	notified smallint(5) unsigned DEFAULT '0' NOT NULL,
+	PRIMARY KEY (uid),
+	KEY order_uid (order_uid)
 );

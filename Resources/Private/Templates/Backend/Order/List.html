@@ -1,0 +1,78 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:core="http://typo3.org/ns/TYPO3/CMS/Core/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="Module" />
+<f:section name="Content">
+    <h1><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:mlang_orders.title" /></h1>
+    <f:comment>POST: a GET form would drop the module URL's query string with the route token</f:comment>
+    <form method="post" action="{formUrl}" class="row g-2 align-items-end mb-3">
+        <div class="col-md-4">
+            <label class="form-label" for="wsc-search"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:filter.search" /></label>
+            <input type="search" class="form-control" id="wsc-search" name="search" value="{filter.search}" placeholder="{f:translate(key: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:filter.search.placeholder')}" />
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="wsc-status"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:status" /></label>
+            <select class="form-select" id="wsc-status" name="status">
+                <option value=""><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:filter.all" /></option>
+                <f:for each="{statuses}" as="status">
+                    <option value="{status}" {f:if(condition: '{filter.status} == {status}', then: 'selected')}><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:status.{status}" /></option>
+                </f:for>
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label class="form-label" for="wsc-payment"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:payment_status" /></label>
+            <select class="form-select" id="wsc-payment" name="payment">
+                <option value=""><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:filter.all" /></option>
+                <f:for each="{paymentStatuses}" as="status">
+                    <option value="{status}" {f:if(condition: '{filter.payment} == {status}', then: 'selected')}><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:payment_status.{status}" /></option>
+                </f:for>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-default w-100"><core:icon identifier="actions-filter" size="small" /> <f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:filter.apply" /></button>
+        </div>
+    </form>
+
+    <f:if condition="{orders}">
+        <f:then>
+            <p class="text-body-secondary"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:list.count" arguments="{0: count}" /></p>
+            <div class="table-fit">
+                <table class="table table-striped table-hover">
+                    <thead>
+                        <tr>
+                            <th><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:order_number" /></th>
+                            <th><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:date" /></th>
+                            <th><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:customer" /></th>
+                            <th class="text-end"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:total" /></th>
+                            <th><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:status" /></th>
+                            <th><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:payment_status" /></th>
+                            <th><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:methods" /></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <f:for each="{orders}" as="order">
+                            <tr>
+                                <td><a href="{order.url}"><strong>{order.order_number}</strong></a></td>
+                                <td>{order.crdate -> f:format.date(format: 'd.m.Y H:i')}</td>
+                                <td>{order.billing_first_name} {order.billing_last_name}<f:if condition="{order.billing_company}"> ({order.billing_company})</f:if><br><small class="text-body-secondary">{order.email}</small></td>
+                                <td class="text-end text-nowrap"><commerce:price amount="{order.grand_total}" currency="{order.currency}" locale="{locale}" /></td>
+                                <td><f:render partial="Backend/OrderBadge" arguments="{field: 'status', value: order.status}" /></td>
+                                <td><f:render partial="Backend/OrderBadge" arguments="{field: 'payment_status', value: order.payment_status}" /></td>
+                                <td><small>{order.shipping_title}<f:if condition="{order.shipping_title}"><br></f:if>{order.payment_title}</small></td>
+                            </tr>
+                        </f:for>
+                    </tbody>
+                </table>
+            </div>
+            <f:if condition="{pagination.pages} > 1">
+                <nav class="d-flex gap-2 align-items-center" aria-label="{f:translate(key: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:pagination')}">
+                    <f:if condition="{pagination.previous}"><a class="btn btn-default" href="{pagination.previous}"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:pagination.previous" /></a></f:if>
+                    <span><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:pagination.page" arguments="{0: pagination.current, 1: pagination.pages}" /></span>
+                    <f:if condition="{pagination.next}"><a class="btn btn-default" href="{pagination.next}"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:pagination.next" /></a></f:if>
+                </nav>
+            </f:if>
+        </f:then>
+        <f:else>
+            <f:be.infobox state="-1"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:list.empty" /></f:be.infobox>
+        </f:else>
+    </f:if>
+</f:section>
+</html>

@@ -1,0 +1,245 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" datatype="plaintext" original="EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf" product-name="ws_commerce">
+		<header/>
+		<body>
+			<trans-unit id="mlang_main.title">
+				<source>Shop</source>
+			</trans-unit>
+			<trans-unit id="mlang_main.description">
+				<source>Orders and shop administration</source>
+			</trans-unit>
+			<trans-unit id="mlang_orders.title">
+				<source>Orders</source>
+			</trans-unit>
+			<trans-unit id="mlang_orders.description">
+				<source>Process orders: status, payment, shipping, cancellation</source>
+			</trans-unit>
+			<trans-unit id="mlang_orders.shortDescription">
+				<source>Process orders</source>
+			</trans-unit>
+			<trans-unit id="chooseFolder">
+				<source>Choose the folder with the orders in the page tree.</source>
+			</trans-unit>
+			<trans-unit id="error.no_page_access">
+				<source>You have no access to this page or to orders.</source>
+			</trans-unit>
+			<trans-unit id="error.not_found">
+				<source>The order was not found in this folder.</source>
+			</trans-unit>
+			<trans-unit id="error.not_allowed">
+				<source>This change is not possible in the current status.</source>
+			</trans-unit>
+			<trans-unit id="error.changed_meanwhile">
+				<source>Someone else changed the order in the meantime. Please check the current status.</source>
+			</trans-unit>
+			<trans-unit id="error.no_access">
+				<source>You may not change orders in this folder.</source>
+			</trans-unit>
+			<trans-unit id="error.mail">
+				<source>The change was saved, but the mail to the customer failed: %s</source>
+			</trans-unit>
+			<trans-unit id="changed">
+				<source>Saved: %s</source>
+			</trans-unit>
+			<trans-unit id="mailSent">
+				<source>Mail sent to %s.</source>
+			</trans-unit>
+			<trans-unit id="back">
+				<source>Back to the list</source>
+			</trans-unit>
+			<trans-unit id="filter.search">
+				<source>Search</source>
+			</trans-unit>
+			<trans-unit id="filter.search.placeholder">
+				<source>Number, name, e-mail, city</source>
+			</trans-unit>
+			<trans-unit id="filter.all">
+				<source>All</source>
+			</trans-unit>
+			<trans-unit id="filter.apply">
+				<source>Filter</source>
+			</trans-unit>
+			<trans-unit id="list.count">
+				<source>%d orders</source>
+			</trans-unit>
+			<trans-unit id="list.empty">
+				<source>No orders found.</source>
+			</trans-unit>
+			<trans-unit id="pagination">
+				<source>Pages</source>
+			</trans-unit>
+			<trans-unit id="pagination.previous">
+				<source>Previous</source>
+			</trans-unit>
+			<trans-unit id="pagination.next">
+				<source>Next</source>
+			</trans-unit>
+			<trans-unit id="pagination.page">
+				<source>Page %1$d of %2$d</source>
+			</trans-unit>
+			<trans-unit id="order">
+				<source>Order</source>
+			</trans-unit>
+			<trans-unit id="order_number">
+				<source>Order</source>
+			</trans-unit>
+			<trans-unit id="orderedAt">
+				<source>ordered on %s</source>
+			</trans-unit>
+			<trans-unit id="date">
+				<source>Date</source>
+			</trans-unit>
+			<trans-unit id="customer">
+				<source>Customer</source>
+			</trans-unit>
+			<trans-unit id="total">
+				<source>Total</source>
+			</trans-unit>
+			<trans-unit id="subtotal">
+				<source>Goods</source>
+			</trans-unit>
+			<trans-unit id="shipping">
+				<source>Shipping</source>
+			</trans-unit>
+			<trans-unit id="paymentFee">
+				<source>Payment fee</source>
+			</trans-unit>
+			<trans-unit id="taxIncl">
+				<source>incl. %s %% VAT</source>
+			</trans-unit>
+			<trans-unit id="taxExcl">
+				<source>plus %s %% VAT</source>
+			</trans-unit>
+			<trans-unit id="product">
+				<source>Product</source>
+			</trans-unit>
+			<trans-unit id="quantity">
+				<source>Qty.</source>
+			</trans-unit>
+			<trans-unit id="unitPrice">
+				<source>Unit price</source>
+			</trans-unit>
+			<trans-unit id="taxRate">
+				<source>VAT</source>
+			</trans-unit>
+			<trans-unit id="billing">
+				<source>Billing address</source>
+			</trans-unit>
+			<trans-unit id="shippingAddress">
+				<source>Shipping address</source>
+			</trans-unit>
+			<trans-unit id="noShippingAddress">
+				<source>Same as billing address, pickup or no shipping.</source>
+			</trans-unit>
+			<trans-unit id="methods">
+				<source>Shipping and payment</source>
+			</trans-unit>
+			<trans-unit id="trackingNumber">
+				<source>Tracking number</source>
+			</trans-unit>
+			<trans-unit id="customerComment">
+				<source>Comment of the customer</source>
+			</trans-unit>
+			<trans-unit id="actions">
+				<source>Next step</source>
+			</trans-unit>
+			<trans-unit id="comment">
+				<source>Comment (also in the mail)</source>
+			</trans-unit>
+			<trans-unit id="notify">
+				<source>Inform the customer by e-mail (%s)</source>
+			</trans-unit>
+			<trans-unit id="cancelHint">
+				<source>Canceling gives the stock of the items back. A payment already received must be refunded separately.</source>
+			</trans-unit>
+			<trans-unit id="warnUnpaid">
+				<source>Prepayment: the payment has not been received yet.</source>
+			</trans-unit>
+			<trans-unit id="noActions">
+				<source>The order is closed; no further steps.</source>
+			</trans-unit>
+			<trans-unit id="readOnly">
+				<source>You can view this order but not change it.</source>
+			</trans-unit>
+			<trans-unit id="history">
+				<source>History</source>
+			</trans-unit>
+			<trans-unit id="history.placed">
+				<source>Order placed</source>
+			</trans-unit>
+			<trans-unit id="notified">
+				<source>Customer informed</source>
+			</trans-unit>
+			<trans-unit id="status">
+				<source>Status</source>
+			</trans-unit>
+			<trans-unit id="payment_status">
+				<source>Payment</source>
+			</trans-unit>
+			<trans-unit id="status.new">
+				<source>New</source>
+			</trans-unit>
+			<trans-unit id="status.processing">
+				<source>In progress</source>
+			</trans-unit>
+			<trans-unit id="status.shipped">
+				<source>Shipped</source>
+			</trans-unit>
+			<trans-unit id="status.completed">
+				<source>Completed</source>
+			</trans-unit>
+			<trans-unit id="status.canceled">
+				<source>Canceled</source>
+			</trans-unit>
+			<trans-unit id="payment_status.pending">
+				<source>Open</source>
+			</trans-unit>
+			<trans-unit id="payment_status.paid">
+				<source>Paid</source>
+			</trans-unit>
+			<trans-unit id="payment_status.failed">
+				<source>Failed</source>
+			</trans-unit>
+			<trans-unit id="payment_status.refunded">
+				<source>Refunded</source>
+			</trans-unit>
+			<trans-unit id="action.status.processing">
+				<source>Start processing</source>
+			</trans-unit>
+			<trans-unit id="action.status.shipped">
+				<source>Mark as shipped</source>
+			</trans-unit>
+			<trans-unit id="action.status.completed">
+				<source>Complete</source>
+			</trans-unit>
+			<trans-unit id="action.status.canceled">
+				<source>Cancel order</source>
+			</trans-unit>
+			<trans-unit id="action.payment_status.paid">
+				<source>Payment received</source>
+			</trans-unit>
+			<trans-unit id="action.payment_status.failed">
+				<source>Payment failed</source>
+			</trans-unit>
+			<trans-unit id="action.payment_status.refunded">
+				<source>Payment refunded</source>
+			</trans-unit>
+			<trans-unit id="nextStep">
+				<source>Next step</source>
+			</trans-unit>
+			<trans-unit id="apply">
+				<source>Apply</source>
+			</trans-unit>
+			<trans-unit id="trackingHint">
+				<source>Only for "shipped"; shown in the shipping mail.</source>
+			</trans-unit>
+			<trans-unit id="notifyHint.status">
+				<source>Mails exist for "shipped" and "canceled".</source>
+			</trans-unit>
+			<trans-unit id="notifyHint.payment_status">
+				<source>A mail exists for "payment received".</source>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

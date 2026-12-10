@@ -1,7 +1,8 @@
 # ws_commerce — E-commerce for TYPO3 v14
 
 **Status: alpha.** Data model, value services, pricing, product listing and detail page, cart and checkout with
-orders are in place; backend module (order processing), customer account and Meilisearch index are being built.
+orders, and order processing in the backend are in place; customer account, downloads and Meilisearch index are
+being built.
 Not for production use yet.
 
 A shop extension for TYPO3 v14 with a catalog as flexible as Magento's: freely definable attributes grouped in
@@ -142,8 +143,27 @@ method and folds the shipping address away.
   to `commerce.mail.shopEmail` (FluidEmail, templates in `Resources/Private/Templates/Email/`, overridable).
   The confirmation page is reached through a random token (only its hash is stored), with `Referrer-Policy: no-referrer`.
 - **Orders** (`tx_wscommerce_order`, `tx_wscommerce_order_item`) are records in the order folder
-  (`commerce.orderStoragePid`), read-only in the backend until the backend module brings status changes with their
-  consequences (stock back on cancel, release of downloads on payment).
+  (`commerce.orderStoragePid`). The tables are `readOnly`: FormEngine, list module and DataHandler cannot edit, hide or
+  delete them (accounting data).
+
+## Order processing (backend)
+
+Module **Shop › Orders**: choose the order folder in the page tree. List with filters (status, payment, search for
+number, name, e-mail, city), 50 per page; detail view with items, totals, tax, addresses, methods, customer comment and
+history.
+
+Status changes only through `OrderWorkflow` (also for payment provider packages):
+
+| | allowed |
+|---|---|
+| status | new → processing → shipped → completed; new/processing → canceled |
+| payment | pending → paid / failed; failed → paid; paid → refunded |
+
+Each change runs in a transaction with a row lock and the value the user saw (someone else faster → "changed
+meanwhile"), sets the timestamp (`paid_at`, `shipped_at`, …), stores a tracking number on "shipped", gives the stock back
+on "canceled", writes a history row and `sys_log`, dispatches `OrderStatusChangedEvent` / `PaymentStatusChangedEvent`
+and – if ticked – mails the customer (shipped, canceled, payment received) in the language of the order.
+Permission: modify access to the order table and "edit content" on the order folder, live workspace.
 
 ## Payment
 

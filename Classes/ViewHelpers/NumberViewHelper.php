@@ -19,6 +19,7 @@ final class NumberViewHelper extends AbstractViewHelper
     {
         $this->registerArgument('value', 'string', 'Decimal string', true);
         $this->registerArgument('maxDecimals', 'int', 'At most this many decimals', false, 4);
+        $this->registerArgument('locale', 'string', 'Locale; default: language of the current site request', false, '');
     }
 
     public function render(): string
@@ -28,7 +29,8 @@ final class NumberViewHelper extends AbstractViewHelper
             ? $this->renderingContext->getAttribute(ServerRequestInterface::class)
             : null;
         $language = $request?->getAttribute('language');
-        $formatter = new \NumberFormatter($language instanceof SiteLanguage ? (string)$language->getLocale() : 'en-US', \NumberFormatter::DECIMAL);
+        $locale = (string)$this->arguments['locale'] ?: ($language instanceof SiteLanguage ? (string)$language->getLocale() : 'en-US');
+        $formatter = new \NumberFormatter($locale, \NumberFormatter::DECIMAL);
         $formatter->setAttribute(\NumberFormatter::MAX_FRACTION_DIGITS, (int)$this->arguments['maxDecimals']);
         $formatted = is_numeric($value) ? $formatter->format((float)$value) : false;
         return $formatted === false ? $value : $formatted;

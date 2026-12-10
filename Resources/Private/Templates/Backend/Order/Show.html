@@ -1,0 +1,150 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:core="http://typo3.org/ns/TYPO3/CMS/Core/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="Module" />
+<f:section name="Content">
+    <h1><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:order" /> {order.order_number}</h1>
+    <p>
+        <f:render partial="Backend/OrderBadge" arguments="{field: 'status', value: order.status}" />
+        <f:render partial="Backend/OrderBadge" arguments="{field: 'payment_status', value: order.payment_status}" />
+        <span class="text-body-secondary ms-2"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:orderedAt" arguments="{0: '{order.crdate -> f:format.date(format: \'d.m.Y H:i\')}'}" /></span>
+    </p>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="table-fit">
+                <table class="table">
+                    <thead><tr>
+                        <th><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:product" /></th>
+                        <th class="text-end"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:quantity" /></th>
+                        <th class="text-end"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:unitPrice" /></th>
+                        <th class="text-end"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:total" /></th>
+                        <th class="text-end"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:taxRate" /></th>
+                    </tr></thead>
+                    <tbody>
+                        <f:for each="{items}" as="item">
+                            <tr>
+                                <td><strong>{item.title}</strong><br><small class="text-body-secondary">{item.sku}</small>
+                                    <f:if condition="{item.details}"><br><small><f:format.nl2br>{item.details}</f:format.nl2br></small></f:if></td>
+                                <td class="text-end">{item.quantity}</td>
+                                <td class="text-end text-nowrap"><commerce:price amount="{item.unit_price}" currency="{order.currency}" locale="{locale}" /></td>
+                                <td class="text-end text-nowrap"><commerce:price amount="{item.row_total}" currency="{order.currency}" locale="{locale}" /></td>
+                                <td class="text-end"><commerce:number value="{item.tax_rate}" locale="{locale}" />&nbsp;%</td>
+                            </tr>
+                        </f:for>
+                    </tbody>
+                    <tfoot>
+                        <tr><td colspan="3"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:subtotal" /></td><td class="text-end text-nowrap"><commerce:price amount="{order.subtotal}" currency="{order.currency}" locale="{locale}" /></td><td></td></tr>
+                        <f:if condition="{order.shipping_title}"><tr><td colspan="3"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:shipping" /> ({order.shipping_title})</td><td class="text-end text-nowrap"><commerce:price amount="{order.shipping_total}" currency="{order.currency}" locale="{locale}" /></td><td></td></tr></f:if>
+                        <f:if condition="{order.payment_fee} > 0"><tr><td colspan="3"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:paymentFee" /></td><td class="text-end text-nowrap"><commerce:price amount="{order.payment_fee}" currency="{order.currency}" locale="{locale}" /></td><td></td></tr></f:if>
+                        <tr><th colspan="3"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:total" /></th><th class="text-end text-nowrap"><commerce:price amount="{order.grand_total}" currency="{order.currency}" locale="{locale}" /></th><td></td></tr>
+                        <f:for each="{taxLines}" as="tax">
+                            <tr><td colspan="3" class="text-body-secondary"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:{f:if(condition: order.prices_include_tax, then: 'taxIncl', else: 'taxExcl')}" arguments="{0: '{commerce:number(value: tax.rate, locale: locale)}'}" /></td><td class="text-end text-nowrap text-body-secondary"><commerce:price amount="{tax.amount}" currency="{order.currency}" locale="{locale}" /></td><td></td></tr>
+                        </f:for>
+                    </tfoot>
+                </table>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-4">
+                    <h2 class="h4"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:billing" /></h2>
+                    <p><f:if condition="{order.billing_company}">{order.billing_company}<br></f:if>{order.billing_first_name} {order.billing_last_name}<br>{order.billing_street}<br>{order.billing_zip} {order.billing_city}<br>{order.billing_country}</p>
+                    <p><a href="mailto:{order.email}">{order.email}</a><f:if condition="{order.phone}"><br>{order.phone}</f:if></p>
+                </div>
+                <div class="col-md-4">
+                    <h2 class="h4"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:shippingAddress" /></h2>
+                    <f:if condition="{order.shipping_last_name}">
+                        <f:then><p><f:if condition="{order.shipping_company}">{order.shipping_company}<br></f:if>{order.shipping_first_name} {order.shipping_last_name}<br>{order.shipping_street}<br>{order.shipping_zip} {order.shipping_city}<br>{order.shipping_country}</p></f:then>
+                        <f:else><p class="text-body-secondary"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:noShippingAddress" /></p></f:else>
+                    </f:if>
+                </div>
+                <div class="col-md-4">
+                    <h2 class="h4"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:methods" /></h2>
+                    <p><f:if condition="{order.shipping_title}">{order.shipping_title}<br></f:if>{order.payment_title} <small class="text-body-secondary">({order.payment_provider})</small></p>
+                    <f:if condition="{order.tracking_number}"><p><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:trackingNumber" />: <strong>{order.tracking_number}</strong></p></f:if>
+                </div>
+            </div>
+            <f:if condition="{order.comment}">
+                <h2 class="h4"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:customerComment" /></h2>
+                <blockquote class="blockquote fs-6"><f:format.nl2br>{order.comment}</f:format.nl2br></blockquote>
+            </f:if>
+        </div>
+
+        <div class="col-lg-4">
+            <h2 class="h4"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:actions" /></h2>
+            <f:if condition="{canChange}">
+                <f:then>
+                    <f:if condition="{actions.status} || {actions.payment_status}">
+                        <f:then>
+                            <f:if condition="{warnUnpaid}"><f:be.infobox state="1"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:warnUnpaid" /></f:be.infobox></f:if>
+                            <f:for each="{0: 'status', 1: 'payment_status'}" as="field">
+                                <f:if condition="{actions.{field}}">
+                                    <form method="post" action="{changeUrl}" class="card mb-3">
+                                        <div class="card-body">
+                                            <h3 class="h5 card-title"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:{field}" />: <f:render partial="Backend/OrderBadge" arguments="{field: field, value: '{order.{field}}'}" /></h3>
+                                            <input type="hidden" name="action" value="change" />
+                                            <input type="hidden" name="order" value="{order.uid}" />
+                                            <input type="hidden" name="field" value="{field}" />
+                                            <input type="hidden" name="expected" value="{order.{field}}" />
+                                            <div class="mb-2">
+                                                <label class="form-label" for="wsc-to-{field}"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:nextStep" /></label>
+                                                <select class="form-select" id="wsc-to-{field}" name="to" required>
+                                                    <f:for each="{actions.{field}}" as="action">
+                                                        <option value="{action.to}"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:action.{field}.{action.to}" /></option>
+                                                    </f:for>
+                                                </select>
+                                            </div>
+                                            <f:if condition="{field} == 'status'">
+                                                <f:for each="{actions.status}" as="action">
+                                                    <f:if condition="{action.to} == 'shipped'">
+                                                        <div class="mb-2">
+                                                            <label class="form-label" for="wsc-tracking"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:trackingNumber" /></label>
+                                                            <input class="form-control" type="text" id="wsc-tracking" name="tracking" maxlength="255" aria-describedby="wsc-tracking-hint" />
+                                                            <div class="form-text" id="wsc-tracking-hint"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:trackingHint" /></div>
+                                                        </div>
+                                                    </f:if>
+                                                    <f:if condition="{action.to} == 'canceled'">
+                                                        <p class="small text-body-secondary"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:cancelHint" /></p>
+                                                    </f:if>
+                                                </f:for>
+                                            </f:if>
+                                            <div class="mb-2">
+                                                <label class="form-label" for="wsc-comment-{field}"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:comment" /></label>
+                                                <textarea class="form-control" id="wsc-comment-{field}" name="comment" rows="2" maxlength="2000"></textarea>
+                                            </div>
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" id="wsc-notify-{field}" name="notify" value="1" checked />
+                                                <label class="form-check-label" for="wsc-notify-{field}"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:notify" arguments="{0: order.email}" /></label>
+                                            </div>
+                                            <div class="form-text mt-n2 mb-3"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:notifyHint.{field}" /></div>
+                                            <button type="submit" class="btn btn-primary"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:apply" /></button>
+                                        </div>
+                                    </form>
+                                </f:if>
+                            </f:for>
+                        </f:then>
+                        <f:else><p class="text-body-secondary"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:noActions" /></p></f:else>
+                    </f:if>
+                </f:then>
+                <f:else><f:be.infobox state="-1"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:readOnly" /></f:be.infobox></f:else>
+            </f:if>
+
+            <h2 class="h4 mt-4"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:history" /></h2>
+            <f:if condition="{history}">
+                <f:then>
+                    <ul class="list-unstyled">
+                        <f:for each="{history}" as="entry">
+                            <li class="mb-2">
+                                <small class="text-body-secondary">{entry.crdate -> f:format.date(format: 'd.m.Y H:i')} · {entry.user}</small><br>
+                                <f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:{entry.field}.{entry.old_value}" /> → <strong><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:{entry.field}.{entry.new_value}" /></strong>
+                                <f:if condition="{entry.notified}"><core:icon identifier="actions-envelope" size="small" /> <span class="visually-hidden"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:notified" /></span></f:if>
+                                <f:if condition="{entry.comment}"><br><small><f:format.nl2br>{entry.comment}</f:format.nl2br></small></f:if>
+                            </li>
+                        </f:for>
+                        <li><small class="text-body-secondary">{order.crdate -> f:format.date(format: 'd.m.Y H:i')} · <f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:history.placed" /></small></li>
+                    </ul>
+                </f:then>
+                <f:else><p class="text-body-secondary"><small>{order.crdate -> f:format.date(format: 'd.m.Y H:i')} · <f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:history.placed" /></small></p></f:else>
+            </f:if>
+        </div>
+    </div>
+</f:section>
+</html>

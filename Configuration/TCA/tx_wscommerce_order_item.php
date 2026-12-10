@@ -10,6 +10,8 @@ return [
     'ctrl' => [
         'title' => $ll,
         'label' => 'title',
+        // no editing, hiding or deleting through FormEngine / list module (accounting data); OrderWorkflow writes directly
+        'readOnly' => true,
         'label_alt' => 'quantity, sku',
         'label_alt_force' => true,
         'tstamp' => 'tstamp',
