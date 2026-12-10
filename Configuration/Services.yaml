@@ -16,3 +16,9 @@ services:
   WapplerSystems\Commerce\Hooks\:
     resource: '../Classes/Hooks/*'
     public: true
+
+  # page title providers are created via GeneralUtility::makeInstance: public, so the controller and the
+  # PageTitleProviderManager share the same (singleton) instance
+  WapplerSystems\Commerce\Seo\:
+    resource: '../Classes/Seo/*'
+    public: true

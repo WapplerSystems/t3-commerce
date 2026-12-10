@@ -1,0 +1,62 @@
+<T3DataStructure>
+    <sheets>
+        <sDEF>
+            <ROOT>
+                <sheetTitle>LLL:EXT:ws_commerce/Resources/Private/Language/locallang_be.xlf:flexform.sheet.list</sheetTitle>
+                <type>array</type>
+                <el>
+                    <settings.categories>
+                        <label>LLL:EXT:ws_commerce/Resources/Private/Language/locallang_be.xlf:flexform.categories</label>
+                        <description>LLL:EXT:ws_commerce/Resources/Private/Language/locallang_be.xlf:flexform.categories.description</description>
+                        <config>
+                            <type>category</type>
+                            <relationship>oneToMany</relationship>
+                        </config>
+                    </settings.categories>
+                    <settings.orderBy>
+                        <label>LLL:EXT:ws_commerce/Resources/Private/Language/locallang_be.xlf:flexform.orderBy</label>
+                        <config>
+                            <type>select</type>
+                            <renderType>selectSingle</renderType>
+                            <items>
+                                <numIndex index="0">
+                                    <label>LLL:EXT:ws_commerce/Resources/Private/Language/locallang_be.xlf:flexform.orderBy.manual</label>
+                                    <value>manual</value>
+                                </numIndex>
+                                <numIndex index="1">
+                                    <label>LLL:EXT:ws_commerce/Resources/Private/Language/locallang_be.xlf:flexform.orderBy.title</label>
+                                    <value>title</value>
+                                </numIndex>
+                                <numIndex index="2">
+                                    <label>LLL:EXT:ws_commerce/Resources/Private/Language/locallang_be.xlf:flexform.orderBy.newest</label>
+                                    <value>newest</value>
+                                </numIndex>
+                            </items>
+                        </config>
+                    </settings.orderBy>
+                    <settings.itemsPerPage>
+                        <label>LLL:EXT:ws_commerce/Resources/Private/Language/locallang_be.xlf:flexform.itemsPerPage</label>
+                        <description>LLL:EXT:ws_commerce/Resources/Private/Language/locallang_be.xlf:flexform.emptyUsesSiteSetting</description>
+                        <config>
+                            <type>number</type>
+                            <range>
+                                <lower>1</lower>
+                                <upper>200</upper>
+                            </range>
+                        </config>
+                    </settings.itemsPerPage>
+                    <settings.detailPid>
+                        <label>LLL:EXT:ws_commerce/Resources/Private/Language/locallang_be.xlf:flexform.detailPid</label>
+                        <description>LLL:EXT:ws_commerce/Resources/Private/Language/locallang_be.xlf:flexform.emptyUsesSiteSetting</description>
+                        <config>
+                            <type>group</type>
+                            <allowed>pages</allowed>
+                            <size>1</size>
+                            <maxitems>1</maxitems>
+                        </config>
+                    </settings.detailPid>
+                </el>
+            </ROOT>
+        </sDEF>
+    </sheets>
+</T3DataStructure>

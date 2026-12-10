@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" target-language="de" datatype="plaintext" original="EXT:ws_commerce/Resources/Private/Language/locallang_be.xlf" product-name="ws_commerce">
+		<header/>
+		<body>
+			<trans-unit id="group.commerce" approved="yes">
+				<source>Commerce</source>
+				<target>Shop</target>
+			</trans-unit>
+			<trans-unit id="plugin.productlist.title" approved="yes">
+				<source>Product list</source>
+				<target>Produktliste</target>
+			</trans-unit>
+			<trans-unit id="plugin.productlist.description" approved="yes">
+				<source>Products from the selected folders, optionally filtered by category.</source>
+				<target>Produkte aus den gewählten Ordnern, optional nach Kategorie gefiltert.</target>
+			</trans-unit>
+			<trans-unit id="plugin.productdetail.title" approved="yes">
+				<source>Product detail</source>
+				<target>Produktdetail</target>
+			</trans-unit>
+			<trans-unit id="plugin.productdetail.description" approved="yes">
+				<source>Shows the product a listing links to.</source>
+				<target>Zeigt das Produkt, auf das eine Liste verlinkt.</target>
+			</trans-unit>
+			<trans-unit id="flexform.sheet.list" approved="yes">
+				<source>Listing</source>
+				<target>Liste</target>
+			</trans-unit>
+			<trans-unit id="flexform.categories" approved="yes">
+				<source>Categories</source>
+				<target>Kategorien</target>
+			</trans-unit>
+			<trans-unit id="flexform.categories.description" approved="yes">
+				<source>Show only products in at least one of these categories. Empty: all products of the folders.</source>
+				<target>Nur Produkte in mindestens einer dieser Kategorien. Leer: alle Produkte der Ordner.</target>
+			</trans-unit>
+			<trans-unit id="flexform.orderBy" approved="yes">
+				<source>Sorting</source>
+				<target>Sortierung</target>
+			</trans-unit>
+			<trans-unit id="flexform.orderBy.manual" approved="yes">
+				<source>As in the folder</source>
+				<target>Wie im Ordner</target>
+			</trans-unit>
+			<trans-unit id="flexform.orderBy.title" approved="yes">
+				<source>Title</source>
+				<target>Titel</target>
+			</trans-unit>
+			<trans-unit id="flexform.orderBy.newest" approved="yes">
+				<source>Newest first</source>
+				<target>Neueste zuerst</target>
+			</trans-unit>
+			<trans-unit id="flexform.itemsPerPage" approved="yes">
+				<source>Products per page</source>
+				<target>Produkte pro Seite</target>
+			</trans-unit>
+			<trans-unit id="flexform.detailPid" approved="yes">
+				<source>Detail page</source>
+				<target>Detailseite</target>
+			</trans-unit>
+			<trans-unit id="flexform.emptyUsesSiteSetting" approved="yes">
+				<source>Empty: value from the site settings (Commerce).</source>
+				<target>Leer: Wert aus den Site-Einstellungen (Commerce).</target>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

@@ -93,7 +93,6 @@ return [
                 // labels are LLL keys at itemsProcFunc time; sortItems sorts after translation
                 'sortItems' => ['label' => 'asc'],
                 'size' => 8,
-                'enableMultiSelectFilterTextfield' => true,
             ],
         ],
         'customer_groups' => [

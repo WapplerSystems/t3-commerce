@@ -1,0 +1,212 @@
+<?php
+
+declare(strict_types=1);
+
+namespace WapplerSystems\Commerce\Catalog;
+
+use Psr\Log\LoggerInterface;
+use TYPO3\CMS\Core\Context\Context;
+use TYPO3\CMS\Core\Resource\FileReference;
+use TYPO3\CMS\Core\Resource\FileRepository;
+use TYPO3\CMS\Core\Site\Entity\SiteLanguage;
+use WapplerSystems\Commerce\Attribute\AttributeSetRepository;
+use WapplerSystems\Commerce\Catalog\View\AttributeGroupView;
+use WapplerSystems\Commerce\Catalog\View\OptionView;
+use WapplerSystems\Commerce\Catalog\View\ProductCard;
+use WapplerSystems\Commerce\Catalog\View\ProductDetail;
+use WapplerSystems\Commerce\Catalog\View\VariantView;
+use WapplerSystems\Commerce\Pricing\DisplayPrice;
+use WapplerSystems\Commerce\Pricing\PriceContext;
+use WapplerSystems\Commerce\Product\ProductRowRepository;
+use WapplerSystems\Commerce\ProductType\Exception\NotPriceableException;
+use WapplerSystems\Commerce\ProductType\Exception\SelectionRequiredException;
+use WapplerSystems\Commerce\ProductType\ProductTypeRegistry;
+use WapplerSystems\Commerce\Value\ValueRepository;
+
+/**
+ * Overlaid product rows (CatalogRepository) → view objects for listing and detail page.
+ * Prices always come from the default-language row ("uid"): prices are l10n_mode=exclude.
+ */
+final class ProductViewFactory
+{
+    public function __construct(
+        private readonly CatalogRepository $catalog,
+        private readonly ValueRepository $values,
+        private readonly AttributeSetRepository $sets,
+        private readonly AttributePresenter $presenter,
+        private readonly ProductTypeRegistry $types,
+        private readonly FileRepository $files,
+        private readonly Context $context,
+        private readonly LoggerInterface $logger,
+    ) {}
+
+    /**
+     * @param list<array<string, mixed>> $rows
+     * @return list<ProductCard>
+     */
+    public function cards(array $rows, PriceContext $priceContext): array
+    {
+        return array_map(fn(array $row) => $this->card($row, $priceContext), $rows);
+    }
+
+    public function detail(array $row, PriceContext $priceContext, SiteLanguage $language): ProductDetail
+    {
+        $uid = (int)$row['uid'];
+        $set = (int)$row['attribute_set'];
+        $values = $this->values->findForProduct($uid, $this->languageId());
+
+        $groups = [];
+        foreach ($this->sets->getGroups($set) as $group) {
+            $attributes = array_values(array_filter($group['attributes'], fn(int $a) => !$this->presenter->isVariantAxis($a) || $row['product_type'] !== 'configurable'));
+            $presented = $this->presenter->present($values, $attributes, $language);
+            if ($presented !== []) {
+                $groups[] = new AttributeGroupView($group['title'], $presented);
+            }
+        }
+
+        $axes = [];
+        $variants = [];
+        if ($row['product_type'] === 'configurable') {
+            $variantRows = $this->catalog->findVariants($uid);
+            $variantValues = $this->values->findForProducts(array_map(static fn(array $v) => (int)$v['uid'], $variantRows), $this->languageId());
+            // only axes the variants actually use: a set may offer colour and size, a product vary in size only
+            $axisUids = array_values(array_filter(
+                $this->axes($set),
+                static fn(int $axis) => array_filter($variantValues, static fn(array $v) => ($v[$axis] ?? null) !== null && ($v[$axis] ?? null) !== []) !== []
+            ));
+            foreach ($axisUids as $axis) {
+                $axes[] = ['uid' => $axis, 'label' => $this->presenter->label($axis)];
+            }
+            foreach ($variantRows as $variant) {
+                $axisValues = [];
+                foreach ($axisUids as $axis) {
+                    $view = $this->presenter->presentOne($axis, $variantValues[(int)$variant['uid']][$axis] ?? null, $language);
+                    if ($view !== null) {
+                        $axisValues[$axis] = $view;
+                    }
+                }
+                $variants[] = new VariantView(
+                    (int)$variant['uid'],
+                    (string)$variant['sku'],
+                    (string)$variant['title'],
+                    $axisValues,
+                    $this->displayPrice($variant, $priceContext),
+                    (int)$variant['stock'] > 0,
+                );
+            }
+        }
+
+        return new ProductDetail(
+            $this->card($row, $priceContext),
+            $this->images($row),
+            $groups,
+            $axes,
+            $variants,
+            $row['product_type'] === 'grouped' ? $this->cards($this->catalog->findLinked($uid, 'grouped'), $priceContext) : [],
+            [
+                'related' => $this->cards($this->catalog->findLinked($uid, 'related'), $priceContext),
+                'upsell' => $this->cards($this->catalog->findLinked($uid, 'upsell'), $priceContext),
+                'crosssell' => $this->cards($this->catalog->findLinked($uid, 'crosssell'), $priceContext),
+            ],
+        );
+    }
+
+    /** @param array<string, mixed> $row */
+    private function card(array $row, PriceContext $priceContext): ProductCard
+    {
+        $type = (string)$row['product_type'];
+        $swatches = [];
+        $variantCount = 0;
+        $inStock = (int)$row['stock'] > 0;
+        if ($type === 'configurable') {
+            $variants = $this->catalog->findVariants((int)$row['uid']);
+            $variantCount = count($variants);
+            $inStock = array_filter($variants, static fn(array $v) => (int)$v['stock'] > 0) !== [];
+            $swatches = $this->swatches((int)$row['attribute_set'], $variants);
+        } elseif (!$this->types->has($type) || !$this->types->get($type)->hasOwnStock()) {
+            // grouped/bundle: availability is decided per part
+            $inStock = true;
+        }
+        $images = $this->images($row);
+        return new ProductCard(
+            (int)$row['uid'],
+            $type,
+            (string)$row['title'],
+            (string)$row['sku'],
+            $images[0] ?? null,
+            $this->displayPrice($row, $priceContext),
+            $inStock,
+            $swatches,
+            $variantCount,
+            isset($row['_link_qty']) ? rtrim(rtrim((string)$row['_link_qty'], '0'), '.') : '1',
+        );
+    }
+
+    private function displayPrice(array $row, PriceContext $priceContext): ?DisplayPrice
+    {
+        $type = (string)$row['product_type'];
+        if (!$this->types->has($type)) {
+            $this->logger->warning('Unknown product type "{type}" on product {uid}', ['type' => $type, 'uid' => $row['uid']]);
+            return null;
+        }
+        try {
+            return $this->types->get($type)->calculateDisplayPrice($row, $priceContext);
+        } catch (NotPriceableException|SelectionRequiredException $e) {
+            $this->logger->warning('No display price for product {uid}: {message}', ['uid' => $row['uid'], 'message' => $e->getMessage()]);
+            return null;
+        }
+    }
+
+    /**
+     * Options with a swatch colour of the variant axes that the available variants actually use.
+     *
+     * @param list<array<string, mixed>> $variants
+     * @return list<OptionView>
+     */
+    private function swatches(int $set, array $variants): array
+    {
+        if ($variants === []) {
+            return [];
+        }
+        $values = $this->values->findForProducts(array_map(static fn(array $v) => (int)$v['uid'], $variants), $this->languageId());
+        $swatches = [];
+        foreach ($this->axes($set) as $axis) {
+            foreach ($values as $productValues) {
+                foreach ((array)($productValues[$axis] ?? []) as $optionUid) {
+                    $option = $this->presenter->option((int)$optionUid);
+                    if ($option?->swatch !== null) {
+                        $swatches[$option->uid] = $option;
+                    }
+                }
+            }
+        }
+        return array_values($swatches);
+    }
+
+    /** @return list<int> variant axes of a set, in set order */
+    private function axes(int $set): array
+    {
+        return array_values(array_filter($this->sets->getAttributeUids($set), $this->presenter->isVariantAxis(...)));
+    }
+
+    /** @return list<FileReference> */
+    private function images(array $row): array
+    {
+        // images are translatable: the translation's own images win, an untranslated image field falls back
+        $images = [];
+        foreach (array_unique([(int)($row['_LOCALIZED_UID'] ?? 0), (int)$row['uid']]) as $uid) {
+            if ($uid > 0 && $images === []) {
+                $images = array_values(array_filter(
+                    $this->files->findByRelation(ProductRowRepository::TABLE, 'images', $uid),
+                    static fn($file) => $file instanceof FileReference
+                ));
+            }
+        }
+        return $images;
+    }
+
+    private function languageId(): int
+    {
+        return (int)$this->context->getPropertyFromAspect('language', 'contentId', 0);
+    }
+}

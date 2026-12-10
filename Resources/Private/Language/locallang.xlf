@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" datatype="plaintext" original="EXT:ws_commerce/Resources/Private/Language/locallang.xlf" product-name="ws_commerce">
+		<header/>
+		<body>
+			<trans-unit id="yes">
+				<source>Yes</source>
+			</trans-unit>
+			<trans-unit id="no">
+				<source>No</source>
+			</trans-unit>
+			<trans-unit id="list.empty">
+				<source>No products found.</source>
+			</trans-unit>
+			<trans-unit id="list.label">
+				<source>Products</source>
+			</trans-unit>
+			<trans-unit id="price.from">
+				<source>from</source>
+			</trans-unit>
+			<trans-unit id="price.regular">
+				<source>Regular price</source>
+			</trans-unit>
+			<trans-unit id="price.onRequest">
+				<source>Price depends on your selection</source>
+			</trans-unit>
+			<trans-unit id="stock.in">
+				<source>In stock</source>
+			</trans-unit>
+			<trans-unit id="stock.out">
+				<source>Out of stock</source>
+			</trans-unit>
+			<trans-unit id="variants.count">
+				<source>%d variants</source>
+			</trans-unit>
+			<trans-unit id="colors">
+				<source>Available colours</source>
+			</trans-unit>
+			<trans-unit id="sku">
+				<source>Item no.</source>
+			</trans-unit>
+			<trans-unit id="detail.variants">
+				<source>Variants</source>
+			</trans-unit>
+			<trans-unit id="detail.parts">
+				<source>Included products</source>
+			</trans-unit>
+			<trans-unit id="detail.quantity">
+				<source>Qty.</source>
+			</trans-unit>
+			<trans-unit id="detail.price">
+				<source>Price</source>
+			</trans-unit>
+			<trans-unit id="detail.availability">
+				<source>Availability</source>
+			</trans-unit>
+			<trans-unit id="detail.product">
+				<source>Product</source>
+			</trans-unit>
+			<trans-unit id="links.related">
+				<source>Related products</source>
+			</trans-unit>
+			<trans-unit id="links.upsell">
+				<source>You might also like</source>
+			</trans-unit>
+			<trans-unit id="links.crosssell">
+				<source>Goes well with</source>
+			</trans-unit>
+			<trans-unit id="pagination.label">
+				<source>Pages</source>
+			</trans-unit>
+			<trans-unit id="pagination.previous">
+				<source>Previous page</source>
+			</trans-unit>
+			<trans-unit id="pagination.next">
+				<source>Next page</source>
+			</trans-unit>
+			<trans-unit id="pagination.page">
+				<source>Page %d</source>
+			</trans-unit>
+			<trans-unit id="type.configurable">
+				<source>Available in several variants</source>
+			</trans-unit>
+			<trans-unit id="type.grouped">
+				<source>Set of individual products</source>
+			</trans-unit>
+			<trans-unit id="type.bundle">
+				<source>Package with options</source>
+			</trans-unit>
+			<trans-unit id="type.virtual">
+				<source>Service</source>
+			</trans-unit>
+			<trans-unit id="type.downloadable">
+				<source>Download</source>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

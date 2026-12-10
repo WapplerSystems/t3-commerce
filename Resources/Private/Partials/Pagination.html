@@ -1,0 +1,21 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>Arguments: pagination (SlidingWindowPagination), paginator</f:comment>
+<nav class="wsc-pagination" aria-label="{f:translate(key: 'pagination.label', extensionName: 'WsCommerce')}">
+    <ul class="wsc-pagination__list">
+        <f:if condition="{pagination.previousPageNumber}">
+            <li><f:link.action action="list" arguments="{currentPage: pagination.previousPageNumber}" class="wsc-pagination__link" title="{f:translate(key: 'pagination.previous', extensionName: 'WsCommerce')}">&lsaquo;<span class="wsc-visually-hidden"> <f:translate key="pagination.previous" extensionName="WsCommerce" /></span></f:link.action></li>
+        </f:if>
+        <f:for each="{pagination.allPageNumbers}" as="page">
+            <li>
+                <f:if condition="{page} == {paginator.currentPageNumber}">
+                    <f:then><span class="wsc-pagination__link wsc-pagination__link--current" aria-current="page">{page}</span></f:then>
+                    <f:else><f:link.action action="list" arguments="{currentPage: page}" class="wsc-pagination__link" title="{f:translate(key: 'pagination.page', extensionName: 'WsCommerce', arguments: '{0: page}')}">{page}</f:link.action></f:else>
+                </f:if>
+            </li>
+        </f:for>
+        <f:if condition="{pagination.nextPageNumber}">
+            <li><f:link.action action="list" arguments="{currentPage: pagination.nextPageNumber}" class="wsc-pagination__link" title="{f:translate(key: 'pagination.next', extensionName: 'WsCommerce')}">&rsaquo;<span class="wsc-visually-hidden"> <f:translate key="pagination.next" extensionName="WsCommerce" /></span></f:link.action></li>
+        </f:if>
+    </ul>
+</nav>
+</html>

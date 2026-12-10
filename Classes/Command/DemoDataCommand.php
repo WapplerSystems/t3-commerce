@@ -24,7 +24,8 @@ use WapplerSystems\Commerce\Value\ValueRepository;
  * Creates a demo catalog (Resources/Private/DemoData/Catalog.php) in a new sysfolder below --pid:
  * every product type with attributes, attribute sets, categories, tier prices, custom options, links, bundles.
  * Records go through the DataHandler, attribute values through ProductValueService – the same paths the
- * backend module will use. --remove deletes the folder with everything in it (hard), so a rerun starts clean.
+ * backend module will use. Frontend pages with the list and detail plugins go below the folder (a listing of
+ * everything plus one per category). --remove deletes the folder with everything in it (hard), so a rerun starts clean.
  */
 #[AsCommand('wscommerce:demo', 'Creates (or with --remove deletes) a demo catalog with every product type')]
 final class DemoDataCommand extends Command
@@ -45,6 +46,7 @@ final class DemoDataCommand extends Command
     ];
 
     private int $folder = 0;
+    private int $lastProduct = 0;
     /** @var array<string, int> */
     private array $categories = [];
     /** @var array<string, int> */
@@ -107,6 +109,7 @@ final class DemoDataCommand extends Command
         $this->createProducts($data['products']);
         $this->createRelations($data['products'], $data['links']);
         $count = $this->saveValues($data['products']);
+        $shopPage = $this->createPages($data['pages'], $data['categories']);
 
         $output->writeln(sprintf(
             'Created %d attribute sets, %d products (incl. variants), %d categories; values saved for %d products.',
@@ -117,6 +120,7 @@ final class DemoDataCommand extends Command
                 $output->writeln(sprintf('  %5d  %s', $uid, $key));
             }
         }
+        $output->writeln(sprintf('Shop page: %d (needs the site set "wapplersystems/commerce"; routes: EXT:ws_commerce/Configuration/Routes/Default.yaml)', $shopPage));
         return Command::SUCCESS;
     }
 
@@ -206,7 +210,8 @@ final class DemoDataCommand extends Command
     {
         $datamap = [];
         $record = $fields + [
-            'pid' => $this->folder,
+            // negative pid = after that record: keeps the order of the data file (a positive pid inserts at the top)
+            'pid' => $this->lastProduct > 0 ? -$this->lastProduct : $this->folder,
             'title' => $product['title'],
             'sku' => $product['sku'],
             'attribute_set' => isset($product['set']) ? $this->sets[$product['set']] : 0,
@@ -263,7 +268,7 @@ final class DemoDataCommand extends Command
             }
         }
         $datamap[self::PRODUCT]['NEWproduct'] = $record;
-        return $this->process($datamap)['NEWproduct'];
+        return $this->lastProduct = $this->process($datamap)['NEWproduct'];
     }
 
     /** Links, grouped parts and bundle options need the uids of other products. */
@@ -349,6 +354,43 @@ final class DemoDataCommand extends Command
     }
 
     /**
+     * Shop page with a listing of everything, a subpage per category, a hidden detail page. Returns the shop page.
+     *
+     * @param array<string, string> $categoryTitles category key => title
+     */
+    private function createPages(array $pages, array $categoryTitles): int
+    {
+        $shop = $this->create('pages', ['pid' => $this->folder, 'title' => $pages['shop']['title'], 'doktype' => 1, 'hidden' => 0]);
+        $detail = $this->create('pages', ['pid' => $shop, 'title' => $pages['detail']['title'], 'doktype' => 1, 'hidden' => 0, 'nav_hide' => 1]);
+        $this->createListElement($shop, $pages['shop']['header'], $detail, (int)$pages['shop']['items_per_page']);
+        $this->create('tt_content', ['pid' => $detail, 'CType' => 'wscommerce_productdetail', 'colPos' => 0]);
+        foreach ($this->categories as $key => $category) {
+            $title = $categoryTitles[$key];
+            $page = $this->create('pages', ['pid' => $shop, 'title' => $title, 'doktype' => 1, 'hidden' => 0]);
+            $this->createListElement($page, $title, $detail, (int)$pages['shop']['items_per_page'], [$category]);
+        }
+        return $shop;
+    }
+
+    /** @param list<int> $categories */
+    private function createListElement(int $page, string $header, int $detailPage, int $itemsPerPage, array $categories = []): void
+    {
+        $settings = ['settings.detailPid' => $detailPage, 'settings.itemsPerPage' => $itemsPerPage, 'settings.orderBy' => 'manual'];
+        if ($categories !== []) {
+            $settings['settings.categories'] = implode(',', $categories);
+        }
+        $this->create('tt_content', [
+            'pid' => $page,
+            'CType' => 'wscommerce_productlist',
+            'colPos' => 0,
+            'header' => $header,
+            // the products live in the demo folder
+            'pages' => (string)$this->folder,
+            'pi_flexform' => ['data' => ['sDEF' => ['lDEF' => array_map(static fn($v) => ['vDEF' => (string)$v], $settings)]]],
+        ]);
+    }
+
+    /**
      * NEW ids must not contain "_": the RelationHandler reads "x_12" in an inline/group value as table "x", uid 12,
      * so a child id like "NEWsel0_1" is never matched and the child keeps foreign_field = 0.
      *
@@ -400,8 +442,18 @@ final class DemoDataCommand extends Command
                     $output->writeln(sprintf('  %s: %d', $table, $deleted));
                 }
             }
-            $connection->delete('pages', ['uid' => $folder]);
-            $connection->delete('sys_refindex', ['tablename' => 'pages', 'recuid' => $folder]);
+            // frontend pages below the folder, with their content elements
+            $pages = [$folder];
+            for ($level = [$folder]; $level !== [];) {
+                $level = array_map('intval', $connection->createQueryBuilder()->select('uid')->from('pages')
+                    ->where('pid IN (' . implode(',', $level) . ')')->executeQuery()->fetchFirstColumn());
+                $pages = [...$pages, ...$level];
+            }
+            $pageList = implode(',', $pages);
+            $content = $connection->executeStatement('DELETE FROM tt_content WHERE pid IN (' . $pageList . ')');
+            $connection->executeStatement('DELETE FROM sys_refindex WHERE tablename = \'pages\' AND recuid IN (' . $pageList . ')');
+            $connection->executeStatement('DELETE FROM pages WHERE uid IN (' . $pageList . ')');
+            $output->writeln(sprintf('  pages: %d, tt_content: %d', count($pages), $content));
         });
         $this->attributes->reset();
         $this->attributeSets->reset();

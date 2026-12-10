@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WapplerSystems\Commerce\ProductType;
 
+use WapplerSystems\Commerce\Pricing\DisplayPrice;
 use WapplerSystems\Commerce\Pricing\PriceCalculator;
 use WapplerSystems\Commerce\Pricing\PriceContext;
 use WapplerSystems\Commerce\Pricing\PriceResult;
@@ -48,5 +49,14 @@ final class ConfigurableProductType extends AbstractProductType
             );
         }
         return $this->priceCalculator->calculate($variant, $context);
+    }
+
+    /** Cheapest available variant; "from" as soon as the variants cost different amounts. */
+    public function calculateDisplayPrice(array $product, PriceContext $context): ?DisplayPrice
+    {
+        return DisplayPrice::lowest(array_map(
+            fn(array $variant) => $this->priceCalculator->calculate($variant, $context),
+            $this->products->findChildren((int)$product['uid'])
+        ));
     }
 }

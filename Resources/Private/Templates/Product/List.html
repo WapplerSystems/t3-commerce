@@ -1,0 +1,22 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="Default" />
+<f:section name="Main">
+    <f:if condition="{products}">
+        <f:then>
+            <ul class="wsc-grid" aria-label="{f:translate(key: 'list.label', extensionName: 'WsCommerce')}">
+                <f:for each="{products}" as="product">
+                    <li class="wsc-grid__item">
+                        <f:render partial="Product/Card" arguments="{product: product, currency: currency, settings: settings}" />
+                    </li>
+                </f:for>
+            </ul>
+            <f:if condition="{paginator.numberOfPages} > 1">
+                <f:render partial="Pagination" arguments="{pagination: pagination, paginator: paginator}" />
+            </f:if>
+        </f:then>
+        <f:else>
+            <p class="wsc-empty"><f:translate key="list.empty" extensionName="WsCommerce" /></p>
+        </f:else>
+    </f:if>
+</f:section>
+</html>

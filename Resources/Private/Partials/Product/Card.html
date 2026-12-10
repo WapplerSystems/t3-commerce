@@ -1,0 +1,36 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>One product in a listing. Arguments: product (ProductCard), currency, settings (detailPid)</f:comment>
+<article class="wsc-card">
+    <div class="wsc-card__media">
+        <f:if condition="{product.image}">
+            <f:then>
+                <f:image image="{product.image}" maxWidth="600" maxHeight="600" class="wsc-card__image" alt="{f:if(condition: product.image.alternative, then: product.image.alternative, else: '')}" loading="lazy" />
+            </f:then>
+            <f:else>
+                <span class="wsc-card__placeholder" aria-hidden="true">{product.title -> f:format.crop(maxCharacters: 1, append: '')}</span>
+            </f:else>
+        </f:if>
+    </div>
+    <div class="wsc-card__body">
+        <h3 class="wsc-card__title">
+            <f:if condition="{settings.detailPid}">
+                <f:then>
+                    <f:link.action action="show" controller="Product" extensionName="WsCommerce" pluginName="ProductDetail" pageUid="{settings.detailPid}" arguments="{product: product.uid}" class="wsc-card__link">{product.title}</f:link.action>
+                </f:then>
+                <f:else>{product.title}</f:else>
+            </f:if>
+        </h3>
+        <f:if condition="{product.sku}">
+            <p class="wsc-card__sku"><f:translate key="sku" extensionName="WsCommerce" /> {product.sku}</p>
+        </f:if>
+        <f:render partial="Product/Swatches" arguments="{options: product.swatches}" />
+        <f:if condition="{product.variantCount} > 0">
+            <p class="wsc-card__meta"><f:translate key="variants.count" extensionName="WsCommerce" arguments="{0: product.variantCount}" /></p>
+        </f:if>
+        <f:render partial="Product/Price" arguments="{price: product.price, currency: currency}" />
+        <f:if condition="!{product.inStock}">
+            <p class="wsc-stock wsc-stock--out"><f:translate key="stock.out" extensionName="WsCommerce" /></p>
+        </f:if>
+    </div>
+</article>
+</html>

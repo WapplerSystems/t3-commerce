@@ -18,6 +18,7 @@ use TYPO3\CMS\Core\Database\Query\Restriction\StartTimeRestriction;
 final class ProductRowRepository
 {
     public const TABLE = 'tx_wscommerce_domain_model_product';
+    public const LINK_TABLE = 'tx_wscommerce_domain_model_productlink';
 
     public function __construct(private readonly ConnectionPool $connectionPool) {}
 
@@ -47,6 +48,29 @@ final class ProductRowRepository
                 $qb->expr()->in('sys_language_uid', [0, -1]),
             )
             ->orderBy('sorting')
+            ->executeQuery()
+            ->fetchAllAssociative();
+    }
+
+    /**
+     * Linked products (productlink) in link order; deleted or unavailable targets are skipped.
+     *
+     * @param 'related'|'upsell'|'crosssell'|'grouped' $linkType
+     * @return list<array<string, mixed>> product rows plus "_link_qty" (default quantity of the link)
+     */
+    public function findLinked(int $product, string $linkType, bool $onlyAvailable = true): array
+    {
+        $qb = $this->queryBuilder($onlyAvailable);
+        return $qb->select('p.*', 'l.default_qty AS _link_qty')
+            ->from(self::LINK_TABLE, 'l')
+            // restrictions (deleted/hidden/time) apply to both tables: a deleted link row is skipped as well
+            ->join('l', self::TABLE, 'p', $qb->expr()->eq('p.uid', $qb->quoteIdentifier('l.linked_product')))
+            ->where(
+                $qb->expr()->eq('l.product', $qb->createNamedParameter($product, Connection::PARAM_INT)),
+                $qb->expr()->eq('l.link_type', $qb->createNamedParameter($linkType)),
+                $qb->expr()->in('p.sys_language_uid', [0, -1]),
+            )
+            ->orderBy('l.sorting')
             ->executeQuery()
             ->fetchAllAssociative();
     }

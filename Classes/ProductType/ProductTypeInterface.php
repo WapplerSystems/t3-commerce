@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WapplerSystems\Commerce\ProductType;
 
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
+use WapplerSystems\Commerce\Pricing\DisplayPrice;
 use WapplerSystems\Commerce\Pricing\PriceContext;
 use WapplerSystems\Commerce\Pricing\PriceResult;
 
@@ -44,4 +45,12 @@ interface ProductTypeInterface
      * @throws Exception\NotPriceableException if the type has no price of its own (grouped)
      */
     public function calculatePrice(array $product, PriceContext $context, array $selection = []): PriceResult;
+
+    /**
+     * Price for listings and the detail headline, without a selection: configurable = cheapest available variant,
+     * grouped = cheapest part ("from"). null = no price without a choice (bundle), or nothing available to price.
+     *
+     * @param array<string, mixed> $product raw default-language product row
+     */
+    public function calculateDisplayPrice(array $product, PriceContext $context): ?DisplayPrice;
 }

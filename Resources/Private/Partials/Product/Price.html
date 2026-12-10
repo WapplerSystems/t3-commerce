@@ -1,0 +1,17 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>Arguments: price (DisplayPrice or null), currency</f:comment>
+<p class="wsc-price">
+    <f:if condition="{price}">
+        <f:then>
+            <f:if condition="{price.isFrom}"><span class="wsc-price__from"><f:translate key="price.from" extensionName="WsCommerce" /></span></f:if>
+            <span class="wsc-price__current{f:if(condition: price.isReduced, then: ' wsc-price__current--reduced')}"><commerce:price amount="{price.price}" currency="{currency}" /></span>
+            <f:if condition="{price.isReduced}">
+                <s class="wsc-price__regular"><span class="wsc-visually-hidden"><f:translate key="price.regular" extensionName="WsCommerce" />: </span><commerce:price amount="{price.regularPrice}" currency="{currency}" /></s>
+            </f:if>
+        </f:then>
+        <f:else>
+            <span class="wsc-price__request"><f:translate key="price.onRequest" extensionName="WsCommerce" /></span>
+        </f:else>
+    </f:if>
+</p>
+</html>

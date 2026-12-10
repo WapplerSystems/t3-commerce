@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace WapplerSystems\Commerce\ProductType;
 
+use WapplerSystems\Commerce\Pricing\DisplayPrice;
 use WapplerSystems\Commerce\Pricing\PriceCalculator;
 use WapplerSystems\Commerce\Pricing\PriceContext;
 use WapplerSystems\Commerce\Pricing\PriceResult;
@@ -38,5 +39,10 @@ abstract class AbstractProductType implements ProductTypeInterface
     public function calculatePrice(array $product, PriceContext $context, array $selection = []): PriceResult
     {
         return $this->priceCalculator->calculate($product, $context);
+    }
+
+    public function calculateDisplayPrice(array $product, PriceContext $context): ?DisplayPrice
+    {
+        return DisplayPrice::fromResult($this->calculatePrice($product, $context));
     }
 }

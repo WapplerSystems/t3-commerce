@@ -1,0 +1,144 @@
+/*
+ * ws_commerce frontend: framework independent, scoped to .wsc. Colours are custom properties, override them
+ * in the theme. Text outside the cards inherits the theme colour, so it works on light and dark pages; muted
+ * text is derived from it. Cards have their own surface. Dark tokens follow data-theme / data-bs-theme="dark".
+ * Contrasts (WCAG AA) light: card text 16:1, muted ≈6:1, accent 6.6:1, sale 7.1:1, ok 6.4:1;
+ * dark (on #1b1b1d): text 15:1, muted ≈8:1, accent 8.3:1, sale 6.4:1, ok 8.9:1.
+ */
+.wsc {
+    --wsc-card-text: #1a1a1a;
+    --wsc-accent: #0b5cad;
+    --wsc-sale: #b00020;
+    --wsc-ok: #1b6b2f;
+    --wsc-border: #d6d6d6;
+    --wsc-surface: #fff;
+    --wsc-placeholder: #eef1f4;
+    --wsc-placeholder-text: #4a4f55;
+    --wsc-radius: .5rem;
+    --wsc-gap: 1.5rem;
+}
+:root[data-theme="dark"] .wsc,
+:root[data-bs-theme="dark"] .wsc,
+.wsc[data-theme="dark"] {
+    --wsc-card-text: #f0f0ec;
+    --wsc-accent: #8cc4ff;
+    --wsc-sale: #ff7a8a;
+    --wsc-ok: #6fdc95;
+    --wsc-border: #3d3e42;
+    --wsc-surface: #1b1b1d;
+    --wsc-placeholder: #26272b;
+    --wsc-placeholder-text: #c4c6ca;
+}
+/* muted = the surrounding text colour at 72 % – readable on light and dark backgrounds */
+.wsc, .wsc-card { --wsc-muted: color-mix(in srgb, currentColor 72%, transparent); }
+
+.wsc-visually-hidden {
+    position: absolute !important;
+    width: 1px; height: 1px;
+    padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0);
+    white-space: nowrap; border: 0;
+}
+
+/* grid */
+.wsc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+    gap: var(--wsc-gap);
+    list-style: none;
+    margin: 0 0 var(--wsc-gap);
+    padding: 0;
+}
+.wsc-grid--small { grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); }
+.wsc-grid__item { display: flex; }
+
+/* card */
+.wsc-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    background: var(--wsc-surface);
+    border: 1px solid var(--wsc-border);
+    border-radius: var(--wsc-radius);
+    color: var(--wsc-card-text);
+    overflow: hidden;
+}
+.wsc-card:focus-within { outline: 2px solid var(--wsc-accent); outline-offset: 2px; }
+.wsc-card__media { aspect-ratio: 4 / 3; background: var(--wsc-placeholder); }
+.wsc-card__image { width: 100%; height: 100%; object-fit: contain; display: block; }
+.wsc-card__placeholder {
+    display: flex; align-items: center; justify-content: center;
+    width: 100%; height: 100%;
+    font-size: 3rem; font-weight: 600; color: var(--wsc-placeholder-text);
+    background: var(--wsc-placeholder);
+}
+.wsc-card__body { display: flex; flex-direction: column; gap: .35rem; padding: 1rem; flex: 1; }
+.wsc-card__title { font-size: 1.05rem; line-height: 1.3; margin: 0; }
+.wsc-card__link { color: inherit; text-decoration: none; }
+.wsc-card__link:hover { color: var(--wsc-accent); text-decoration: underline; }
+/* whole card clickable, the link stays the only focus target */
+.wsc-card__link::after { content: ""; position: absolute; inset: 0; }
+.wsc-card__sku, .wsc-card__meta { font-size: .85rem; color: var(--wsc-muted); margin: 0; }
+
+/* price */
+.wsc-price { margin: auto 0 0; padding-top: .25rem; display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem; }
+.wsc-price__from { color: var(--wsc-muted); font-size: .9rem; }
+.wsc-price__current { font-size: 1.15rem; font-weight: 700; }
+.wsc-price__current--reduced { color: var(--wsc-sale); }
+.wsc-price__regular { color: var(--wsc-muted); font-size: .9rem; }
+.wsc-price__request { color: var(--wsc-muted); font-size: .95rem; }
+.wsc-table .wsc-price { margin: 0; padding: 0; justify-content: flex-end; }
+.wsc-table .wsc-price__current { font-size: 1rem; }
+
+/* stock */
+.wsc-stock { font-size: .9rem; margin: 0; }
+.wsc-stock--in { color: var(--wsc-ok); }
+.wsc-stock--out { color: var(--wsc-sale); }
+
+/* swatches */
+.wsc-swatches { display: flex; flex-wrap: wrap; gap: .3rem; list-style: none; margin: 0; padding: 0; }
+/* outline in the text colour: a black swatch stays visible on a dark page, a white one on a light page */
+.wsc-swatch circle { stroke: currentColor; stroke-opacity: .55; stroke-width: 1.5; }
+.wsc-swatch--inline { vertical-align: -2px; margin-right: .3rem; }
+
+/* pagination */
+.wsc-pagination__list { display: flex; flex-wrap: wrap; gap: .35rem; list-style: none; margin: 0; padding: 0; }
+.wsc-pagination__link {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 2.5rem; min-height: 2.5rem; padding: 0 .6rem;
+    border: 1px solid var(--wsc-border); border-radius: var(--wsc-radius);
+    color: var(--wsc-accent); background: var(--wsc-surface); text-decoration: none;
+}
+.wsc-pagination__link:hover { border-color: var(--wsc-accent); }
+.wsc-pagination__link--current { background: var(--wsc-accent); border-color: var(--wsc-accent); color: var(--wsc-surface); font-weight: 600; }
+
+.wsc-empty { color: var(--wsc-muted); }
+
+/* detail */
+.wsc-detail__top { display: grid; gap: var(--wsc-gap); margin-bottom: calc(var(--wsc-gap) * 1.5); }
+@media (min-width: 48rem) { .wsc-detail__top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
+.wsc-detail__gallery { display: flex; flex-wrap: wrap; gap: .5rem; align-content: flex-start; }
+.wsc-detail__image { width: calc(25% - .375rem); height: auto; border-radius: var(--wsc-radius); background: var(--wsc-placeholder); }
+.wsc-detail__image--main { width: 100%; }
+.wsc-detail__placeholder { aspect-ratio: 4 / 3; max-height: 22rem; border-radius: var(--wsc-radius); font-size: 5rem; }
+.wsc-detail__summary { display: flex; flex-direction: column; gap: .6rem; }
+.wsc-detail__summary .wsc-price { margin: .5rem 0 0; }
+.wsc-detail__summary .wsc-price__current { font-size: 1.6rem; }
+.wsc-detail__type { margin: 0; color: var(--wsc-muted); font-size: .9rem; }
+.wsc-detail__title { margin: 0; }
+
+.wsc-section { margin: 0 0 calc(var(--wsc-gap) * 1.5); }
+.wsc-section__title { font-size: 1.25rem; margin: 0 0 .75rem; }
+
+.wsc-table-wrap { overflow-x: auto; }
+.wsc-table { width: 100%; border-collapse: collapse; }
+.wsc-table th, .wsc-table td { padding: .55rem .6rem; border-bottom: 1px solid var(--wsc-border); text-align: left; vertical-align: top; }
+.wsc-table thead th { font-size: .85rem; color: var(--wsc-muted); font-weight: 600; }
+.wsc-table__num { text-align: right !important; white-space: nowrap; }
+
+.wsc-attributes { margin: 0; display: grid; }
+.wsc-attributes__row { display: grid; grid-template-columns: minmax(8rem, 1fr) 2fr; gap: 1rem; padding: .5rem 0; border-bottom: 1px solid var(--wsc-border); }
+.wsc-attributes__row dt { font-weight: 600; }
+.wsc-attributes__row dd { margin: 0; }
+@media (max-width: 30rem) { .wsc-attributes__row { grid-template-columns: 1fr; gap: .15rem; } }

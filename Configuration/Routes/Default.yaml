@@ -1,0 +1,38 @@
+# Import in config/sites/<site>/config.yaml:
+#   imports:
+#     - { resource: 'EXT:ws_commerce/Configuration/Routes/Default.yaml' }
+routeEnhancers:
+  CommerceProductDetail:
+    type: Extbase
+    extension: WsCommerce
+    plugin: ProductDetail
+    routes:
+      - routePath: '/{product-slug}'
+        _controller: 'Product::show'
+        _arguments:
+          product-slug: product
+    defaultController: 'Product::show'
+    aspects:
+      product-slug:
+        type: PersistedAliasMapper
+        tableName: tx_wscommerce_domain_model_product
+        routeFieldName: slug
+  CommerceProductList:
+    type: Extbase
+    extension: WsCommerce
+    plugin: ProductList
+    routes:
+      - routePath: '/'
+        _controller: 'Product::list'
+      - routePath: '/page-{page}'
+        _controller: 'Product::list'
+        _arguments:
+          page: currentPage
+    defaultController: 'Product::list'
+    requirements:
+      page: '\d+'
+    aspects:
+      page:
+        type: StaticRangeMapper
+        start: '1'
+        end: '500'

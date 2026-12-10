@@ -9,3 +9,19 @@ $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['proc
 // unique attribute codes, no storage-type change while values exist
 $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processDatamapClass']['ws_commerce']
     = \WapplerSystems\Commerce\Hooks\AttributeDataHandlerHook::class;
+
+// frontend plugins (content elements wscommerce_productlist / wscommerce_productdetail)
+\TYPO3\CMS\Extbase\Utility\ExtensionUtility::configurePlugin(
+    'WsCommerce',
+    'ProductList',
+    [\WapplerSystems\Commerce\Controller\ProductController::class => 'list'],
+    [],
+    \TYPO3\CMS\Extbase\Utility\ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT
+);
+\TYPO3\CMS\Extbase\Utility\ExtensionUtility::configurePlugin(
+    'WsCommerce',
+    'ProductDetail',
+    [\WapplerSystems\Commerce\Controller\ProductController::class => 'show'],
+    [],
+    \TYPO3\CMS\Extbase\Utility\ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT
+);

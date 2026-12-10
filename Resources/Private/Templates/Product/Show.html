@@ -1,0 +1,127 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="Default" />
+<f:section name="Main">
+    <f:variable name="product" value="{detail.product}" />
+    <article class="wsc-detail">
+        <div class="wsc-detail__top">
+            <div class="wsc-detail__gallery">
+                <f:if condition="{detail.images}">
+                    <f:then>
+                        <f:for each="{detail.images}" as="image" iteration="i">
+                            <f:image image="{image}" maxWidth="{f:if(condition: i.isFirst, then: 900, else: 300)}" class="wsc-detail__image{f:if(condition: i.isFirst, then: ' wsc-detail__image--main')}" alt="{image.alternative}" loading="{f:if(condition: i.isFirst, then: 'eager', else: 'lazy')}" />
+                        </f:for>
+                    </f:then>
+                    <f:else>
+                        <span class="wsc-card__placeholder wsc-detail__placeholder" aria-hidden="true">{product.title -> f:format.crop(maxCharacters: 1, append: '')}</span>
+                    </f:else>
+                </f:if>
+            </div>
+            <div class="wsc-detail__summary">
+                <f:if condition="{product.type} == 'configurable' || {product.type} == 'grouped' || {product.type} == 'bundle' || {product.type} == 'virtual' || {product.type} == 'downloadable'">
+                    <p class="wsc-detail__type"><f:translate key="type.{product.type}" extensionName="WsCommerce" /></p>
+                </f:if>
+                <h1 class="wsc-detail__title">{product.title}</h1>
+                <f:if condition="{product.sku}">
+                    <p class="wsc-card__sku"><f:translate key="sku" extensionName="WsCommerce" /> {product.sku}</p>
+                </f:if>
+                <f:render partial="Product/Price" arguments="{price: product.price, currency: currency}" />
+                <p class="wsc-stock wsc-stock--{f:if(condition: product.inStock, then: 'in', else: 'out')}">
+                    <f:translate key="{f:if(condition: product.inStock, then: 'stock.in', else: 'stock.out')}" extensionName="WsCommerce" />
+                </p>
+                <f:render partial="Product/Swatches" arguments="{options: product.swatches}" />
+            </div>
+        </div>
+
+        <f:if condition="{detail.variants}">
+            <section class="wsc-section">
+                <h2 class="wsc-section__title"><f:translate key="detail.variants" extensionName="WsCommerce" /></h2>
+                <div class="wsc-table-wrap">
+                    <table class="wsc-table">
+                        <thead>
+                            <tr>
+                                <f:for each="{detail.axes}" as="axis"><th scope="col">{axis.label}</th></f:for>
+                                <th scope="col"><f:translate key="sku" extensionName="WsCommerce" /></th>
+                                <th scope="col" class="wsc-table__num"><f:translate key="detail.price" extensionName="WsCommerce" /></th>
+                                <th scope="col"><f:translate key="detail.availability" extensionName="WsCommerce" /></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <f:for each="{detail.variants}" as="variant">
+                                <tr>
+                                    <f:for each="{detail.axes}" as="axis">
+                                        <f:variable name="value" value="{variant.axisValues.{axis.uid}}" />
+                                        <td>
+                                            <f:if condition="{value}">
+                                                <f:for each="{value.options}" as="option"><f:if condition="{option.swatch}"><svg class="wsc-swatch wsc-swatch--inline" width="14" height="14" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="8" fill="{option.swatch}" /></svg></f:if></f:for>
+                                                {value.text}
+                                            </f:if>
+                                        </td>
+                                    </f:for>
+                                    <td>{variant.sku}</td>
+                                    <td class="wsc-table__num"><f:render partial="Product/Price" arguments="{price: variant.price, currency: currency}" /></td>
+                                    <td><span class="wsc-stock wsc-stock--{f:if(condition: variant.inStock, then: 'in', else: 'out')}"><f:translate key="{f:if(condition: variant.inStock, then: 'stock.in', else: 'stock.out')}" extensionName="WsCommerce" /></span></td>
+                                </tr>
+                            </f:for>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </f:if>
+
+        <f:if condition="{detail.parts}">
+            <section class="wsc-section">
+                <h2 class="wsc-section__title"><f:translate key="detail.parts" extensionName="WsCommerce" /></h2>
+                <div class="wsc-table-wrap">
+                    <table class="wsc-table">
+                        <thead>
+                            <tr>
+                                <th scope="col"><f:translate key="detail.product" extensionName="WsCommerce" /></th>
+                                <th scope="col" class="wsc-table__num"><f:translate key="detail.quantity" extensionName="WsCommerce" /></th>
+                                <th scope="col" class="wsc-table__num"><f:translate key="detail.price" extensionName="WsCommerce" /></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <f:for each="{detail.parts}" as="part">
+                                <tr>
+                                    <td>
+                                        <f:if condition="{settings.detailPid}">
+                                            <f:then><f:link.action action="show" controller="Product" extensionName="WsCommerce" pluginName="ProductDetail" pageUid="{settings.detailPid}" arguments="{product: part.uid}">{part.title}</f:link.action></f:then>
+                                            <f:else>{part.title}</f:else>
+                                        </f:if>
+                                        <f:if condition="{part.sku}"><br><span class="wsc-card__sku">{part.sku}</span></f:if>
+                                    </td>
+                                    <td class="wsc-table__num">{part.quantity}</td>
+                                    <td class="wsc-table__num"><f:render partial="Product/Price" arguments="{price: part.price, currency: currency}" /></td>
+                                </tr>
+                            </f:for>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </f:if>
+
+        <f:for each="{detail.groups}" as="group">
+            <section class="wsc-section">
+                <h2 class="wsc-section__title">{group.title}</h2>
+                <dl class="wsc-attributes">
+                    <f:for each="{group.attributes}" as="attribute">
+                        <div class="wsc-attributes__row wsc-attributes__row--{attribute.input}">
+                            <dt>{attribute.label}</dt>
+                            <dd>
+                                <f:if condition="{attribute.input} == 'textarea'">
+                                    <f:then><f:format.nl2br>{attribute.text}</f:format.nl2br></f:then>
+                                    <f:else>{attribute.text}<f:if condition="{attribute.unit}">&nbsp;{attribute.unit}</f:if></f:else>
+                                </f:if>
+                            </dd>
+                        </div>
+                    </f:for>
+                </dl>
+            </section>
+        </f:for>
+
+        <f:render partial="Product/LinkedProducts" arguments="{products: detail.links.upsell, titleKey: 'links.upsell', currency: currency, settings: settings}" />
+        <f:render partial="Product/LinkedProducts" arguments="{products: detail.links.crosssell, titleKey: 'links.crosssell', currency: currency, settings: settings}" />
+        <f:render partial="Product/LinkedProducts" arguments="{products: detail.links.related, titleKey: 'links.related', currency: currency, settings: settings}" />
+    </article>
+</f:section>
+</html>

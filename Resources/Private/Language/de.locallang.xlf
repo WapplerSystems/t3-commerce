@@ -1,0 +1,128 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" target-language="de" datatype="plaintext" original="EXT:ws_commerce/Resources/Private/Language/locallang.xlf" product-name="ws_commerce">
+		<header/>
+		<body>
+			<trans-unit id="yes" approved="yes">
+				<source>Yes</source>
+				<target>Ja</target>
+			</trans-unit>
+			<trans-unit id="no" approved="yes">
+				<source>No</source>
+				<target>Nein</target>
+			</trans-unit>
+			<trans-unit id="list.empty" approved="yes">
+				<source>No products found.</source>
+				<target>Keine Produkte gefunden.</target>
+			</trans-unit>
+			<trans-unit id="list.label" approved="yes">
+				<source>Products</source>
+				<target>Produkte</target>
+			</trans-unit>
+			<trans-unit id="price.from" approved="yes">
+				<source>from</source>
+				<target>ab</target>
+			</trans-unit>
+			<trans-unit id="price.regular" approved="yes">
+				<source>Regular price</source>
+				<target>Regulärer Preis</target>
+			</trans-unit>
+			<trans-unit id="price.onRequest" approved="yes">
+				<source>Price depends on your selection</source>
+				<target>Preis je nach Auswahl</target>
+			</trans-unit>
+			<trans-unit id="stock.in" approved="yes">
+				<source>In stock</source>
+				<target>Auf Lager</target>
+			</trans-unit>
+			<trans-unit id="stock.out" approved="yes">
+				<source>Out of stock</source>
+				<target>Nicht vorrätig</target>
+			</trans-unit>
+			<trans-unit id="variants.count" approved="yes">
+				<source>%d variants</source>
+				<target>%d Varianten</target>
+			</trans-unit>
+			<trans-unit id="colors" approved="yes">
+				<source>Available colours</source>
+				<target>Verfügbare Farben</target>
+			</trans-unit>
+			<trans-unit id="sku" approved="yes">
+				<source>Item no.</source>
+				<target>Artikelnr.</target>
+			</trans-unit>
+			<trans-unit id="detail.variants" approved="yes">
+				<source>Variants</source>
+				<target>Varianten</target>
+			</trans-unit>
+			<trans-unit id="detail.parts" approved="yes">
+				<source>Included products</source>
+				<target>Enthaltene Produkte</target>
+			</trans-unit>
+			<trans-unit id="detail.quantity" approved="yes">
+				<source>Qty.</source>
+				<target>Menge</target>
+			</trans-unit>
+			<trans-unit id="detail.price" approved="yes">
+				<source>Price</source>
+				<target>Preis</target>
+			</trans-unit>
+			<trans-unit id="detail.availability" approved="yes">
+				<source>Availability</source>
+				<target>Verfügbarkeit</target>
+			</trans-unit>
+			<trans-unit id="detail.product" approved="yes">
+				<source>Product</source>
+				<target>Produkt</target>
+			</trans-unit>
+			<trans-unit id="links.related" approved="yes">
+				<source>Related products</source>
+				<target>Ähnliche Produkte</target>
+			</trans-unit>
+			<trans-unit id="links.upsell" approved="yes">
+				<source>You might also like</source>
+				<target>Das könnte Ihnen auch gefallen</target>
+			</trans-unit>
+			<trans-unit id="links.crosssell" approved="yes">
+				<source>Goes well with</source>
+				<target>Passt dazu</target>
+			</trans-unit>
+			<trans-unit id="pagination.label" approved="yes">
+				<source>Pages</source>
+				<target>Seiten</target>
+			</trans-unit>
+			<trans-unit id="pagination.previous" approved="yes">
+				<source>Previous page</source>
+				<target>Vorherige Seite</target>
+			</trans-unit>
+			<trans-unit id="pagination.next" approved="yes">
+				<source>Next page</source>
+				<target>Nächste Seite</target>
+			</trans-unit>
+			<trans-unit id="pagination.page" approved="yes">
+				<source>Page %d</source>
+				<target>Seite %d</target>
+			</trans-unit>
+			<trans-unit id="type.configurable" approved="yes">
+				<source>Available in several variants</source>
+				<target>In mehreren Varianten erhältlich</target>
+			</trans-unit>
+			<trans-unit id="type.grouped" approved="yes">
+				<source>Set of individual products</source>
+				<target>Zusammenstellung einzelner Produkte</target>
+			</trans-unit>
+			<trans-unit id="type.bundle" approved="yes">
+				<source>Package with options</source>
+				<target>Paket mit Auswahl</target>
+			</trans-unit>
+			<trans-unit id="type.virtual" approved="yes">
+				<source>Service</source>
+				<target>Dienstleistung</target>
+			</trans-unit>
+			<trans-unit id="type.downloadable" approved="yes">
+				<source>Download</source>
+				<target>Download</target>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

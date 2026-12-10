@@ -1,0 +1,20 @@
+plugin.tx_wscommerce {
+    view {
+        templateRootPaths.0 = EXT:ws_commerce/Resources/Private/Templates/
+        partialRootPaths.0 = EXT:ws_commerce/Resources/Private/Partials/
+        layoutRootPaths.0 = EXT:ws_commerce/Resources/Private/Layouts/
+    }
+    settings {
+        currency = {$commerce.currency}
+        detailPid = {$commerce.detailPid}
+        itemsPerPage = {$commerce.itemsPerPage}
+    }
+    # an empty FlexForm field keeps the site setting instead of overriding it with ""
+    ignoreFlexFormSettingsIfEmpty = detailPid,itemsPerPage,orderBy,categories
+}
+
+# product title as page title on the detail page
+config.pageTitleProviders.commerce {
+    provider = WapplerSystems\Commerce\Seo\ProductPageTitleProvider
+    before = record
+}

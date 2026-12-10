@@ -1,7 +1,7 @@
 # ws_commerce — E-commerce for TYPO3 v14
 
-**Status: alpha.** The data model (schema + TCA) is in place; services, backend module, cart, checkout and
-frontend are being built. Not for production use yet.
+**Status: alpha.** Data model, value services, pricing and a database-based product listing and detail page are
+in place; backend module, Meilisearch index, cart and checkout are being built. Not for production use yet.
 
 A shop extension for TYPO3 v14 with a catalog as flexible as Magento's: freely definable attributes grouped in
 attribute sets, values stored in typed tables (EAV), product listing and faceted search via Meilisearch, all six
@@ -62,6 +62,35 @@ tier / customer-group prices.
 Each type will be a class registered by DI tag (`ws_commerce.product_type`) that defines shippability, stock
 handling, backend field groups, price calculation, how it is added to the cart, its search document and what
 happens after payment. New types (subscription, rental, voucher) plug in without touching the core.
+
+## Frontend
+
+Two content elements (group "Commerce"): **Product list** and **Product detail**.
+
+1. Add the site set `wapplersystems/commerce` to the site. Site settings: currency (`commerce.currency`),
+   detail page (`commerce.detailPid`), products per page (`commerce.itemsPerPage`).
+2. Import the routes in `config/sites/<site>/config.yaml` for URLs like `/shop/product/<slug>` and `/shop/page-2`:
+   ```yaml
+   imports:
+     - { resource: 'EXT:ws_commerce/Configuration/Routes/Default.yaml' }
+   ```
+3. Put a *Product detail* element on a page, a *Product list* element on another. In the list element choose the
+   folders with the products ("Record Storage Page"), optionally categories, sorting, products per page and a
+   detail page (empty fields use the site settings).
+
+The listing reads the database directly until the Meilisearch index exists: sorting by folder order, title or
+date, no facets and no price sorting yet. Variants are not listed on their own; configurable products show a
+"from" price, colour swatches and the variant count, grouped products the price of the cheapest part.
+The detail page shows the attribute groups of the set, the variant table, grouped parts and related, up-sell and
+cross-sell products. Prices depend on the customer's frontend groups (the page cache is kept per group
+combination). Cache tags: the product table for listings, `tx_wscommerce_domain_model_product_<uid>` for detail
+pages.
+
+Templates are framework independent (`.wsc-*` classes, CSS custom properties for colours; light and dark theme
+via `data-theme`/`data-bs-theme="dark"`). Override them with `plugin.tx_wscommerce.view.*RootPaths`.
+
+Demo: `vendor/bin/typo3 wscommerce:demo --pid=<page>` creates a sysfolder with a catalog covering every product
+type plus a shop page, one listing page per category and a detail page; `--remove` deletes it all again.
 
 ## Payment
 

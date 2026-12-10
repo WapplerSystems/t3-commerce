@@ -8,5 +8,5 @@ $EM_CONF[$_EXTKEY] = [
     'author_company' => 'WapplerSystems',
     'state' => 'alpha',
     'version' => '0.1.0',
-    'constraints' => ['depends' => ['typo3' => '14.3.0-14.4.99'], 'conflicts' => [], 'suggests' => ['scheduler' => '']],
+    'constraints' => ['depends' => ['typo3' => '14.3.0-14.4.99', 'extbase' => '14.3.0-14.4.99', 'fluid' => '14.3.0-14.4.99', 'frontend' => '14.3.0-14.4.99'], 'conflicts' => [], 'suggests' => ['scheduler' => '']],
 ];

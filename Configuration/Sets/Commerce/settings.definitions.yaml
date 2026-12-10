@@ -1,0 +1,21 @@
+categories:
+  commerce:
+    label: 'Commerce'
+settings:
+  commerce.currency:
+    label: 'Currency (ISO 4217)'
+    description: 'Shown with all prices, e.g. CHF or EUR. Prices are stored without currency.'
+    category: commerce
+    type: string
+    default: 'EUR'
+  commerce.detailPid:
+    label: 'Product detail page'
+    description: 'Page with the "Product detail" content element; used by listings that do not set their own.'
+    category: commerce
+    type: page
+    default: 0
+  commerce.itemsPerPage:
+    label: 'Products per page'
+    category: commerce
+    type: int
+    default: 12

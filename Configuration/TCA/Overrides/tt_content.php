@@ -1,0 +1,33 @@
+<?php
+
+defined('TYPO3') or die();
+
+$ll = 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_be.xlf:';
+
+\TYPO3\CMS\Core\Utility\ExtensionManagementUtility::addTcaSelectItemGroup('tt_content', 'CType', 'commerce', $ll . 'group.commerce');
+
+$listType = \TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
+    'WsCommerce',
+    'ProductList',
+    $ll . 'plugin.productlist.title',
+    'content-store',
+    'commerce',
+    $ll . 'plugin.productlist.description',
+    'FILE:EXT:ws_commerce/Configuration/FlexForms/ProductList.xml',
+);
+\TYPO3\CMS\Core\Utility\ExtensionManagementUtility::addToAllTCAtypes(
+    'tt_content',
+    // folders with the products ("Record Storage Page"); Extbase maps them to persistence.storagePid
+    'pages, recursive',
+    $listType,
+    'after:pi_flexform'
+);
+
+\TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
+    'WsCommerce',
+    'ProductDetail',
+    $ll . 'plugin.productdetail.title',
+    'content-widget-image',
+    'commerce',
+    $ll . 'plugin.productdetail.description',
+);

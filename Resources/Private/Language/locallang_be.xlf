@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" datatype="plaintext" original="EXT:ws_commerce/Resources/Private/Language/locallang_be.xlf" product-name="ws_commerce">
+		<header/>
+		<body>
+			<trans-unit id="group.commerce">
+				<source>Commerce</source>
+			</trans-unit>
+			<trans-unit id="plugin.productlist.title">
+				<source>Product list</source>
+			</trans-unit>
+			<trans-unit id="plugin.productlist.description">
+				<source>Products from the selected folders, optionally filtered by category.</source>
+			</trans-unit>
+			<trans-unit id="plugin.productdetail.title">
+				<source>Product detail</source>
+			</trans-unit>
+			<trans-unit id="plugin.productdetail.description">
+				<source>Shows the product a listing links to.</source>
+			</trans-unit>
+			<trans-unit id="flexform.sheet.list">
+				<source>Listing</source>
+			</trans-unit>
+			<trans-unit id="flexform.categories">
+				<source>Categories</source>
+			</trans-unit>
+			<trans-unit id="flexform.categories.description">
+				<source>Show only products in at least one of these categories. Empty: all products of the folders.</source>
+			</trans-unit>
+			<trans-unit id="flexform.orderBy">
+				<source>Sorting</source>
+			</trans-unit>
+			<trans-unit id="flexform.orderBy.manual">
+				<source>As in the folder</source>
+			</trans-unit>
+			<trans-unit id="flexform.orderBy.title">
+				<source>Title</source>
+			</trans-unit>
+			<trans-unit id="flexform.orderBy.newest">
+				<source>Newest first</source>
+			</trans-unit>
+			<trans-unit id="flexform.itemsPerPage">
+				<source>Products per page</source>
+			</trans-unit>
+			<trans-unit id="flexform.detailPid">
+				<source>Detail page</source>
+			</trans-unit>
+			<trans-unit id="flexform.emptyUsesSiteSetting">
+				<source>Empty: value from the site settings (Commerce).</source>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>
