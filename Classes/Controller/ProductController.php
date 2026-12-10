@@ -95,7 +95,12 @@ final class ProductController extends ActionController
      *
      * @param array<string, mixed> $f facet field => selected values
      */
-    public function searchAction(string $q = '', array $f = [], string $sort = '', int $page = 1): ResponseInterface
+    /**
+     * @param array<string, mixed> $f facet field => selected values
+     * @param list<int|string> $c categories chosen in the category facet
+     * @param string $pmin lower price limit, $pmax upper price limit (customer's price)
+     */
+    public function searchAction(string $q = '', array $f = [], string $sort = '', int $page = 1, array $c = [], string $pmin = '', string $pmax = ''): ResponseInterface
     {
         $framework = $this->configurationManager->getConfiguration(ConfigurationManagerInterface::CONFIGURATION_TYPE_FRAMEWORK);
         $storage = GeneralUtility::intExplode(',', (string)($framework['persistence']['storagePid'] ?? ''), true);
@@ -105,6 +110,9 @@ final class ProductController extends ActionController
             $q, $f, $sort, $page, $storage, $categories,
             (bool)$site->getSettings()->get('commerce.hideSoldOut', false),
             max(1, (int)($this->settings['itemsPerPage'] ?? 12)),
+            $c,
+            $pmin,
+            $pmax,
         );
         $priceContext = PriceContext::fromContext($this->context);
         $result = null;
@@ -135,6 +143,8 @@ final class ProductController extends ActionController
             'result' => $result,
             'query' => $query,
             'sorts' => \WapplerSystems\Commerce\Search\SearchQuery::SORTS,
+            'suggestUrl' => \WapplerSystems\Commerce\Search\SuggestResponder::path($site) . '?language=' . $this->siteLanguage()->getLanguageId(),
+            'priceRange' => $result->priceRange !== null ? ['min' => (int)floor($result->priceRange['min']), 'max' => (int)ceil($result->priceRange['max'])] : null,
             'pages' => range(1, min($result->pages, 500)),
             'currency' => $this->currency(),
         ]);

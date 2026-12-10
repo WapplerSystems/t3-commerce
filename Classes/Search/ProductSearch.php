@@ -26,6 +26,7 @@ final readonly class ProductSearch
         private AttributePresenter $presenter,
         private Context $context,
         private \TYPO3\CMS\Core\Localization\LanguageServiceFactory $languageServiceFactory,
+        private CategoryLabels $categoryLabels,
     ) {}
 
     public function isEnabled(Site $site): bool
@@ -47,10 +48,19 @@ final readonly class ProductSearch
         }
         $filters = array_intersect_key($query->filters, $facetFields);
         $base = $this->baseFilter($query);
+        $priceField = $this->priceField($priceContext);
+        $priceFilter = [];
+        if ($query->priceMin !== '') {
+            $priceFilter[] = $priceField . ' >= ' . $query->priceMin;
+        }
+        if ($query->priceMax !== '') {
+            $priceFilter[] = $priceField . ' <= ' . $query->priceMax;
+        }
+        $categoryFilter = $query->categoryFilter !== [] ? ['categories IN [' . implode(',', $query->categoryFilter) . ']'] : [];
 
         $params = [
-            'filter' => [...$base, ...$this->facetFilters($filters)],
-            'facets' => array_keys($facetFields),
+            'filter' => [...$base, ...$this->facetFilters($filters), ...$priceFilter, ...$categoryFilter],
+            'facets' => [...array_keys($facetFields), 'categories', $priceField],
             'hitsPerPage' => $query->perPage,
             'page' => $query->page,
             'attributesToRetrieve' => ['id'],
@@ -61,15 +71,31 @@ final readonly class ProductSearch
         }
         $main = $index->search($query->text, $params);
         $distribution = $main->getFacetDistribution();
-        // disjunctive counts for active facets
+        $stats = $main->getFacetStats()[$priceField] ?? null;
+        // disjunctive counts for active facets: every facet counts without its own selection
         foreach (array_keys($filters) as $field) {
             $others = $filters;
             unset($others[$field]);
             $distribution[$field] = $index->search($query->text, [
-                'filter' => [...$base, ...$this->facetFilters($others)],
+                'filter' => [...$base, ...$this->facetFilters($others), ...$priceFilter, ...$categoryFilter],
                 'facets' => [$field],
                 'limit' => 0,
             ])->getFacetDistribution()[$field] ?? [];
+        }
+        if ($categoryFilter !== []) {
+            $distribution['categories'] = $index->search($query->text, [
+                'filter' => [...$base, ...$this->facetFilters($filters), ...$priceFilter],
+                'facets' => ['categories'],
+                'limit' => 0,
+            ])->getFacetDistribution()['categories'] ?? [];
+        }
+        if ($priceFilter !== []) {
+            // the range shown is the one without the visitor's own price limits
+            $stats = $index->search($query->text, [
+                'filter' => [...$base, ...$this->facetFilters($filters), ...$categoryFilter],
+                'facets' => [$priceField],
+                'limit' => 0,
+            ])->getFacetStats()[$priceField] ?? null;
         }
 
         $facets = [];
@@ -94,7 +120,69 @@ final readonly class ProductSearch
             (int)$main->getPage(),
             max(1, (int)$main->getTotalPages()),
             $facets,
+            true,
+            $this->categoryFacet($distribution['categories'] ?? [], $query, $language),
+            is_array($stats) && isset($stats['min'], $stats['max']) ? ['min' => (float)$stats['min'], 'max' => (float)$stats['max']] : null,
         );
+    }
+
+    /**
+     * Suggestions while typing: the best product hits and the categories with the most hits for the text.
+     *
+     * @return array{uids: list<int>, categories: list<array{uid: int, label: string, count: int}>}
+     * @throws \Throwable when Meilisearch is not reachable
+     */
+    public function suggest(Site $site, SiteLanguage $language, string $text, bool $inStockOnly, int $limit = 6): array
+    {
+        $settings = SearchSettings::fromSite($site);
+        $index = $this->clients->client($settings)->index($settings->indexName($site, $language->getLanguageId()));
+        $result = $index->search($text, [
+            'filter' => $this->baseFilter(new SearchQuery($text, [], [], [], $inStockOnly)),
+            'facets' => ['categories'],
+            'limit' => $limit,
+            'attributesToRetrieve' => ['id'],
+        ]);
+        $counts = $result->getFacetDistribution()['categories'] ?? [];
+        arsort($counts);
+        $counts = array_slice($counts, 0, 3, true);
+        $titles = $this->categoryLabels->titles(array_map('intval', array_keys($counts)), $language);
+        $categories = [];
+        foreach ($counts as $uid => $count) {
+            if (isset($titles[(int)$uid])) {
+                $categories[] = ['uid' => (int)$uid, 'label' => $titles[(int)$uid], 'count' => (int)$count];
+            }
+        }
+        return ['uids' => array_map(static fn(array $hit) => (int)$hit['id'], $result->getHits()), 'categories' => $categories];
+    }
+
+    /**
+     * Categories of the hits with counts, most hits first. The plugin's own categories are the frame, not a choice:
+     * they are left out (a category facet then shows their sub categories and neighbours).
+     *
+     * @param array<string, int> $distribution
+     * @return list<array{value: int, label: string, count: int, selected: bool}>
+     */
+    private function categoryFacet(array $distribution, SearchQuery $query, SiteLanguage $language): array
+    {
+        $counts = [];
+        foreach ($distribution as $uid => $count) {
+            if (!in_array((int)$uid, $query->categories, true)) {
+                $counts[(int)$uid] = (int)$count;
+            }
+        }
+        foreach ($query->categoryFilter as $selected) {
+            $counts[$selected] ??= 0;
+        }
+        $titles = $this->categoryLabels->titles(array_keys($counts), $language);
+        $values = [];
+        foreach ($counts as $uid => $count) {
+            if (isset($titles[$uid])) {
+                $values[] = ['value' => $uid, 'label' => $titles[$uid], 'count' => $count, 'selected' => in_array($uid, $query->categoryFilter, true)];
+            }
+        }
+        usort($values, static fn(array $a, array $b) => [$b['selected'], $b['count'], $a['label']] <=> [$a['selected'], $a['count'], $b['label']]);
+        // a single category that covers every hit does not narrow anything
+        return count($values) > 1 || $query->categoryFilter !== [] ? $values : [];
     }
 
     /** @return list<string|list<string>> */

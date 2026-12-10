@@ -7,7 +7,13 @@
         <form method="get" action="{f:uri.page()}" class="wsc-search__form" role="search" data-wsc-search="">
             <div class="wsc-search__bar">
                 <label class="wsc-visually-hidden" for="wsc-search-q"><f:translate key="search.label" extensionName="WsCommerce" /></label>
-                <input class="wsc-input" type="search" id="wsc-search-q" name="tx_wscommerce_productsearch[q]" value="{query.text}" maxlength="200" placeholder="{f:translate(key: 'search.placeholder', extensionName: 'WsCommerce')}" />
+                <div class="wsc-suggest">
+                    <input class="wsc-input" type="search" id="wsc-search-q" name="tx_wscommerce_productsearch[q]" value="{query.text}" maxlength="200" placeholder="{f:translate(key: 'search.placeholder', extensionName: 'WsCommerce')}" autocomplete="off"
+                        data-wsc-suggest="{suggestUrl}" data-wsc-suggest-products="{f:translate(key: 'search.suggest.products', extensionName="WsCommerce")}" data-wsc-suggest-categories="{f:translate(key: 'search.suggest.categories', extensionName="WsCommerce")}" data-wsc-suggest-count="{f:translate(key: 'search.suggest.count', extensionName="WsCommerce")}" />
+                    <f:comment>filled by search.js (combobox with listbox); without JavaScript the plain search field stays</f:comment>
+                    <ul class="wsc-suggest__list" id="wsc-search-suggest" role="listbox" aria-label="{f:translate(key: 'search.suggest.label', extensionName="WsCommerce")}" hidden=""></ul>
+                    <p class="wsc-visually-hidden" role="status" aria-live="polite" data-wsc-suggest-status=""></p>
+                </div>
                 <label class="wsc-visually-hidden" for="wsc-search-sort"><f:translate key="search.sort" extensionName="WsCommerce" /></label>
                 <select class="wsc-input" id="wsc-search-sort" name="tx_wscommerce_productsearch[sort]" data-wsc-autosubmit="">
                     <f:for each="{sorts}" as="sort">
@@ -20,9 +26,35 @@
             </div>
 
             <div class="wsc-search__layout">
-                <f:if condition="{result.facets}">
+                <f:if condition="{result.facets} || {result.categories} || {priceRange}">
                     <details class="wsc-facets" open="">
                         <summary class="wsc-facets__toggle"><f:translate key="search.filters" extensionName="WsCommerce" /></summary>
+                        <f:if condition="{result.categories}">
+                            <fieldset class="wsc-facet">
+                                <legend class="wsc-facet__title"><f:translate key="search.categories" extensionName="WsCommerce" /></legend>
+                                <f:for each="{result.categories}" as="category">
+                                    <div class="wsc-check">
+                                        <input type="checkbox" id="wsc-c-{category.value}" name="tx_wscommerce_productsearch[c][]" value="{category.value}" data-wsc-autosubmit="" {f:if(condition: category.selected, then: 'checked')} />
+                                        <label for="wsc-c-{category.value}">{category.label} <span class="wsc-facet__count">({category.count})</span></label>
+                                    </div>
+                                </f:for>
+                            </fieldset>
+                        </f:if>
+                        <f:if condition="{priceRange}">
+                            <fieldset class="wsc-facet wsc-facet--price">
+                                <legend class="wsc-facet__title"><f:translate key="search.price" extensionName="WsCommerce" arguments="{0: currency}" /></legend>
+                                <div class="wsc-price-range">
+                                    <div class="wsc-field">
+                                        <label class="wsc-field__label" for="wsc-pmin"><f:translate key="search.priceFrom" extensionName="WsCommerce" /></label>
+                                        <input class="wsc-input" type="number" id="wsc-pmin" name="tx_wscommerce_productsearch[pmin]" value="{query.priceMin}" min="0" step="any" inputmode="decimal" placeholder="{priceRange.min}" data-wsc-autosubmit="" />
+                                    </div>
+                                    <div class="wsc-field">
+                                        <label class="wsc-field__label" for="wsc-pmax"><f:translate key="search.priceTo" extensionName="WsCommerce" /></label>
+                                        <input class="wsc-input" type="number" id="wsc-pmax" name="tx_wscommerce_productsearch[pmax]" value="{query.priceMax}" min="0" step="any" inputmode="decimal" placeholder="{priceRange.max}" data-wsc-autosubmit="" />
+                                    </div>
+                                </div>
+                            </fieldset>
+                        </f:if>
                         <f:for each="{result.facets}" as="facet">
                             <fieldset class="wsc-facet">
                                 <legend class="wsc-facet__title">{facet.label}</legend>
@@ -35,7 +67,7 @@
                             </fieldset>
                         </f:for>
                         <noscript><button type="submit" class="wsc-button wsc-button--secondary"><f:translate key="search.apply" extensionName="WsCommerce" /></button></noscript>
-                        <f:if condition="{query.filters}">
+                        <f:if condition="{query.hasFilters}">
                             <p><f:link.action action="search" arguments="{q: query.text, sort: query.sort}" class="wsc-button wsc-button--link"><f:translate key="search.reset" extensionName="WsCommerce" /></f:link.action></p>
                         </f:if>
                     </details>
@@ -60,7 +92,7 @@
                                             <li>
                                                 <f:if condition="{p} == {result.page}">
                                                     <f:then><span class="wsc-pagination__link wsc-pagination__link--current" aria-current="page">{p}</span></f:then>
-                                                    <f:else><f:link.action action="search" arguments="{q: query.text, f: query.filters, sort: query.sort, page: p}" class="wsc-pagination__link" title="{f:translate(key: 'pagination.page', extensionName: 'WsCommerce', arguments: '{0: p}')}">{p}</f:link.action></f:else>
+                                                    <f:else><f:link.action action="search" arguments="{q: query.text, f: query.filters, c: query.categoryFilter, pmin: query.priceMin, pmax: query.priceMax, sort: query.sort, page: p}" class="wsc-pagination__link" title="{f:translate(key: 'pagination.page', extensionName: 'WsCommerce', arguments: '{0: p}')}">{p}</f:link.action></f:else>
                                                 </f:if>
                                             </li>
                                         </f:for>

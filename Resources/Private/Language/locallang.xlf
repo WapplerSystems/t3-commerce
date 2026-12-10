@@ -1005,6 +1005,30 @@
 			<trans-unit id="checkout.saveAddresses">
 				<source>Save the addresses in my address book</source>
 			</trans-unit>
+			<trans-unit id="search.categories">
+				<source>Category</source>
+			</trans-unit>
+			<trans-unit id="search.price">
+				<source>Price (%s)</source>
+			</trans-unit>
+			<trans-unit id="search.priceFrom">
+				<source>from</source>
+			</trans-unit>
+			<trans-unit id="search.priceTo">
+				<source>to</source>
+			</trans-unit>
+			<trans-unit id="search.suggest.label">
+				<source>Suggestions</source>
+			</trans-unit>
+			<trans-unit id="search.suggest.products">
+				<source>Products</source>
+			</trans-unit>
+			<trans-unit id="search.suggest.categories">
+				<source>Categories</source>
+			</trans-unit>
+			<trans-unit id="search.suggest.count">
+				<source>%s suggestions, choose with the arrow keys</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

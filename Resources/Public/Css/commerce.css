@@ -377,3 +377,14 @@ a.wsc-button { text-decoration: none; }
 .wsc-addresses__actions { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem 1rem; margin-top: auto; }
 .wsc-addresses__actions form { margin: 0; }
 .wsc-account__nav { margin: 0 0 var(--wsc-gap); }
+.wsc-price-range { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+.wsc-price-range .wsc-input { min-width: 0; }
+/* search suggestions (combobox) */
+.wsc-suggest { position: relative; flex: 1 1 16rem; }
+.wsc-suggest .wsc-input { width: 100%; }
+.wsc-suggest__list { position: absolute; z-index: 20; top: calc(100% + .25rem); left: 0; right: 0; max-height: 24rem; overflow-y: auto; margin: 0; padding: .35rem 0; list-style: none; background: var(--wsc-surface); color: var(--wsc-card-text); border: 1px solid var(--wsc-border); border-radius: var(--wsc-radius); box-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .12); }
+.wsc-suggest__heading { padding: .4rem .9rem .2rem; font-size: .8rem; font-weight: 600; color: var(--wsc-muted); text-transform: uppercase; letter-spacing: .04em; }
+.wsc-suggest__option { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem .9rem; cursor: pointer; }
+.wsc-suggest__option[aria-selected="true"], .wsc-suggest__option:hover { background: var(--wsc-accent); color: var(--wsc-on-accent); }
+.wsc-suggest__option[aria-selected="true"] .wsc-suggest__meta, .wsc-suggest__option:hover .wsc-suggest__meta { color: inherit; }
+.wsc-suggest__meta { color: var(--wsc-muted); white-space: nowrap; }

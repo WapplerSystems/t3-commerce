@@ -540,6 +540,14 @@ those of ws_meilisearch, `meilisearch.url` / `meilisearch.apiKey`), index prefix
   (everything), attribute values via the service, orders and cancellations (availability).
 - `vendor/bin/typo3 wscommerce:search:index [--site=…] [--product=1,2]`: full rebuild into a second index, swapped with
   the live one (no gap) – nightly in the scheduler, and after changing attribute flags.
+- **Category facet**: the categories of the hits with counts, disjunctive (`c[]`); the plugin's own categories are the
+  frame and not offered, so the facet shows their sub categories and neighbours.
+- **Price range** (`pmin` / `pmax`): filters the customer's price (the same price field as the sorting); the inputs show
+  the lowest and highest price of the hits without the price limits as placeholders.
+- **Suggestions while typing**: `GET <site base>_commerce/search/suggest?q=…&language=…` (middleware, no page
+  rendering, from two characters) answers with up to six products (title, link, customer's price) and the three
+  categories with the most hits. `search.js` shows them as ARIA combobox (arrow keys, Enter, Escape, the number is
+  announced); a category narrows the search. Without JavaScript the plain search field stays.
 
 ## TYPO3 v14 pitfalls found while building the schema
 

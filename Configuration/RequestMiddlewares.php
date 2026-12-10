@@ -20,6 +20,12 @@ return [
             'after' => ['typo3/cms-frontend/authentication', 'typo3/cms-frontend/site'],
             'before' => ['typo3/cms-frontend/page-resolver'],
         ],
+        // search suggestions: <site base>_commerce/search/suggest (after the authentication: customer group prices)
+        'wapplersystems/commerce/search-suggest' => [
+            'target' => \WapplerSystems\Commerce\Search\SuggestResponder::class,
+            'after' => ['typo3/cms-frontend/authentication', 'typo3/cms-frontend/site'],
+            'before' => ['typo3/cms-frontend/page-resolver'],
+        ],
         // online payment: return, cancel, retry, webhook (and the test provider's page)
         'wapplersystems/commerce/payment' => [
             'target' => \WapplerSystems\Commerce\Payment\PaymentMiddleware::class,

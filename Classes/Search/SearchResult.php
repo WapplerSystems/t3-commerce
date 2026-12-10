@@ -18,5 +18,9 @@ final readonly class SearchResult
         public int $pages,
         public array $facets = [],
         public bool $fromIndex = true,
+        /** category facet: list of uid, label, count, selected */
+        public array $categories = [],
+        /** lowest and highest price of the hits without the price filter (customer's price), null without prices */
+        public ?array $priceRange = null,
     ) {}
 }
