@@ -36,6 +36,8 @@ final class ProductController extends ActionController
         private readonly ProductViewFactory $views,
         private readonly Context $context,
         private readonly ProductPageTitleProvider $titleProvider,
+        private readonly \WapplerSystems\Commerce\Seo\ProductStructuredData $structuredData,
+        private readonly \TYPO3\CMS\Core\Page\PageRenderer $pageRenderer,
     ) {}
 
     public function listAction(int $currentPage = 1): ResponseInterface
@@ -70,8 +72,14 @@ final class ProductController extends ActionController
         $this->addCacheTags([ProductRowRepository::TABLE . '_' . (int)$row['uid'], PriceRuleRepository::TABLE]);
         $this->titleProvider->setTitle((string)$row['title']);
 
+        $detail = $this->views->detail($row, PriceContext::fromContext($this->context), $this->siteLanguage());
+        // rich results: schema.org Product with offers (cached with the page)
+        $url = $this->uriBuilder->reset()->setCreateAbsoluteUri(true)->uriFor('show', ['product' => (int)$row['uid']]);
+        $this->pageRenderer->addHeaderData($this->structuredData->scriptTag(
+            $this->structuredData->build($detail, $url, $this->currency(), (string)$this->request->getAttribute('site')->getBase())
+        ));
         $this->view->assignMultiple([
-            'detail' => $this->views->detail($row, PriceContext::fromContext($this->context), $this->siteLanguage()),
+            'detail' => $detail,
             'currency' => $this->currency(),
         ]);
         return $this->htmlResponse();

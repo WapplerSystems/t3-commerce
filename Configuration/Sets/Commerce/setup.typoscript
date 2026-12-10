@@ -28,3 +28,14 @@ lib.commerceMiniCart {
     extensionName = WsCommerce
     pluginName = MiniCart
 }
+
+# XML sitemap of the product detail pages (EXT:seo): /?type=1533906435&tx_seo[sitemap]=wscommerceProducts,
+# listed in the sitemap index. Without a detail page (commerce.detailPid) the sitemap stays empty.
+plugin.tx_seo.config.xmlSitemap.sitemaps.wscommerceProducts {
+    provider = WapplerSystems\Commerce\Seo\XmlSitemap\ProductXmlSitemapDataProvider
+    config {
+        pid = {$commerce.sitemap.productPids}
+        recursive = 9
+        url.pageId = {$commerce.detailPid}
+    }
+}

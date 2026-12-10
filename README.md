@@ -96,6 +96,16 @@ via `data-theme`/`data-bs-theme="dark"`). Override them with `plugin.tx_wscommer
 Demo: `vendor/bin/typo3 wscommerce:demo --pid=<page>` creates a sysfolder with a catalog covering every product
 type plus a shop page, one listing page per category and a detail page; `--remove` deletes it all again.
 
+### SEO
+
+- The detail page gets the product title as page title and **schema.org Product** JSON-LD: SKU, images, description
+  and brand (from attributes `short_description`/`description` and `brand`/`manufacturer`), and an `Offer` (simple,
+  virtual, downloadable) or `AggregateOffer` with low/high price over the variants (configurable) or the "from" price
+  (grouped), with availability.
+- **XML sitemap** (EXT:seo, set `typo3/seo-sitemap`): the site set registers `wscommerceProducts` – one URL per visible
+  top-level product on the detail page `commerce.detailPid`, in other languages only translated products; folders via
+  `commerce.sitemap.productPids` (with subfolders, empty = all).
+
 ## Cart
 
 Magento's quote model: a cart (`tx_wscommerce_cart`) with lines (`tx_wscommerce_cart_item`), no TCA.

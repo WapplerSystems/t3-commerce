@@ -6,6 +6,7 @@ services:
 
   WapplerSystems\Commerce\:
     resource: '../Classes/*'
+    exclude: '../Classes/Seo/XmlSitemap/*'
 
   # itemsProcFunc classes are created via GeneralUtility::makeInstance: must be public for DI
   WapplerSystems\Commerce\Tca\:
@@ -21,6 +22,8 @@ services:
   # PageTitleProviderManager share the same (singleton) instance
   WapplerSystems\Commerce\Seo\:
     resource: '../Classes/Seo/*'
+    # sitemap providers are created by EXT:seo with request/config arguments, not by DI
+    exclude: '../Classes/Seo/XmlSitemap/*'
     public: true
 
   # request state of the visitor's cart: one shared instance for middleware, controllers and view helpers

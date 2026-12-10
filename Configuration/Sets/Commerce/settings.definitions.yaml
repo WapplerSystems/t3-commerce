@@ -14,6 +14,12 @@ settings:
     category: commerce
     type: page
     default: 0
+  commerce.sitemap.productPids:
+    label: 'Sitemap: product folders'
+    description: 'Folder uid(s), comma separated, whose products are listed in the XML sitemap (EXT:seo), with subfolders. Empty: all products.'
+    category: commerce
+    type: string
+    default: ''
   commerce.cartPid:
     label: 'Cart page'
     description: 'Page with the "Cart" content element. Without it, products show no "Add to cart" button.'
