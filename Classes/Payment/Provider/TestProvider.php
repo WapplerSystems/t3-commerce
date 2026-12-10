@@ -1,0 +1,120 @@
+<?php
+
+declare(strict_types=1);
+
+namespace WapplerSystems\Commerce\Payment\Provider;
+
+use Psr\Http\Message\ServerRequestInterface;
+use TYPO3\CMS\Core\Http\ServerRequest;
+use TYPO3\CMS\Core\Http\StreamFactory;
+use WapplerSystems\Commerce\Payment\OnlinePaymentProviderInterface;
+use WapplerSystems\Commerce\Payment\PaymentRequest;
+use WapplerSystems\Commerce\Payment\PaymentResult;
+use WapplerSystems\Commerce\Payment\PaymentTransactionRepository;
+use WapplerSystems\Commerce\Payment\WebhookNotification;
+
+/**
+ * Simulated online provider for development and tests: a "hosted payment page" of the shop itself
+ * (<site base>_commerce/payment/test/<reference>) with pay / pay without return (webhook only) / fail / cancel.
+ * Webhooks are signed with HMAC (encryption key), like real providers do.
+ *
+ * Only available with $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['ws_commerce']['testPaymentProvider'] = true –
+ * never in production.
+ */
+final readonly class TestProvider implements OnlinePaymentProviderInterface
+{
+    public const IDENTIFIER = 'test';
+
+    public function __construct(private PaymentTransactionRepository $transactions) {}
+
+    public static function enabled(): bool
+    {
+        return (bool)($GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['ws_commerce']['testPaymentProvider'] ?? false);
+    }
+
+    public function getIdentifier(): string
+    {
+        return self::IDENTIFIER;
+    }
+
+    public function getLabel(): string
+    {
+        return 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_db.xlf:paymentmethod.provider.test';
+    }
+
+    public function isAvailable(string $currency): bool
+    {
+        return self::enabled();
+    }
+
+    public function initiate(array $order): PaymentResult
+    {
+        return PaymentResult::failed('online provider');
+    }
+
+    public function start(PaymentRequest $request): PaymentResult
+    {
+        if (!self::enabled()) {
+            return PaymentResult::failed('Test provider disabled');
+        }
+        $reference = 'test_' . bin2hex(random_bytes(10));
+        $this->transactions->update($request->transactionUid, ['payload' => json_encode([
+            'state' => 'open',
+            'returnUrl' => $request->returnUrl,
+            'cancelUrl' => $request->cancelUrl,
+            'amount' => $request->amount,
+            'currency' => $request->currency,
+            'orderNumber' => $request->orderNumber,
+        ])], time());
+        $page = substr($request->returnUrl, 0, (int)strrpos(rtrim($request->returnUrl, '/'), '/return/')) . '/test/' . $reference;
+        return PaymentResult::redirect($page, $reference);
+    }
+
+    public function verify(array $transaction, ServerRequestInterface $request): string
+    {
+        return match ($this->payload($transaction)['state'] ?? 'open') {
+            'paid' => 'paid',
+            'failed' => 'failed',
+            default => 'pending',
+        };
+    }
+
+    public function parseWebhook(ServerRequestInterface $request): ?WebhookNotification
+    {
+        $body = (string)$request->getBody();
+        if (!hash_equals(self::signature($body), $request->getHeaderLine('X-Test-Signature'))) {
+            throw new \RuntimeException('Invalid signature');
+        }
+        $data = json_decode($body, true, 8, JSON_THROW_ON_ERROR);
+        return new WebhookNotification((string)$data['id'], (string)$data['type'], (string)$data['reference'], (string)$data['status'], $body);
+    }
+
+    /** The simulated provider-side state change of a payment page button. */
+    public function setState(array $transaction, string $state): void
+    {
+        $payload = $this->payload($transaction);
+        $payload['state'] = $state;
+        $this->transactions->update((int)$transaction['uid'], ['payload' => json_encode($payload)], time());
+    }
+
+    /** @return array<string, mixed> */
+    public function payload(array $transaction): array
+    {
+        return json_decode((string)($transaction['payload'] ?? ''), true) ?: [];
+    }
+
+    /** A signed webhook request as the provider would send it. */
+    public function webhookRequest(string $url, string $reference, string $status): ServerRequestInterface
+    {
+        $body = json_encode(['id' => 'evt_' . bin2hex(random_bytes(8)), 'type' => 'payment.' . $status, 'reference' => $reference, 'status' => $status]);
+        return (new ServerRequest($url, 'POST'))
+            ->withHeader('X-Test-Signature', self::signature($body))
+            ->withHeader('Content-Type', 'application/json')
+            ->withBody((new StreamFactory())->createStream($body));
+    }
+
+    public static function signature(string $body): string
+    {
+        return hash_hmac('sha256', $body, 'wsc-test-payment' . ($GLOBALS['TYPO3_CONF_VARS']['SYS']['encryptionKey'] ?? ''));
+    }
+}

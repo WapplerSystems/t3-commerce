@@ -1138,6 +1138,10 @@
 				<source>VAT number of the buyer</source>
 				<target>USt-/MWST-Nummer der Käuferin</target>
 			</trans-unit>
+			<trans-unit id="paymentmethod.provider.test" approved="yes">
+				<source>Test payment (simulated, development only)</source>
+				<target>Testzahlung (simuliert, nur Entwicklung)</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

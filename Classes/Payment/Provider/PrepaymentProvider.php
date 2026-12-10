@@ -15,6 +15,11 @@ final class PrepaymentProvider implements PaymentProviderInterface
         return 'prepayment';
     }
 
+    public function getLabel(): string
+    {
+        return 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_db.xlf:paymentmethod.provider.prepayment';
+    }
+
     public function isAvailable(string $currency): bool
     {
         return true;

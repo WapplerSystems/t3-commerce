@@ -967,6 +967,26 @@
 				<source>Credit note (ZUGFeRD PDF)</source>
 				<target>Gutschrift (ZUGFeRD-PDF)</target>
 			</trans-unit>
+			<trans-unit id="confirmation.payment.paid" approved="yes">
+				<source>Your payment has been received. Thank you.</source>
+				<target>Ihre Zahlung ist eingegangen. Vielen Dank.</target>
+			</trans-unit>
+			<trans-unit id="confirmation.payment.pending" approved="yes">
+				<source>Your payment is being checked. This page shows the result as soon as the payment provider confirms it.</source>
+				<target>Ihre Zahlung wird geprüft. Diese Seite zeigt das Ergebnis, sobald der Zahlungsanbieter sie bestätigt.</target>
+			</trans-unit>
+			<trans-unit id="confirmation.payment.failed" approved="yes">
+				<source>The payment was not completed. Your order is reserved – please try again.</source>
+				<target>Die Zahlung wurde nicht abgeschlossen. Ihre Bestellung ist reserviert – bitte versuchen Sie es erneut.</target>
+			</trans-unit>
+			<trans-unit id="confirmation.payment.retry" approved="yes">
+				<source>Pay now</source>
+				<target>Jetzt bezahlen</target>
+			</trans-unit>
+			<trans-unit id="confirmation.payment.continue" approved="yes">
+				<source>Continue payment</source>
+				<target>Zahlung fortsetzen</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

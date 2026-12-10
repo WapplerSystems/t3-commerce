@@ -7,6 +7,27 @@
                 <h2 class="wsc-section__title" tabindex="-1" data-wsc-focus=""><f:translate key="confirmation.title" extensionName="WsCommerce" /></h2>
                 <p><f:translate key="confirmation.number" extensionName="WsCommerce" arguments="{0: order.order_number}" /></p>
                 <p><f:translate key="confirmation.mail" extensionName="WsCommerce" arguments="{0: order.email}" /></p>
+                <f:if condition="{onlinePayment}">
+                    <f:switch expression="{order.payment_status}">
+                        <f:case value="paid"><p class="wsc-notice wsc-notice--ok" role="status"><f:translate key="confirmation.payment.paid" extensionName="WsCommerce" /></p></f:case>
+                        <f:case value="failed">
+                            <div class="wsc-notice wsc-notice--error" role="alert">
+                                <p class="wsc-notice__title"><f:translate key="confirmation.payment.failed" extensionName="WsCommerce" /></p>
+                                <f:if condition="{canRetry}">
+                                    <form method="post" action="{retryUrl}"><button type="submit" class="wsc-button"><f:translate key="confirmation.payment.retry" extensionName="WsCommerce" /></button></form>
+                                </f:if>
+                            </div>
+                        </f:case>
+                        <f:defaultCase>
+                            <div class="wsc-notice wsc-notice--warning" role="status">
+                                <p><f:translate key="confirmation.payment.pending" extensionName="WsCommerce" /></p>
+                                <f:if condition="{canRetry}">
+                                    <form method="post" action="{retryUrl}"><button type="submit" class="wsc-button wsc-button--secondary"><f:translate key="confirmation.payment.continue" extensionName="WsCommerce" /></button></form>
+                                </f:if>
+                            </div>
+                        </f:defaultCase>
+                    </f:switch>
+                </f:if>
                 <f:if condition="{order.payment_provider} == 'prepayment' && {checkout.bankDetails}">
                     <div class="wsc-notice">
                         <p class="wsc-notice__title"><f:translate key="confirmation.prepayment" extensionName="WsCommerce" arguments="{0: '{commerce:price(amount: order.grand_total, currency: order.currency)}', 1: order.order_number}" /></p>

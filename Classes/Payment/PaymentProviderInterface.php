@@ -7,11 +7,9 @@ namespace WapplerSystems\Commerce\Payment;
 use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 
 /**
- * A way to pay (concept 6). Built in: invoice, prepayment, cash. Online providers (Payrexx, Stripe, PayPal) come
- * as separate packages; return handling, webhooks and refunds are added to this interface together with the first
- * of them – until then it is @internal and may change.
- *
- * @internal
+ * A way to pay (concept 6). Built in: invoice, prepayment, cash (offline) and a test provider. Online providers
+ * (Payrexx, Stripe, …) implement OnlinePaymentProviderInterface, usually in a package of their own.
+ * Refunds are not part of the interface yet.
  */
 #[AutoconfigureTag(self::TAG)]
 interface PaymentProviderInterface
@@ -20,6 +18,9 @@ interface PaymentProviderInterface
 
     /** Value of paymentmethod.provider */
     public function getIdentifier(): string;
+
+    /** Name in the backend selection of payment methods (LLL reference or text) */
+    public function getLabel(): string;
 
     /** Technical availability beyond the conditions of the payment method record (e.g. "only CHF"). */
     public function isAvailable(string $currency): bool;

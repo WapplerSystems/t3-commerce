@@ -303,13 +303,31 @@ is the stored one – lines, charges and tax add up exactly to the grand total. 
 
 ## Payment
 
-Payment providers implement `PaymentProviderInterface` (DI tag `ws_commerce.payment_provider`): identifier,
-availability and `initiate()` (pending for offline payment, paid, or a redirect to the provider). Built in: invoice,
-prepayment, cash on pickup. Return handling, webhooks on `/_commerce/payment/{provider}/webhook` and refunds are added
-with the first online provider package; until then the interface is marked `@internal`.
+Payment providers implement `PaymentProviderInterface` (DI tag `ws_commerce.payment_provider`: identifier, label,
+availability). Built in: invoice, prepayment, cash on pickup (offline) and a simulated test provider. Every
+registered provider appears in the payment method record's provider select.
 
-PSR-14 events around payment: `ModifyPaymentMethodsEvent`, `BeforeOrderPlacedEvent`, `OrderPlacedEvent`,
-`PaymentStatusChangedEvent` – see "Events" below.
+**Online providers** implement `OnlinePaymentProviderInterface` – usually in a package of their own:
+
+1. `start(PaymentRequest)`: create the payment at the provider and answer with `PaymentResult::redirect($url,
+   $providerReference)`. The request carries amount, currency, order number, e-mail, language and the URLs
+   `<site base>_commerce/payment/return/<order token>`, `…/cancel/<order token>` and `…/webhook/<provider>`.
+2. The customer pays or cancels and comes back; `verify()` asks the provider for the real status.
+3. The provider calls the webhook; `parseWebhook()` checks the signature and names reference and status.
+
+`PaymentService` keeps one transaction row per attempt (`tx_wscommerce_payment_transaction`) and finishes it once
+with a conditional UPDATE – return and webhook arriving at the same time book the payment once; a late "failed"
+after "paid" changes nothing; a payment that arrives after the customer canceled is still booked. Webhook events are
+stored with a unique event id (`tx_wscommerce_payment_event`) and processed once. The order's payment status changes
+through `OrderWorkflow::changeBySystem()` (lock, allowed transitions, history, events, payment mail, downloads).
+
+The order is stored before the payment. The confirmation page shows paid / being checked / not completed, with
+"pay now" for a new attempt (`POST …/retry/<order token>`, same origin only; an open attempt is checked first).
+`wscommerce:payment:expire --hours=24` (scheduler, hourly) cancels unpaid online orders – stock and coupon uses go back.
+
+**Test provider:** `$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['ws_commerce']['testPaymentProvider'] = true` (never in
+production) offers a payment method with provider "test": a simulated hosted payment page
+(`…/payment/test/<reference>`) to pay, pay without return (signed webhook only), fail or cancel.
 
 Tables: payment methods (TCA: provider, fee fixed/percent, min/max order total, currencies, billing countries,
 customer groups), payment transactions (one row per authorize/capture/sale/refund) and webhook events with

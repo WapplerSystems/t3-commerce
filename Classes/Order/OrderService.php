@@ -20,8 +20,6 @@ use WapplerSystems\Commerce\Checkout\CheckoutData;
 use WapplerSystems\Commerce\Checkout\CheckoutSettings;
 use WapplerSystems\Commerce\Checkout\CheckoutSummary;
 use WapplerSystems\Commerce\Order\Event\OrderPlacedEvent;
-use WapplerSystems\Commerce\Order\Event\PaymentStatusChangedEvent;
-use WapplerSystems\Commerce\Payment\PaymentProviderRegistry;
 use WapplerSystems\Commerce\Payment\PaymentResult;
 use WapplerSystems\Commerce\Product\ProductRowRepository;
 use WapplerSystems\Commerce\ProductType\ProductTypeRegistry;
@@ -41,7 +39,7 @@ final class OrderService
         private readonly OrderNumberGenerator $numbers,
         private readonly OrderRepository $orders,
         private readonly ProductTypeRegistry $types,
-        private readonly PaymentProviderRegistry $providers,
+        private readonly \WapplerSystems\Commerce\Payment\PaymentService $payments,
         private readonly OrderMailer $mailer,
         private readonly EventDispatcherInterface $eventDispatcher,
         private readonly CacheManager $cacheManager,
@@ -201,7 +199,8 @@ final class OrderService
             $this->eventDispatcher->dispatch(new Event\AfterStockBookedEvent($order, $remainingStock, $soldOut, $lowStock));
         }
 
-        $payment = $this->initiatePayment($order);
+        // offline: usually "pending"; online: a transaction and the redirect to the provider
+        $payment = $this->payments->begin($order, $site, $token);
         $order['payment_status'] = $payment->paymentStatus;
 
         if ($lowStock !== []) {
@@ -219,28 +218,6 @@ final class OrderService
             $this->logger->error('Order {number}: confirmation mail failed: {message}', ['number' => $order['order_number'], 'message' => $e->getMessage()]);
         }
         return ['order' => $order, 'token' => $token, 'payment' => $payment];
-    }
-
-    private function initiatePayment(array $order): PaymentResult
-    {
-        $provider = (string)$order['payment_provider'];
-        try {
-            $result = $this->providers->get($provider)->initiate($order);
-        } catch (\Throwable $e) {
-            $this->logger->error('Order {number}: payment provider {provider} failed: {message}', ['number' => $order['order_number'], 'provider' => $provider, 'message' => $e->getMessage()]);
-            $result = PaymentResult::failed($e->getMessage());
-        }
-        if ($result->paymentStatus !== 'pending') {
-            $this->orders->updatePaymentStatus((int)$order['uid'], $result->paymentStatus);
-            // the same event as a change in the backend: e.g. downloads are released for an order paid online
-            $this->eventDispatcher->dispatch(new PaymentStatusChangedEvent(
-                $this->orders->findByUid((int)$order['uid']) ?? $order,
-                'pending',
-                $result->paymentStatus,
-                0
-            ));
-        }
-        return $result;
     }
 
     /**

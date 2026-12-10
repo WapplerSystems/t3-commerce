@@ -75,11 +75,31 @@ final class OrderWorkflow
      */
     public function change(int $orderUid, string $field, string $to, BackendUserAuthentication $user, string $comment = '', bool $notify = false, string $trackingNumber = '', ?string $expectedFrom = null): array
     {
+        $order = $this->orders->findByUid($orderUid) ?? throw new OrderTransitionException('not_found');
+        $this->assertAccess($order, $user);
+        return $this->apply($order, $field, $to, $user, $comment, $notify, $trackingNumber, $expectedFrom);
+    }
+
+    /**
+     * A change without backend user: payment provider (return, webhook), scheduler. Same rules, lock, history
+     * (be_user 0, the source in the comment) and events; logged via the logger instead of sys_log.
+     *
+     * @return array{order: array<string, mixed>, mailError: ?string}
+     * @throws OrderTransitionException
+     */
+    public function changeBySystem(int $orderUid, string $field, string $to, string $comment, bool $notify = false, ?string $expectedFrom = null): array
+    {
+        $order = $this->orders->findByUid($orderUid) ?? throw new OrderTransitionException('not_found');
+        return $this->apply($order, $field, $to, null, $comment, $notify, '', $expectedFrom);
+    }
+
+    /** @return array{order: array<string, mixed>, mailError: ?string} */
+    private function apply(array $order, string $field, string $to, ?BackendUserAuthentication $user, string $comment, bool $notify, string $trackingNumber, ?string $expectedFrom): array
+    {
         if (!in_array($field, [OrderStatus::FIELD_STATUS, OrderStatus::FIELD_PAYMENT], true)) {
             throw new OrderTransitionException('not_allowed', sprintf('Unknown field "%s"', $field));
         }
-        $order = $this->orders->findByUid($orderUid) ?? throw new OrderTransitionException('not_found');
-        $this->assertAccess($order, $user);
+        $orderUid = (int)$order['uid'];
         $comment = mb_substr(trim($comment), 0, 2000);
         $trackingNumber = mb_substr(trim($trackingNumber), 0, 255);
         $now = (int)$this->context->getPropertyFromAspect('date', 'timestamp');
@@ -110,7 +130,7 @@ final class OrderWorkflow
             $connection->insert(self::HISTORY_TABLE, [
                 'crdate' => $now,
                 'order_uid' => $orderUid,
-                'be_user' => (int)($user->user['uid'] ?? 0),
+                'be_user' => (int)($user?->user['uid'] ?? 0),
                 'field' => $field,
                 'old_value' => $from,
                 'new_value' => $to,
@@ -129,7 +149,7 @@ final class OrderWorkflow
             $tags = array_map(static fn(int $uid) => ProductRowRepository::TABLE . '_' . $uid, $restocked);
             $this->cacheManager->flushCachesInGroupByTags('pages', [...$tags, ProductRowRepository::TABLE]);
         }
-        $user->writelog(
+        $user?->writelog(
             SystemLogType::DB,
             SystemLogDatabaseAction::UPDATE,
             SystemLogErrorClassification::MESSAGE,
@@ -141,7 +161,10 @@ final class OrderWorkflow
             null,
             (int)$order['pid'],
         );
-        $userUid = (int)($user->user['uid'] ?? 0);
+        if ($user === null) {
+            $this->logger->info('Order {number}: {field} changed from "{from}" to "{to}" ({source})', ['number' => $order['order_number'], 'field' => $field, 'from' => $from, 'to' => $to, 'source' => $comment]);
+        }
+        $userUid = (int)($user?->user['uid'] ?? 0);
         $this->eventDispatcher->dispatch($field === OrderStatus::FIELD_STATUS
             ? new OrderStatusChangedEvent($order, $from, $to, $userUid)
             : new PaymentStatusChangedEvent($order, $from, $to, $userUid));

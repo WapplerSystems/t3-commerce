@@ -854,6 +854,9 @@
 			<trans-unit id="order.buyer_vat_id">
 				<source>VAT number of the buyer</source>
 			</trans-unit>
+			<trans-unit id="paymentmethod.provider.test">
+				<source>Test payment (simulated, development only)</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

@@ -207,6 +207,8 @@ return [
         'payment_methods' => [
             ['title' => 'Rechnung', 'provider' => 'invoice', 'description' => 'Zahlbar innert 30 Tagen.', 'max_order_total' => '2000', 'countries' => 'CH,LI'],
             ['title' => 'Vorkasse', 'provider' => 'prepayment', 'description' => 'Versand nach Zahlungseingang.'],
+            // only offered when the test provider is enabled ($GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['ws_commerce']['testPaymentProvider'])
+            ['title' => 'Online-Zahlung (Test)', 'provider' => 'test', 'description' => 'Simulierte Zahlungsseite – kein echtes Geld.'],
             // only together with the pickup (titles of shipping methods above)
             ['title' => 'Barzahlung bei Abholung', 'provider' => 'cash', 'fee' => '0', 'shipping_methods' => ['Abholung im Laden']],
         ],

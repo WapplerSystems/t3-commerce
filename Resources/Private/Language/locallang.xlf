@@ -726,6 +726,21 @@
 			<trans-unit id="creditNote.pdf">
 				<source>Credit note (ZUGFeRD PDF)</source>
 			</trans-unit>
+			<trans-unit id="confirmation.payment.paid">
+				<source>Your payment has been received. Thank you.</source>
+			</trans-unit>
+			<trans-unit id="confirmation.payment.pending">
+				<source>Your payment is being checked. This page shows the result as soon as the payment provider confirms it.</source>
+			</trans-unit>
+			<trans-unit id="confirmation.payment.failed">
+				<source>The payment was not completed. Your order is reserved – please try again.</source>
+			</trans-unit>
+			<trans-unit id="confirmation.payment.retry">
+				<source>Pay now</source>
+			</trans-unit>
+			<trans-unit id="confirmation.payment.continue">
+				<source>Continue payment</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

@@ -24,6 +24,12 @@ final class PaymentProviderRegistry
         return isset($this->providers[$identifier]);
     }
 
+    /** @return array<string, PaymentProviderInterface> */
+    public function all(): array
+    {
+        return $this->providers;
+    }
+
     public function get(string $identifier): PaymentProviderInterface
     {
         return $this->providers[$identifier] ?? throw new \InvalidArgumentException(sprintf('Unknown payment provider "%s"', $identifier), 1765500001);

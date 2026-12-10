@@ -36,8 +36,8 @@ return [
             'config' => [
                 'type' => 'select',
                 'renderType' => 'selectSingle',
-                // Built-in providers. Provider packages (Payrexx, Stripe, PayPal) will add their items
-                // through the provider registry (DI tag ws_commerce.payment_provider) via itemsProcFunc.
+                // built-in offline providers; every further registered provider (test, packages) via itemsProcFunc
+                'itemsProcFunc' => \WapplerSystems\Commerce\Tca\PaymentProviderItems::class . '->addItems',
                 'items' => [
                     ['label' => $ll . '.provider.invoice', 'value' => 'invoice'],
                     ['label' => $ll . '.provider.prepayment', 'value' => 'prepayment'],

@@ -15,6 +15,11 @@ final class CashProvider implements PaymentProviderInterface
         return 'cash';
     }
 
+    public function getLabel(): string
+    {
+        return 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_db.xlf:paymentmethod.provider.cash';
+    }
+
     public function isAvailable(string $currency): bool
     {
         return true;

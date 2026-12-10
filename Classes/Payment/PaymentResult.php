@@ -11,6 +11,8 @@ final readonly class PaymentResult
         public string $paymentStatus,
         public ?string $redirectUrl = null,
         public string $message = '',
+        /** id of the payment at the provider (online providers) */
+        public string $reference = '',
     ) {}
 
     /** Offline payment (invoice, prepayment, cash): nothing to do online, the money comes later. */
@@ -24,9 +26,9 @@ final readonly class PaymentResult
         return new self('paid');
     }
 
-    public static function redirect(string $url): self
+    public static function redirect(string $url, string $reference = ''): self
     {
-        return new self('pending', $url);
+        return new self('pending', $url, '', $reference);
     }
 
     public static function failed(string $message): self

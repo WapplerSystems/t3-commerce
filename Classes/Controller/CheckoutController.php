@@ -42,6 +42,7 @@ final class CheckoutController extends ActionController
         private readonly Context $context,
         private readonly CountryProvider $countryProvider,
         private readonly LanguageServiceFactory $languageServiceFactory,
+        private readonly \WapplerSystems\Commerce\Payment\PaymentService $payments,
     ) {}
 
     public function showAction(): ResponseInterface
@@ -144,6 +145,9 @@ final class CheckoutController extends ActionController
             'countries' => $this->countries($this->checkoutSettings()),
             'invoiceUrl' => $row !== null ? \WapplerSystems\Commerce\Invoice\InvoiceMiddleware::url($this->site(), $order) : '',
             'eInvoice' => \WapplerSystems\Commerce\Invoice\EInvoiceBuilder::isEnabledFor($this->site()),
+            'onlinePayment' => $row !== null && $this->payments->isOnline((string)$row['payment_provider']),
+            'canRetry' => $row !== null && \WapplerSystems\Commerce\Payment\PaymentService::canRetry($row),
+            'retryUrl' => \WapplerSystems\Commerce\Payment\PaymentService::url($this->site(), 'retry', $order),
         ]);
         // the token is in the URL: never send it to other sites as referrer, never cache the page
         return $this->htmlResponse()
