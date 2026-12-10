@@ -38,6 +38,8 @@ final class ProductController extends ActionController
         private readonly ProductPageTitleProvider $titleProvider,
         private readonly \WapplerSystems\Commerce\Seo\ProductStructuredData $structuredData,
         private readonly \TYPO3\CMS\Core\Page\PageRenderer $pageRenderer,
+        private readonly \WapplerSystems\Commerce\Search\ProductSearch $search,
+        private readonly ?\Psr\Log\LoggerInterface $logger = null,
     ) {}
 
     public function listAction(int $currentPage = 1): ResponseInterface
@@ -84,6 +86,59 @@ final class ProductController extends ActionController
             'currency' => $this->currency(),
         ]);
         return $this->htmlResponse();
+    }
+
+    /**
+     * Product search (plugin "ProductSearch", not cached): text, facets, sorting incl. price, pages – from the
+     * Meilisearch index of the site language. Without index (switched off, unreachable) the database listing of the
+     * same folders/categories is shown, without text search and facets.
+     *
+     * @param array<string, mixed> $f facet field => selected values
+     */
+    public function searchAction(string $q = '', array $f = [], string $sort = '', int $page = 1): ResponseInterface
+    {
+        $framework = $this->configurationManager->getConfiguration(ConfigurationManagerInterface::CONFIGURATION_TYPE_FRAMEWORK);
+        $storage = GeneralUtility::intExplode(',', (string)($framework['persistence']['storagePid'] ?? ''), true);
+        $categories = GeneralUtility::intExplode(',', (string)($this->settings['categories'] ?? ''), true);
+        $site = $this->request->getAttribute('site');
+        $query = \WapplerSystems\Commerce\Search\SearchQuery::fromArguments(
+            $q, $f, $sort, $page, $storage, $categories,
+            (bool)$site->getSettings()->get('commerce.hideSoldOut', false),
+            max(1, (int)($this->settings['itemsPerPage'] ?? 12)),
+        );
+        $priceContext = PriceContext::fromContext($this->context);
+        $result = null;
+        if ($this->search->isEnabled($site)) {
+            try {
+                $result = $this->search->search($site, $this->siteLanguage(), $query, $priceContext);
+                $rows = $this->catalog->findByUids($result->uids);
+            } catch (\Throwable $e) {
+                $this->logger?->error('Product search failed, database listing shown: {message}', ['message' => $e->getMessage()]);
+                $result = null;
+            }
+        }
+        if ($result === null) {
+            $catalogQuery = new CatalogQuery($storage, $categories, CatalogQuery::ORDER_MANUAL, $query->inStockOnly);
+            $paginator = new CatalogPaginator($this->catalog, $catalogQuery, $query->page, $query->perPage);
+            $rows = [...$paginator->getPaginatedItems()];
+            $result = new \WapplerSystems\Commerce\Search\SearchResult(
+                array_map(static fn(array $row) => (int)$row['uid'], $rows),
+                $this->catalog->count($catalogQuery),
+                $query->page,
+                max(1, (int)$paginator->getNumberOfPages()),
+                [],
+                false,
+            );
+        }
+        $this->view->assignMultiple([
+            'cards' => $this->views->cards($rows, $priceContext),
+            'result' => $result,
+            'query' => $query,
+            'sorts' => \WapplerSystems\Commerce\Search\SearchQuery::SORTS,
+            'pages' => range(1, min($result->pages, 500)),
+            'currency' => $this->currency(),
+        ]);
+        return $this->htmlResponse()->withHeader('Cache-Control', 'private, no-store');
     }
 
     /** @param list<string> $tags */

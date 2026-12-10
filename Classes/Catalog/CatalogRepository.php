@@ -57,6 +57,26 @@ final class CatalogRepository
      * A visible product, overlaid; null if missing, hidden or not translated in strict mode.
      * $includeVariants: also variants (cart lines), otherwise only listable products (detail page).
      */
+    /**
+     * Visible products by uid, in the given order (search results); missing or no longer visible ones are skipped.
+     *
+     * @param list<int> $uids
+     * @return list<array<string, mixed>>
+     */
+    public function findByUids(array $uids): array
+    {
+        if ($uids === []) {
+            return [];
+        }
+        $qb = $this->baseQueryBuilder();
+        $qb->select('p.*')->andWhere($qb->expr()->in('p.uid', $qb->createNamedParameter($uids, ArrayParameterType::INTEGER)));
+        $rows = [];
+        foreach ($this->overlay($qb->executeQuery()->fetchAllAssociative()) as $row) {
+            $rows[(int)$row['uid']] = $row;
+        }
+        return array_values(array_filter(array_map(static fn(int $uid) => $rows[$uid] ?? null, $uids)));
+    }
+
     public function findByUid(int $uid, bool $includeVariants = false): ?array
     {
         $qb = $this->baseQueryBuilder(variants: $includeVariants);

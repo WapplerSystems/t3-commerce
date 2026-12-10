@@ -404,6 +404,18 @@ final class DemoDataCommand extends Command
                 . '<field index="settings.pages"><value index="vDEF">' . $this->folder . '</value></field>'
                 . '</language></sheet></data></T3FlexForms>',
         ]);
+        $search = $this->create('pages', ['pid' => $shop, 'title' => $pages['search']['title'], 'doktype' => 1, 'hidden' => 0]);
+        $this->create('tt_content', [
+            'pid' => $search,
+            'CType' => 'wscommerce_productsearch',
+            'colPos' => 0,
+            'pages' => (string)$this->folder,
+            'pi_flexform' => '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><T3FlexForms><data><sheet index="sDEF"><language index="lDEF">'
+                . '<field index="settings.detailPid"><value index="vDEF">' . $detail . '</value></field>'
+                . '<field index="settings.itemsPerPage"><value index="vDEF">' . (int)$pages['search']['items_per_page'] . '</value></field>'
+                . '</language></sheet></data></T3FlexForms>',
+        ]);
+        $this->create('tt_content', ['pid' => $search, 'CType' => 'wscommerce_minicart', 'colPos' => 0]);
         $this->pageUids = ['detail' => $detail, 'cart' => $cart, 'checkout' => $checkout, 'account' => $account];
         // mini cart on shop and detail page (a positive pid inserts at the top: above the list / detail element)
         foreach ([$shop, $detail] as $page) {

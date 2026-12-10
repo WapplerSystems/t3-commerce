@@ -227,3 +227,33 @@ settings:
     category: commerce
     type: string
     default: ''
+  commerce.search.enabled:
+    label: 'Search: product search with Meilisearch'
+    description: 'Indexes the products of this site (one index per language) for the "Product search" content element. Needs a Meilisearch URL.'
+    category: commerce
+    type: bool
+    default: false
+  commerce.search.url:
+    label: 'Search: Meilisearch URL'
+    description: 'Empty: the URL of ws_meilisearch (meilisearch.url).'
+    category: commerce
+    type: string
+    default: ''
+  commerce.search.apiKey:
+    label: 'Search: Meilisearch API key'
+    description: 'Empty: the key of ws_meilisearch (meilisearch.apiKey). Needs write access for indexing.'
+    category: commerce
+    type: string
+    default: ''
+  commerce.search.indexPrefix:
+    label: 'Search: index prefix'
+    description: 'Empty: the prefix of ws_meilisearch + "commerce_". Index names: <prefix>products_<site>_<language id>.'
+    category: commerce
+    type: string
+    default: ''
+  commerce.search.productPids:
+    label: 'Search: product folders'
+    description: 'Folder uid(s), comma separated, with subfolders. Empty: all products.'
+    category: commerce
+    type: string
+    default: ''

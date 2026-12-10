@@ -987,6 +987,70 @@
 				<source>Continue payment</source>
 				<target>Zahlung fortsetzen</target>
 			</trans-unit>
+			<trans-unit id="search.label" approved="yes">
+				<source>Search products</source>
+				<target>Produkte suchen</target>
+			</trans-unit>
+			<trans-unit id="search.placeholder" approved="yes">
+				<source>Search products …</source>
+				<target>Produkte suchen …</target>
+			</trans-unit>
+			<trans-unit id="search.sort" approved="yes">
+				<source>Sort by</source>
+				<target>Sortieren nach</target>
+			</trans-unit>
+			<trans-unit id="search.sort.relevance" approved="yes">
+				<source>Relevance</source>
+				<target>Relevanz</target>
+			</trans-unit>
+			<trans-unit id="search.sort.manual" approved="yes">
+				<source>Recommended</source>
+				<target>Empfohlen</target>
+			</trans-unit>
+			<trans-unit id="search.sort.price_asc" approved="yes">
+				<source>Price, low to high</source>
+				<target>Preis aufsteigend</target>
+			</trans-unit>
+			<trans-unit id="search.sort.price_desc" approved="yes">
+				<source>Price, high to low</source>
+				<target>Preis absteigend</target>
+			</trans-unit>
+			<trans-unit id="search.sort.title" approved="yes">
+				<source>Name</source>
+				<target>Name</target>
+			</trans-unit>
+			<trans-unit id="search.sort.newest" approved="yes">
+				<source>Newest</source>
+				<target>Neueste</target>
+			</trans-unit>
+			<trans-unit id="search.submit" approved="yes">
+				<source>Search</source>
+				<target>Suchen</target>
+			</trans-unit>
+			<trans-unit id="search.filters" approved="yes">
+				<source>Filter</source>
+				<target>Filter</target>
+			</trans-unit>
+			<trans-unit id="search.apply" approved="yes">
+				<source>Apply filters</source>
+				<target>Filter anwenden</target>
+			</trans-unit>
+			<trans-unit id="search.reset" approved="yes">
+				<source>Reset filters</source>
+				<target>Filter zurücksetzen</target>
+			</trans-unit>
+			<trans-unit id="search.count" approved="yes">
+				<source>%s products</source>
+				<target>%s Produkte</target>
+			</trans-unit>
+			<trans-unit id="search.empty" approved="yes">
+				<source>No products match your search.</source>
+				<target>Keine Produkte passen zu Ihrer Suche.</target>
+			</trans-unit>
+			<trans-unit id="search.unavailable" approved="yes">
+				<source>The search is not available at the moment – all products are shown.</source>
+				<target>Die Suche ist gerade nicht verfügbar – es werden alle Produkte angezeigt.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

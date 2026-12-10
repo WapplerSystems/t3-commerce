@@ -72,6 +72,12 @@
 			<trans-unit id="plugin.account.description">
 				<source>Orders, downloads and "order again" of the logged-in customer. Put a login form (felogin) on the same page and set it as "Customer account page" in the site settings (Commerce).</source>
 			</trans-unit>
+			<trans-unit id="plugin.productsearch.title">
+				<source>Product search</source>
+			</trans-unit>
+			<trans-unit id="plugin.productsearch.description">
+				<source>Search with filters and sorting (Meilisearch index of the site, commerce.search.enabled). Without index: the product list of the folders.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

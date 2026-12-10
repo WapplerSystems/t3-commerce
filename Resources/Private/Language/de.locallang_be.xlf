@@ -95,6 +95,14 @@
 				<source>Orders, downloads and "order again" of the logged-in customer. Put a login form (felogin) on the same page and set it as "Customer account page" in the site settings (Commerce).</source>
 				<target>Bestellungen, Downloads und „Erneut bestellen“ der angemeldeten Kundin. Ein Anmeldeformular (felogin) auf dieselbe Seite setzen und die Seite in den Site-Einstellungen (Commerce) als „Customer account page“ eintragen.</target>
 			</trans-unit>
+			<trans-unit id="plugin.productsearch.title" approved="yes">
+				<source>Product search</source>
+				<target>Produktsuche</target>
+			</trans-unit>
+			<trans-unit id="plugin.productsearch.description" approved="yes">
+				<source>Search with filters and sorting (Meilisearch index of the site, commerce.search.enabled). Without index: the product list of the folders.</source>
+				<target>Suche mit Filtern und Sortierung (Meilisearch-Index der Site, commerce.search.enabled). Ohne Index: die Produktliste der Ordner.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

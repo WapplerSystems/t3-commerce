@@ -1,0 +1,78 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="Default" />
+<f:section name="Main">
+    <f:asset.script identifier="ws-commerce-search" src="EXT:ws_commerce/Resources/Public/JavaScript/search.js" type="module" />
+    <div class="wsc-search">
+        <f:comment>GET form: the URL keeps the state (bookmark, back button). Works without JS; search.js submits on change.</f:comment>
+        <form method="get" action="{f:uri.page()}" class="wsc-search__form" role="search" data-wsc-search="">
+            <div class="wsc-search__bar">
+                <label class="wsc-visually-hidden" for="wsc-search-q"><f:translate key="search.label" extensionName="WsCommerce" /></label>
+                <input class="wsc-input" type="search" id="wsc-search-q" name="tx_wscommerce_productsearch[q]" value="{query.text}" maxlength="200" placeholder="{f:translate(key: 'search.placeholder', extensionName: 'WsCommerce')}" />
+                <label class="wsc-visually-hidden" for="wsc-search-sort"><f:translate key="search.sort" extensionName="WsCommerce" /></label>
+                <select class="wsc-input" id="wsc-search-sort" name="tx_wscommerce_productsearch[sort]" data-wsc-autosubmit="">
+                    <f:for each="{sorts}" as="sort">
+                        <f:if condition="{sort} != 'relevance' || {query.text}">
+                            <option value="{sort}" {f:if(condition: '{sort} == {query.sort}', then: 'selected')}><f:translate key="search.sort.{sort}" extensionName="WsCommerce" /></option>
+                        </f:if>
+                    </f:for>
+                </select>
+                <button type="submit" class="wsc-button"><f:translate key="search.submit" extensionName="WsCommerce" /></button>
+            </div>
+
+            <div class="wsc-search__layout">
+                <f:if condition="{result.facets}">
+                    <details class="wsc-facets" open="">
+                        <summary class="wsc-facets__toggle"><f:translate key="search.filters" extensionName="WsCommerce" /></summary>
+                        <f:for each="{result.facets}" as="facet">
+                            <fieldset class="wsc-facet">
+                                <legend class="wsc-facet__title">{facet.label}</legend>
+                                <f:for each="{facet.values}" as="value" iteration="i">
+                                    <div class="wsc-check">
+                                        <input type="checkbox" id="wsc-f-{facet.field}-{i.index}" name="tx_wscommerce_productsearch[f][{facet.field}][]" value="{value.value}" data-wsc-autosubmit="" {f:if(condition: value.selected, then: 'checked')} />
+                                        <label for="wsc-f-{facet.field}-{i.index}">{value.label} <span class="wsc-facet__count">({value.count})</span></label>
+                                    </div>
+                                </f:for>
+                            </fieldset>
+                        </f:for>
+                        <noscript><button type="submit" class="wsc-button wsc-button--secondary"><f:translate key="search.apply" extensionName="WsCommerce" /></button></noscript>
+                        <f:if condition="{query.filters}">
+                            <p><f:link.action action="search" arguments="{q: query.text, sort: query.sort}" class="wsc-button wsc-button--link"><f:translate key="search.reset" extensionName="WsCommerce" /></f:link.action></p>
+                        </f:if>
+                    </details>
+                </f:if>
+
+                <div class="wsc-search__results">
+                    <p class="wsc-search__count" role="status"><f:translate key="search.count" extensionName="WsCommerce" arguments="{0: result.total}" /></p>
+                    <f:if condition="!{result.fromIndex} && {query.text}">
+                        <p class="wsc-notice wsc-notice--warning"><f:translate key="search.unavailable" extensionName="WsCommerce" /></p>
+                    </f:if>
+                    <f:if condition="{cards}">
+                        <f:then>
+                            <ul class="wsc-grid" aria-label="{f:translate(key: 'list.label', extensionName: 'WsCommerce')}">
+                                <f:for each="{cards}" as="product">
+                                    <li class="wsc-grid__item"><f:render partial="Product/Card" arguments="{product: product, currency: currency, settings: settings}" /></li>
+                                </f:for>
+                            </ul>
+                            <f:if condition="{result.pages} > 1">
+                                <nav class="wsc-pagination" aria-label="{f:translate(key: 'pagination.label', extensionName: 'WsCommerce')}">
+                                    <ul class="wsc-pagination__list">
+                                        <f:for each="{pages}" as="p">
+                                            <li>
+                                                <f:if condition="{p} == {result.page}">
+                                                    <f:then><span class="wsc-pagination__link wsc-pagination__link--current" aria-current="page">{p}</span></f:then>
+                                                    <f:else><f:link.action action="search" arguments="{q: query.text, f: query.filters, sort: query.sort, page: p}" class="wsc-pagination__link" title="{f:translate(key: 'pagination.page', extensionName: 'WsCommerce', arguments: '{0: p}')}">{p}</f:link.action></f:else>
+                                                </f:if>
+                                            </li>
+                                        </f:for>
+                                    </ul>
+                                </nav>
+                            </f:if>
+                        </f:then>
+                        <f:else><p class="wsc-empty"><f:translate key="search.empty" extensionName="WsCommerce" /></p></f:else>
+                    </f:if>
+                </div>
+            </div>
+        </form>
+    </div>
+</f:section>
+</html>

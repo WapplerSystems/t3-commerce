@@ -182,6 +182,8 @@ return [
         'cart' => ['title' => 'Warenkorb'],
         'checkout' => ['title' => 'Kasse'],
         'account' => ['title' => 'Mein Konto'],
+        // product search (Meilisearch; needs commerce.search.enabled, otherwise it shows the product list)
+        'search' => ['title' => 'Suche', 'items_per_page' => 9],
     ],
 
     // checkout configuration: Swiss and German/Austrian VAT, a few shipping and payment methods

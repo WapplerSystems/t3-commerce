@@ -309,3 +309,19 @@ a.wsc-button { text-decoration: none; }
 /* business customers (optional details below the billing address) */
 .wsc-business { margin-top: 1rem; }
 .wsc-business > summary { cursor: pointer; color: var(--wsc-accent); text-decoration: underline; margin-bottom: .75rem; }
+
+/* product search */
+.wsc-search__bar { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.25rem; }
+.wsc-search__bar input[type="search"] { flex: 1 1 16rem; }
+.wsc-search__bar select { flex: 0 1 14rem; }
+.wsc-search__layout { display: grid; grid-template-columns: minmax(12rem, 16rem) 1fr; gap: var(--wsc-gap); align-items: start; }
+.wsc-search__layout > .wsc-search__results:only-child { grid-column: 1 / -1; }
+.wsc-facets__toggle { font-weight: 600; cursor: pointer; margin-bottom: .75rem; }
+.wsc-facet { border: 0; margin: 0 0 1rem; padding: 0; }
+.wsc-facet__title { font-weight: 600; margin-bottom: .35rem; padding: 0; }
+.wsc-facet .wsc-check { margin: .2rem 0; }
+.wsc-facet__count { color: var(--wsc-muted); font-size: .9em; }
+.wsc-search__count { color: var(--wsc-muted); margin: 0 0 .75rem; }
+@media (max-width: 47.99em) {
+    .wsc-search__layout { grid-template-columns: 1fr; }
+}

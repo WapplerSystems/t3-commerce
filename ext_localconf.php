@@ -9,6 +9,11 @@ $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['proc
 // unique attribute codes, no storage-type change while values exist
 $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processDatamapClass']['ws_commerce']
     = \WapplerSystems\Commerce\Hooks\AttributeDataHandlerHook::class;
+// product search index: changed products, rules, attributes → reindex message
+$GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processDatamapClass']['ws_commerce_search']
+    = \WapplerSystems\Commerce\Hooks\SearchDataHandlerHook::class;
+$GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processCmdmapClass']['ws_commerce_search']
+    = \WapplerSystems\Commerce\Hooks\SearchDataHandlerHook::class;
 // readable weight rates of shipping methods
 $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processDatamapClass']['ws_commerce_shipping']
     = \WapplerSystems\Commerce\Hooks\ShippingMethodDataHandlerHook::class;
@@ -28,6 +33,16 @@ $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['proc
     [],
     \TYPO3\CMS\Extbase\Utility\ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT
 );
+// product search (Meilisearch): never cached; its arguments are free combinations and need no cHash
+\TYPO3\CMS\Extbase\Utility\ExtensionUtility::configurePlugin(
+    'WsCommerce',
+    'ProductSearch',
+    [\WapplerSystems\Commerce\Controller\ProductController::class => 'search'],
+    [\WapplerSystems\Commerce\Controller\ProductController::class => 'search'],
+    \TYPO3\CMS\Extbase\Utility\ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT
+);
+$GLOBALS['TYPO3_CONF_VARS']['FE']['cacheHash']['excludedParameters'][] = '^tx_wscommerce_productsearch[';
+
 // cart page: never cached
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::configurePlugin(
     'WsCommerce',

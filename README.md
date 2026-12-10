@@ -394,12 +394,26 @@ and run a worker (systemd, supervisor or a cron with `--time-limit`): `vendor/bi
 A failing synchronous handler is logged and never breaks the checkout or a backend action. A built-in handler logs
 every message (debug), so the bus works without own handlers.
 
-## Meilisearch
+## Product search (Meilisearch)
 
-Planned: a dedicated product index per site and language (the site-search index of `wapplersystems/meilisearch`
-stays separate), filterable/sortable/searchable attributes derived from the attribute flags. Listing, facets and
-search read from Meilisearch; product detail, cart and checkout read from the database so price and stock are
-authoritative.
+Content element **Product search** (`wscommerce_productsearch`, not cached): text search with typo tolerance, filters
+(facets) for every attribute flagged *filterable*, sorting (recommended, relevance, price up/down, name, newest), pages.
+Folders and categories as in the product list. Site settings `commerce.search.*`: `enabled`, URL and API key (empty:
+those of ws_meilisearch, `meilisearch.url` / `meilisearch.apiKey`), index prefix, product folders.
+
+- **Index** per site and language (`<prefix>products_<site>_<language id>`): title, SKUs (incl. variants), type,
+  folder, categories, start/end time, availability, the display price per customer group with own prices
+  (`price_g0` for everybody, `price_g<uid>` for groups with tier prices or catalog rules), and the attributes flagged
+  filterable / searchable / sortable (`a_<code>`; options as labels in the index language, a configurable product with
+  the values of all variants). Settings follow the attribute flags.
+- **Only ids and counts** come from Meilisearch: cards, prices and stock are read from the database (always current).
+  Facets are disjunctive (other values of an active facet keep their counts); start/end times are filtered at query
+  time. If Meilisearch is unreachable, the product list of the same folders is shown.
+- **Updates** run as `Search\Message\ReindexProductsMessage` on the message bus – asynchronous with the queue routing
+  of the shop messages: saving products, tier prices (those products), price rules, attributes, options, categories
+  (everything), attribute values via the service, orders and cancellations (availability).
+- `vendor/bin/typo3 wscommerce:search:index [--site=…] [--product=1,2]`: full rebuild into a second index, swapped with
+  the live one (no gap) – nightly in the scheduler, and after changing attribute flags.
 
 ## TYPO3 v14 pitfalls found while building the schema
 

@@ -23,6 +23,17 @@ $listType = \TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
     'after:pi_flexform'
 );
 
+$searchType = \TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
+    'WsCommerce',
+    'ProductSearch',
+    $ll . 'plugin.productsearch.title',
+    'actions-search',
+    'commerce',
+    $ll . 'plugin.productsearch.description',
+    'FILE:EXT:ws_commerce/Configuration/FlexForms/ProductList.xml',
+);
+\TYPO3\CMS\Core\Utility\ExtensionManagementUtility::addToAllTCAtypes('tt_content', 'pages, recursive', $searchType, 'after:pi_flexform');
+
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
     'WsCommerce',
     'ProductDetail',

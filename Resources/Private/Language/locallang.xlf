@@ -741,6 +741,54 @@
 			<trans-unit id="confirmation.payment.continue">
 				<source>Continue payment</source>
 			</trans-unit>
+			<trans-unit id="search.label">
+				<source>Search products</source>
+			</trans-unit>
+			<trans-unit id="search.placeholder">
+				<source>Search products …</source>
+			</trans-unit>
+			<trans-unit id="search.sort">
+				<source>Sort by</source>
+			</trans-unit>
+			<trans-unit id="search.sort.relevance">
+				<source>Relevance</source>
+			</trans-unit>
+			<trans-unit id="search.sort.manual">
+				<source>Recommended</source>
+			</trans-unit>
+			<trans-unit id="search.sort.price_asc">
+				<source>Price, low to high</source>
+			</trans-unit>
+			<trans-unit id="search.sort.price_desc">
+				<source>Price, high to low</source>
+			</trans-unit>
+			<trans-unit id="search.sort.title">
+				<source>Name</source>
+			</trans-unit>
+			<trans-unit id="search.sort.newest">
+				<source>Newest</source>
+			</trans-unit>
+			<trans-unit id="search.submit">
+				<source>Search</source>
+			</trans-unit>
+			<trans-unit id="search.filters">
+				<source>Filter</source>
+			</trans-unit>
+			<trans-unit id="search.apply">
+				<source>Apply filters</source>
+			</trans-unit>
+			<trans-unit id="search.reset">
+				<source>Reset filters</source>
+			</trans-unit>
+			<trans-unit id="search.count">
+				<source>%s products</source>
+			</trans-unit>
+			<trans-unit id="search.empty">
+				<source>No products match your search.</source>
+			</trans-unit>
+			<trans-unit id="search.unavailable">
+				<source>The search is not available at the moment – all products are shown.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>
