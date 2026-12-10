@@ -1,0 +1,14 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="ShopEmail" />
+<f:section name="Subject"><f:format.raw><f:translate key="mail.reminder.subject" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: siteTitle}" /></f:format.raw></f:section>
+<f:section name="Main"><f:format.raw><f:translate key="mail.reminder.title" extensionName="WsCommerce" languageKey="{languageKey}" />
+
+<f:translate key="mail.reminder.text" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: siteTitle}" />
+
+<f:for each="{items}" as="item">{item.quantity} x {item.title}
+</f:for>
+<f:translate key="mail.reminder.button" extensionName="WsCommerce" languageKey="{languageKey}" />: {restoreUrl}
+
+<f:translate key="mail.reminder.why" extensionName="WsCommerce" languageKey="{languageKey}" />
+<f:translate key="mail.reminder.stop" extensionName="WsCommerce" languageKey="{languageKey}" />: {stopUrl}</f:format.raw></f:section>
+</html>

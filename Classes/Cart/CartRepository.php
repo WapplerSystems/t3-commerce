@@ -202,6 +202,11 @@ final class CartRepository
         return $notices;
     }
 
+    public function setTokenHash(int $cart, string $tokenHash): void
+    {
+        $this->connection(self::CART_TABLE)->update(self::CART_TABLE, ['token_hash' => $tokenHash], ['uid' => $cart]);
+    }
+
     /** Deletes guest carts untouched for $guestDays and customer carts untouched for $customerDays. Returns the count. */
     public function deleteStale(int $guestDays, int $customerDays): int
     {

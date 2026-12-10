@@ -10,6 +10,9 @@ categories:
   commerce.forms:
     label: 'Forms'
     parent: commerce
+  commerce.cartReminder:
+    label: 'Cart reminder'
+    parent: commerce
 settings:
   commerce.currency:
     label: 'Currency (ISO 4217)'
@@ -151,6 +154,18 @@ settings:
     category: commerce.forms
     type: string
     default: 'EXT:ws_commerce/Resources/Private/Forms/Return.form.yaml'
+  commerce.cartReminder.enabled:
+    label: 'Cart reminder: on'
+    description: 'Customers can ask for a reminder in the checkout (checkbox, not pre-checked). Run "wscommerce:cart:remind" every 15–60 minutes (scheduler/cron).'
+    category: commerce.cartReminder
+    type: bool
+    default: false
+  commerce.cartReminder.delayHours:
+    label: 'Cart reminder: after hours'
+    description: 'How long a cart must be untouched before the reminder is sent (once per cart; carts older than 7 days are not reminded).'
+    category: commerce.cartReminder
+    type: int
+    default: 4
   commerce.returns.enabled:
     label: 'Returns: customers can request a return'
     description: 'Shows a return form for shipped orders in the customer account (physical goods only).'

@@ -46,6 +46,9 @@ class CheckoutFormFactory extends AbstractCommerceFormFactory
         if (!($context['loggedIn'] ?? false)) {
             $remove[] = 'save_addresses';
         }
+        if (!($context['cartReminder'] ?? false)) {
+            $remove[] = 'cart_reminder';
+        }
         foreach ((array)($context['hiddenFields'] ?? []) as $identifier) {
             if (!in_array($identifier, self::ESSENTIAL, true)) {
                 $remove[] = (string)$identifier;
@@ -75,6 +78,10 @@ class CheckoutFormFactory extends AbstractCommerceFormFactory
                 $element['defaultValue'] = $values[$identifier];
             }
             switch ($identifier) {
+                case 'cart_reminder':
+                    // never pre-checked: the consent is the customer's own click
+                    $element['defaultValue'] = !empty($values['cart_reminder']) ? 1 : null;
+                    break;
                 case 'billing_book':
                 case 'shipping_book':
                     $element['properties']['options'] = $addressBook;

@@ -287,10 +287,28 @@ CREATE TABLE tx_wscommerce_cart (
 	notices text,
 	# what the customer entered in the checkout so far (address, methods), JSON – survives a reload
 	checkout mediumtext,
+	# cart reminder: e-mail address with the customer's consent (checkout checkbox), language, token of the link in the
+	# reminder (sha256 only) and when it was sent – one reminder per cart
+	reminder_email varchar(255) DEFAULT '' NOT NULL,
+	reminder_consent_at int(11) unsigned DEFAULT '0' NOT NULL,
+	reminder_language int(11) DEFAULT '0' NOT NULL,
+	reminder_token_hash char(64) DEFAULT '' NOT NULL,
+	reminded_at int(11) unsigned DEFAULT '0' NOT NULL,
 	PRIMARY KEY (uid),
 	KEY token_hash (token_hash),
 	KEY user_site (fe_user,site),
-	KEY tstamp (tstamp)
+	KEY tstamp (tstamp),
+	KEY reminder (reminded_at, reminder_consent_at),
+	KEY reminder_token (reminder_token_hash)
+);
+
+# Addresses that unsubscribed from cart reminders (sha256 of the lower-case address only).
+CREATE TABLE tx_wscommerce_reminder_optout (
+	uid int(11) unsigned NOT NULL auto_increment,
+	crdate int(11) unsigned DEFAULT '0' NOT NULL,
+	email_hash char(64) DEFAULT '' NOT NULL,
+	PRIMARY KEY (uid),
+	UNIQUE KEY email_hash (email_hash)
 );
 
 # One line per product + options. product = the product that is bought (a variant for configurable products),

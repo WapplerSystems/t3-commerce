@@ -105,6 +105,36 @@ final class CartSession
         return $this->cart ?? throw new \RuntimeException(sprintf('Cart %d not found after creation', $uid), 1765400020);
     }
 
+    /**
+     * Link of a cart reminder: a guest cart becomes the cart of this browser (a new cookie token – the old cookie of
+     * another device stops matching); a customer cart needs the customer's login and is not touched. An own cart of
+     * this browser is merged into it, nothing gets lost.
+     */
+    public function adoptReminderCart(array $cart): void
+    {
+        if ((int)$cart['fe_user'] > 0 || (string)$cart['site'] !== $this->site) {
+            return;
+        }
+        $own = $this->feUser > 0 ? $this->repository->findUserCart($this->feUser, $this->site) : $this->getCart();
+        if ($this->feUser > 0) {
+            if ($own === null) {
+                $this->repository->assignToUser((int)$cart['uid'], $this->feUser);
+            } elseif ((int)$own['uid'] !== (int)$cart['uid']) {
+                $this->repository->merge((int)$cart['uid'], (int)$own['uid']);
+            }
+        } else {
+            if ($own !== null && (int)$own['uid'] !== (int)$cart['uid']) {
+                $this->repository->merge((int)$own['uid'], (int)$cart['uid']);
+            }
+            $this->token = bin2hex(random_bytes(32));
+            $this->repository->setTokenHash((int)$cart['uid'], $this->hash());
+            $this->sendCookie = true;
+            $this->expireCookie = false;
+        }
+        $this->cart = null;
+        $this->looked = false;
+    }
+
     /** After a change: the cookie lifetime starts again. */
     public function changed(): void
     {

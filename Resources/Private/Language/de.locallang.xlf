@@ -1371,6 +1371,46 @@
 				<source>%s suggestions, choose with the arrow keys</source>
 				<target>%s Vorschläge, Auswahl mit den Pfeiltasten</target>
 			</trans-unit>
+			<trans-unit id="checkout.cartReminder" approved="yes">
+				<source>Remind me by e-mail if I do not complete my order</source>
+				<target>Erinnern Sie mich per E-Mail, falls ich nicht bestelle</target>
+			</trans-unit>
+			<trans-unit id="checkout.cartReminder.hint" approved="yes">
+				<source>At most one e-mail for this cart, unsubscribe with one click.</source>
+				<target>Höchstens eine E-Mail zu diesem Warenkorb, Abmeldung mit einem Klick.</target>
+			</trans-unit>
+			<trans-unit id="mail.reminder.subject" approved="yes">
+				<source>Your cart is waiting – %s</source>
+				<target>Ihr Warenkorb wartet – %s</target>
+			</trans-unit>
+			<trans-unit id="mail.reminder.title" approved="yes">
+				<source>Your cart is waiting</source>
+				<target>Ihr Warenkorb wartet</target>
+			</trans-unit>
+			<trans-unit id="mail.reminder.text" approved="yes">
+				<source>You left some items in your cart at %s. They are still there:</source>
+				<target>Sie haben bei %s Artikel in Ihrem Warenkorb liegen lassen. Sie sind noch da:</target>
+			</trans-unit>
+			<trans-unit id="mail.reminder.button" approved="yes">
+				<source>Back to the cart</source>
+				<target>Zum Warenkorb</target>
+			</trans-unit>
+			<trans-unit id="mail.reminder.why" approved="yes">
+				<source>You receive this e-mail because you asked for a reminder in the checkout. Prices and availability are checked again in the cart.</source>
+				<target>Sie erhalten diese E-Mail, weil Sie an der Kasse um eine Erinnerung gebeten haben. Preise und Verfügbarkeit werden im Warenkorb neu geprüft.</target>
+			</trans-unit>
+			<trans-unit id="mail.reminder.stop" approved="yes">
+				<source>No more reminders</source>
+				<target>Keine Erinnerungen mehr</target>
+			</trans-unit>
+			<trans-unit id="reminder.stopped" approved="yes">
+				<source>Done – you will not receive any more cart reminders.</source>
+				<target>Erledigt – Sie erhalten keine Warenkorb-Erinnerungen mehr.</target>
+			</trans-unit>
+			<trans-unit id="reminder.invalid" approved="yes">
+				<source>This link is no longer valid.</source>
+				<target>Dieser Link ist nicht mehr gültig.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

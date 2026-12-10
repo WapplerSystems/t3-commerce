@@ -131,6 +131,20 @@ Magento's quote model: a cart (`tx_wscommerce_cart`) with lines (`tx_wscommerce_
 - `vendor/bin/typo3 wscommerce:cart:cleanup [--guest-days=30] [--customer-days=180]` deletes abandoned carts;
   run it daily. PSR-14: `CartChangedEvent` (add, update, remove, merge).
 
+### Cart reminder
+
+With `commerce.cartReminder.enabled` the checkout offers "Remind me by e-mail if I do not complete my order" – not
+pre-checked: a reminder is advertising and needs the customer's consent. Ticking it stores address, consent time and
+language on the cart (unticking removes them). `vendor/bin/typo3 wscommerce:cart:remind` (scheduler/cron every
+15–60 minutes; `--dry-run`, `--site`) sends **one** mail per cart once it has been untouched for
+`commerce.cartReminder.delayHours` (default 4; carts older than 7 days are left alone). A placed order deletes the cart,
+so buyers are never reminded.
+
+The mail (template `CartReminder`) lists the items without prices and links to
+`<site base>_commerce/cart/remind/<token>` – an own token (only its sha256 is stored), valid 14 days – which restores the
+cart in any browser and opens the cart page. Every mail has an unsubscribe link (also `List-Unsubscribe` with
+one-click POST): the address is blocked for good, stored as sha256 only.
+
 ### Stock
 
 - Products with own stock (simple, variants) cannot be put into the cart beyond it. **Backorders** (product field):

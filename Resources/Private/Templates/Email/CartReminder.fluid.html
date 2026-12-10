@@ -1,0 +1,16 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="ShopEmail" />
+<f:comment>Cart reminder (only with the customer's consent). Variables: items (title, quantity), restoreUrl, stopUrl, siteTitle, languageKey, locale</f:comment>
+<f:section name="Subject"><f:format.raw><f:translate key="mail.reminder.subject" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: siteTitle}" /></f:format.raw></f:section>
+<f:section name="Main">
+    <h1 style="font-size:22px;margin:0 0 16px;"><f:translate key="mail.reminder.title" extensionName="WsCommerce" languageKey="{languageKey}" /></h1>
+    <p><f:translate key="mail.reminder.text" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: siteTitle}" /></p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:16px 0;">
+        <f:for each="{items}" as="item">
+            <tr><td style="padding:6px 0;border-bottom:1px solid #dddddd;">{item.quantity} × {item.title}</td></tr>
+        </f:for>
+    </table>
+    <p style="margin:24px 0;"><a href="{restoreUrl}" style="display:inline-block;padding:12px 20px;background:#0b57a4;color:#ffffff;text-decoration:none;border-radius:4px;font-weight:bold;"><f:translate key="mail.reminder.button" extensionName="WsCommerce" languageKey="{languageKey}" /></a></p>
+    <p style="font-size:13px;color:#555555;"><f:translate key="mail.reminder.why" extensionName="WsCommerce" languageKey="{languageKey}" /> <a href="{stopUrl}" style="color:#0b57a4;"><f:translate key="mail.reminder.stop" extensionName="WsCommerce" languageKey="{languageKey}" /></a></p>
+</f:section>
+</html>

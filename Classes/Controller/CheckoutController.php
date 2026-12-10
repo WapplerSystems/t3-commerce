@@ -42,6 +42,7 @@ final class CheckoutController extends ActionController
         private readonly \WapplerSystems\Commerce\Payment\PaymentService $payments,
         private readonly \WapplerSystems\Commerce\Checkout\CheckoutSubmission $submission,
         private readonly \WapplerSystems\Commerce\Customer\AddressBook $addressBook,
+        private readonly \WapplerSystems\Commerce\Cart\CartReminder $reminder,
     ) {}
 
     public function showAction(): ResponseInterface
@@ -54,6 +55,7 @@ final class CheckoutController extends ActionController
             // a submitted form (with errors): totals and methods follow what the form shows
             $state = ['data' => CheckoutFormValues::toData($submitted)->toArray(), 'extra' => self::extra($submitted)] + $state;
             $this->carts->setCheckout((int)$cart['uid'], $state);
+            $this->rememberConsent((int)$cart['uid'], $submitted);
         }
         $data = isset($state['data']) ? CheckoutData::fromArray($state['data']) : $this->prefill($settings);
         $summary = $this->calculator->calculate($data, $settings, PriceContext::fromContext($this->context), $this->language(), true, $this->feUser());
@@ -82,6 +84,7 @@ final class CheckoutController extends ActionController
         if ($this->isPost() && $submitted !== null && ($cart = $this->session->getCart()) !== null) {
             $state = $this->carts->getCheckout((int)$cart['uid']);
             $this->carts->setCheckout((int)$cart['uid'], ['data' => CheckoutFormValues::toData($this->fromAddressBook($submitted))->toArray(), 'extra' => self::extra($submitted)] + $state);
+            $this->rememberConsent((int)$cart['uid'], $submitted);
         }
         return $this->backToCheckout();
     }
@@ -98,6 +101,8 @@ final class CheckoutController extends ActionController
         $siteSettings = $this->site()->getSettings();
         $list = static fn(string $key): array => array_values(array_filter(array_map('trim', explode(',', (string)$siteSettings->get($key, '')))));
         $values = $extra + CheckoutFormValues::fromData($data);
+        $cart = $this->session->getCart();
+        $values['cart_reminder'] = $cart !== null && $this->reminder->hasConsent((int)$cart['uid']) ? 1 : 0;
         // the methods the summary uses are the selected ones (the chosen one may be gone)
         $values['shipping_method'] = $summary->shippingMethod !== null ? (string)$summary->shippingMethod['uid'] : '';
         $values['payment_method'] = $summary->paymentMethod !== null ? (string)$summary->paymentMethod['uid'] : '';
@@ -126,6 +131,7 @@ final class CheckoutController extends ActionController
                         : $label('checkout.coupon.applied', [$data->coupon])),
                     'needsShipping' => $summary->needsShipping,
                     'loggedIn' => $this->feUser() > 0,
+                    'cartReminder' => \WapplerSystems\Commerce\Cart\CartReminder::isEnabled($this->site()),
                     'addressBook' => array_column(array_map(
                         static fn(array $row) => ['uid' => (string)$row['uid'], 'label' => \WapplerSystems\Commerce\Customer\AddressBook::label($row)],
                         $this->addressBook->findForUser($this->feUser())
@@ -144,6 +150,14 @@ final class CheckoutController extends ActionController
                 ],
             ],
         ];
+    }
+
+    /** The cart reminder checkbox: consent with the entered address, or withdrawn (only if reminders are on). */
+    private function rememberConsent(int $cart, array $submitted): void
+    {
+        if (\WapplerSystems\Commerce\Cart\CartReminder::isEnabled($this->site())) {
+            $this->reminder->consent($cart, (string)($submitted['email'] ?? ''), (bool)($submitted['cart_reminder'] ?? false), $this->language()->getLanguageId());
+        }
     }
 
     /**

@@ -321,6 +321,13 @@ renderables:
             options:
               maximum: 2000
       - type: Checkbox
+        identifier: cart_reminder
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.cartReminder'
+        properties:
+          elementDescription: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.cartReminder.hint'
+          fluidAdditionalAttributes:
+            data-wsc-recalculate: '1'
+      - type: Checkbox
         identifier: terms
         label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.terms'
         validators:

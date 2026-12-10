@@ -1029,6 +1029,36 @@
 			<trans-unit id="search.suggest.count">
 				<source>%s suggestions, choose with the arrow keys</source>
 			</trans-unit>
+			<trans-unit id="checkout.cartReminder">
+				<source>Remind me by e-mail if I do not complete my order</source>
+			</trans-unit>
+			<trans-unit id="checkout.cartReminder.hint">
+				<source>At most one e-mail for this cart, unsubscribe with one click.</source>
+			</trans-unit>
+			<trans-unit id="mail.reminder.subject">
+				<source>Your cart is waiting – %s</source>
+			</trans-unit>
+			<trans-unit id="mail.reminder.title">
+				<source>Your cart is waiting</source>
+			</trans-unit>
+			<trans-unit id="mail.reminder.text">
+				<source>You left some items in your cart at %s. They are still there:</source>
+			</trans-unit>
+			<trans-unit id="mail.reminder.button">
+				<source>Back to the cart</source>
+			</trans-unit>
+			<trans-unit id="mail.reminder.why">
+				<source>You receive this e-mail because you asked for a reminder in the checkout. Prices and availability are checked again in the cart.</source>
+			</trans-unit>
+			<trans-unit id="mail.reminder.stop">
+				<source>No more reminders</source>
+			</trans-unit>
+			<trans-unit id="reminder.stopped">
+				<source>Done – you will not receive any more cart reminders.</source>
+			</trans-unit>
+			<trans-unit id="reminder.invalid">
+				<source>This link is no longer valid.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>
