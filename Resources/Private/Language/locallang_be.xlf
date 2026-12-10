@@ -48,6 +48,12 @@
 			<trans-unit id="flexform.emptyUsesSiteSetting">
 				<source>Empty: value from the site settings (Commerce).</source>
 			</trans-unit>
+			<trans-unit id="plugin.cart.title">
+				<source>Cart</source>
+			</trans-unit>
+			<trans-unit id="plugin.cart.description">
+				<source>Cart page. Set it as "Cart page" in the site settings (Commerce).</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

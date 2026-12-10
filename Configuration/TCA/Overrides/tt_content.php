@@ -31,3 +31,12 @@ $listType = \TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
     'commerce',
     $ll . 'plugin.productdetail.description',
 );
+
+\TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
+    'WsCommerce',
+    'Cart',
+    $ll . 'plugin.cart.title',
+    'content-store',
+    'commerce',
+    $ll . 'plugin.cart.description',
+);

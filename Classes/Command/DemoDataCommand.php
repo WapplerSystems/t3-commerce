@@ -48,6 +48,8 @@ final class DemoDataCommand extends Command
     private int $folder = 0;
     private int $lastProduct = 0;
     /** @var array<string, int> */
+    private array $pageUids = [];
+    /** @var array<string, int> */
     private array $categories = [];
     /** @var array<string, int> */
     private array $groups = [];
@@ -121,6 +123,7 @@ final class DemoDataCommand extends Command
             }
         }
         $output->writeln(sprintf('Shop page: %d (needs the site set "wapplersystems/commerce"; routes: EXT:ws_commerce/Configuration/Routes/Default.yaml)', $shopPage));
+        $output->writeln(sprintf('Site settings for the demo: commerce.detailPid: %d, commerce.cartPid: %d', $this->pageUids['detail'], $this->pageUids['cart']));
         return Command::SUCCESS;
     }
 
@@ -364,6 +367,9 @@ final class DemoDataCommand extends Command
         $detail = $this->create('pages', ['pid' => $shop, 'title' => $pages['detail']['title'], 'doktype' => 1, 'hidden' => 0, 'nav_hide' => 1]);
         $this->createListElement($shop, $pages['shop']['header'], $detail, (int)$pages['shop']['items_per_page']);
         $this->create('tt_content', ['pid' => $detail, 'CType' => 'wscommerce_productdetail', 'colPos' => 0]);
+        $cart = $this->create('pages', ['pid' => $shop, 'title' => $pages['cart']['title'], 'doktype' => 1, 'hidden' => 0]);
+        $this->create('tt_content', ['pid' => $cart, 'CType' => 'wscommerce_cart', 'colPos' => 0, 'header' => $pages['cart']['title']]);
+        $this->pageUids = ['detail' => $detail, 'cart' => $cart];
         foreach ($this->categories as $key => $category) {
             $title = $categoryTitles[$key];
             $page = $this->create('pages', ['pid' => $shop, 'title' => $title, 'doktype' => 1, 'hidden' => 0]);

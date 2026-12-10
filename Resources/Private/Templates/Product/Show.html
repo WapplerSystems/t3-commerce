@@ -29,6 +29,7 @@
                     <f:translate key="{f:if(condition: product.inStock, then: 'stock.in', else: 'stock.out')}" extensionName="WsCommerce" />
                 </p>
                 <f:render partial="Product/Swatches" arguments="{options: product.swatches}" />
+                <f:render partial="Product/AddToCart" arguments="{detail: detail, currency: currency, settings: settings}" />
             </div>
         </div>
 
@@ -90,7 +91,15 @@
                                         </f:if>
                                         <f:if condition="{part.sku}"><br><span class="wsc-card__sku">{part.sku}</span></f:if>
                                     </td>
-                                    <td class="wsc-table__num">{part.quantity}</td>
+                                    <td class="wsc-table__num">
+                                        <f:if condition="{settings.cartPid} && {detail.purchasable}">
+                                            <f:then>
+                                                <label class="wsc-visually-hidden" for="wsc-part-{part.uid}"><f:translate key="detail.quantity" extensionName="WsCommerce" />: {part.title}</label>
+                                                <input class="wsc-input wsc-input--qty" type="number" id="wsc-part-{part.uid}" form="wsc-buy-{product.uid}" name="tx_wscommerce_cart[parts][{part.uid}]" value="{part.quantity}" min="0" max="9999" step="1" inputmode="numeric" />
+                                            </f:then>
+                                            <f:else>{part.quantity}</f:else>
+                                        </f:if>
+                                    </td>
                                     <td class="wsc-table__num"><f:render partial="Product/Price" arguments="{price: part.price, currency: currency}" /></td>
                                 </tr>
                             </f:for>

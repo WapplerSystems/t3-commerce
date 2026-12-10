@@ -25,6 +25,12 @@ final class BundleProductType extends AbstractProductType
         return false;
     }
 
+    /** Needs the customer's selection per option, like a configurable product needs a variant. */
+    public function isDirectlyPurchasable(): bool
+    {
+        return false;
+    }
+
     public function calculatePrice(array $product, PriceContext $context, array $selection = []): PriceResult
     {
         throw new NotPriceableException('Bundle pricing is not implemented yet (stage 2)', 1765100032);

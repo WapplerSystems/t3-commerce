@@ -93,6 +93,99 @@
 			<trans-unit id="type.downloadable">
 				<source>Download</source>
 			</trans-unit>
+			<trans-unit id="cart.title">
+				<source>Cart</source>
+			</trans-unit>
+			<trans-unit id="cart.empty">
+				<source>Your cart is empty.</source>
+			</trans-unit>
+			<trans-unit id="cart.unitPrice">
+				<source>Unit price</source>
+			</trans-unit>
+			<trans-unit id="cart.rowTotal">
+				<source>Total</source>
+			</trans-unit>
+			<trans-unit id="cart.remove">
+				<source>Remove</source>
+			</trans-unit>
+			<trans-unit id="cart.update">
+				<source>Update cart</source>
+			</trans-unit>
+			<trans-unit id="cart.subtotal">
+				<source>Subtotal</source>
+			</trans-unit>
+			<trans-unit id="cart.pieces">
+				<source>%d items</source>
+			</trans-unit>
+			<trans-unit id="cart.taxShippingHint">
+				<source>Shipping costs and taxes are calculated at checkout.</source>
+			</trans-unit>
+			<trans-unit id="cart.form.variant">
+				<source>Variant</source>
+			</trans-unit>
+			<trans-unit id="cart.form.choose">
+				<source>Please choose</source>
+			</trans-unit>
+			<trans-unit id="cart.form.none">
+				<source>None</source>
+			</trans-unit>
+			<trans-unit id="cart.form.add">
+				<source>Add to cart</source>
+			</trans-unit>
+			<trans-unit id="cart.form.fileLater">
+				<source>File uploads are not possible online yet.</source>
+			</trans-unit>
+			<trans-unit id="cart.notice.added">
+				<source>"%s" was added to your cart.</source>
+			</trans-unit>
+			<trans-unit id="cart.notice.updated">
+				<source>Your cart was updated.</source>
+			</trans-unit>
+			<trans-unit id="cart.notice.removed">
+				<source>"%s" was removed from your cart.</source>
+			</trans-unit>
+			<trans-unit id="cart.notice.line_unavailable">
+				<source>"%s" is no longer available and was removed from your cart.</source>
+			</trans-unit>
+			<trans-unit id="cart.notice.line_options_changed">
+				<source>The options of "%s" have changed. Please add the product again.</source>
+			</trans-unit>
+			<trans-unit id="cart.notice.line_out_of_stock">
+				<source>"%s" is out of stock and was removed from your cart.</source>
+			</trans-unit>
+			<trans-unit id="cart.notice.quantity_reduced">
+				<source>Only %2$d pieces of "%1$s" are available; the quantity was reduced.</source>
+			</trans-unit>
+			<trans-unit id="cart.notice.product_unavailable">
+				<source>This product is not available.</source>
+			</trans-unit>
+			<trans-unit id="cart.notice.not_purchasable">
+				<source>"%s" cannot be ordered online yet.</source>
+			</trans-unit>
+			<trans-unit id="cart.notice.variant_required">
+				<source>Please choose a variant of "%s".</source>
+			</trans-unit>
+			<trans-unit id="cart.notice.quantity_missing">
+				<source>Please enter a quantity for at least one product of "%s".</source>
+			</trans-unit>
+			<trans-unit id="cart.notice.quantity_invalid">
+				<source>Please enter a quantity between 1 and %d.</source>
+			</trans-unit>
+			<trans-unit id="cart.notice.stock_insufficient">
+				<source>Not enough "%1$s" in stock: you can add %2$d more.</source>
+			</trans-unit>
+			<trans-unit id="cart.notice.option_required">
+				<source>Please fill in "%s".</source>
+			</trans-unit>
+			<trans-unit id="cart.notice.option_too_long">
+				<source>"%1$s" may have at most %2$d characters.</source>
+			</trans-unit>
+			<trans-unit id="cart.notice.option_invalid">
+				<source>Please check your entry for "%s".</source>
+			</trans-unit>
+			<trans-unit id="cart.notice.option_file_unsupported">
+				<source>"%s" needs a file upload, which is not possible online yet.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

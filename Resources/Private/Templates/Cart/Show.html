@@ -1,0 +1,83 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="Default" />
+<f:section name="Main">
+    <f:render partial="Notices" arguments="{notices: cart.notices}" />
+    <f:if condition="{cart.lines}">
+        <f:then>
+            <f:comment>One form for the quantities; the remove buttons are separate forms (no nested forms), linked by form="…".</f:comment>
+            <form method="post" action="{f:uri.page()}" id="wsc-cart-update">
+                <input type="hidden" name="tx_wscommerce_cart[action]" value="update" />
+            </form>
+            <div class="wsc-table-wrap">
+                <table class="wsc-table wsc-cart">
+                    <caption class="wsc-visually-hidden"><f:translate key="cart.title" extensionName="WsCommerce" /></caption>
+                    <thead>
+                        <tr>
+                            <th scope="col"><f:translate key="detail.product" extensionName="WsCommerce" /></th>
+                            <th scope="col" class="wsc-table__num"><f:translate key="cart.unitPrice" extensionName="WsCommerce" /></th>
+                            <th scope="col" class="wsc-table__num"><f:translate key="detail.quantity" extensionName="WsCommerce" /></th>
+                            <th scope="col" class="wsc-table__num"><f:translate key="cart.rowTotal" extensionName="WsCommerce" /></th>
+                            <th scope="col"><span class="wsc-visually-hidden"><f:translate key="cart.remove" extensionName="WsCommerce" /></span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <f:for each="{cart.lines}" as="line">
+                            <tr>
+                                <td>
+                                    <div class="wsc-cart__product">
+                                        <f:if condition="{line.image}">
+                                            <f:image image="{line.image}" maxWidth="120" maxHeight="120" class="wsc-cart__image" alt="" />
+                                        </f:if>
+                                        <div>
+                                            <f:if condition="{settings.detailPid}">
+                                                <f:then><f:link.action action="show" controller="Product" extensionName="WsCommerce" pluginName="ProductDetail" pageUid="{settings.detailPid}" arguments="{product: line.linkProduct}" class="wsc-cart__title">{line.title}</f:link.action></f:then>
+                                                <f:else><span class="wsc-cart__title">{line.title}</span></f:else>
+                                            </f:if>
+                                            <f:if condition="{line.variant} || {line.options}">
+                                                <ul class="wsc-cart__details">
+                                                    <f:for each="{line.variant}" as="axis"><li>{axis.label}: {axis.text}</li></f:for>
+                                                    <f:for each="{line.options}" as="option"><li>{option.title}: {option.value}</li></f:for>
+                                                </ul>
+                                            </f:if>
+                                            <span class="wsc-card__sku"><f:translate key="sku" extensionName="WsCommerce" /> {line.sku}</span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="wsc-table__num" data-label="{f:translate(key: 'cart.unitPrice', extensionName: 'WsCommerce')}">
+                                    <span class="{f:if(condition: line.isReduced, then: 'wsc-price__current--reduced')}"><commerce:price amount="{line.unitPrice}" currency="{currency}" /></span>
+                                    <f:if condition="{line.isReduced}"><br><s class="wsc-price__regular"><span class="wsc-visually-hidden"><f:translate key="price.regular" extensionName="WsCommerce" />: </span><commerce:price amount="{line.regularUnitPrice}" currency="{currency}" /></s></f:if>
+                                </td>
+                                <td class="wsc-table__num" data-label="{f:translate(key: 'detail.quantity', extensionName: 'WsCommerce')}">
+                                    <label class="wsc-visually-hidden" for="wsc-line-{line.uid}"><f:translate key="detail.quantity" extensionName="WsCommerce" />: {line.title}</label>
+                                    <input class="wsc-input wsc-input--qty" type="number" id="wsc-line-{line.uid}" form="wsc-cart-update" name="tx_wscommerce_cart[quantities][{line.uid}]" value="{line.quantity}" min="0" max="{line.maxQuantity}" step="1" inputmode="numeric" />
+                                </td>
+                                <td class="wsc-table__num" data-label="{f:translate(key: 'cart.rowTotal', extensionName: 'WsCommerce')}"><strong><commerce:price amount="{line.rowTotal}" currency="{currency}" /></strong></td>
+                                <td>
+                                    <form method="post" action="{f:uri.page()}">
+                                        <input type="hidden" name="tx_wscommerce_cart[action]" value="remove" />
+                                        <input type="hidden" name="tx_wscommerce_cart[item]" value="{line.uid}" />
+                                        <button type="submit" class="wsc-button wsc-button--link"><f:translate key="cart.remove" extensionName="WsCommerce" /><span class="wsc-visually-hidden">: {line.title}</span></button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </f:for>
+                    </tbody>
+                </table>
+            </div>
+            <div class="wsc-cart__footer">
+                <button type="submit" form="wsc-cart-update" class="wsc-button wsc-button--secondary"><f:translate key="cart.update" extensionName="WsCommerce" /></button>
+                <dl class="wsc-cart__totals">
+                    <div class="wsc-cart__total-row">
+                        <dt><f:translate key="cart.subtotal" extensionName="WsCommerce" /> (<f:translate key="cart.pieces" extensionName="WsCommerce" arguments="{0: cart.itemCount}" />)</dt>
+                        <dd><commerce:price amount="{cart.subtotal}" currency="{currency}" /></dd>
+                    </div>
+                </dl>
+                <p class="wsc-field__hint wsc-cart__hint"><f:translate key="cart.taxShippingHint" extensionName="WsCommerce" /></p>
+            </div>
+        </f:then>
+        <f:else>
+            <p class="wsc-empty"><f:translate key="cart.empty" extensionName="WsCommerce" /></p>
+        </f:else>
+    </f:if>
+</f:section>
+</html>

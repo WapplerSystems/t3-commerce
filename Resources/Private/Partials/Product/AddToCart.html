@@ -1,0 +1,88 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>
+    Add-to-cart form of the detail page. Action and controller go in the POST body: the form posts to the plain cart
+    page URL, no cHash. Grouped parts: the quantity inputs sit in the parts table and belong to this form via form="…".
+    Arguments: detail (ProductDetail), currency, settings (cartPid)
+</f:comment>
+<f:variable name="product" value="{detail.product}" />
+<f:if condition="{settings.cartPid} && {detail.purchasable}">
+    <form method="post" action="{f:uri.page(pageUid: settings.cartPid)}" class="wsc-buy" id="wsc-buy-{product.uid}">
+        <input type="hidden" name="tx_wscommerce_cart[action]" value="add" />
+        <input type="hidden" name="tx_wscommerce_cart[product]" value="{product.uid}" />
+
+        <f:if condition="{detail.variants}">
+            <div class="wsc-field">
+                <label class="wsc-field__label" for="wsc-variant-{product.uid}"><f:translate key="cart.form.variant" extensionName="WsCommerce" /></label>
+                <select class="wsc-input" id="wsc-variant-{product.uid}" name="tx_wscommerce_cart[variant]" required="required">
+                    <option value=""><f:translate key="cart.form.choose" extensionName="WsCommerce" /></option>
+                    <f:for each="{detail.variants}" as="variant">
+                        <f:if condition="{variant.inStock}">
+                            <f:then><option value="{variant.uid}">{variant.label}<f:if condition="{variant.price}"> – <commerce:price amount="{variant.price.price}" currency="{currency}" /></f:if></option></f:then>
+                            <f:else><option value="{variant.uid}" disabled="disabled">{variant.label} – <f:translate key="stock.out" extensionName="WsCommerce" /></option></f:else>
+                        </f:if>
+                    </f:for>
+                </select>
+            </div>
+        </f:if>
+
+        <f:for each="{detail.customOptions}" as="option">
+            <f:variable name="fieldId" value="wsc-option-{option.uid}" />
+            <f:variable name="fieldName" value="tx_wscommerce_cart[options][{option.uid}]" />
+            <div class="wsc-field">
+                <f:switch expression="{option.input_type}">
+                    <f:case value="field">
+                        <label class="wsc-field__label" for="{fieldId}">{option.title}<f:if condition="{option.is_required}"> *</f:if> <f:render partial="Product/OptionPrice" arguments="{row: option, currency: currency}" /></label>
+                        <input class="wsc-input" type="text" id="{fieldId}" name="{fieldName}" maxlength="{f:if(condition: option.max_characters, then: option.max_characters, else: 255)}" {f:if(condition: option.is_required, then: 'required')} />
+                    </f:case>
+                    <f:case value="area">
+                        <label class="wsc-field__label" for="{fieldId}">{option.title}<f:if condition="{option.is_required}"> *</f:if> <f:render partial="Product/OptionPrice" arguments="{row: option, currency: currency}" /></label>
+                        <textarea class="wsc-input" id="{fieldId}" name="{fieldName}" rows="3" maxlength="{f:if(condition: option.max_characters, then: option.max_characters, else: 10000)}" {f:if(condition: option.is_required, then: 'required')}></textarea>
+                    </f:case>
+                    <f:case value="date">
+                        <label class="wsc-field__label" for="{fieldId}">{option.title}<f:if condition="{option.is_required}"> *</f:if> <f:render partial="Product/OptionPrice" arguments="{row: option, currency: currency}" /></label>
+                        <input class="wsc-input" type="date" id="{fieldId}" name="{fieldName}" {f:if(condition: option.is_required, then: 'required')} />
+                    </f:case>
+                    <f:case value="dropdown">
+                        <label class="wsc-field__label" for="{fieldId}">{option.title}<f:if condition="{option.is_required}"> *</f:if></label>
+                        <select class="wsc-input" id="{fieldId}" name="{fieldName}" {f:if(condition: option.is_required, then: 'required')}>
+                            <option value=""><f:translate key="cart.form.{f:if(condition: option.is_required, then: 'choose', else: 'none')}" extensionName="WsCommerce" /></option>
+                            <f:for each="{option.values}" as="value">
+                                <option value="{value.uid}">{value.title} <f:render partial="Product/OptionPrice" arguments="{row: value, currency: currency, plain: 1}" /></option>
+                            </f:for>
+                        </select>
+                    </f:case>
+                    <f:case value="file">
+                        <p class="wsc-field__label">{option.title}</p>
+                        <p class="wsc-field__hint"><f:translate key="cart.form.fileLater" extensionName="WsCommerce" /></p>
+                    </f:case>
+                    <f:defaultCase>
+                        <f:comment>radio, checkbox, multiple</f:comment>
+                        <fieldset class="wsc-fieldset">
+                            <legend class="wsc-field__label">{option.title}<f:if condition="{option.is_required}"> *</f:if></legend>
+                            <f:for each="{option.values}" as="value">
+                                <label class="wsc-check">
+                                    <f:if condition="{option.input_type} == 'radio'">
+                                        <f:then><input type="radio" name="{fieldName}" value="{value.uid}" {f:if(condition: option.is_required, then: 'required')} /></f:then>
+                                        <f:else><input type="checkbox" name="{fieldName}[]" value="{value.uid}" /></f:else>
+                                    </f:if>
+                                    {value.title} <f:render partial="Product/OptionPrice" arguments="{row: value, currency: currency}" />
+                                </label>
+                            </f:for>
+                        </fieldset>
+                    </f:defaultCase>
+                </f:switch>
+            </div>
+        </f:for>
+
+        <div class="wsc-buy__row">
+            <f:if condition="{product.type} != 'grouped'">
+                <div class="wsc-field wsc-field--quantity">
+                    <label class="wsc-field__label" for="wsc-qty-{product.uid}"><f:translate key="detail.quantity" extensionName="WsCommerce" /></label>
+                    <input class="wsc-input" type="number" id="wsc-qty-{product.uid}" name="tx_wscommerce_cart[quantity]" value="1" min="1" max="9999" step="1" inputmode="numeric" required="required" />
+                </div>
+            </f:if>
+            <button type="submit" class="wsc-button"><f:translate key="cart.form.add" extensionName="WsCommerce" /></button>
+        </div>
+    </form>
+</f:if>
+</html>

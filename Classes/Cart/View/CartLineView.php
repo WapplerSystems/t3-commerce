@@ -1,0 +1,34 @@
+<?php
+
+declare(strict_types=1);
+
+namespace WapplerSystems\Commerce\Cart\View;
+
+use TYPO3\CMS\Core\Resource\FileReference;
+use WapplerSystems\Commerce\Catalog\View\AttributeView;
+
+final readonly class CartLineView
+{
+    /**
+     * @param list<AttributeView> $variant chosen variant (axis values) of a configurable product
+     * @param list<array{title: string, value: string}> $options custom options
+     */
+    public function __construct(
+        public int $uid,
+        /** product page to link to: the configurable parent for a variant */
+        public int $linkProduct,
+        public string $title,
+        public string $sku,
+        public ?FileReference $image,
+        public array $variant,
+        public array $options,
+        public int $quantity,
+        /** stock limit for the quantity field; 0 = no limit */
+        public int $maxQuantity,
+        /** decimal strings, 2 places */
+        public string $unitPrice,
+        public string $regularUnitPrice,
+        public bool $isReduced,
+        public string $rowTotal,
+    ) {}
+}

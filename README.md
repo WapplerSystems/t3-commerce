@@ -1,7 +1,7 @@
 # ws_commerce — E-commerce for TYPO3 v14
 
-**Status: alpha.** Data model, value services, pricing and a database-based product listing and detail page are
-in place; backend module, Meilisearch index, cart and checkout are being built. Not for production use yet.
+**Status: alpha.** Data model, value services, pricing, a database-based product listing and detail page and the
+cart are in place; checkout, orders, backend module and Meilisearch index are being built. Not for production use yet.
 
 A shop extension for TYPO3 v14 with a catalog as flexible as Magento's: freely definable attributes grouped in
 attribute sets, values stored in typed tables (EAV), product listing and faceted search via Meilisearch, all six
@@ -65,10 +65,11 @@ happens after payment. New types (subscription, rental, voucher) plug in without
 
 ## Frontend
 
-Two content elements (group "Commerce"): **Product list** and **Product detail**.
+Three content elements (group "Commerce"): **Product list**, **Product detail** and **Cart**.
 
 1. Add the site set `wapplersystems/commerce` to the site. Site settings: currency (`commerce.currency`),
-   detail page (`commerce.detailPid`), products per page (`commerce.itemsPerPage`).
+   detail page (`commerce.detailPid`), cart page (`commerce.cartPid` – without it there is no "Add to cart"),
+   products per page (`commerce.itemsPerPage`).
 2. Import the routes in `config/sites/<site>/config.yaml` for URLs like `/shop/product/<slug>` and `/shop/page-2`:
    ```yaml
    imports:
@@ -91,6 +92,26 @@ via `data-theme`/`data-bs-theme="dark"`). Override them with `plugin.tx_wscommer
 
 Demo: `vendor/bin/typo3 wscommerce:demo --pid=<page>` creates a sysfolder with a catalog covering every product
 type plus a shop page, one listing page per category and a detail page; `--remove` deletes it all again.
+
+## Cart
+
+Magento's quote model: a cart (`tx_wscommerce_cart`) with lines (`tx_wscommerce_cart_item`), no TCA.
+
+- **Who owns it:** a guest through a random token in the cookie `wsc_cart` (HttpOnly, SameSite=Lax, Secure on
+  https, 30 days; the database stores only its sha256), a logged-in customer through the frontend user, per site.
+  On login a guest cart is merged into the customer's cart. The middleware `wapplersystems/commerce/cart` sets this
+  up and touches the database only when the cookie is present.
+- **What is bought:** simple, virtual and downloadable products as they are; the chosen variant of a configurable
+  product; every part with a quantity of a grouped product as its own line. Bundles follow with stage 2.
+  Custom options (text, text area, date, dropdown, radio, checkbox, multiple; fixed or percentage surcharge) are
+  validated and stored per line; file uploads are not supported yet.
+- **Prices are never stored:** every display calculates again – tier prices with the line quantity, customer group
+  prices, special prices, option surcharges. Lines of products that disappeared or ran out of stock are removed,
+  quantities above the stock reduced, and the customer is told once.
+- **Forms:** add, update and remove are POST-only with a redirect to the cart page (post/redirect/get); action and
+  controller travel in the POST body, so no cHash is involved. The SameSite=Lax cookie keeps cross-site POSTs out.
+- `vendor/bin/typo3 wscommerce:cart:cleanup [--guest-days=30] [--customer-days=180]` deletes abandoned carts;
+  run it daily. PSR-14: `CartChangedEvent` (add, update, remove, merge).
 
 ## Payment
 

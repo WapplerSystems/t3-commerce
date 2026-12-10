@@ -123,6 +123,130 @@
 				<source>Download</source>
 				<target>Download</target>
 			</trans-unit>
+			<trans-unit id="cart.title" approved="yes">
+				<source>Cart</source>
+				<target>Warenkorb</target>
+			</trans-unit>
+			<trans-unit id="cart.empty" approved="yes">
+				<source>Your cart is empty.</source>
+				<target>Ihr Warenkorb ist leer.</target>
+			</trans-unit>
+			<trans-unit id="cart.unitPrice" approved="yes">
+				<source>Unit price</source>
+				<target>Einzelpreis</target>
+			</trans-unit>
+			<trans-unit id="cart.rowTotal" approved="yes">
+				<source>Total</source>
+				<target>Summe</target>
+			</trans-unit>
+			<trans-unit id="cart.remove" approved="yes">
+				<source>Remove</source>
+				<target>Entfernen</target>
+			</trans-unit>
+			<trans-unit id="cart.update" approved="yes">
+				<source>Update cart</source>
+				<target>Warenkorb aktualisieren</target>
+			</trans-unit>
+			<trans-unit id="cart.subtotal" approved="yes">
+				<source>Subtotal</source>
+				<target>Zwischensumme</target>
+			</trans-unit>
+			<trans-unit id="cart.pieces" approved="yes">
+				<source>%d items</source>
+				<target>%d Artikel</target>
+			</trans-unit>
+			<trans-unit id="cart.taxShippingHint" approved="yes">
+				<source>Shipping costs and taxes are calculated at checkout.</source>
+				<target>Versandkosten und Steuern werden im Checkout berechnet.</target>
+			</trans-unit>
+			<trans-unit id="cart.form.variant" approved="yes">
+				<source>Variant</source>
+				<target>Variante</target>
+			</trans-unit>
+			<trans-unit id="cart.form.choose" approved="yes">
+				<source>Please choose</source>
+				<target>Bitte wählen</target>
+			</trans-unit>
+			<trans-unit id="cart.form.none" approved="yes">
+				<source>None</source>
+				<target>Keine</target>
+			</trans-unit>
+			<trans-unit id="cart.form.add" approved="yes">
+				<source>Add to cart</source>
+				<target>In den Warenkorb</target>
+			</trans-unit>
+			<trans-unit id="cart.form.fileLater" approved="yes">
+				<source>File uploads are not possible online yet.</source>
+				<target>Ein Datei-Upload ist online noch nicht möglich.</target>
+			</trans-unit>
+			<trans-unit id="cart.notice.added" approved="yes">
+				<source>"%s" was added to your cart.</source>
+				<target>„%s“ wurde in den Warenkorb gelegt.</target>
+			</trans-unit>
+			<trans-unit id="cart.notice.updated" approved="yes">
+				<source>Your cart was updated.</source>
+				<target>Der Warenkorb wurde aktualisiert.</target>
+			</trans-unit>
+			<trans-unit id="cart.notice.removed" approved="yes">
+				<source>"%s" was removed from your cart.</source>
+				<target>„%s“ wurde aus dem Warenkorb entfernt.</target>
+			</trans-unit>
+			<trans-unit id="cart.notice.line_unavailable" approved="yes">
+				<source>"%s" is no longer available and was removed from your cart.</source>
+				<target>„%s“ ist nicht mehr erhältlich und wurde aus dem Warenkorb entfernt.</target>
+			</trans-unit>
+			<trans-unit id="cart.notice.line_options_changed" approved="yes">
+				<source>The options of "%s" have changed. Please add the product again.</source>
+				<target>Die Optionen von „%s“ haben sich geändert. Bitte legen Sie das Produkt erneut in den Warenkorb.</target>
+			</trans-unit>
+			<trans-unit id="cart.notice.line_out_of_stock" approved="yes">
+				<source>"%s" is out of stock and was removed from your cart.</source>
+				<target>„%s“ ist nicht mehr vorrätig und wurde aus dem Warenkorb entfernt.</target>
+			</trans-unit>
+			<trans-unit id="cart.notice.quantity_reduced" approved="yes">
+				<source>Only %2$d pieces of "%1$s" are available; the quantity was reduced.</source>
+				<target>Von „%1$s“ sind nur %2$d Stück verfügbar, die Menge wurde angepasst.</target>
+			</trans-unit>
+			<trans-unit id="cart.notice.product_unavailable" approved="yes">
+				<source>This product is not available.</source>
+				<target>Dieses Produkt ist nicht erhältlich.</target>
+			</trans-unit>
+			<trans-unit id="cart.notice.not_purchasable" approved="yes">
+				<source>"%s" cannot be ordered online yet.</source>
+				<target>„%s“ kann noch nicht online bestellt werden.</target>
+			</trans-unit>
+			<trans-unit id="cart.notice.variant_required" approved="yes">
+				<source>Please choose a variant of "%s".</source>
+				<target>Bitte wählen Sie eine Variante von „%s“.</target>
+			</trans-unit>
+			<trans-unit id="cart.notice.quantity_missing" approved="yes">
+				<source>Please enter a quantity for at least one product of "%s".</source>
+				<target>Bitte geben Sie für mindestens ein Produkt aus „%s“ eine Menge an.</target>
+			</trans-unit>
+			<trans-unit id="cart.notice.quantity_invalid" approved="yes">
+				<source>Please enter a quantity between 1 and %d.</source>
+				<target>Bitte geben Sie eine Menge zwischen 1 und %d an.</target>
+			</trans-unit>
+			<trans-unit id="cart.notice.stock_insufficient" approved="yes">
+				<source>Not enough "%1$s" in stock: you can add %2$d more.</source>
+				<target>Von „%1$s“ ist nicht genug vorrätig: Sie können noch %2$d Stück hinzufügen.</target>
+			</trans-unit>
+			<trans-unit id="cart.notice.option_required" approved="yes">
+				<source>Please fill in "%s".</source>
+				<target>Bitte füllen Sie „%s“ aus.</target>
+			</trans-unit>
+			<trans-unit id="cart.notice.option_too_long" approved="yes">
+				<source>"%1$s" may have at most %2$d characters.</source>
+				<target>„%1$s“ darf höchstens %2$d Zeichen lang sein.</target>
+			</trans-unit>
+			<trans-unit id="cart.notice.option_invalid" approved="yes">
+				<source>Please check your entry for "%s".</source>
+				<target>Bitte prüfen Sie Ihre Angabe bei „%s“.</target>
+			</trans-unit>
+			<trans-unit id="cart.notice.option_file_unsupported" approved="yes">
+				<source>"%s" needs a file upload, which is not possible online yet.</source>
+				<target>„%s“ erfordert einen Datei-Upload, der online noch nicht möglich ist.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

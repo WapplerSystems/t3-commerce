@@ -17,6 +17,7 @@ use WapplerSystems\Commerce\Catalog\View\ProductDetail;
 use WapplerSystems\Commerce\Catalog\View\VariantView;
 use WapplerSystems\Commerce\Pricing\DisplayPrice;
 use WapplerSystems\Commerce\Pricing\PriceContext;
+use WapplerSystems\Commerce\Product\CustomOptionRepository;
 use WapplerSystems\Commerce\Product\ProductRowRepository;
 use WapplerSystems\Commerce\ProductType\Exception\NotPriceableException;
 use WapplerSystems\Commerce\ProductType\Exception\SelectionRequiredException;
@@ -38,6 +39,7 @@ final class ProductViewFactory
         private readonly FileRepository $files,
         private readonly Context $context,
         private readonly LoggerInterface $logger,
+        private readonly CustomOptionRepository $customOptions,
     ) {}
 
     /**
@@ -92,22 +94,62 @@ final class ProductViewFactory
                     $axisValues,
                     $this->displayPrice($variant, $priceContext),
                     (int)$variant['stock'] > 0,
+                    implode(', ', array_map(static fn($v) => $v->text, $axisValues)),
                 );
             }
         }
 
+        $card = $this->card($row, $priceContext);
+        $parts = $row['product_type'] === 'grouped' ? $this->cards($this->catalog->findLinked($uid, 'grouped'), $priceContext) : [];
+        $type = (string)$row['product_type'];
+        $purchasable = match ($type) {
+            'configurable' => array_filter($variants, static fn(VariantView $v) => $v->inStock) !== [],
+            'grouped' => $parts !== [],
+            default => $this->types->has($type) && $this->types->get($type)->isDirectlyPurchasable() && $card->inStock,
+        };
+
+        $customOptions = in_array($type, ['grouped', 'bundle'], true) ? [] : $this->customOptions->findForProduct($uid);
+        // file uploads are not supported in the cart yet: a required file option blocks the purchase
+        foreach ($customOptions as $option) {
+            if ($option['input_type'] === 'file' && (bool)$option['is_required']) {
+                $purchasable = false;
+            }
+        }
+
         return new ProductDetail(
-            $this->card($row, $priceContext),
+            $card,
             $this->images($row),
             $groups,
             $axes,
             $variants,
-            $row['product_type'] === 'grouped' ? $this->cards($this->catalog->findLinked($uid, 'grouped'), $priceContext) : [],
+            $parts,
             [
                 'related' => $this->cards($this->catalog->findLinked($uid, 'related'), $priceContext),
                 'upsell' => $this->cards($this->catalog->findLinked($uid, 'upsell'), $priceContext),
                 'crosssell' => $this->cards($this->catalog->findLinked($uid, 'crosssell'), $priceContext),
             ],
+            $customOptions,
+            $purchasable,
+        );
+    }
+
+    /** First image of a product (the translation's own images win). */
+    public function image(array $row): ?FileReference
+    {
+        return $this->images($row)[0] ?? null;
+    }
+
+    /**
+     * Axis values of a variant ("Farbe: Rot, Größe: S"), in set order.
+     *
+     * @return list<\WapplerSystems\Commerce\Catalog\View\AttributeView>
+     */
+    public function variantValues(array $parent, array $variant, SiteLanguage $language): array
+    {
+        return $this->presenter->present(
+            $this->values->findForProduct((int)$variant['uid'], $this->languageId()),
+            $this->axes((int)$parent['attribute_set']),
+            $language
         );
     }
 

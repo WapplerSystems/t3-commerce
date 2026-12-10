@@ -14,6 +14,12 @@ settings:
     category: commerce
     type: page
     default: 0
+  commerce.cartPid:
+    label: 'Cart page'
+    description: 'Page with the "Cart" content element. Without it, products show no "Add to cart" button.'
+    category: commerce
+    type: page
+    default: 0
   commerce.itemsPerPage:
     label: 'Products per page'
     category: commerce

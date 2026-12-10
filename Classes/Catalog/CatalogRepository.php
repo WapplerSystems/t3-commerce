@@ -51,10 +51,13 @@ final class CatalogRepository
         return $this->overlay($qb->executeQuery()->fetchAllAssociative());
     }
 
-    /** A listable product (no variant), overlaid; null if missing, hidden or not translated in strict mode. */
-    public function findByUid(int $uid): ?array
+    /**
+     * A visible product, overlaid; null if missing, hidden or not translated in strict mode.
+     * $includeVariants: also variants (cart lines), otherwise only listable products (detail page).
+     */
+    public function findByUid(int $uid, bool $includeVariants = false): ?array
     {
-        $qb = $this->baseQueryBuilder();
+        $qb = $this->baseQueryBuilder(variants: $includeVariants);
         $qb->select('p.*')->andWhere($qb->expr()->eq('p.uid', $qb->createNamedParameter($uid, Connection::PARAM_INT)));
         return $this->overlay($qb->executeQuery()->fetchAllAssociative())[0] ?? null;
     }

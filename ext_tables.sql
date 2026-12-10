@@ -253,3 +253,42 @@ CREATE TABLE tx_wscommerce_value_history (
 	PRIMARY KEY (uid),
 	KEY product_tstamp (product,tstamp)
 );
+
+#
+# Carts (Magento "quote"). Runtime tables, no TCA. A guest cart is found through a random token in a cookie,
+# only its sha256 is stored; a customer cart through fe_user (token_hash empty). Prices are never stored: they
+# are calculated again on every read, so tier, group and special prices are always current.
+#
+CREATE TABLE tx_wscommerce_cart (
+	uid int(11) unsigned NOT NULL auto_increment,
+	crdate int(11) unsigned DEFAULT '0' NOT NULL,
+	tstamp int(11) unsigned DEFAULT '0' NOT NULL,
+	token_hash char(64) DEFAULT '' NOT NULL,
+	fe_user int(11) unsigned DEFAULT '0' NOT NULL,
+	site varchar(255) DEFAULT '' NOT NULL,
+	# messages for the next display of the cart (after the redirect of add/update/remove), JSON
+	notices text,
+	PRIMARY KEY (uid),
+	KEY token_hash (token_hash),
+	KEY user_site (fe_user,site),
+	KEY tstamp (tstamp)
+);
+
+# One line per product + options. product = the product that is bought (a variant for configurable products),
+# parent_product = the configurable product it was chosen on (0 otherwise). options = custom option values, JSON.
+CREATE TABLE tx_wscommerce_cart_item (
+	uid int(11) unsigned NOT NULL auto_increment,
+	crdate int(11) unsigned DEFAULT '0' NOT NULL,
+	tstamp int(11) unsigned DEFAULT '0' NOT NULL,
+	cart int(11) unsigned DEFAULT '0' NOT NULL,
+	product int(11) unsigned DEFAULT '0' NOT NULL,
+	parent_product int(11) unsigned DEFAULT '0' NOT NULL,
+	quantity int(11) unsigned DEFAULT '1' NOT NULL,
+	options text,
+	options_hash char(40) DEFAULT '' NOT NULL,
+	# title when the line was added: names the line in a notice once the product is gone
+	title varchar(255) DEFAULT '' NOT NULL,
+	PRIMARY KEY (uid),
+	UNIQUE KEY cart_line (cart,product,parent_product,options_hash),
+	KEY product (product)
+);

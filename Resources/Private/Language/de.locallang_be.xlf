@@ -63,6 +63,14 @@
 				<source>Empty: value from the site settings (Commerce).</source>
 				<target>Leer: Wert aus den Site-Einstellungen (Commerce).</target>
 			</trans-unit>
+			<trans-unit id="plugin.cart.title" approved="yes">
+				<source>Cart</source>
+				<target>Warenkorb</target>
+			</trans-unit>
+			<trans-unit id="plugin.cart.description" approved="yes">
+				<source>Cart page. Set it as "Cart page" in the site settings (Commerce).</source>
+				<target>Warenkorbseite. In den Site-Einstellungen (Commerce) als „Cart page“ eintragen.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

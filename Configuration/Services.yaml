@@ -22,3 +22,10 @@ services:
   WapplerSystems\Commerce\Seo\:
     resource: '../Classes/Seo/*'
     public: true
+
+  # request state of the visitor's cart: one shared instance for middleware, controllers and view helpers
+  # (view helpers and user functions are created via makeInstance, which needs public services)
+  WapplerSystems\Commerce\Cart\CartSession:
+    public: true
+  WapplerSystems\Commerce\Cart\CartService:
+    public: true

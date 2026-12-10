@@ -16,5 +16,7 @@ final readonly class VariantView
         public array $axisValues,
         public ?DisplayPrice $price,
         public bool $inStock,
+        /** axis values as one text ("Rot, S") for the variant choice */
+        public string $label = '',
     ) {}
 }

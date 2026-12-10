@@ -1,0 +1,10 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>Arguments: notices (list of {type: ok|warning|error, key, arguments}). Keys below "cart.notice." in locallang.xlf.</f:comment>
+<f:if condition="{notices}">
+    <div class="wsc-notices" role="status" aria-live="polite">
+        <f:for each="{notices}" as="notice">
+            <p class="wsc-notice wsc-notice--{notice.type}"><f:translate key="cart.notice.{notice.key}" extensionName="WsCommerce" arguments="{notice.arguments}" /></p>
+        </f:for>
+    </div>
+</f:if>
+</html>

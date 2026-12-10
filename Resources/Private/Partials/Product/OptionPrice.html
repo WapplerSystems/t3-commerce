@@ -1,0 +1,10 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>Surcharge of a custom option or option value. Arguments: row (price, price_type), currency, plain (text only, inside an option element)</f:comment>
+<f:if condition="{row.price} > 0">
+    <f:variable name="amount"><f:if condition="{row.price_type} == 'percent'"><f:then><commerce:number value="{row.price}" />&nbsp;%</f:then><f:else><commerce:price amount="{row.price}" currency="{currency}" /></f:else></f:if></f:variable>
+    <f:if condition="{plain}">
+        <f:then>(+&nbsp;{amount})</f:then>
+        <f:else><span class="wsc-option__price">(+&nbsp;{amount})</span></f:else>
+    </f:if>
+</f:if>
+</html>

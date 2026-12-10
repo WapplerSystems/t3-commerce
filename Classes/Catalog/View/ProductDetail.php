@@ -15,6 +15,7 @@ final readonly class ProductDetail
      * @param list<VariantView> $variants
      * @param list<ProductCard> $parts grouped parts with suggested quantity
      * @param array{related: list<ProductCard>, upsell: list<ProductCard>, crosssell: list<ProductCard>} $links
+     * @param list<array<string, mixed>> $customOptions option rows with "values", for the add-to-cart form
      */
     public function __construct(
         public ProductCard $product,
@@ -24,5 +25,8 @@ final readonly class ProductDetail
         public array $variants,
         public array $parts,
         public array $links,
+        public array $customOptions = [],
+        /** can be put into the cart from the detail page (bundle: not yet) */
+        public bool $purchasable = false,
     ) {}
 }
