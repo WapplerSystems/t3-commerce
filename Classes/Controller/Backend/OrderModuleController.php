@@ -22,6 +22,7 @@ use TYPO3\CMS\Core\Messaging\FlashMessage;
 use TYPO3\CMS\Core\Messaging\FlashMessageService;
 use TYPO3\CMS\Core\Type\Bitmask\Permission;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
+use WapplerSystems\Commerce\Download\DownloadService;
 use WapplerSystems\Commerce\Order\Exception\OrderTransitionException;
 use WapplerSystems\Commerce\Order\OrderRepository;
 use WapplerSystems\Commerce\Order\OrderStatus;
@@ -47,6 +48,7 @@ final class OrderModuleController
         private readonly OrderWorkflow $workflow,
         private readonly UriBuilder $uriBuilder,
         private readonly FlashMessageService $flashMessageService,
+        private readonly DownloadService $downloads,
     ) {}
 
     public function handleRequest(ServerRequestInterface $request): ResponseInterface
@@ -70,6 +72,7 @@ final class OrderModuleController
         return match ((string)($params['action'] ?? '')) {
             'show' => $this->show($view, $id, (int)($params['order'] ?? 0)),
             'change' => $this->change($request, $id, $params),
+            'renewDownloads' => $this->renewDownloads($request, $id, (int)($params['order'] ?? 0)),
             default => $this->list($view, $id, $params),
         };
     }
@@ -146,6 +149,9 @@ final class OrderModuleController
             'changeUrl' => $this->url(['id' => $id]),
             // prepayment not paid yet: shipping is possible, but worth a warning
             'warnUnpaid' => $order['payment_provider'] === 'prepayment' && $order['payment_status'] !== 'paid',
+            'downloads' => $downloads = $this->downloads->findForOrder($uid),
+            'hasActiveDownloads' => in_array('active', array_column($downloads, 'status'), true),
+            'hasDownloadItems' => array_filter($this->orders->findItems($uid), static fn(array $i) => (string)$i['downloadable_links'] !== '') !== [],
         ]);
         return $view->renderResponse('Backend/Order/Show');
     }
@@ -184,6 +190,38 @@ final class OrderModuleController
         } catch (OrderTransitionException $e) {
             $this->flash($this->label('error.' . $e->reason), ContextualFeedbackSeverity::ERROR);
         }
+        return new RedirectResponse($back);
+    }
+
+    /** New tokens for all active downloads of the order, mailed to the customer (lost mail, forwarded link). */
+    private function renewDownloads(ServerRequestInterface $request, int $id, int $uid): ResponseInterface
+    {
+        $back = $this->url(['id' => $id, 'action' => 'show', 'order' => $uid]);
+        $order = $this->orders->findByUid($uid);
+        if ($request->getMethod() !== 'POST' || $order === null || (int)$order['pid'] !== $id) {
+            return new RedirectResponse($back);
+        }
+        if (!$this->workflow->canChange($order, $this->user())) {
+            $this->flash($this->label('error.no_access'), ContextualFeedbackSeverity::ERROR);
+            return new RedirectResponse($back);
+        }
+        $count = $this->downloads->renew($order);
+        $this->flash(
+            $count > 0 ? sprintf($this->label('downloads.renewed'), $count) : $this->label('downloads.nothingToRenew'),
+            $count > 0 ? ContextualFeedbackSeverity::OK : ContextualFeedbackSeverity::INFO
+        );
+        $this->user()->writelog(
+            \TYPO3\CMS\Core\SysLog\Type::DB,
+            \TYPO3\CMS\Core\SysLog\Action\Database::UPDATE,
+            \TYPO3\CMS\Core\SysLog\Error::MESSAGE,
+            null,
+            'Order {number}: {count} new download links sent',
+            ['number' => $order['order_number'], 'count' => $count],
+            OrderRepository::TABLE,
+            $uid,
+            null,
+            $id,
+        );
         return new RedirectResponse($back);
     }
 

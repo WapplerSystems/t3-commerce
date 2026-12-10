@@ -19,6 +19,7 @@ use WapplerSystems\Commerce\Checkout\CheckoutSettings;
  *
  * - OrderConfirmation: customer + copy to the shop (commerce.mail.shopEmail)
  * - OrderShipped, OrderCanceled, PaymentReceived: customer, sent from the backend module on request
+ * - DownloadsReady: customer, the download links after payment (or new links from the backend)
  *
  * Templates: EXT:ws_commerce/Resources/Private/Templates/Email/<Name>.fluid.(html|txt), registered in
  * $GLOBALS['TYPO3_CONF_VARS']['MAIL']['templateRootPaths'] – override them there with a higher key.
@@ -49,7 +50,16 @@ final class OrderMailer
         $this->send($template, $order, $items, $settings, $site, false, $comment);
     }
 
-    private function send(string $template, array $order, array $items, CheckoutSettings $settings, Site $site, bool $forShop, string $comment = ''): void
+    /**
+     * @param array<string, mixed> $order
+     * @param list<array<string, mixed>> $downloads purchase rows plus "url"
+     */
+    public function sendDownloads(array $order, array $downloads, CheckoutSettings $settings, Site $site): void
+    {
+        $this->send('DownloadsReady', $order, [], $settings, $site, false, '', ['downloads' => $downloads]);
+    }
+
+    private function send(string $template, array $order, array $items, CheckoutSettings $settings, Site $site, bool $forShop, string $comment = '', array $variables = []): void
     {
         $language = $this->language($site, (int)($order['order_language'] ?? 0));
         $from = $settings->mailFrom !== ''
@@ -69,7 +79,7 @@ final class OrderMailer
                 'comment' => $comment,
                 'languageKey' => $language->getTypo3Language(),
                 'locale' => (string)$language->getLocale(),
-            ])
+            ] + $variables)
             ->from($from);
         $request = $GLOBALS['TYPO3_REQUEST'] ?? null;
         if ($request instanceof ServerRequestInterface) {

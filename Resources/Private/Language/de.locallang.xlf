@@ -523,6 +523,78 @@
 				<source>Kind regards</source>
 				<target>Freundliche Grüsse</target>
 			</trans-unit>
+			<trans-unit id="cart.downloads" approved="yes">
+				<source>Downloads</source>
+				<target>Downloads</target>
+			</trans-unit>
+			<trans-unit id="cart.downloads.included" approved="yes">
+				<source>included</source>
+				<target>inbegriffen</target>
+			</trans-unit>
+			<trans-unit id="cart.downloads.sample" approved="yes">
+				<source>Sample of "%s"</source>
+				<target>Leseprobe zu „%s“</target>
+			</trans-unit>
+			<trans-unit id="cart.notice.links_required" approved="yes">
+				<source>Please choose at least one download.</source>
+				<target>Bitte wählen Sie mindestens einen Download.</target>
+			</trans-unit>
+			<trans-unit id="cart.notice.links_invalid" approved="yes">
+				<source>Please check the chosen downloads.</source>
+				<target>Bitte prüfen Sie die gewählten Downloads.</target>
+			</trans-unit>
+			<trans-unit id="mail.downloads.subject" approved="yes">
+				<source>Your downloads for order %1$s at %2$s</source>
+				<target>Ihre Downloads zur Bestellung %1$s bei %2$s</target>
+			</trans-unit>
+			<trans-unit id="mail.downloads.title" approved="yes">
+				<source>Your downloads</source>
+				<target>Ihre Downloads</target>
+			</trans-unit>
+			<trans-unit id="mail.downloads.text" approved="yes">
+				<source>Your downloads for order %s are ready:</source>
+				<target>Ihre Downloads zur Bestellung %s stehen bereit:</target>
+			</trans-unit>
+			<trans-unit id="mail.downloads.button" approved="yes">
+				<source>Download</source>
+				<target>Herunterladen</target>
+			</trans-unit>
+			<trans-unit id="mail.downloads.max" approved="yes">
+				<source>Up to %d downloads.</source>
+				<target>Bis zu %d Downloads.</target>
+			</trans-unit>
+			<trans-unit id="mail.downloads.expires" approved="yes">
+				<source>Valid until %s.</source>
+				<target>Gültig bis %s.</target>
+			</trans-unit>
+			<trans-unit id="mail.downloads.personal" approved="yes">
+				<source>The links are personal. Please do not pass them on.</source>
+				<target>Die Links sind persönlich. Bitte geben Sie sie nicht weiter.</target>
+			</trans-unit>
+			<trans-unit id="download.error.title" approved="yes">
+				<source>Download</source>
+				<target>Download</target>
+			</trans-unit>
+			<trans-unit id="download.error.invalid" approved="yes">
+				<source>This download link is not valid (any more). Please contact us if you need a new link.</source>
+				<target>Dieser Download-Link ist nicht (mehr) gültig. Bitte kontaktieren Sie uns, wenn Sie einen neuen Link benötigen.</target>
+			</trans-unit>
+			<trans-unit id="download.error.missing" approved="yes">
+				<source>The file is not available at the moment. Please contact us.</source>
+				<target>Die Datei ist im Moment nicht verfügbar. Bitte kontaktieren Sie uns.</target>
+			</trans-unit>
+			<trans-unit id="download.error.expired" approved="yes">
+				<source>This download link has expired. Please contact us if you need a new link.</source>
+				<target>Dieser Download-Link ist abgelaufen. Bitte kontaktieren Sie uns, wenn Sie einen neuen Link benötigen.</target>
+			</trans-unit>
+			<trans-unit id="download.error.exhausted" approved="yes">
+				<source>The maximum number of downloads for this link has been reached. Please contact us if you need a new link.</source>
+				<target>Die maximale Anzahl Downloads für diesen Link ist erreicht. Bitte kontaktieren Sie uns, wenn Sie einen neuen Link benötigen.</target>
+			</trans-unit>
+			<trans-unit id="download.error.revoked" approved="yes">
+				<source>This download link is not valid (any more). Please contact us if you need a new link.</source>
+				<target>Dieser Download-Link ist nicht (mehr) gültig. Bitte kontaktieren Sie uns, wenn Sie einen neuen Link benötigen.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

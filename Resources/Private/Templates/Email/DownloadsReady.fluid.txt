@@ -1,0 +1,18 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>Plain text: no HTML escaping (raw), the mail client shows the text as it is.</f:comment>
+<f:layout name="ShopEmail" />
+<f:section name="Subject"><f:format.raw><f:translate key="mail.downloads.subject" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: order.order_number, 1: siteTitle}" /></f:format.raw></f:section>
+<f:section name="Main"><f:format.raw><f:translate key="mail.downloads.title" extensionName="WsCommerce" languageKey="{languageKey}" />
+
+<f:translate key="mail.greeting" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: '{order.billing_first_name} {order.billing_last_name}'}" />
+
+<f:translate key="mail.downloads.text" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: order.order_number}" />
+
+<f:for each="{downloads}" as="download">{download.title}
+{download.url}
+<f:if condition="{download.max_downloads} > 0"><f:translate key="mail.downloads.max" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: download.max_downloads}" /> </f:if><f:if condition="{download.expires_at} > 0"><f:translate key="mail.downloads.expires" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: '{download.expires_at -> f:format.date(format: \'d.m.Y\')}'}" /></f:if>
+
+</f:for><f:translate key="mail.downloads.personal" extensionName="WsCommerce" languageKey="{languageKey}" />
+
+<f:translate key="mail.status.closing" extensionName="WsCommerce" languageKey="{languageKey}" /></f:format.raw></f:section>
+</html>

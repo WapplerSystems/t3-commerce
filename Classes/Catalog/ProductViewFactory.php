@@ -18,6 +18,7 @@ use WapplerSystems\Commerce\Catalog\View\VariantView;
 use WapplerSystems\Commerce\Pricing\DisplayPrice;
 use WapplerSystems\Commerce\Pricing\PriceContext;
 use WapplerSystems\Commerce\Product\CustomOptionRepository;
+use WapplerSystems\Commerce\Product\DownloadableLinkRepository;
 use WapplerSystems\Commerce\Product\ProductRowRepository;
 use WapplerSystems\Commerce\ProductType\Exception\NotPriceableException;
 use WapplerSystems\Commerce\ProductType\Exception\SelectionRequiredException;
@@ -40,6 +41,7 @@ final class ProductViewFactory
         private readonly Context $context,
         private readonly LoggerInterface $logger,
         private readonly CustomOptionRepository $customOptions,
+        private readonly DownloadableLinkRepository $downloadLinks,
     ) {}
 
     /**
@@ -130,7 +132,20 @@ final class ProductViewFactory
             ],
             $customOptions,
             $purchasable,
+            $type === 'downloadable' ? $this->downloadLinkViews($uid) : [],
         );
+    }
+
+    /** @return list<array<string, mixed>> links with the public URL of their sample (if the sample is public) */
+    private function downloadLinkViews(int $product): array
+    {
+        $links = [];
+        foreach ($this->downloadLinks->findForProduct($product) as $link) {
+            $sample = $this->downloadLinks->sample((int)$link['uid']);
+            $link['sampleUrl'] = $sample !== null && $sample->getOriginalFile()->getStorage()->isPublic() ? $sample->getPublicUrl() : null;
+            $links[] = $link;
+        }
+        return $links;
     }
 
     /** First image of a product (the translation's own images win). */
@@ -170,6 +185,7 @@ final class ProductViewFactory
             $inStock = true;
         }
         $images = $this->images($row);
+        $tracksStock = $type === 'configurable' || ($this->types->has($type) && $this->types->get($type)->hasOwnStock());
         return new ProductCard(
             (int)$row['uid'],
             $type,
@@ -181,6 +197,7 @@ final class ProductViewFactory
             $swatches,
             $variantCount,
             isset($row['_link_qty']) ? rtrim(rtrim((string)$row['_link_qty'], '0'), '.') : '1',
+            $tracksStock,
         );
     }
 

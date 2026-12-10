@@ -136,10 +136,16 @@ CREATE TABLE tx_wscommerce_domain_model_downloadablelink (
 	KEY product (product)
 );
 
-# Runtime table, no TCA: one row per purchased download link. The token is the only thing in the URL.
+# Runtime table, no TCA: one row per purchased download link, created when the order is paid.
+# The token is the only thing in the URL; only its sha256 is stored (token column), a new link means a new token.
+# status: active | revoked (order canceled, payment refunded)
 CREATE TABLE tx_wscommerce_downloadable_purchase (
 	uid int(11) unsigned NOT NULL auto_increment,
 	crdate int(11) unsigned DEFAULT '0' NOT NULL,
+	tstamp int(11) unsigned DEFAULT '0' NOT NULL,
+	order_uid int(11) unsigned DEFAULT '0' NOT NULL,
+	title varchar(255) DEFAULT '' NOT NULL,
+	last_download int(11) unsigned DEFAULT '0' NOT NULL,
 	order_item int(11) unsigned DEFAULT '0' NOT NULL,
 	link int(11) unsigned DEFAULT '0' NOT NULL,
 	product int(11) unsigned DEFAULT '0' NOT NULL,
@@ -152,6 +158,7 @@ CREATE TABLE tx_wscommerce_downloadable_purchase (
 	PRIMARY KEY (uid),
 	UNIQUE KEY token (token),
 	KEY order_item (order_item),
+	KEY order_uid (order_uid),
 	KEY customer (customer)
 );
 
@@ -383,6 +390,8 @@ CREATE TABLE tx_wscommerce_order_item (
 	# variant axes and custom options as text lines ("Farbe: Rot")
 	details text,
 	options text,
+	# downloadable products: uids of the bought download links (CSV), released on payment
+	downloadable_links text,
 	quantity int(11) unsigned DEFAULT '1' NOT NULL,
 	unit_price decimal(12,4) DEFAULT '0.0000' NOT NULL,
 	row_total decimal(12,4) DEFAULT '0.0000' NOT NULL,

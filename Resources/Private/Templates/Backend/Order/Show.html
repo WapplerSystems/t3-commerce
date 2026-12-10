@@ -62,6 +62,42 @@
                     <f:if condition="{order.tracking_number}"><p><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:trackingNumber" />: <strong>{order.tracking_number}</strong></p></f:if>
                 </div>
             </div>
+            <f:if condition="{hasDownloadItems}">
+                <h2 class="h4"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:downloads" /></h2>
+                <f:if condition="{downloads}">
+                    <f:then>
+                        <div class="table-fit">
+                            <table class="table table-sm">
+                                <thead><tr>
+                                    <th><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:downloads.file" /></th>
+                                    <th><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:status" /></th>
+                                    <th class="text-end"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:downloads.used" /></th>
+                                    <th><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:downloads.expires" /></th>
+                                </tr></thead>
+                                <tbody>
+                                    <f:for each="{downloads}" as="download">
+                                        <tr>
+                                            <td>{download.title}</td>
+                                            <td><span class="badge {f:if(condition: '{download.status} == \'active\'', then: 'badge-success', else: 'badge-secondary')}"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:downloads.status.{download.status}" /></span></td>
+                                            <td class="text-end">{download.downloads_used} / <f:if condition="{download.max_downloads}"><f:then>{download.max_downloads}</f:then><f:else><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:downloads.unlimited" /></f:else></f:if></td>
+                                            <td><f:if condition="{download.expires_at}"><f:then>{download.expires_at -> f:format.date(format: 'd.m.Y')}</f:then><f:else><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:downloads.unlimited" /></f:else></f:if></td>
+                                        </tr>
+                                    </f:for>
+                                </tbody>
+                            </table>
+                        </div>
+                        <f:if condition="{canChange} && {hasActiveDownloads}">
+                            <form method="post" action="{changeUrl}" class="mb-4">
+                                <input type="hidden" name="action" value="renewDownloads" />
+                                <input type="hidden" name="order" value="{order.uid}" />
+                                <p class="form-text"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:downloads.renewHint" arguments="{0: order.email}" /></p>
+                                <button type="submit" class="btn btn-default"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:downloads.renew" /></button>
+                            </form>
+                        </f:if>
+                    </f:then>
+                    <f:else><p class="text-body-secondary"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:downloads.none" /></p></f:else>
+                </f:if>
+            </f:if>
             <f:if condition="{order.comment}">
                 <h2 class="h4"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:customerComment" /></h2>
                 <blockquote class="blockquote fs-6"><f:format.nl2br>{order.comment}</f:format.nl2br></blockquote>

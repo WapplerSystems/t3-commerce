@@ -393,6 +393,60 @@
 			<trans-unit id="mail.status.closing">
 				<source>Kind regards</source>
 			</trans-unit>
+			<trans-unit id="cart.downloads">
+				<source>Downloads</source>
+			</trans-unit>
+			<trans-unit id="cart.downloads.included">
+				<source>included</source>
+			</trans-unit>
+			<trans-unit id="cart.downloads.sample">
+				<source>Sample of "%s"</source>
+			</trans-unit>
+			<trans-unit id="cart.notice.links_required">
+				<source>Please choose at least one download.</source>
+			</trans-unit>
+			<trans-unit id="cart.notice.links_invalid">
+				<source>Please check the chosen downloads.</source>
+			</trans-unit>
+			<trans-unit id="mail.downloads.subject">
+				<source>Your downloads for order %1$s at %2$s</source>
+			</trans-unit>
+			<trans-unit id="mail.downloads.title">
+				<source>Your downloads</source>
+			</trans-unit>
+			<trans-unit id="mail.downloads.text">
+				<source>Your downloads for order %s are ready:</source>
+			</trans-unit>
+			<trans-unit id="mail.downloads.button">
+				<source>Download</source>
+			</trans-unit>
+			<trans-unit id="mail.downloads.max">
+				<source>Up to %d downloads.</source>
+			</trans-unit>
+			<trans-unit id="mail.downloads.expires">
+				<source>Valid until %s.</source>
+			</trans-unit>
+			<trans-unit id="mail.downloads.personal">
+				<source>The links are personal. Please do not pass them on.</source>
+			</trans-unit>
+			<trans-unit id="download.error.title">
+				<source>Download</source>
+			</trans-unit>
+			<trans-unit id="download.error.invalid">
+				<source>This download link is not valid (any more). Please contact us if you need a new link.</source>
+			</trans-unit>
+			<trans-unit id="download.error.missing">
+				<source>The file is not available at the moment. Please contact us.</source>
+			</trans-unit>
+			<trans-unit id="download.error.expired">
+				<source>This download link has expired. Please contact us if you need a new link.</source>
+			</trans-unit>
+			<trans-unit id="download.error.exhausted">
+				<source>The maximum number of downloads for this link has been reached. Please contact us if you need a new link.</source>
+			</trans-unit>
+			<trans-unit id="download.error.revoked">
+				<source>This download link is not valid (any more). Please contact us if you need a new link.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

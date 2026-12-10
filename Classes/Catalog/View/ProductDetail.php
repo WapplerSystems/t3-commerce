@@ -28,5 +28,7 @@ final readonly class ProductDetail
         public array $customOptions = [],
         /** can be put into the cart from the detail page (bundle: not yet) */
         public bool $purchasable = false,
+        /** downloadable: link rows with "optional" and "sampleUrl" */
+        public array $downloadLinks = [],
     ) {}
 }

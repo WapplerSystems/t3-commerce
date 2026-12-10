@@ -10,6 +10,7 @@ use TYPO3\CMS\Core\Cache\CacheManager;
 use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
+use TYPO3\CMS\Core\Localization\LanguageServiceFactory;
 use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Site\Entity\SiteLanguage;
 use WapplerSystems\Commerce\Cart\CartRepository;
@@ -19,6 +20,7 @@ use WapplerSystems\Commerce\Checkout\CheckoutData;
 use WapplerSystems\Commerce\Checkout\CheckoutSettings;
 use WapplerSystems\Commerce\Checkout\CheckoutSummary;
 use WapplerSystems\Commerce\Order\Event\OrderPlacedEvent;
+use WapplerSystems\Commerce\Order\Event\PaymentStatusChangedEvent;
 use WapplerSystems\Commerce\Payment\PaymentProviderRegistry;
 use WapplerSystems\Commerce\Payment\PaymentResult;
 use WapplerSystems\Commerce\Product\ProductRowRepository;
@@ -44,6 +46,7 @@ final class OrderService
         private readonly CacheManager $cacheManager,
         private readonly Context $context,
         private readonly LoggerInterface $logger,
+        private readonly LanguageServiceFactory $languageServiceFactory,
     ) {}
 
     /**
@@ -120,10 +123,13 @@ final class OrderService
             $order['uid'] = (int)$connection->lastInsertId();
 
             $items = [];
+            $downloadsLabel = $this->languageServiceFactory->createFromSiteLanguage($language)
+                ->sL('LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:cart.downloads') ?: 'Downloads';
             foreach ($summary->cart->lines as $sorting => $line) {
                 $details = array_merge(
                     array_map(static fn($axis) => $axis->label . ': ' . $axis->text, $line->variant),
                     array_map(static fn(array $option) => $option['title'] . ': ' . $option['value'], $line->options),
+                    $line->linkTitles !== [] ? [$downloadsLabel . ': ' . implode(', ', $line->linkTitles)] : [],
                 );
                 $item = [
                     'pid' => $settings->orderStoragePid,
@@ -138,6 +144,7 @@ final class OrderService
                     'title' => $line->title,
                     'details' => implode("\n", $details),
                     'options' => json_encode($line->options, JSON_UNESCAPED_UNICODE),
+                    'downloadable_links' => implode(',', $line->linkUids),
                     'quantity' => $line->quantity,
                     'unit_price' => $line->unitPrice,
                     'row_total' => $line->rowTotal,
@@ -184,6 +191,13 @@ final class OrderService
         }
         if ($result->paymentStatus !== 'pending') {
             $this->orders->updatePaymentStatus((int)$order['uid'], $result->paymentStatus);
+            // the same event as a change in the backend: e.g. downloads are released for an order paid online
+            $this->eventDispatcher->dispatch(new PaymentStatusChangedEvent(
+                $this->orders->findByUid((int)$order['uid']) ?? $order,
+                'pending',
+                $result->paymentStatus,
+                0
+            ));
         }
         return $result;
     }

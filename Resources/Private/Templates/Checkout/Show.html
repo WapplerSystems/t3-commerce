@@ -125,6 +125,7 @@
                         <span>{line.quantity} × {line.title}
                             <f:for each="{line.variant}" as="axis"><br><small>{axis.label}: {axis.text}</small></f:for>
                             <f:for each="{line.options}" as="option"><br><small>{option.title}: {option.value}</small></f:for>
+                            <f:if condition="{line.linkTitles}"><br><small><f:translate key="cart.downloads" extensionName="WsCommerce" />: <f:for each="{line.linkTitles}" as="title" iteration="i">{title}<f:if condition="!{i.isLast}">, </f:if></f:for></small></f:if>
                         </span>
                         <span class="wsc-summary__amount"><commerce:price amount="{line.rowTotal}" currency="{currency}" /></span>
                     </li>

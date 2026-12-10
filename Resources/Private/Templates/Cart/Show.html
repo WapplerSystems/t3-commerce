@@ -48,10 +48,11 @@
                                                 <f:then><f:link.action action="show" controller="Product" extensionName="WsCommerce" pluginName="ProductDetail" pageUid="{settings.detailPid}" arguments="{product: line.linkProduct}" class="wsc-cart__title">{line.title}</f:link.action></f:then>
                                                 <f:else><span class="wsc-cart__title">{line.title}</span></f:else>
                                             </f:if>
-                                            <f:if condition="{line.variant} || {line.options}">
+                                            <f:if condition="{line.variant} || {line.options} || {line.linkTitles}">
                                                 <ul class="wsc-cart__details">
                                                     <f:for each="{line.variant}" as="axis"><li>{axis.label}: {axis.text}</li></f:for>
                                                     <f:for each="{line.options}" as="option"><li>{option.title}: {option.value}</li></f:for>
+                                                    <f:if condition="{line.linkTitles}"><li><f:translate key="cart.downloads" extensionName="WsCommerce" />: <f:for each="{line.linkTitles}" as="title" iteration="i">{title}<f:if condition="!{i.isLast}">, </f:if></f:for></li></f:if>
                                                 </ul>
                                             </f:if>
                                             <span class="wsc-card__sku"><f:translate key="sku" extensionName="WsCommerce" /> {line.sku}</span>

@@ -240,6 +240,42 @@
 			<trans-unit id="notifyHint.payment_status">
 				<source>A mail exists for "payment received".</source>
 			</trans-unit>
+			<trans-unit id="downloads">
+				<source>Downloads</source>
+			</trans-unit>
+			<trans-unit id="downloads.none">
+				<source>Downloads are released when the payment is received.</source>
+			</trans-unit>
+			<trans-unit id="downloads.file">
+				<source>File</source>
+			</trans-unit>
+			<trans-unit id="downloads.used">
+				<source>Used</source>
+			</trans-unit>
+			<trans-unit id="downloads.expires">
+				<source>Valid until</source>
+			</trans-unit>
+			<trans-unit id="downloads.status.active">
+				<source>active</source>
+			</trans-unit>
+			<trans-unit id="downloads.status.revoked">
+				<source>revoked</source>
+			</trans-unit>
+			<trans-unit id="downloads.unlimited">
+				<source>unlimited</source>
+			</trans-unit>
+			<trans-unit id="downloads.renew">
+				<source>Send new links</source>
+			</trans-unit>
+			<trans-unit id="downloads.renewHint">
+				<source>Creates new links for all active downloads and mails them to %s. The old links stop working.</source>
+			</trans-unit>
+			<trans-unit id="downloads.renewed">
+				<source>%d new download links sent.</source>
+			</trans-unit>
+			<trans-unit id="downloads.nothingToRenew">
+				<source>No active downloads.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

@@ -25,9 +25,11 @@
                     <p class="wsc-card__sku"><f:translate key="sku" extensionName="WsCommerce" /> {product.sku}</p>
                 </f:if>
                 <f:render partial="Product/Price" arguments="{price: product.price, currency: currency}" />
-                <p class="wsc-stock wsc-stock--{f:if(condition: product.inStock, then: 'in', else: 'out')}">
-                    <f:translate key="{f:if(condition: product.inStock, then: 'stock.in', else: 'stock.out')}" extensionName="WsCommerce" />
-                </p>
+                <f:if condition="{product.tracksStock}">
+                    <p class="wsc-stock wsc-stock--{f:if(condition: product.inStock, then: 'in', else: 'out')}">
+                        <f:translate key="{f:if(condition: product.inStock, then: 'stock.in', else: 'stock.out')}" extensionName="WsCommerce" />
+                    </p>
+                </f:if>
                 <f:render partial="Product/Swatches" arguments="{options: product.swatches}" />
                 <f:render partial="Product/AddToCart" arguments="{detail: detail, currency: currency, settings: settings}" />
             </div>

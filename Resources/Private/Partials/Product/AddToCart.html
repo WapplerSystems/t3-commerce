@@ -25,6 +25,26 @@
             </div>
         </f:if>
 
+        <f:if condition="{detail.downloadLinks}">
+            <fieldset class="wsc-fieldset wsc-field">
+                <legend class="wsc-field__label"><f:translate key="cart.downloads" extensionName="WsCommerce" /></legend>
+                <f:for each="{detail.downloadLinks}" as="link">
+                    <f:if condition="{link.optional}">
+                        <f:then>
+                            <label class="wsc-check">
+                                <input type="checkbox" name="tx_wscommerce_cart[links][]" value="{link.uid}" />
+                                {link.title} <f:render partial="Product/OptionPrice" arguments="{row: link, currency: currency}" />
+                            </label>
+                        </f:then>
+                        <f:else>
+                            <p class="wsc-check wsc-check--included"><span aria-hidden="true">✓</span> {link.title} <span class="wsc-option__price">(<f:translate key="cart.downloads.included" extensionName="WsCommerce" />)</span></p>
+                        </f:else>
+                    </f:if>
+                    <f:if condition="{link.sampleUrl}"><p class="wsc-field__hint"><a href="{link.sampleUrl}" target="_blank" rel="noopener"><f:translate key="cart.downloads.sample" extensionName="WsCommerce" arguments="{0: link.title}" /></a></p></f:if>
+                </f:for>
+            </fieldset>
+        </f:if>
+
         <f:for each="{detail.customOptions}" as="option">
             <f:variable name="fieldId" value="wsc-option-{option.uid}" />
             <f:variable name="fieldName" value="tx_wscommerce_cart[options][{option.uid}]" />

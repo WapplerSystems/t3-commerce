@@ -1,7 +1,7 @@
 # ws_commerce — E-commerce for TYPO3 v14
 
 **Status: alpha.** Data model, value services, pricing, product listing and detail page, cart and checkout with
-orders, and order processing in the backend are in place; customer account, downloads and Meilisearch index are
+orders, order processing in the backend and downloads are in place; customer account and Meilisearch index are
 being built.
 Not for production use yet.
 
@@ -164,6 +164,29 @@ meanwhile"), sets the timestamp (`paid_at`, `shipped_at`, …), stores a trackin
 on "canceled", writes a history row and `sys_log`, dispatches `OrderStatusChangedEvent` / `PaymentStatusChangedEvent`
 and – if ticked – mails the customer (shipped, canceled, payment received) in the language of the order.
 Permission: modify access to the order table and "edit content" on the order folder, live workspace.
+
+## Downloads
+
+Downloadable products have download links (file, optional public sample, price, max. downloads, days valid).
+Links without price are part of the product; links with a price are extras the customer ticks on the detail page
+(charged on top, stored on the cart line and the order item).
+
+- **Release on payment:** when the payment status becomes "paid" (in the order module or by a payment provider),
+  one purchase per bought link is created and the customer gets a mail with personal links
+  `<site base>_commerce/download/<token>`. Only the sha256 of the token is stored. Canceling the order or refunding the
+  payment revokes the links; "Send new links" in the order module replaces all active tokens (lost mail, forwarded link).
+- **Delivery:** the endpoint checks the token, counts the download in one UPDATE (limit, expiry, revoked – parallel
+  requests cannot exceed the limit) and streams the file as attachment (`no-store`, `noindex`, no referrer). HEAD
+  requests are not counted. Errors are small pages in the site language (404 invalid/revoked, 410 expired/limit).
+- **Protected storage – required in production:** put the files into a FAL storage that is *not public*, otherwise
+  they are reachable by their plain URL (logged as a warning on every download). For example outside the web root:
+  ```php
+  // config/system/settings.php
+  'BE' => ['lockRootPath' => ['/var/www/html/var/commerce-downloads/']],
+  ```
+  then create a file storage (List module, root page): driver Local, path type absolute, base path
+  `/var/www/html/var/commerce-downloads/`, "Is publicly available" off.
+- Demo: `wscommerce:demo --pid=<page> --download-storage=<storage uid>` creates small PDFs for the demo links there.
 
 ## Payment
 

@@ -51,12 +51,13 @@ final class CartController extends ActionController
     /**
      * @param array<int|string, mixed> $parts
      * @param array<int|string, mixed> $options
+     * @param array<int|string, mixed> $links
      */
-    public function addAction(int $product = 0, int $quantity = 1, int $variant = 0, array $parts = [], array $options = []): ResponseInterface
+    public function addAction(int $product = 0, int $quantity = 1, int $variant = 0, array $parts = [], array $options = [], array $links = []): ResponseInterface
     {
         if ($this->isPost()) {
             try {
-                $this->cart->add($product, $quantity, $variant, $parts, $options);
+                $this->cart->add($product, $quantity, $variant, $parts, $options, $links);
             } catch (CartException $e) {
                 $this->rememberError($e);
             }

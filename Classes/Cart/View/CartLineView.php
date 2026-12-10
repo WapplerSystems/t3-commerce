@@ -36,5 +36,8 @@ final readonly class CartLineView
         public string $productType = '',
         public string $taxClass = 'standard',
         public bool $shippable = true,
+        /** downloadable products: bought download links (uids, titles) */
+        public array $linkUids = [],
+        public array $linkTitles = [],
     ) {}
 }

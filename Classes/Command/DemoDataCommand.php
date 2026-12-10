@@ -13,6 +13,7 @@ use TYPO3\CMS\Core\Core\Bootstrap;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\DataHandling\DataHandler;
+use TYPO3\CMS\Core\Resource\StorageRepository;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use WapplerSystems\Commerce\Attribute\AttributeDefinitionRepository;
 use WapplerSystems\Commerce\Attribute\AttributeSetRepository;
@@ -35,6 +36,8 @@ final class DemoDataCommand extends Command
     private const OPTION = 'tx_wscommerce_domain_model_attributeoption';
     private const SET = 'tx_wscommerce_domain_model_attributeset';
     private const GROUP = 'tx_wscommerce_domain_model_attributegroup';
+    private const LINK = 'tx_wscommerce_domain_model_downloadablelink';
+    private const DEMO_FILE_FOLDER = 'commerce-demo';
 
     /** Tables whose records the demo creates on the demo folder, removed with --remove (children first). */
     private const FOLDER_TABLES = [
@@ -46,6 +49,8 @@ final class DemoDataCommand extends Command
         'tx_wscommerce_domain_model_taxrate', 'tx_wscommerce_domain_model_shippingmethod', 'tx_wscommerce_domain_model_paymentmethod',
         // demo orders are placed into the demo folder (commerce.orderStoragePid)
         'tx_wscommerce_order_item', 'tx_wscommerce_order',
+        // files of the download links (references only; the files go with --download-storage)
+        'sys_file_reference',
     ];
 
     private int $folder = 0;
@@ -75,6 +80,7 @@ final class DemoDataCommand extends Command
     {
         $this->addOption('pid', null, InputOption::VALUE_REQUIRED, 'Page/folder below which the demo folder is created');
         $this->addOption('remove', null, InputOption::VALUE_NONE, 'Delete the demo folder and everything in it');
+        $this->addOption('download-storage', null, InputOption::VALUE_REQUIRED, 'FAL storage uid (non-public!) for generated demo files of the download links; with --remove the files are deleted there');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -94,6 +100,9 @@ final class DemoDataCommand extends Command
                 return Command::SUCCESS;
             }
             $this->remove($existing, $output);
+            if ((int)$input->getOption('download-storage') > 0) {
+                $this->removeDemoFiles((int)$input->getOption('download-storage'), $output);
+            }
             return Command::SUCCESS;
         }
         if ($existing > 0) {
@@ -116,6 +125,9 @@ final class DemoDataCommand extends Command
         $count = $this->saveValues($data['products']);
         $shopPage = $this->createPages($data['pages'], $data['categories']);
         $this->createCheckoutConfiguration($data['checkout']);
+        if ((int)$input->getOption('download-storage') > 0) {
+            $output->writeln(sprintf('Demo files for download links: %d', $this->createDemoFiles((int)$input->getOption('download-storage'))));
+        }
 
         $output->writeln(sprintf(
             'Created %d attribute sets, %d products (incl. variants), %d categories; values saved for %d products.',
@@ -409,6 +421,70 @@ final class DemoDataCommand extends Command
         $this->process($datamap);
     }
 
+    /**
+     * A small PDF per download link of the demo, in the folder "commerce-demo" of the given storage, referenced as
+     * the link's file. The storage should be non-public: the download endpoint is the only way to the file.
+     */
+    private function createDemoFiles(int $storageUid): int
+    {
+        $storage = GeneralUtility::makeInstance(StorageRepository::class)->findByUid($storageUid)
+            ?? throw new \RuntimeException(sprintf('Storage %d not found', $storageUid), 1765700001);
+        $folder = $storage->hasFolder(self::DEMO_FILE_FOLDER) ? $storage->getFolder(self::DEMO_FILE_FOLDER) : $storage->createFolder(self::DEMO_FILE_FOLDER);
+        $qb = $this->connectionPool->getQueryBuilderForTable(self::LINK);
+        $links = $qb->select('uid', 'title')->from(self::LINK)
+            ->where($qb->expr()->eq('pid', $this->folder), $qb->expr()->eq('deleted', 0))
+            ->executeQuery()->fetchAllAssociative();
+        $datamap = [];
+        foreach ($links as $i => $link) {
+            $name = strtolower(trim((string)preg_replace('/[^A-Za-z0-9]+/', '-', iconv('UTF-8', 'ASCII//TRANSLIT', (string)$link['title'])), '-')) . '.pdf';
+            $temp = GeneralUtility::tempnam('wsc_demo_');
+            file_put_contents($temp, $this->demoPdf('Commerce Demo – ' . $link['title']));
+            $file = $folder->hasFile($name) ? $storage->getFileInFolder($name, $folder) : $storage->addFile($temp, $folder, $name);
+            @unlink($temp);
+            $datamap['sys_file_reference']['NEWfile' . $i] = ['uid_local' => $file->getUid(), 'pid' => $this->folder];
+            $datamap[self::LINK][(int)$link['uid']] = ['file' => 'NEWfile' . $i];
+        }
+        if ($datamap !== []) {
+            $this->process($datamap);
+        }
+        return count($links);
+    }
+
+    private function removeDemoFiles(int $storageUid, OutputInterface $output): void
+    {
+        $storage = GeneralUtility::makeInstance(StorageRepository::class)->findByUid($storageUid);
+        if ($storage !== null && $storage->hasFolder(self::DEMO_FILE_FOLDER)) {
+            $storage->deleteFolder($storage->getFolder(self::DEMO_FILE_FOLDER), true);
+            $output->writeln(sprintf('  demo files in storage %d deleted', $storageUid));
+        }
+    }
+
+    /** A minimal valid one-page PDF with one line of text (no library needed). */
+    private function demoPdf(string $text): string
+    {
+        $text = str_replace(['\\', '(', ')'], ['\\\\', '\\(', '\\)'], (string)iconv('UTF-8', 'Windows-1252//TRANSLIT', $text));
+        $stream = "BT /F1 18 Tf 72 720 Td ({$text}) Tj ET";
+        $objects = [
+            '<< /Type /Catalog /Pages 2 0 R >>',
+            '<< /Type /Pages /Kids [3 0 R] /Count 1 >>',
+            '<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>',
+            '<< /Length ' . strlen($stream) . " >>\nstream\n" . $stream . "\nendstream",
+            '<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>',
+        ];
+        $pdf = "%PDF-1.4\n";
+        $offsets = [];
+        foreach ($objects as $i => $object) {
+            $offsets[] = strlen($pdf);
+            $pdf .= ($i + 1) . " 0 obj\n" . $object . "\nendobj\n";
+        }
+        $xref = strlen($pdf);
+        $pdf .= "xref\n0 " . (count($objects) + 1) . "\n0000000000 65535 f \n";
+        foreach ($offsets as $offset) {
+            $pdf .= sprintf("%010d 00000 n \n", $offset);
+        }
+        return $pdf . "trailer\n<< /Size " . (count($objects) + 1) . " /Root 1 0 R >>\nstartxref\n" . $xref . "\n%%EOF\n";
+    }
+
     /** @param list<int> $categories */
     private function createListElement(int $page, string $header, int $detailPage, int $itemsPerPage, array $categories = []): void
     {
@@ -472,6 +548,11 @@ final class DemoDataCommand extends Command
             $categories = $uids('sys_category');
             if ($categories !== []) {
                 $connection->executeStatement('DELETE FROM sys_category_record_mm WHERE uid_local IN (' . implode(',', array_map('intval', $categories)) . ')');
+            }
+            // runtime rows of the demo orders (no pid)
+            foreach ($uids('tx_wscommerce_order') as $order) {
+                $connection->delete('tx_wscommerce_downloadable_purchase', ['order_uid' => (int)$order]);
+                $connection->delete('tx_wscommerce_order_history', ['order_uid' => (int)$order]);
             }
             foreach (self::FOLDER_TABLES as $table) {
                 $deleted = $connection->delete($table, ['pid' => $folder]);

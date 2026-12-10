@@ -319,6 +319,54 @@
 				<source>A mail exists for "payment received".</source>
 				<target>Eine Mail gibt es für „Zahlung eingegangen“.</target>
 			</trans-unit>
+			<trans-unit id="downloads" approved="yes">
+				<source>Downloads</source>
+				<target>Downloads</target>
+			</trans-unit>
+			<trans-unit id="downloads.none" approved="yes">
+				<source>Downloads are released when the payment is received.</source>
+				<target>Downloads werden mit dem Zahlungseingang freigegeben.</target>
+			</trans-unit>
+			<trans-unit id="downloads.file" approved="yes">
+				<source>File</source>
+				<target>Datei</target>
+			</trans-unit>
+			<trans-unit id="downloads.used" approved="yes">
+				<source>Used</source>
+				<target>Genutzt</target>
+			</trans-unit>
+			<trans-unit id="downloads.expires" approved="yes">
+				<source>Valid until</source>
+				<target>Gültig bis</target>
+			</trans-unit>
+			<trans-unit id="downloads.status.active" approved="yes">
+				<source>active</source>
+				<target>aktiv</target>
+			</trans-unit>
+			<trans-unit id="downloads.status.revoked" approved="yes">
+				<source>revoked</source>
+				<target>gesperrt</target>
+			</trans-unit>
+			<trans-unit id="downloads.unlimited" approved="yes">
+				<source>unlimited</source>
+				<target>unbegrenzt</target>
+			</trans-unit>
+			<trans-unit id="downloads.renew" approved="yes">
+				<source>Send new links</source>
+				<target>Neue Links senden</target>
+			</trans-unit>
+			<trans-unit id="downloads.renewHint" approved="yes">
+				<source>Creates new links for all active downloads and mails them to %s. The old links stop working.</source>
+				<target>Erzeugt neue Links für alle aktiven Downloads und sendet sie an %s. Die alten Links funktionieren danach nicht mehr.</target>
+			</trans-unit>
+			<trans-unit id="downloads.renewed" approved="yes">
+				<source>%d new download links sent.</source>
+				<target>%d neue Download-Links gesendet.</target>
+			</trans-unit>
+			<trans-unit id="downloads.nothingToRenew" approved="yes">
+				<source>No active downloads.</source>
+				<target>Keine aktiven Downloads.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

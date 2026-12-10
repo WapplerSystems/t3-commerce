@@ -24,5 +24,7 @@ final readonly class ProductCard
         public int $variantCount = 0,
         /** suggested quantity of a grouped part */
         public string $quantity = '1',
+        /** has a stock of its own or through variants: only then "in stock / out of stock" is shown */
+        public bool $tracksStock = true,
     ) {}
 }

@@ -39,3 +39,6 @@ services:
   # status changes: also used by payment provider packages (payment status from webhooks)
   WapplerSystems\Commerce\Order\OrderWorkflow:
     public: true
+  # download release/renewal: also for the customer account and payment provider packages
+  WapplerSystems\Commerce\Download\DownloadService:
+    public: true

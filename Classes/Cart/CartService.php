@@ -44,6 +44,7 @@ final class CartService
         private readonly CatalogRepository $catalog,
         private readonly ProductTypeRegistry $types,
         private readonly CustomOptionResolver $customOptions,
+        private readonly DownloadableLinkResolver $downloadLinks,
         private readonly ProductViewFactory $views,
         private readonly EventDispatcherInterface $eventDispatcher,
         private readonly HashService $hashService,
@@ -52,9 +53,10 @@ final class CartService
     /**
      * @param array<int|string, mixed> $parts grouped: part uid => quantity
      * @param array<int|string, mixed> $options custom options: option uid => value
+     * @param array<int|string, mixed> $links downloadable: ticked optional download links
      * @throws CartException nothing is added
      */
-    public function add(int $product, int $quantity = 1, int $variant = 0, array $parts = [], array $options = []): void
+    public function add(int $product, int $quantity = 1, int $variant = 0, array $parts = [], array $options = [], array $links = []): void
     {
         $row = $this->catalog->findByUid($product) ?? throw new CartException('product_unavailable');
         $type = (string)$row['product_type'];
@@ -64,7 +66,7 @@ final class CartService
             $type === 'grouped' => $this->groupedLines($row, $parts),
             $type === 'configurable' => [$this->configurableLine($row, $variant, $quantity, $options)],
             $this->types->has($type) && $this->types->get($type)->isDirectlyPurchasable()
-                => [[$row, 0, $this->quantity($quantity), $this->customOptions->normalize((int)$row['uid'], $options), (string)$row['title']]],
+                => [[$row, 0, $this->quantity($quantity), $this->withLinks((int)$row['uid'], $this->customOptions->normalize((int)$row['uid'], $options), $links), (string)$row['title']]],
             default => throw new CartException('not_purchasable', [(string)$row['title']]),
         };
 
@@ -169,7 +171,11 @@ final class CartService
             $optionsProduct = $parent !== null ? (int)$parent['uid'] : (int)$bought['uid'];
             try {
                 $stored = $item['options'] ? (array)json_decode((string)$item['options'], true) : [];
+                $storedLinks = (array)($stored[DownloadableLinkResolver::OPTION_KEY] ?? []);
+                unset($stored[DownloadableLinkResolver::OPTION_KEY]);
                 $options = $this->customOptions->normalize($optionsProduct, $stored);
+                // links are checked again: a removed optional link is no longer charged, a new free link included
+                $links = $this->downloadLinks->normalize((int)$bought['uid'], $storedLinks);
             } catch (CartException) {
                 // an option was removed or became required: the customer has to choose again
                 $this->repository->removeItem($cartUid, (int)$item['uid']);
@@ -203,7 +209,8 @@ final class CartService
                 $notices[] = $this->notice('warning', 'line_unavailable', [$title]);
                 continue;
             }
-            $surcharge = $this->customOptions->surcharge($optionsProduct, $options, $price->unitPrice);
+            $surcharge = $this->customOptions->surcharge($optionsProduct, $options, $price->unitPrice)
+                ->add($this->downloadLinks->surcharge((int)$bought['uid'], $links));
             $unit = $price->unitPrice->add($surcharge);
             $regular = $price->regularPrice->add($surcharge);
             // the row total is rounded per line, the subtotal is the sum of what the customer sees
@@ -230,6 +237,8 @@ final class CartService
                 (string)$bought['product_type'],
                 (string)($bought['tax_class'] ?? '') ?: 'standard',
                 $this->types->get((string)$bought['product_type'])->isShippable(),
+                $links,
+                $this->downloadLinks->titles((int)$bought['uid'], $links),
             );
         }
 
@@ -248,6 +257,18 @@ final class CartService
             // read again: the repairs above may have changed the revision
             $this->version($cartUid),
         );
+    }
+
+    /**
+     * Custom options plus the bought download links (only for products with links).
+     *
+     * @param array<string, string|list<int>> $options
+     * @return array<string, string|list<int>>
+     */
+    private function withLinks(int $product, array $options, array $chosenLinks): array
+    {
+        $links = $this->downloadLinks->normalize($product, $chosenLinks);
+        return $links === [] ? $options : $options + [DownloadableLinkResolver::OPTION_KEY => $links];
     }
 
     /** Opaque id of cart + revision; no cart uid in the browser. */

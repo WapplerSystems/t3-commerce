@@ -1,0 +1,22 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="ShopEmail" />
+<f:comment>Download links after payment. Variables: order, downloads (title, url, max_downloads, expires_at), languageKey, locale, siteTitle</f:comment>
+<f:section name="Subject"><f:format.raw><f:translate key="mail.downloads.subject" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: order.order_number, 1: siteTitle}" /></f:format.raw></f:section>
+<f:section name="Main">
+    <h1 style="font-size:22px;margin:0 0 16px;"><f:translate key="mail.downloads.title" extensionName="WsCommerce" languageKey="{languageKey}" /></h1>
+    <p><f:translate key="mail.greeting" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: '{order.billing_first_name} {order.billing_last_name}'}" /></p>
+    <p><f:translate key="mail.downloads.text" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: order.order_number}" /></p>
+    <f:for each="{downloads}" as="download">
+        <p style="margin:16px 0;">
+            <strong>{download.title}</strong><br>
+            <a href="{download.url}" style="display:inline-block;margin:8px 0;padding:10px 18px;background:#0b5cad;color:#ffffff;text-decoration:none;border-radius:4px;"><f:translate key="mail.downloads.button" extensionName="WsCommerce" languageKey="{languageKey}" /></a><br>
+            <span style="color:#555555;font-size:13px;">
+                <f:if condition="{download.max_downloads} > 0"><f:translate key="mail.downloads.max" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: download.max_downloads}" /> </f:if>
+                <f:if condition="{download.expires_at} > 0"><f:translate key="mail.downloads.expires" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: '{download.expires_at -> f:format.date(format: \'d.m.Y\')}'}" /></f:if>
+            </span>
+        </p>
+    </f:for>
+    <p style="color:#555555;font-size:13px;"><f:translate key="mail.downloads.personal" extensionName="WsCommerce" languageKey="{languageKey}" /></p>
+    <p><f:translate key="mail.status.closing" extensionName="WsCommerce" languageKey="{languageKey}" /></p>
+</f:section>
+</html>
