@@ -7,6 +7,9 @@ categories:
   commerce.returns:
     label: 'Returns'
     parent: commerce
+  commerce.forms:
+    label: 'Forms'
+    parent: commerce
 settings:
   commerce.currency:
     label: 'Currency (ISO 4217)'
@@ -106,6 +109,12 @@ settings:
     category: commerce.numbers
     type: string
     default: ''
+  commerce.forms.return:
+    label: 'Form: return request'
+    description: 'Form definition (EXT:form) of the return request. Copy EXT:ws_commerce/Resources/Private/Forms/Return.form.yaml to adapt fields, texts and validators.'
+    category: commerce.forms
+    type: string
+    default: 'EXT:ws_commerce/Resources/Private/Forms/Return.form.yaml'
   commerce.returns.enabled:
     label: 'Returns: customers can request a return'
     description: 'Shows a return form for shipped orders in the customer account (physical goods only).'

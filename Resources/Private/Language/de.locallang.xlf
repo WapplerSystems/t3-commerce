@@ -1239,6 +1239,10 @@
 				<source>A customer has requested a return for order %1$s. Approve or reject it in the order module.</source>
 				<target>Eine Kundin oder ein Kunde hat eine Retoure zur Bestellung %1$s angemeldet. Genehmigen oder ablehnen im Bestellmodul.</target>
 			</trans-unit>
+			<trans-unit id="return.possibleCount" approved="yes">
+				<source>Up to %s pieces</source>
+				<target>Bis zu %s Stück</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

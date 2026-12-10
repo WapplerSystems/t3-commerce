@@ -1,0 +1,39 @@
+# Return request in the customer account (ReturnFormFactory adds one quantity field per returnable item to "items" and
+# the reasons of commerce.returns.reasons to "reason"). Own copy: site setting commerce.forms.return.
+identifier: commerceReturn
+type: Form
+prototypeName: standard
+label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:return.request'
+renderingOptions:
+  submitButtonLabel: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:return.submit'
+  controllerAction: show
+validators:
+  - identifier: CommerceAtLeastOneQuantity
+finishers:
+  - identifier: CommerceReturnRequest
+renderables:
+  - type: Page
+    identifier: page
+    label: ''
+    renderables:
+      - type: Fieldset
+        identifier: items
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:return.quantity'
+      - type: SingleSelect
+        identifier: reason
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:return.reason'
+        properties:
+          prependOptionLabel: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:return.reason.choose'
+        validators:
+          - identifier: NotEmpty
+      - type: Textarea
+        identifier: comment
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:return.comment'
+        properties:
+          fluidAdditionalAttributes:
+            maxlength: 2000
+            rows: 3
+        validators:
+          - identifier: StringLength
+            options:
+              maximum: 2000

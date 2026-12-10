@@ -8,6 +8,14 @@ services:
     resource: '../Classes/*'
     exclude: '../Classes/Seo/XmlSitemap/*'
 
+  # EXT:form creates factories (formvh:render factoryClass), finishers and validators through the container:
+  # public, and a new instance per form
+  WapplerSystems\Commerce\Form\:
+    resource: '../Classes/Form/*'
+    exclude: '../Classes/Form/Event/*'
+    public: true
+    shared: false
+
   # itemsProcFunc classes are created via GeneralUtility::makeInstance: must be public for DI
   WapplerSystems\Commerce\Tca\:
     resource: '../Classes/Tca/*'

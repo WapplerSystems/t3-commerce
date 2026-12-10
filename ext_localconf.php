@@ -73,8 +73,8 @@ $GLOBALS['TYPO3_CONF_VARS']['FE']['cacheHash']['excludedParameters'][] = '^tx_ws
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::configurePlugin(
     'WsCommerce',
     'Account',
-    [\WapplerSystems\Commerce\Controller\AccountController::class => 'list,show,reorder,requestReturn'],
-    [\WapplerSystems\Commerce\Controller\AccountController::class => 'list,show,reorder,requestReturn'],
+    [\WapplerSystems\Commerce\Controller\AccountController::class => 'list,show,reorder'],
+    [\WapplerSystems\Commerce\Controller\AccountController::class => 'list,show,reorder'],
     \TYPO3\CMS\Extbase\Utility\ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT
 );
 

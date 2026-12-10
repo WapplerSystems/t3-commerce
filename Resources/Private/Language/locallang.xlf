@@ -930,6 +930,9 @@
 			<trans-unit id="mail.return.shop.text">
 				<source>A customer has requested a return for order %1$s. Approve or reject it in the order module.</source>
 			</trans-unit>
+			<trans-unit id="return.possibleCount">
+				<source>Up to %s pieces</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

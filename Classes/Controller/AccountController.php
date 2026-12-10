@@ -84,8 +84,10 @@ final class AccountController extends ActionController
             'eInvoice' => \WapplerSystems\Commerce\Invoice\EInvoiceBuilder::isEnabledFor($this->site()),
             'creditMemos' => $row !== null ? $this->memos->findForOrder((int)$row['uid']) : [],
             'returns' => $row !== null ? $this->returns->findForOrder((int)$row['uid']) : [],
-            'returnable' => $row !== null ? $this->returnService->returnable($row, $this->site()) : null,
-            'returnReasons' => \WapplerSystems\Commerce\Returns\ReturnSettings::fromSite($this->site())->reasons,
+            'returnable' => $returnable = $row !== null ? $this->returnService->returnable($row, $this->site()) : null,
+            'returnForm' => $row !== null && ($returnable['allowed'] ?? false) ? $this->returnForm($row, $returnable) : null,
+            // a submitted form (with errors) stays open
+            'returnFormOpen' => $this->request->getMethod() === 'POST',
             'canReorder' => $this->reorderable($items) !== [] && (int)($this->settings['cartPid'] ?? 0) > 0,
             'checkout' => $checkout,
             'countries' => $this->countries($checkout),
@@ -131,29 +133,43 @@ final class AccountController extends ActionController
     }
 
     /**
-     * Return request for pieces of a shipped order (POST from the order page). Errors and the success message are
-     * shown on the order page again.
+     * The return request form (EXT:form, Resources/Private/Forms/Return.form.yaml or commerce.forms.return):
+     * persistence identifier and override configuration for formvh:render with the ReturnFormFactory.
      *
-     * @param array<int|string, int|string> $qty order item uid => pieces
+     * @return array{persistenceIdentifier: string, factory: class-string, override: array<string, mixed>}
      */
-    public function requestReturnAction(int $order = 0, array $qty = [], string $reason = '', string $comment = ''): ResponseInterface
+    private function returnForm(array $order, array $returnable): array
     {
-        if ($this->request->getMethod() !== 'POST') {
-            return $this->redirect('show', null, null, ['order' => $order]);
+        $label = fn(string $key, array $arguments = []): string => \TYPO3\CMS\Extbase\Utility\LocalizationUtility::translate($key, 'WsCommerce', $arguments) ?? $key;
+        $items = [];
+        foreach ($returnable['items'] as $itemUid => $entry) {
+            $items[$itemUid] = [
+                'title' => (string)$entry['item']['title'],
+                'max' => $entry['quantity'],
+                'description' => $label('return.possibleCount', [$entry['quantity']]),
+            ];
         }
-        $quantities = [];
-        foreach ($qty as $item => $quantity) {
-            $quantities[(int)$item] = (int)$quantity;
+        $reasons = [];
+        foreach (\WapplerSystems\Commerce\Returns\ReturnSettings::fromSite($this->site())->reasons as $reason) {
+            $reasons[$reason] = $label('return.reason.' . $reason) ?: $reason;
         }
-        $label = static fn(string $key, array $arguments) => \TYPO3\CMS\Extbase\Utility\LocalizationUtility::translate($key, 'WsCommerce', $arguments) ?? $key;
-        try {
-            $return = $this->returnService->request($order, $this->feUser(), $this->site(), $quantities, $reason, $comment);
-            $this->addFlashMessage($label('return.requested', [$return['number']]), '', \TYPO3\CMS\Core\Type\ContextualFeedbackSeverity::OK);
-        } catch (\WapplerSystems\Commerce\Returns\Exception\ReturnException $e) {
-            $this->addFlashMessage($label('return.error.' . $e->reason, $e->arguments), '', \TYPO3\CMS\Core\Type\ContextualFeedbackSeverity::ERROR);
-        }
-        // post/redirect/get: a reload does not send the request again
-        return $this->redirect('show', null, null, ['order' => $order]);
+        return [
+            'persistenceIdentifier' => (string)$this->site()->getSettings()->get('commerce.forms.return', 'EXT:ws_commerce/Resources/Private/Forms/Return.form.yaml'),
+            'factory' => \WapplerSystems\Commerce\Form\Factory\ReturnFormFactory::class,
+            'override' => [
+                'renderingOptions' => [
+                    'controllerAction' => 'show',
+                    'additionalParams' => ['tx_wscommerce_account' => ['order' => (int)$order['uid']]],
+                ],
+                \WapplerSystems\Commerce\Form\Factory\AbstractCommerceFormFactory::CONTEXT => [
+                    'order' => (int)$order['uid'],
+                    'items' => $items,
+                    'reasons' => $reasons,
+                    'redirect' => $this->uriBuilder->reset()->setCreateAbsoluteUri(true)->uriFor('show', ['order' => (int)$order['uid']]),
+                    'flashQueue' => $this->getFlashMessageQueue()->getIdentifier(),
+                ],
+            ],
+        ];
     }
 
     /**

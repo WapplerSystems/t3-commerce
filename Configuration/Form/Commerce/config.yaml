@@ -1,0 +1,18 @@
+# Form Set of ws_commerce for EXT:form (wapplersystems/form): the shop's finishers and validators, and the extension
+# path with the shop's form definitions (Resources/Private/Forms/), so integrators can copy them in the form editor.
+name: wapplersystems/commerce-forms
+label: 'Commerce'
+priority: 350
+
+persistenceManager:
+  allowedExtensionPaths:
+    3500: 'EXT:ws_commerce/Resources/Private/Forms/'
+
+prototypes:
+  standard:
+    finishersDefinition:
+      CommerceReturnRequest:
+        implementationClassName: WapplerSystems\Commerce\Form\Finisher\ReturnRequestFinisher
+    validatorsDefinition:
+      CommerceAtLeastOneQuantity:
+        implementationClassName: WapplerSystems\Commerce\Form\Validator\AtLeastOneQuantityValidator

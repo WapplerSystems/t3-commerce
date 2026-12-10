@@ -1,2 +1,5 @@
 name: wapplersystems/commerce
 label: 'Commerce: catalog'
+dependencies:
+  # shop forms (checkout, returns, product options) are EXT:form forms – wapplersystems/form provides the set
+  - typo3/form

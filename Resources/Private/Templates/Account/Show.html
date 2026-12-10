@@ -1,4 +1,4 @@
-<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" xmlns:formvh="http://typo3.org/ns/TYPO3/CMS/Form/ViewHelpers" data-namespace-typo3-fluid="true">
 <f:layout name="Default" />
 <f:section name="Main">
     <div class="wsc-account">
@@ -46,42 +46,11 @@
                         </ul>
                     </section>
                 </f:if>
-                <f:if condition="{returnable.allowed}">
-                    <details class="wsc-account__return-form">
+                <f:if condition="{returnForm}">
+                    <details class="wsc-account__return-form" id="commerceReturn" {f:if(condition: returnFormOpen, then: 'open')}>
                         <summary><f:translate key="return.request" extensionName="WsCommerce" /></summary>
-                        <form method="post" action="{f:uri.page()}" class="wsc-return-form">
-                            <input type="hidden" name="tx_wscommerce_account[action]" value="requestReturn" />
-                            <input type="hidden" name="tx_wscommerce_account[order]" value="{order.uid}" />
-                            <f:if condition="{returnable.until}"><p class="wsc-field__hint"><f:translate key="return.until" extensionName="WsCommerce" arguments="{0: '{returnable.until -> f:format.date(format: \'d.m.Y\')}'}" /></p></f:if>
-                            <div class="wsc-table-wrap">
-                                <table class="wsc-table">
-                                    <thead><tr><th scope="col"><f:translate key="return.item" extensionName="WsCommerce" /></th><th scope="col" class="wsc-table__num"><f:translate key="return.possible" extensionName="WsCommerce" /></th><th scope="col" class="wsc-table__num"><f:translate key="return.quantity" extensionName="WsCommerce" /></th></tr></thead>
-                                    <tbody>
-                                        <f:for each="{returnable.items}" as="entry" key="itemUid">
-                                            <tr>
-                                                <td><label for="wsc-return-qty-{itemUid}">{entry.item.title}</label></td>
-                                                <td class="wsc-table__num">{entry.quantity}</td>
-                                                <td class="wsc-table__num"><input class="wsc-input wsc-input--qty" type="number" id="wsc-return-qty-{itemUid}" name="tx_wscommerce_account[qty][{itemUid}]" min="0" max="{entry.quantity}" value="0" inputmode="numeric" /></td>
-                                            </tr>
-                                        </f:for>
-                                    </tbody>
-                                </table>
-                            </div>
-                            <div class="wsc-field">
-                                <label class="wsc-field__label" for="wsc-return-reason"><f:translate key="return.reason" extensionName="WsCommerce" /> *</label>
-                                <select class="wsc-input" id="wsc-return-reason" name="tx_wscommerce_account[reason]" required>
-                                    <option value=""><f:translate key="return.reason.choose" extensionName="WsCommerce" /></option>
-                                    <f:for each="{returnReasons}" as="reasonKey">
-                                        <option value="{reasonKey}"><f:translate key="return.reason.{reasonKey}" extensionName="WsCommerce" default="{reasonKey}" /></option>
-                                    </f:for>
-                                </select>
-                            </div>
-                            <div class="wsc-field">
-                                <label class="wsc-field__label" for="wsc-return-comment"><f:translate key="return.comment" extensionName="WsCommerce" /></label>
-                                <textarea class="wsc-input" id="wsc-return-comment" name="tx_wscommerce_account[comment]" rows="3" maxlength="2000"></textarea>
-                            </div>
-                            <p><button type="submit" class="wsc-button"><f:translate key="return.submit" extensionName="WsCommerce" /></button></p>
-                        </form>
+                        <f:if condition="{returnable.until}"><p class="wsc-field__hint"><f:translate key="return.until" extensionName="WsCommerce" arguments="{0: '{returnable.until -> f:format.date(format: \'d.m.Y\')}'}" /></p></f:if>
+                        <div class="wsc-form"><formvh:render persistenceIdentifier="{returnForm.persistenceIdentifier}" factoryClass="{returnForm.factory}" overrideConfiguration="{returnForm.override}" /></div>
                     </details>
                 </f:if>
 
