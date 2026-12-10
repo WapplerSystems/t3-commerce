@@ -28,6 +28,8 @@ final readonly class CheckoutSettings
         public string $mailFromName,
         public string $shopEmail,
         public string $bankDetails,
+        /** minimum value of the goods as decimal string, '' = none */
+        public string $minimumOrderTotal = '',
     ) {}
 
     public static function fromSite(Site $site): self
@@ -53,6 +55,14 @@ final readonly class CheckoutSettings
             (string)$get('mail.fromName', ''),
             (string)$get('mail.shopEmail', ''),
             (string)$get('bankDetails', ''),
+            self::decimal((string)$get('minimumOrderTotal', '')),
         );
+    }
+
+    /** "50", "50.5", "50,50" → decimal string; empty, zero or invalid → '' (no minimum) */
+    private static function decimal(string $value): string
+    {
+        $value = str_replace(',', '.', trim($value));
+        return is_numeric($value) && bccomp($value, '0', 4) > 0 ? $value : '';
     }
 }

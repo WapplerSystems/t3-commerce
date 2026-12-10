@@ -12,22 +12,25 @@ final class PaymentMethodRepository extends MethodRecordRepository
     private const TABLE = 'tx_wscommerce_domain_model_paymentmethod';
 
     /**
-     * Methods allowed for country of the billing address, currency, customer groups and order total (goods + shipping).
+     * Methods allowed for country of the billing address, currency, customer groups, order total (goods + shipping)
+     * and the chosen shipping method (0 = order without shipping).
      *
      * @param list<int> $storagePids
      * @param list<int> $customerGroups
      * @return list<array<string, mixed>>
      */
-    public function findAvailable(array $storagePids, string $country, string $currency, array $customerGroups, Amount $total): array
+    public function findAvailable(array $storagePids, string $country, string $currency, array $customerGroups, Amount $total, int $shippingMethod = 0): array
     {
         return array_values(array_filter(
             $this->findVisible(self::TABLE, $storagePids),
-            static function (array $row) use ($country, $currency, $customerGroups, $total): bool {
+            static function (array $row) use ($country, $currency, $customerGroups, $total, $shippingMethod): bool {
+                $shipping = array_filter(array_map('intval', explode(',', (string)($row['shipping_methods'] ?? ''))));
                 $currencies = array_filter(array_map('trim', explode(',', strtoupper((string)$row['currencies']))));
                 $groups = array_filter(array_map('intval', explode(',', (string)$row['customer_groups'])));
                 $min = $row['min_order_total'];
                 $max = $row['max_order_total'];
                 return self::allowsCountry($row, $country)
+                    && ($shipping === [] || in_array($shippingMethod, $shipping, true))
                     && ($currencies === [] || in_array(strtoupper($currency), $currencies, true))
                     && ($groups === [] || array_intersect($groups, $customerGroups) !== [])
                     && ($min === null || $min === '' || !$total->isLessThan(new Amount((string)$min)))

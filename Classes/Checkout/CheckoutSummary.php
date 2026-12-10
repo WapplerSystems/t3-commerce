@@ -38,5 +38,8 @@ final readonly class CheckoutSummary
         public string $grandTotal,
         public bool $pricesIncludeTax,
         public string $currency,
+        /** minimum value of the goods (site setting), '' = none */
+        public string $minimumOrderTotal = '',
+        public bool $belowMinimum = false,
     ) {}
 }

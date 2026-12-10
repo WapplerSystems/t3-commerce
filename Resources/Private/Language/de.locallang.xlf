@@ -759,6 +759,14 @@
 				<source>"%s" has options and was not added again – please choose them on the product page.</source>
 				<target>„%s“ hat Optionen und wurde nicht erneut hinzugefügt – bitte wählen Sie sie auf der Produktseite.</target>
 			</trans-unit>
+			<trans-unit id="checkout.minimum" approved="yes">
+				<source>The minimum order value is %s (goods without shipping). Please add more items.</source>
+				<target>Der Mindestbestellwert beträgt %s (Waren ohne Versand). Bitte legen Sie weitere Artikel in den Warenkorb.</target>
+			</trans-unit>
+			<trans-unit id="checkout.error.cart.minimum" approved="yes">
+				<source>The minimum order value has not been reached.</source>
+				<target>Der Mindestbestellwert ist nicht erreicht.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

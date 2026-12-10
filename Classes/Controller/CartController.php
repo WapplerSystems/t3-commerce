@@ -12,6 +12,8 @@ use WapplerSystems\Commerce\Cart\CartService;
 use WapplerSystems\Commerce\Cart\CartSession;
 use WapplerSystems\Commerce\Cart\CartSummaryResponder;
 use WapplerSystems\Commerce\Cart\Exception\CartException;
+use WapplerSystems\Commerce\Checkout\CheckoutSettings;
+use WapplerSystems\Commerce\Pricing\Amount;
 use WapplerSystems\Commerce\Pricing\PriceContext;
 
 /**
@@ -30,10 +32,14 @@ final class CartController extends ActionController
 
     public function showAction(): ResponseInterface
     {
+        $cart = $this->cart->build(PriceContext::fromContext($this->context), $this->request->getAttribute('language'));
+        $minimum = CheckoutSettings::fromSite($this->request->getAttribute('site'))->minimumOrderTotal;
         $this->view->assignMultiple([
-            'cart' => $this->cart->build(PriceContext::fromContext($this->context), $this->request->getAttribute('language')),
+            'cart' => $cart,
             'currency' => (string)($this->settings['currency'] ?? '') ?: 'EUR',
             'summaryUrl' => $this->summaryUrl(),
+            'minimumOrderTotal' => $minimum,
+            'belowMinimum' => $minimum !== '' && $cart->lines !== [] && (new Amount($cart->subtotal))->isLessThan(new Amount($minimum)),
         ]);
         return $this->htmlResponse();
     }

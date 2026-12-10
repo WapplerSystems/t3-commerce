@@ -942,6 +942,14 @@
 				<source>Canceled on</source>
 				<target>Storniert am</target>
 			</trans-unit>
+			<trans-unit id="paymentmethod.shipping_methods" approved="yes">
+				<source>Only with shipping methods</source>
+				<target>Nur mit Versandarten</target>
+			</trans-unit>
+			<trans-unit id="paymentmethod.shipping_methods.description" approved="yes">
+				<source>Empty: with every shipping method. If set, the method is offered only together with one of these (e.g. cash only with pickup) – and not for orders without shipping (downloads).</source>
+				<target>Leer: mit jeder Versandart. Gesetzt: nur zusammen mit einer dieser Versandarten angeboten (z. B. bar nur bei Abholung) – und nicht bei Bestellungen ohne Versand (Downloads).</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

@@ -707,6 +707,12 @@
 			<trans-unit id="order.canceled_at">
 				<source>Canceled on</source>
 			</trans-unit>
+			<trans-unit id="paymentmethod.shipping_methods">
+				<source>Only with shipping methods</source>
+			</trans-unit>
+			<trans-unit id="paymentmethod.shipping_methods.description">
+				<source>Empty: with every shipping method. If set, the method is offered only together with one of these (e.g. cash only with pickup) – and not for orders without shipping (downloads).</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

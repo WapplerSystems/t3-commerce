@@ -61,6 +61,12 @@ settings:
     category: commerce
     type: bool
     default: true
+  commerce.minimumOrderTotal:
+    label: 'Minimum order value'
+    description: 'Minimum value of the goods (as shown in the cart, without shipping), e.g. 20. Empty: no minimum.'
+    category: commerce
+    type: string
+    default: ''
   commerce.orderNumberPrefix:
     label: 'Order number prefix'
     description: 'Prefix of the gapless order numbers, e.g. "W-" gives W-000001.'

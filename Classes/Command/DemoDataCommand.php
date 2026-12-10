@@ -426,7 +426,18 @@ final class DemoDataCommand extends Command
         foreach (array_reverse($checkout['shipping_methods'], true) as $i => $method) {
             $datamap['tx_wscommerce_domain_model_shippingmethod']['NEWship' . $i] = ['pid' => $this->folder, 'hidden' => 0] + $method;
         }
+        $shippingIds = [];
+        foreach ($checkout['shipping_methods'] as $i => $method) {
+            $shippingIds[$method['title']] = 'NEWship' . $i;
+        }
         foreach (array_reverse($checkout['payment_methods'], true) as $i => $method) {
+            // shipping methods by title → placeholders of this datamap (DataHandler resolves them)
+            if (isset($method['shipping_methods'])) {
+                $method['shipping_methods'] = implode(',', array_map(
+                    static fn(string $title) => $shippingIds[$title] ?? throw new \RuntimeException(sprintf('Shipping method "%s" missing', $title), 1765800001),
+                    $method['shipping_methods']
+                ));
+            }
             $datamap['tx_wscommerce_domain_model_paymentmethod']['NEWpay' . $i] = ['pid' => $this->folder, 'hidden' => 0] + $method;
         }
         $this->process($datamap);

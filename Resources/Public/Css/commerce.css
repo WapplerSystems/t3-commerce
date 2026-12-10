@@ -296,3 +296,6 @@ a.wsc-button { text-decoration: none; }
 .wsc-downloads__meta { color: var(--wsc-muted); font-size: .9rem; flex: 1 1 12rem; }
 .wsc-downloads__form { margin: 0; }
 .wsc-account__reorder { margin-top: var(--wsc-gap); }
+
+/* a disabled button stays visible, greyed out; the reason is next to it (aria-describedby) */
+.wsc-button:disabled, .wsc-button[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }

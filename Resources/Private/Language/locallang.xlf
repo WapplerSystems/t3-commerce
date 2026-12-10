@@ -570,6 +570,12 @@
 			<trans-unit id="cart.notice.reorder_options">
 				<source>"%s" has options and was not added again – please choose them on the product page.</source>
 			</trans-unit>
+			<trans-unit id="checkout.minimum">
+				<source>The minimum order value is %s (goods without shipping). Please add more items.</source>
+			</trans-unit>
+			<trans-unit id="checkout.error.cart.minimum">
+				<source>The minimum order value has not been reached.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

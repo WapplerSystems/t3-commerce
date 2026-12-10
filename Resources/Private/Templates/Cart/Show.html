@@ -89,6 +89,9 @@
                     </div>
                 </dl>
                 <p class="wsc-field__hint wsc-cart__hint"><f:translate key="cart.taxShippingHint" extensionName="WsCommerce" /></p>
+                <f:if condition="{belowMinimum}">
+                    <p class="wsc-notice wsc-notice--warning"><f:translate key="checkout.minimum" extensionName="WsCommerce" arguments="{0: '{commerce:price(amount: minimumOrderTotal, currency: currency)}'}" /></p>
+                </f:if>
                 <f:if condition="{settings.checkoutPid}">
                     <p class="wsc-cart__checkout"><f:link.page pageUid="{settings.checkoutPid}" class="wsc-button"><f:translate key="checkout.toCheckout" extensionName="WsCommerce" /></f:link.page></p>
                 </f:if>

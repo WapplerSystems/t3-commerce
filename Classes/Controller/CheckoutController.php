@@ -100,6 +100,8 @@ final class CheckoutController extends ActionController
             $errors['cart'] = 'empty';
         } elseif ($summary->cart->version !== $expectedVersion || $summary->grandTotal !== $expectedTotal) {
             $errors['cart'] = 'changed';
+        } elseif ($summary->belowMinimum) {
+            $errors['cart'] = 'minimum';
         }
         if ($summary->needsShipping && $summary->shippingMethod === null) {
             $errors['shipping_method'] = 'unavailable';

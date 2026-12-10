@@ -197,7 +197,9 @@ CREATE TABLE tx_wscommerce_domain_model_paymentmethod (
 	provider varchar(64) DEFAULT 'invoice' NOT NULL,
 	fee decimal(12,4) DEFAULT '0.0000' NOT NULL,
 	min_order_total decimal(12,4) DEFAULT NULL,
-	max_order_total decimal(12,4) DEFAULT NULL
+	max_order_total decimal(12,4) DEFAULT NULL,
+	# only together with these shipping methods (CSV of uids), empty = all; set = not for orders without shipping
+	shipping_methods text
 );
 
 #

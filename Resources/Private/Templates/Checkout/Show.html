@@ -13,7 +13,7 @@
 </f:section>
 
 <f:section name="Form">
-    <f:if condition="{errors}">
+    <f:if condition="{errors} && {errors.cart} != 'minimum'">
         <div class="wsc-notice wsc-notice--error" role="alert" tabindex="-1" data-wsc-focus="">
             <f:if condition="{errors.cart}">
                 <f:then><p class="wsc-notice__title"><f:translate key="checkout.error.cart.{errors.cart}" extensionName="WsCommerce" arguments="{errorArguments}" /></p></f:then>
@@ -170,7 +170,15 @@
             </f:if>
 
             <button type="submit" name="tx_wscommerce_checkout[action]" value="update" class="wsc-button wsc-button--secondary wsc-checkout__recalculate" data-wsc-recalculate-button=""><f:translate key="checkout.recalculate" extensionName="WsCommerce" /></button>
-            <button type="submit" name="tx_wscommerce_checkout[action]" value="place" class="wsc-button wsc-button--wide"><f:translate key="checkout.place" extensionName="WsCommerce" /></button>
+            <f:if condition="{summary.belowMinimum}">
+                <f:then>
+                    <p class="wsc-notice wsc-notice--warning" id="wsc-minimum" role="{f:if(condition: errors.cart, then: 'alert', else: 'status')}"><f:translate key="checkout.minimum" extensionName="WsCommerce" arguments="{0: '{commerce:price(amount: summary.minimumOrderTotal, currency: summary.currency)}'}" /></p>
+                    <button type="submit" name="tx_wscommerce_checkout[action]" value="place" class="wsc-button wsc-button--wide" disabled aria-describedby="wsc-minimum"><f:translate key="checkout.place" extensionName="WsCommerce" /></button>
+                </f:then>
+                <f:else>
+                    <button type="submit" name="tx_wscommerce_checkout[action]" value="place" class="wsc-button wsc-button--wide"><f:translate key="checkout.place" extensionName="WsCommerce" /></button>
+                </f:else>
+            </f:if>
             <f:if condition="{checkout.cartPid}"><p class="wsc-field__hint"><f:link.page pageUid="{checkout.cartPid}"><f:translate key="checkout.backToCart" extensionName="WsCommerce" /></f:link.page></p></f:if>
         </aside>
     </form>

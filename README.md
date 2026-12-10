@@ -130,11 +130,14 @@ method and folds the shipping address away.
 
 - **Configuration records** in a folder (site setting `commerce.storagePid`): shipping methods (price, free from a goods
   value, countries, pickup without shipping address, tax class), payment methods (provider invoice / prepayment / cash,
-  fee fixed or percent, min/max total, currencies, countries, customer groups) and tax rates (tax class + country,
+  fee fixed or percent, min/max total, currencies, countries, customer groups, "only with shipping methods" – e.g. cash
+  only with pickup; a method restricted this way is not offered for orders without shipping) and tax rates (tax class + country,
   "all countries" as fallback). Products have a tax class (standard, reduced, special, exempt).
 - **Tax:** prices including tax by default (`commerce.pricesIncludeTax`). The tax country is the delivery address
   (billing address for pickup and goods without shipping). Tax per rate is calculated on the total and shared out to
   lines, shipping and fee by delta rounding, so the shares always add up to the invoice total.
+- **Minimum order value** (`commerce.minimumOrderTotal`, goods without shipping): below it the cart shows a hint, the
+  checkout a hint and a disabled order button, and placing is refused on the server.
 - **Placing the order** is one transaction: stock is booked with a conditional UPDATE (no overselling when two
   customers buy the last piece), the gapless order number is drawn (`commerce.orderNumberPrefix` + 6 digits), order and
   lines are written with copies of addresses, method titles, prices and tax rates, the cart is deleted. The form carries

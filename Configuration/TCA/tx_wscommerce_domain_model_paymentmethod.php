@@ -95,6 +95,18 @@ return [
                 'size' => 8,
             ],
         ],
+        'shipping_methods' => [
+            'label' => $ll . '.shipping_methods',
+            'description' => $ll . '.shipping_methods.description',
+            'l10n_mode' => 'exclude',
+            'config' => [
+                'type' => 'select',
+                'renderType' => 'selectMultipleSideBySide',
+                'foreign_table' => 'tx_wscommerce_domain_model_shippingmethod',
+                'foreign_table_where' => 'AND {#tx_wscommerce_domain_model_shippingmethod}.{#pid} = ###CURRENT_PID### AND {#tx_wscommerce_domain_model_shippingmethod}.{#sys_language_uid} IN (0,-1) ORDER BY {#tx_wscommerce_domain_model_shippingmethod}.{#sorting}',
+                'size' => 5,
+            ],
+        ],
         'customer_groups' => [
             'label' => $ll . '.customer_groups',
             'description' => $ll . '.empty_all',
@@ -108,7 +120,7 @@ return [
         ],
     ],
     'types' => [
-        '0' => ['showitem' => '--div--;core.form.tabs:general, title, provider, description, --palette--;;fee, --div--;' . $ll . '.tab.conditions, --palette--;;total, currencies, countries, customer_groups, --div--;core.form.tabs:access, hidden, --div--;core.form.tabs:language, sys_language_uid, l10n_parent'],
+        '0' => ['showitem' => '--div--;core.form.tabs:general, title, provider, description, --palette--;;fee, --div--;' . $ll . '.tab.conditions, --palette--;;total, shipping_methods, currencies, countries, customer_groups, --div--;core.form.tabs:access, hidden, --div--;core.form.tabs:language, sys_language_uid, l10n_parent'],
     ],
     'palettes' => [
         'fee' => ['showitem' => 'fee, fee_type'],

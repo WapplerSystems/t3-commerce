@@ -61,7 +61,7 @@ final class CheckoutCalculator
         $shippingCost = new Amount($shippingMethod['cost'] ?? '0');
 
         $paymentMethods = [];
-        foreach ($this->paymentMethods->findAvailable($settings->storagePids, $billingCountry, $settings->currency, $priceContext->customerGroups, $goods->add($shippingCost)) as $method) {
+        foreach ($this->paymentMethods->findAvailable($settings->storagePids, $billingCountry, $settings->currency, $priceContext->customerGroups, $goods->add($shippingCost), (int)($shippingMethod['uid'] ?? 0)) as $method) {
             $provider = (string)$method['provider'];
             if (!$this->providers->has($provider) || !$this->providers->get($provider)->isAvailable($settings->currency)) {
                 continue;
@@ -118,6 +118,8 @@ final class CheckoutCalculator
             $grand->toDecimalString(2),
             $settings->pricesIncludeTax,
             $settings->currency,
+            $settings->minimumOrderTotal,
+            $settings->minimumOrderTotal !== '' && $goods->isLessThan(new Amount($settings->minimumOrderTotal)),
         );
     }
 
