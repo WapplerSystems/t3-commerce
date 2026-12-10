@@ -50,14 +50,21 @@ final class CheckoutCalculator
         $deliveryCountry = (($data->deliveryAddress()['country'] ?? '') ?: $billingCountry);
 
         $goods = new Amount($cart->subtotal);
+        // parcel weight in kg: shippable lines only
+        $weight = '0';
+        foreach ($cart->lines as $line) {
+            if ($line->shippable) {
+                $weight = bcadd($weight, bcmul(is_numeric($line->weight) ? $line->weight : '0', (string)$line->quantity, 4), 4);
+            }
+        }
         $discount = $this->cartRules->apply($cart->lines, $goods, $data->coupon, $settings->storagePids, $priceContext->customerGroups, $feUser, $data->email);
         $afterDiscount = $goods->subtract($discount->total);
 
         $shippingMethods = [];
         $shippingMethod = null;
         if ($needsShipping) {
-            foreach ($this->shippingMethods->findAvailable($settings->storagePids, $deliveryCountry) as $method) {
-                $method['cost'] = $discount->freeShipping ? '0.00' : ShippingMethodRepository::cost($method, $goods)->toDecimalString(2);
+            foreach ($this->shippingMethods->findAvailableForWeight($settings->storagePids, $deliveryCountry, $weight) as $method) {
+                $method['cost'] = $discount->freeShipping ? '0.00' : ShippingMethodRepository::cost($method, $goods, $weight)->toDecimalString(2);
                 $shippingMethods[] = $method;
             }
             $shippingMethod = $this->choose($shippingMethods, $data->shippingMethod);
@@ -128,6 +135,7 @@ final class CheckoutCalculator
             $settings->minimumOrderTotal,
             $settings->minimumOrderTotal !== '' && $goods->isLessThan(new Amount($settings->minimumOrderTotal)),
             $discount,
+            $weight,
         );
     }
 

@@ -836,6 +836,12 @@
 			<trans-unit id="order_item.discount_amount">
 				<source>Discount share</source>
 			</trans-unit>
+			<trans-unit id="shippingmethod.weight_rates">
+				<source>Weight rates</source>
+			</trans-unit>
+			<trans-unit id="shippingmethod.weight_rates.description">
+				<source>One step per line: "up to kg = price", e.g. "2 = 9.00". The price of the first step the parcel weight does not exceed applies; heavier than the last step: the method is not offered. Empty: flat price. "Free from" still applies.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

@@ -128,8 +128,9 @@ checkout"). One page: contact, billing address, shipping method, shipping addres
 totals. Works without JavaScript ("recalculate" button); `checkout.js` recalculates on every change of country or
 method and folds the shipping address away.
 
-- **Configuration records** in a folder (site setting `commerce.storagePid`): shipping methods (price, free from a goods
-  value, countries, pickup without shipping address, tax class), payment methods (provider invoice / prepayment / cash,
+- **Configuration records** in a folder (site setting `commerce.storagePid`): shipping methods (flat price or weight
+  steps "up to kg = price" – heavier parcels do not get the method –, free from a goods value, countries, pickup without
+  shipping address, tax class), payment methods (provider invoice / prepayment / cash,
   fee fixed or percent, min/max total, currencies, countries, customer groups, "only with shipping methods" – e.g. cash
   only with pickup; a method restricted this way is not offered for orders without shipping) and tax rates (tax class + country,
   "all countries" as fallback). Products have a tax class (standard, reduced, special, exempt).

@@ -36,6 +36,12 @@ return [
             'l10n_mode' => 'exclude',
             'config' => ['type' => 'number', 'format' => 'decimal'],
         ],
+        'weight_rates' => [
+            'label' => $ll . '.weight_rates',
+            'description' => $ll . '.weight_rates.description',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'text', 'rows' => 5, 'cols' => 20, 'placeholder' => "2 = 9.00\n10 = 14.50\n30 = 24.00"],
+        ],
         'free_from' => [
             'label' => $ll . '.free_from',
             'description' => $ll . '.free_from.description',
@@ -61,7 +67,7 @@ return [
         ],
     ],
     'types' => [
-        '0' => ['showitem' => '--div--;core.form.tabs:general, title, description, pickup, --palette--;;price, tax_class, countries, --div--;core.form.tabs:access, hidden, --div--;core.form.tabs:language, sys_language_uid, l10n_parent'],
+        '0' => ['showitem' => '--div--;core.form.tabs:general, title, description, pickup, --palette--;;price, weight_rates, tax_class, countries, --div--;core.form.tabs:access, hidden, --div--;core.form.tabs:language, sys_language_uid, l10n_parent'],
     ],
     'palettes' => [
         'price' => ['showitem' => 'price, free_from'],

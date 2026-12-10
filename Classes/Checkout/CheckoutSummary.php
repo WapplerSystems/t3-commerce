@@ -43,6 +43,8 @@ final readonly class CheckoutSummary
         public string $minimumOrderTotal = '',
         public bool $belowMinimum = false,
         public CartDiscountResult $discount = new CartDiscountResult(),
+        /** parcel weight in kg (shippable lines) */
+        public string $weight = '0',
     ) {}
 
     /** Discount of all cart rules as decimal string ("0.00" = none). */

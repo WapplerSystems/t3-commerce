@@ -39,5 +39,7 @@ final readonly class CartLineView
         /** downloadable products: bought download links (uids, titles) */
         public array $linkUids = [],
         public array $linkTitles = [],
+        /** weight of one piece in kg, decimal string */
+        public string $weight = '0',
     ) {}
 }

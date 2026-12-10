@@ -1114,6 +1114,14 @@
 				<source>Discount share</source>
 				<target>Rabattanteil</target>
 			</trans-unit>
+			<trans-unit id="shippingmethod.weight_rates" approved="yes">
+				<source>Weight rates</source>
+				<target>Gewichtsstaffeln</target>
+			</trans-unit>
+			<trans-unit id="shippingmethod.weight_rates.description" approved="yes">
+				<source>One step per line: "up to kg = price", e.g. "2 = 9.00". The price of the first step the parcel weight does not exceed applies; heavier than the last step: the method is not offered. Empty: flat price. "Free from" still applies.</source>
+				<target>Eine Stufe pro Zeile: „bis kg = Preis“, z. B. „2 = 9.00“. Es gilt die erste Stufe, die das Paketgewicht nicht überschreitet; schwerer als die letzte Stufe: Die Versandart wird nicht angeboten. Leer: Pauschalpreis. „Kostenlos ab“ gilt weiterhin.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

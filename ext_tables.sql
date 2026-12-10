@@ -314,7 +314,9 @@ CREATE TABLE tx_wscommerce_cart_item (
 CREATE TABLE tx_wscommerce_domain_model_shippingmethod (
 	price decimal(12,4) DEFAULT '0.0000' NOT NULL,
 	free_from decimal(12,4) DEFAULT NULL,
-	tax_class varchar(32) DEFAULT 'standard' NOT NULL
+	tax_class varchar(32) DEFAULT 'standard' NOT NULL,
+	# weight steps "up to kg = price", one per line; empty = flat price. Heavier than the last step: not offered.
+	weight_rates text
 );
 
 #
