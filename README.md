@@ -217,6 +217,14 @@ Permission: modify access to the order table and "edit content" on the order fol
   one row per order or one row per item. UTF-8 with BOM, semicolon, amounts with a dot, dates `Y-m-d H:i`; cells
   starting with `= + - @` get a leading apostrophe (no formulas from customer input). Each export is logged in sys_log.
 
+## Reports (backend)
+
+Module "Shop > Reports" (page tree, same access as the order module): for a period (this/last month, last 30 days,
+this/last year, from–to) the order folder's revenue per currency, number of orders, average order, discounts, shipping,
+payment fees, tax per rate, revenue by day (by month for longer periods), payment methods, status and the top 20 best
+sellers (pieces, orders, revenue after cart discounts). Canceled orders are listed but not counted. Amounts are summed
+with bcmath per currency, never mixed.
+
 ## Downloads
 
 Downloadable products have download links (file, optional public sample, price, max. downloads, days valid).

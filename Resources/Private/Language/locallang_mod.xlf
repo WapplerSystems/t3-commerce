@@ -315,6 +315,111 @@
 			<trans-unit id="invoice">
 				<source>Invoice (print)</source>
 			</trans-unit>
+			<trans-unit id="mlang_reports.title">
+				<source>Reports</source>
+			</trans-unit>
+			<trans-unit id="mlang_reports.description">
+				<source>Sales of the order folder chosen in the page tree: revenue, tax, discounts, payment methods, best sellers.</source>
+			</trans-unit>
+			<trans-unit id="mlang_reports.shortDescription">
+				<source>Sales reports</source>
+			</trans-unit>
+			<trans-unit id="report.period">
+				<source>Period</source>
+			</trans-unit>
+			<trans-unit id="report.period.this_month">
+				<source>This month</source>
+			</trans-unit>
+			<trans-unit id="report.period.last_month">
+				<source>Last month</source>
+			</trans-unit>
+			<trans-unit id="report.period.last_30">
+				<source>Last 30 days</source>
+			</trans-unit>
+			<trans-unit id="report.period.this_year">
+				<source>This year</source>
+			</trans-unit>
+			<trans-unit id="report.period.last_year">
+				<source>Last year</source>
+			</trans-unit>
+			<trans-unit id="report.period.custom">
+				<source>From – to (below)</source>
+			</trans-unit>
+			<trans-unit id="report.from">
+				<source>From</source>
+			</trans-unit>
+			<trans-unit id="report.to">
+				<source>To (inclusive)</source>
+			</trans-unit>
+			<trans-unit id="report.show">
+				<source>Show</source>
+			</trans-unit>
+			<trans-unit id="report.hint">
+				<source>The dates are used with "From – to". Canceled orders are not counted in the figures.</source>
+			</trans-unit>
+			<trans-unit id="report.range">
+				<source>%1$s – %2$s</source>
+			</trans-unit>
+			<trans-unit id="report.revenue">
+				<source>Revenue</source>
+			</trans-unit>
+			<trans-unit id="report.orders">
+				<source>Orders</source>
+			</trans-unit>
+			<trans-unit id="report.average">
+				<source>Average order</source>
+			</trans-unit>
+			<trans-unit id="report.discounts">
+				<source>Discounts</source>
+			</trans-unit>
+			<trans-unit id="report.shipping">
+				<source>Shipping</source>
+			</trans-unit>
+			<trans-unit id="report.fees">
+				<source>Payment fees</source>
+			</trans-unit>
+			<trans-unit id="report.tax">
+				<source>Tax contained / added</source>
+			</trans-unit>
+			<trans-unit id="report.canceledHint">
+				<source>Canceled orders are listed here but not counted in revenue.</source>
+			</trans-unit>
+			<trans-unit id="report.byDay">
+				<source>By day</source>
+			</trans-unit>
+			<trans-unit id="report.byMonth">
+				<source>By month</source>
+			</trans-unit>
+			<trans-unit id="report.day">
+				<source>Day</source>
+			</trans-unit>
+			<trans-unit id="report.month">
+				<source>Month</source>
+			</trans-unit>
+			<trans-unit id="report.payment">
+				<source>Payment methods</source>
+			</trans-unit>
+			<trans-unit id="report.paymentMethod">
+				<source>Payment method</source>
+			</trans-unit>
+			<trans-unit id="report.bestsellers">
+				<source>Best sellers</source>
+			</trans-unit>
+			<trans-unit id="report.product">
+				<source>Product</source>
+			</trans-unit>
+			<trans-unit id="report.pieces">
+				<source>Pieces</source>
+			</trans-unit>
+			<trans-unit id="report.net">
+				<source>Revenue after discounts</source>
+			</trans-unit>
+			<trans-unit id="report.bestsellersHint">
+				<source>Top 20 by pieces; revenue = line totals less cart discounts, as stored on the order.</source>
+			</trans-unit>
+			<trans-unit id="report.none">
+				<source>No orders in this period.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

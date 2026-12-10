@@ -419,6 +419,146 @@
 				<source>Invoice (print)</source>
 				<target>Rechnung (drucken)</target>
 			</trans-unit>
+			<trans-unit id="mlang_reports.title" approved="yes">
+				<source>Reports</source>
+				<target>Berichte</target>
+			</trans-unit>
+			<trans-unit id="mlang_reports.description" approved="yes">
+				<source>Sales of the order folder chosen in the page tree: revenue, tax, discounts, payment methods, best sellers.</source>
+				<target>Umsatz des im Seitenbaum gewählten Bestellordners: Umsatz, Steuer, Rabatte, Zahlungsarten, Bestseller.</target>
+			</trans-unit>
+			<trans-unit id="mlang_reports.shortDescription" approved="yes">
+				<source>Sales reports</source>
+				<target>Verkaufsberichte</target>
+			</trans-unit>
+			<trans-unit id="report.period" approved="yes">
+				<source>Period</source>
+				<target>Zeitraum</target>
+			</trans-unit>
+			<trans-unit id="report.period.this_month" approved="yes">
+				<source>This month</source>
+				<target>Dieser Monat</target>
+			</trans-unit>
+			<trans-unit id="report.period.last_month" approved="yes">
+				<source>Last month</source>
+				<target>Letzter Monat</target>
+			</trans-unit>
+			<trans-unit id="report.period.last_30" approved="yes">
+				<source>Last 30 days</source>
+				<target>Letzte 30 Tage</target>
+			</trans-unit>
+			<trans-unit id="report.period.this_year" approved="yes">
+				<source>This year</source>
+				<target>Dieses Jahr</target>
+			</trans-unit>
+			<trans-unit id="report.period.last_year" approved="yes">
+				<source>Last year</source>
+				<target>Letztes Jahr</target>
+			</trans-unit>
+			<trans-unit id="report.period.custom" approved="yes">
+				<source>From – to (below)</source>
+				<target>Von – bis (unten)</target>
+			</trans-unit>
+			<trans-unit id="report.from" approved="yes">
+				<source>From</source>
+				<target>Von</target>
+			</trans-unit>
+			<trans-unit id="report.to" approved="yes">
+				<source>To (inclusive)</source>
+				<target>Bis (einschliesslich)</target>
+			</trans-unit>
+			<trans-unit id="report.show" approved="yes">
+				<source>Show</source>
+				<target>Anzeigen</target>
+			</trans-unit>
+			<trans-unit id="report.hint" approved="yes">
+				<source>The dates are used with "From – to". Canceled orders are not counted in the figures.</source>
+				<target>Die Daten gelten bei „Von – bis“. Stornierte Bestellungen zählen in den Zahlen nicht mit.</target>
+			</trans-unit>
+			<trans-unit id="report.range" approved="yes">
+				<source>%1$s – %2$s</source>
+				<target>%1$s – %2$s</target>
+			</trans-unit>
+			<trans-unit id="report.revenue" approved="yes">
+				<source>Revenue</source>
+				<target>Umsatz</target>
+			</trans-unit>
+			<trans-unit id="report.orders" approved="yes">
+				<source>Orders</source>
+				<target>Bestellungen</target>
+			</trans-unit>
+			<trans-unit id="report.average" approved="yes">
+				<source>Average order</source>
+				<target>Durchschnittliche Bestellung</target>
+			</trans-unit>
+			<trans-unit id="report.discounts" approved="yes">
+				<source>Discounts</source>
+				<target>Rabatte</target>
+			</trans-unit>
+			<trans-unit id="report.shipping" approved="yes">
+				<source>Shipping</source>
+				<target>Versand</target>
+			</trans-unit>
+			<trans-unit id="report.fees" approved="yes">
+				<source>Payment fees</source>
+				<target>Zahlungsgebühren</target>
+			</trans-unit>
+			<trans-unit id="report.tax" approved="yes">
+				<source>Tax contained / added</source>
+				<target>Steuer (enthalten/zuzüglich)</target>
+			</trans-unit>
+			<trans-unit id="report.canceledHint" approved="yes">
+				<source>Canceled orders are listed here but not counted in revenue.</source>
+				<target>Stornierte Bestellungen sind hier aufgeführt, zählen aber nicht zum Umsatz.</target>
+			</trans-unit>
+			<trans-unit id="report.byDay" approved="yes">
+				<source>By day</source>
+				<target>Nach Tagen</target>
+			</trans-unit>
+			<trans-unit id="report.byMonth" approved="yes">
+				<source>By month</source>
+				<target>Nach Monaten</target>
+			</trans-unit>
+			<trans-unit id="report.day" approved="yes">
+				<source>Day</source>
+				<target>Tag</target>
+			</trans-unit>
+			<trans-unit id="report.month" approved="yes">
+				<source>Month</source>
+				<target>Monat</target>
+			</trans-unit>
+			<trans-unit id="report.payment" approved="yes">
+				<source>Payment methods</source>
+				<target>Zahlungsarten</target>
+			</trans-unit>
+			<trans-unit id="report.paymentMethod" approved="yes">
+				<source>Payment method</source>
+				<target>Zahlungsart</target>
+			</trans-unit>
+			<trans-unit id="report.bestsellers" approved="yes">
+				<source>Best sellers</source>
+				<target>Bestseller</target>
+			</trans-unit>
+			<trans-unit id="report.product" approved="yes">
+				<source>Product</source>
+				<target>Produkt</target>
+			</trans-unit>
+			<trans-unit id="report.pieces" approved="yes">
+				<source>Pieces</source>
+				<target>Stück</target>
+			</trans-unit>
+			<trans-unit id="report.net" approved="yes">
+				<source>Revenue after discounts</source>
+				<target>Umsatz nach Rabatt</target>
+			</trans-unit>
+			<trans-unit id="report.bestsellersHint" approved="yes">
+				<source>Top 20 by pieces; revenue = line totals less cart discounts, as stored on the order.</source>
+				<target>Top 20 nach Stück; Umsatz = Zeilensummen abzüglich Warenkorbrabatt, wie in der Bestellung gespeichert.</target>
+			</trans-unit>
+			<trans-unit id="report.none" approved="yes">
+				<source>No orders in this period.</source>
+				<target>Keine Bestellungen in diesem Zeitraum.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>
