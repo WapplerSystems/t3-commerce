@@ -85,6 +85,15 @@ settings:
     category: commerce
     type: bool
     default: false
+  commerce.downloads.expiryStart:
+    label: 'Downloads: validity starts'
+    description: 'When the "days valid" of a download link start to run: at the release (payment) or at the first download.'
+    category: commerce
+    type: string
+    enum:
+      release: 'At the release'
+      firstDownload: 'At the first download'
+    default: 'release'
   commerce.orderNumberPrefix:
     label: 'Order number prefix'
     description: 'Prefix of the gapless order numbers, e.g. "W-" gives W-000001.'

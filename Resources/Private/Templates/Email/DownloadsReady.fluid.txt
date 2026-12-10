@@ -10,7 +10,7 @@
 
 <f:for each="{downloads}" as="download">{download.title}
 {download.url}
-<f:if condition="{download.max_downloads} > 0"><f:translate key="mail.downloads.max" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: download.max_downloads}" /> </f:if><f:if condition="{download.expires_at} > 0"><f:translate key="mail.downloads.expires" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: '{download.expires_at -> f:format.date(format: \'d.m.Y\')}'}" /></f:if>
+<f:if condition="{download.max_downloads} > 0"><f:translate key="mail.downloads.max" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: download.max_downloads}" /> </f:if><f:if condition="{download.expires_at} > 0"><f:translate key="mail.downloads.expires" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: '{download.expires_at -> f:format.date(format: \'d.m.Y\')}'}" /></f:if><f:if condition="{download.valid_days} > 0 && {download.expires_at} == 0"><f:translate key="mail.downloads.validDays" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: download.valid_days}" /></f:if>
 
 </f:for><f:translate key="mail.downloads.personal" extensionName="WsCommerce" languageKey="{languageKey}" />
 

@@ -35,7 +35,7 @@
                                                 <f:then><f:translate key="account.downloads.used" extensionName="WsCommerce" arguments="{0: download.downloads_used, 1: download.max_downloads}" /></f:then>
                                                 <f:else><f:translate key="account.downloads.usedUnlimited" extensionName="WsCommerce" arguments="{0: download.downloads_used}" /></f:else>
                                             </f:if>
-                                            <f:if condition="{download.expires_at}"> · <f:translate key="account.downloads.expires" extensionName="WsCommerce" arguments="{0: '{download.expires_at -> f:format.date(format: \'d.m.Y\')}'}" /></f:if>
+                                            <f:if condition="{download.expires_at}"> · <f:translate key="account.downloads.expires" extensionName="WsCommerce" arguments="{0: '{download.expires_at -> f:format.date(format: \'d.m.Y\')}'}" /></f:if><f:if condition="{download.valid_days} && !{download.expires_at}"> · <f:translate key="mail.downloads.validDays" extensionName="WsCommerce" arguments="{0: download.valid_days}" /></f:if>
                                         </span>
                                         <f:if condition="{download.available}">
                                             <f:then>

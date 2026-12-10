@@ -29,11 +29,13 @@ use WapplerSystems\Commerce\Product\DownloadableLinkRepository;
 final readonly class DownloadMiddleware implements MiddlewareInterface
 {
     public const ACCOUNT = 'account/';
+    public const SAMPLE = 'sample/';
 
     public function __construct(
         private DownloadService $downloads,
         private DownloadableLinkRepository $links,
         private OrderRepository $orders,
+        private \WapplerSystems\Commerce\Product\ProductRowRepository $products,
         private LanguageServiceFactory $languageServiceFactory,
         private LoggerInterface $logger,
     ) {}
@@ -50,6 +52,9 @@ final readonly class DownloadMiddleware implements MiddlewareInterface
             return $handler->handle($request);
         }
         $rest = substr($path, strlen($prefix));
+        if (str_starts_with($rest, self::SAMPLE)) {
+            return $this->sample($request, $site, substr($rest, strlen(self::SAMPLE)));
+        }
         if (str_starts_with($rest, self::ACCOUNT)) {
             return $this->fromAccount($request, $site, substr($rest, strlen(self::ACCOUNT)));
         }
@@ -62,6 +67,28 @@ final readonly class DownloadMiddleware implements MiddlewareInterface
             return $this->error($site, 404, 'invalid');
         }
         return $this->deliver($request, $site, $purchase);
+    }
+
+    /**
+     * The free sample of a link of a visible product, also from a non-public storage (the bought file and its sample
+     * may lie in the same protected folder). Not counted, cacheable for a short time.
+     */
+    private function sample(ServerRequestInterface $request, Site $site, string $uid): ResponseInterface
+    {
+        if (!in_array($request->getMethod(), ['GET', 'HEAD'], true)) {
+            return $this->error($site, 405, 'invalid');
+        }
+        $link = ctype_digit($uid) ? $this->links->findByUid((int)$uid) : null;
+        if ($link === null || (int)$link['deleted'] === 1 || (int)($link['hidden'] ?? 0) === 1
+            || $this->products->findByUid((int)$link['product']) === null
+            || ($reference = $this->links->sample((int)$link['uid'])) === null) {
+            return $this->error($site, 404, 'invalid');
+        }
+        $file = $reference->getOriginalFile();
+        $response = $file->getStorage()->streamFile($file, false, $file->getName())
+            ->withHeader('Cache-Control', 'public, max-age=3600')
+            ->withHeader('X-Robots-Tag', 'noindex');
+        return $request->getMethod() === 'HEAD' ? $response->withBody((new HtmlResponse(''))->getBody()) : $response;
     }
 
     private function fromAccount(ServerRequestInterface $request, Site $site, string $uid): ResponseInterface

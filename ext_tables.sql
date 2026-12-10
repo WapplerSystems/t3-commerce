@@ -157,6 +157,8 @@ CREATE TABLE tx_wscommerce_downloadable_purchase (
 	downloads_used int(11) unsigned DEFAULT '0' NOT NULL,
 	max_downloads int(11) unsigned DEFAULT '0' NOT NULL,
 	expires_at int(11) unsigned DEFAULT '0' NOT NULL,
+	# expiry counted from the first download (commerce.downloads.expiryStart = firstDownload): days, expires_at set then
+	valid_days int(11) unsigned DEFAULT '0' NOT NULL,
 	PRIMARY KEY (uid),
 	UNIQUE KEY token (token),
 	KEY order_item (order_item),

@@ -137,13 +137,26 @@ final class ProductViewFactory
         );
     }
 
-    /** @return list<array<string, mixed>> links with the public URL of their sample (if the sample is public) */
+    private function sampleUrl(int $link): ?string
+    {
+        $site = ($GLOBALS['TYPO3_REQUEST'] ?? null)?->getAttribute('site');
+        return $site instanceof \TYPO3\CMS\Core\Site\Entity\Site
+            ? rtrim($site->getBase()->getPath(), '/') . '/' . \WapplerSystems\Commerce\Download\DownloadService::PATH . \WapplerSystems\Commerce\Download\DownloadMiddleware::SAMPLE . $link
+            : null;
+    }
+
+    /** @return list<array<string, mixed>> links with the URL of their sample (if they have one) */
     private function downloadLinkViews(int $product): array
     {
         $links = [];
         foreach ($this->downloadLinks->findForProduct($product) as $link) {
             $sample = $this->downloadLinks->sample((int)$link['uid']);
-            $link['sampleUrl'] = $sample !== null && $sample->getOriginalFile()->getStorage()->isPublic() ? $sample->getPublicUrl() : null;
+            // public storage: the file URL; protected storage: through the download middleware (samples only)
+            $link['sampleUrl'] = match (true) {
+                $sample === null => null,
+                $sample->getOriginalFile()->getStorage()->isPublic() => $sample->getPublicUrl(),
+                default => $this->sampleUrl((int)$link['uid']),
+            };
             $links[] = $link;
         }
         return $links;

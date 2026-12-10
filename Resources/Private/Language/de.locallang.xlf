@@ -899,6 +899,10 @@
 				<source>%s left</source>
 				<target>noch %s</target>
 			</trans-unit>
+			<trans-unit id="mail.downloads.validDays" approved="yes">
+				<source>valid for %s days from the first download</source>
+				<target>gültig %s Tage ab dem ersten Download</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

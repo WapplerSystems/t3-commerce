@@ -246,6 +246,10 @@ Links without price are part of the product; links with a price are extras the c
   ```
   then create a file storage (List module, root page): driver Local, path type absolute, base path
   `/var/www/html/var/commerce-downloads/`, "Is publicly available" off.
+- **Validity** (`commerce.downloads.expiryStart`): the "days valid" of a link run from the release (default) or from
+  the first download (the expiry is set by the counting UPDATE).
+- **Samples** in a protected storage are delivered through `<site base>_commerce/download/sample/<link uid>` (only for
+  visible products, not counted); samples in a public storage keep their file URL.
 - Demo: `wscommerce:demo --pid=<page> --download-storage=<storage uid>` creates small PDFs for the demo links there.
 
 ## Customer account

@@ -675,6 +675,9 @@
 			<trans-unit id="mail.lowStock.left">
 				<source>%s left</source>
 			</trans-unit>
+			<trans-unit id="mail.downloads.validDays">
+				<source>valid for %s days from the first download</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>
