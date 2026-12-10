@@ -291,6 +291,27 @@
 			<trans-unit id="resendConfirmation.hint">
 				<source>The order confirmation goes to %s once more (not to the shop address).</source>
 			</trans-unit>
+			<trans-unit id="widget.openOrders.title">
+				<source>Open orders</source>
+			</trans-unit>
+			<trans-unit id="widget.openOrders.description">
+				<source>New orders, paid orders still to ship and open prepayments, with the newest open orders.</source>
+			</trans-unit>
+			<trans-unit id="widget.openOrders.new">
+				<source>new</source>
+			</trans-unit>
+			<trans-unit id="widget.openOrders.toShip">
+				<source>paid, to ship</source>
+			</trans-unit>
+			<trans-unit id="widget.openOrders.awaitingPayment">
+				<source>prepayment open</source>
+			</trans-unit>
+			<trans-unit id="widget.openOrders.none">
+				<source>No open orders.</source>
+			</trans-unit>
+			<trans-unit id="widget.openOrders.all">
+				<source>All orders</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

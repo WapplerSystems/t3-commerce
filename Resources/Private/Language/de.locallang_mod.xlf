@@ -387,6 +387,34 @@
 				<source>The order confirmation goes to %s once more (not to the shop address).</source>
 				<target>Die Bestellbestätigung geht noch einmal an %s (nicht an die Shop-Adresse).</target>
 			</trans-unit>
+			<trans-unit id="widget.openOrders.title" approved="yes">
+				<source>Open orders</source>
+				<target>Offene Bestellungen</target>
+			</trans-unit>
+			<trans-unit id="widget.openOrders.description" approved="yes">
+				<source>New orders, paid orders still to ship and open prepayments, with the newest open orders.</source>
+				<target>Neue Bestellungen, bezahlte noch zu versendende und offene Vorkassen, dazu die neuesten offenen Bestellungen.</target>
+			</trans-unit>
+			<trans-unit id="widget.openOrders.new" approved="yes">
+				<source>new</source>
+				<target>neu</target>
+			</trans-unit>
+			<trans-unit id="widget.openOrders.toShip" approved="yes">
+				<source>paid, to ship</source>
+				<target>bezahlt, zu versenden</target>
+			</trans-unit>
+			<trans-unit id="widget.openOrders.awaitingPayment" approved="yes">
+				<source>prepayment open</source>
+				<target>Vorkasse offen</target>
+			</trans-unit>
+			<trans-unit id="widget.openOrders.none" approved="yes">
+				<source>No open orders.</source>
+				<target>Keine offenen Bestellungen.</target>
+			</trans-unit>
+			<trans-unit id="widget.openOrders.all" approved="yes">
+				<source>All orders</source>
+				<target>Alle Bestellungen</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>
