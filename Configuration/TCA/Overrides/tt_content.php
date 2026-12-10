@@ -49,3 +49,12 @@ $listType = \TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
     'commerce',
     $ll . 'plugin.minicart.description',
 );
+
+\TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
+    'WsCommerce',
+    'Checkout',
+    $ll . 'plugin.checkout.title',
+    'content-store',
+    'commerce',
+    $ll . 'plugin.checkout.description',
+);

@@ -25,3 +25,72 @@ settings:
     category: commerce
     type: int
     default: 12
+  commerce.checkoutPid:
+    label: 'Checkout page'
+    description: 'Page with the "Checkout" content element. Without it, the cart shows no checkout button.'
+    category: commerce
+    type: page
+    default: 0
+  commerce.storagePid:
+    label: 'Configuration folder(s)'
+    description: 'Folder uid(s), comma separated, with shipping methods, payment methods and tax rates of this site.'
+    category: commerce
+    type: string
+    default: ''
+  commerce.orderStoragePid:
+    label: 'Order folder'
+    description: 'Folder the orders are stored in. Empty: the first configuration folder.'
+    category: commerce
+    type: int
+    default: 0
+  commerce.countries:
+    label: 'Countries'
+    description: 'ISO codes customers can choose in the checkout, comma separated; the first one is preselected.'
+    category: commerce
+    type: string
+    default: 'CH,LI,DE,AT'
+  commerce.pricesIncludeTax:
+    label: 'Prices include tax'
+    description: 'On: product prices are gross, the tax is contained (B2C). Off: tax is added at checkout.'
+    category: commerce
+    type: bool
+    default: true
+  commerce.orderNumberPrefix:
+    label: 'Order number prefix'
+    description: 'Prefix of the gapless order numbers, e.g. "W-" gives W-000001.'
+    category: commerce
+    type: string
+    default: ''
+  commerce.termsPid:
+    label: 'Terms and conditions page'
+    category: commerce
+    type: page
+    default: 0
+  commerce.privacyPid:
+    label: 'Privacy page'
+    category: commerce
+    type: page
+    default: 0
+  commerce.mail.from:
+    label: 'Sender address of order mails'
+    description: 'Empty: the system sender ($GLOBALS[TYPO3_CONF_VARS][MAIL][defaultMailFromAddress]).'
+    category: commerce
+    type: string
+    default: ''
+  commerce.mail.fromName:
+    label: 'Sender name of order mails'
+    category: commerce
+    type: string
+    default: ''
+  commerce.mail.shopEmail:
+    label: 'Shop e-mail'
+    description: 'Receives a copy of every order and is the reply-to address of the confirmation.'
+    category: commerce
+    type: string
+    default: ''
+  commerce.bankDetails:
+    label: 'Bank details for prepayment'
+    description: 'Shown on the confirmation page and in the mail when the customer pays in advance.'
+    category: commerce
+    type: text
+    default: ''

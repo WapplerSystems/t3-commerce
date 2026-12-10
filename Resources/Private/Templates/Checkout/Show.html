@@ -1,0 +1,177 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="Default" />
+<f:section name="Main">
+    <f:asset.script identifier="ws-commerce-checkout" src="EXT:ws_commerce/Resources/Public/JavaScript/checkout.js" defer="1" />
+    <f:render partial="Notices" arguments="{notices: summary.cart.notices}" />
+    <f:if condition="{summary.cart.lines}">
+        <f:then><f:render section="Form" arguments="{_all}" /></f:then>
+        <f:else>
+            <p class="wsc-empty"><f:translate key="cart.empty" extensionName="WsCommerce" /></p>
+            <f:if condition="{checkout.cartPid}"><p><f:link.page pageUid="{checkout.cartPid}"><f:translate key="checkout.backToCart" extensionName="WsCommerce" /></f:link.page></p></f:if>
+        </f:else>
+    </f:if>
+</f:section>
+
+<f:section name="Form">
+    <f:if condition="{errors}">
+        <div class="wsc-notice wsc-notice--error" role="alert" tabindex="-1" data-wsc-focus="">
+            <f:if condition="{errors.cart}">
+                <f:then><p class="wsc-notice__title"><f:translate key="checkout.error.cart.{errors.cart}" extensionName="WsCommerce" arguments="{errorArguments}" /></p></f:then>
+                <f:else><p class="wsc-notice__title"><f:translate key="checkout.error.summary" extensionName="WsCommerce" /></p></f:else>
+            </f:if>
+        </div>
+    </f:if>
+
+    <form method="post" action="{f:uri.page()}" class="wsc-checkout" id="wsc-checkout" novalidate="novalidate">
+        <f:comment>
+            Enter in a text field submits the first submit button of the form: that must be "update", never "place".
+        </f:comment>
+        <button type="submit" name="tx_wscommerce_checkout[action]" value="update" class="wsc-visually-hidden" tabindex="-1" aria-hidden="true"><f:translate key="checkout.recalculate" extensionName="WsCommerce" /></button>
+        <input type="hidden" name="tx_wscommerce_checkout[expectedVersion]" value="{summary.cart.version}" />
+        <input type="hidden" name="tx_wscommerce_checkout[expectedTotal]" value="{summary.grandTotal}" />
+
+        <div class="wsc-checkout__main">
+            <fieldset class="wsc-checkout__section">
+                <legend class="wsc-section__title"><f:translate key="checkout.contact" extensionName="WsCommerce" /></legend>
+                <div class="wsc-form-grid">
+                    <div class="wsc-field wsc-field--email">
+                        <label class="wsc-field__label" for="wsc-co-email"><f:translate key="checkout.field.email" extensionName="WsCommerce" /> *</label>
+                        <input class="wsc-input" type="email" id="wsc-co-email" name="tx_wscommerce_checkout[data][email]" value="{data.email}" autocomplete="email" required aria-invalid="{f:if(condition: errors.email, then: 'true', else: 'false')}" />
+                        <f:if condition="{errors.email}"><p class="wsc-field__error"><f:translate key="checkout.error.{errors.email}" extensionName="WsCommerce" /></p></f:if>
+                    </div>
+                    <div class="wsc-field wsc-field--phone">
+                        <label class="wsc-field__label" for="wsc-co-phone"><f:translate key="checkout.field.phone" extensionName="WsCommerce" /></label>
+                        <input class="wsc-input" type="tel" id="wsc-co-phone" name="tx_wscommerce_checkout[data][phone]" value="{data.phone}" autocomplete="tel" />
+                    </div>
+                </div>
+            </fieldset>
+
+            <fieldset class="wsc-checkout__section">
+                <legend class="wsc-section__title"><f:translate key="checkout.billing" extensionName="WsCommerce" /></legend>
+                <f:render partial="Checkout/Address" arguments="{prefix: 'billing', address: data.billing, errors: errors.billing, countries: countries}" />
+            </fieldset>
+
+            <f:if condition="{summary.needsShipping}">
+                <fieldset class="wsc-checkout__section">
+                    <legend class="wsc-section__title"><f:translate key="checkout.shippingMethod" extensionName="WsCommerce" /></legend>
+                    <f:if condition="{summary.shippingMethods}">
+                        <f:then>
+                            <f:for each="{summary.shippingMethods}" as="method">
+                                <label class="wsc-choice">
+                                    <input type="radio" name="tx_wscommerce_checkout[data][shipping_method]" value="{method.uid}" data-wsc-recalculate="" {f:if(condition: '{method.uid} == {summary.shippingMethod.uid}', then: 'checked')} />
+                                    <span class="wsc-choice__text">
+                                        <span class="wsc-choice__title">{method.title}</span>
+                                        <f:if condition="{method.description}"><span class="wsc-choice__description">{method.description}</span></f:if>
+                                    </span>
+                                    <span class="wsc-choice__price">
+                                        <f:if condition="{method.cost} > 0"><f:then><commerce:price amount="{method.cost}" currency="{currency}" /></f:then><f:else><f:translate key="checkout.free" extensionName="WsCommerce" /></f:else></f:if>
+                                    </span>
+                                </label>
+                            </f:for>
+                            <f:if condition="{errors.shipping_method}"><p class="wsc-field__error"><f:translate key="checkout.error.method.{errors.shipping_method}" extensionName="WsCommerce" /></p></f:if>
+                        </f:then>
+                        <f:else><p class="wsc-field__error"><f:translate key="checkout.error.method.unavailable" extensionName="WsCommerce" /></p></f:else>
+                    </f:if>
+                </fieldset>
+
+                <f:if condition="{summary.needsShippingAddress}">
+                    <fieldset class="wsc-checkout__section">
+                        <legend class="wsc-section__title"><f:translate key="checkout.shipping" extensionName="WsCommerce" /></legend>
+                        <label class="wsc-check">
+                            <input type="hidden" name="tx_wscommerce_checkout[data][shipping_same]" value="0" />
+                            <input type="checkbox" name="tx_wscommerce_checkout[data][shipping_same]" value="1" data-wsc-toggle="wsc-co-shipping-address" data-wsc-recalculate="" {f:if(condition: data.shippingSame, then: 'checked')} />
+                            <f:translate key="checkout.shippingSame" extensionName="WsCommerce" />
+                        </label>
+                        <div id="wsc-co-shipping-address" class="wsc-checkout__shipping-address">
+                            <p class="wsc-field__hint"><f:translate key="checkout.shippingHint" extensionName="WsCommerce" /></p>
+                            <f:render partial="Checkout/Address" arguments="{prefix: 'shipping', address: data.shipping, errors: errors.shipping, countries: countries}" />
+                        </div>
+                    </fieldset>
+                </f:if>
+            </f:if>
+
+            <fieldset class="wsc-checkout__section">
+                <legend class="wsc-section__title"><f:translate key="checkout.paymentMethod" extensionName="WsCommerce" /></legend>
+                <f:if condition="{summary.paymentMethods}">
+                    <f:then>
+                        <f:for each="{summary.paymentMethods}" as="method">
+                            <label class="wsc-choice">
+                                <input type="radio" name="tx_wscommerce_checkout[data][payment_method]" value="{method.uid}" data-wsc-recalculate="" {f:if(condition: '{method.uid} == {summary.paymentMethod.uid}', then: 'checked')} />
+                                <span class="wsc-choice__text">
+                                    <span class="wsc-choice__title">{method.title}</span>
+                                    <f:if condition="{method.description}"><span class="wsc-choice__description"><f:format.html>{method.description}</f:format.html></span></f:if>
+                                </span>
+                                <span class="wsc-choice__price"><f:if condition="{method.fee} > 0"><commerce:price amount="{method.fee}" currency="{currency}" /></f:if></span>
+                            </label>
+                        </f:for>
+                        <f:if condition="{errors.payment_method}"><p class="wsc-field__error"><f:translate key="checkout.error.method.{errors.payment_method}" extensionName="WsCommerce" /></p></f:if>
+                    </f:then>
+                    <f:else><p class="wsc-field__error"><f:translate key="checkout.error.method.unavailable" extensionName="WsCommerce" /></p></f:else>
+                </f:if>
+            </fieldset>
+
+            <fieldset class="wsc-checkout__section">
+                <legend class="wsc-section__title"><f:translate key="checkout.comment" extensionName="WsCommerce" /></legend>
+                <label class="wsc-visually-hidden" for="wsc-co-comment"><f:translate key="checkout.comment" extensionName="WsCommerce" /></label>
+                <textarea class="wsc-input" id="wsc-co-comment" name="tx_wscommerce_checkout[data][comment]" rows="3" maxlength="2000">{data.comment}</textarea>
+            </fieldset>
+        </div>
+
+        <aside class="wsc-checkout__summary" aria-labelledby="wsc-co-summary-title">
+            <h2 class="wsc-section__title" id="wsc-co-summary-title"><f:translate key="checkout.summary" extensionName="WsCommerce" /></h2>
+            <ul class="wsc-summary__lines">
+                <f:for each="{summary.cart.lines}" as="line">
+                    <li class="wsc-summary__line">
+                        <span>{line.quantity} × {line.title}
+                            <f:for each="{line.variant}" as="axis"><br><small>{axis.label}: {axis.text}</small></f:for>
+                            <f:for each="{line.options}" as="option"><br><small>{option.title}: {option.value}</small></f:for>
+                        </span>
+                        <span class="wsc-summary__amount"><commerce:price amount="{line.rowTotal}" currency="{currency}" /></span>
+                    </li>
+                </f:for>
+            </ul>
+            <dl class="wsc-summary__totals">
+                <div><dt><f:translate key="cart.subtotal" extensionName="WsCommerce" /></dt><dd><commerce:price amount="{summary.goodsTotal}" currency="{currency}" /></dd></div>
+                <f:if condition="{summary.needsShipping}">
+                    <div><dt><f:translate key="checkout.shippingCost" extensionName="WsCommerce" /></dt><dd><commerce:price amount="{summary.shippingCost}" currency="{currency}" /></dd></div>
+                </f:if>
+                <f:if condition="{summary.paymentFee} > 0">
+                    <div><dt><f:translate key="checkout.paymentFee" extensionName="WsCommerce" /></dt><dd><commerce:price amount="{summary.paymentFee}" currency="{currency}" /></dd></div>
+                </f:if>
+                <f:if condition="!{summary.pricesIncludeTax}">
+                    <f:for each="{summary.taxLines}" as="tax">
+                        <div><dt><f:translate key="checkout.taxExcl" extensionName="WsCommerce" arguments="{0: '{commerce:number(value: tax.rate)}'}" /></dt><dd><commerce:price amount="{tax.amount}" currency="{currency}" /></dd></div>
+                    </f:for>
+                </f:if>
+                <div class="wsc-summary__grand"><dt><f:translate key="checkout.grandTotal" extensionName="WsCommerce" /></dt><dd><commerce:price amount="{summary.grandTotal}" currency="{currency}" /></dd></div>
+                <f:if condition="{summary.pricesIncludeTax}">
+                    <f:for each="{summary.taxLines}" as="tax">
+                        <div class="wsc-summary__tax"><dt><f:translate key="checkout.taxIncl" extensionName="WsCommerce" arguments="{0: '{commerce:number(value: tax.rate)}'}" /></dt><dd><commerce:price amount="{tax.amount}" currency="{currency}" /></dd></div>
+                    </f:for>
+                </f:if>
+            </dl>
+
+            <div class="wsc-field">
+                <label class="wsc-check">
+                    <input type="checkbox" name="tx_wscommerce_checkout[data][terms]" value="1" required aria-invalid="{f:if(condition: errors.terms, then: 'true', else: 'false')}" />
+                    <span>
+                        <f:if condition="{checkout.termsPid}">
+                            <f:comment>the link is part of our own translation: raw output, the URL comes from the page link builder</f:comment>
+                            <f:then><f:format.raw><f:translate key="checkout.termsWithLink" extensionName="WsCommerce" arguments="{0: '{f:uri.page(pageUid: checkout.termsPid)}'}" /></f:format.raw></f:then>
+                            <f:else><f:translate key="checkout.terms" extensionName="WsCommerce" /></f:else>
+                        </f:if>
+                    </span>
+                </label>
+                <f:if condition="{errors.terms}"><p class="wsc-field__error"><f:translate key="checkout.error.terms" extensionName="WsCommerce" /></p></f:if>
+            </div>
+            <f:if condition="{checkout.privacyPid}">
+                <p class="wsc-field__hint"><f:link.page pageUid="{checkout.privacyPid}"><f:translate key="checkout.privacy" extensionName="WsCommerce" /></f:link.page></p>
+            </f:if>
+
+            <button type="submit" name="tx_wscommerce_checkout[action]" value="update" class="wsc-button wsc-button--secondary wsc-checkout__recalculate" data-wsc-recalculate-button=""><f:translate key="checkout.recalculate" extensionName="WsCommerce" /></button>
+            <button type="submit" name="tx_wscommerce_checkout[action]" value="place" class="wsc-button wsc-button--wide"><f:translate key="checkout.place" extensionName="WsCommerce" /></button>
+            <f:if condition="{checkout.cartPid}"><p class="wsc-field__hint"><f:link.page pageUid="{checkout.cartPid}"><f:translate key="checkout.backToCart" extensionName="WsCommerce" /></f:link.page></p></f:if>
+        </aside>
+    </form>
+</f:section>
+</html>

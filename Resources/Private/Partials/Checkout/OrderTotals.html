@@ -1,0 +1,23 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>Totals of a stored order. Arguments: order, taxLines</f:comment>
+<dl class="wsc-summary__totals wsc-summary__totals--order">
+    <div><dt><f:translate key="cart.subtotal" extensionName="WsCommerce" /></dt><dd><commerce:price amount="{order.subtotal}" currency="{order.currency}" /></dd></div>
+    <f:if condition="{order.shipping_title}">
+        <div><dt><f:translate key="checkout.shippingCost" extensionName="WsCommerce" /></dt><dd><commerce:price amount="{order.shipping_total}" currency="{order.currency}" /></dd></div>
+    </f:if>
+    <f:if condition="{order.payment_fee} > 0">
+        <div><dt><f:translate key="checkout.paymentFee" extensionName="WsCommerce" /></dt><dd><commerce:price amount="{order.payment_fee}" currency="{order.currency}" /></dd></div>
+    </f:if>
+    <f:if condition="!{order.prices_include_tax}">
+        <f:for each="{taxLines}" as="tax">
+            <div><dt><f:translate key="checkout.taxExcl" extensionName="WsCommerce" arguments="{0: '{commerce:number(value: tax.rate)}'}" /></dt><dd><commerce:price amount="{tax.amount}" currency="{order.currency}" /></dd></div>
+        </f:for>
+    </f:if>
+    <div class="wsc-summary__grand"><dt><f:translate key="checkout.grandTotal" extensionName="WsCommerce" /></dt><dd><commerce:price amount="{order.grand_total}" currency="{order.currency}" /></dd></div>
+    <f:if condition="{order.prices_include_tax}">
+        <f:for each="{taxLines}" as="tax">
+            <div class="wsc-summary__tax"><dt><f:translate key="checkout.taxIncl" extensionName="WsCommerce" arguments="{0: '{commerce:number(value: tax.rate)}'}" /></dt><dd><commerce:price amount="{tax.amount}" currency="{order.currency}" /></dd></div>
+        </f:for>
+    </f:if>
+</dl>
+</html>

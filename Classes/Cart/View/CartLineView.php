@@ -30,5 +30,11 @@ final readonly class CartLineView
         public string $regularUnitPrice,
         public bool $isReduced,
         public string $rowTotal,
+        /** product that is bought (the variant for configurable products) */
+        public int $productUid = 0,
+        public int $parentUid = 0,
+        public string $productType = '',
+        public string $taxClass = 'standard',
+        public bool $shippable = true,
     ) {}
 }

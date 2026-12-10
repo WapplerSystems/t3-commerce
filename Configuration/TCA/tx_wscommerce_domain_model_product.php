@@ -74,6 +74,16 @@ return [
             'l10n_mode' => 'exclude',
             'config' => ['type' => 'number', 'format' => 'decimal', 'nullable' => true, 'default' => null],
         ],
+        'tax_class' => [
+            'label' => $ll . '.tax_class',
+            'l10n_mode' => 'exclude',
+            'config' => [
+                'type' => 'select',
+                'renderType' => 'selectSingle',
+                'items' => \WapplerSystems\Commerce\Tax\TaxClass::tcaItems(),
+                'default' => 'standard',
+            ],
+        ],
         'stock' => [
             'label' => $ll . '.stock',
             'l10n_mode' => 'exclude',
@@ -231,7 +241,7 @@ return [
         'bundle' => ['showitem' => implode(', ', [$general, 'price_type, --palette--;;prices', '--div--;' . $ll . '.tab.bundle, bundle_options', $media, $options, $links, $rest])],
     ],
     'palettes' => [
-        'prices' => ['showitem' => 'price, special_price'],
+        'prices' => ['showitem' => 'price, special_price, tax_class'],
         'stock' => ['showitem' => 'stock, weight'],
     ],
 ];

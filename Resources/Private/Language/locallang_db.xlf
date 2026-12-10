@@ -482,6 +482,216 @@
 			<trans-unit id="paymentmethod.tab.conditions">
 				<source>Conditions</source>
 			</trans-unit>
+			<trans-unit id="tax_class.standard">
+				<source>Standard rate</source>
+			</trans-unit>
+			<trans-unit id="tax_class.reduced">
+				<source>Reduced rate</source>
+			</trans-unit>
+			<trans-unit id="tax_class.special">
+				<source>Special rate (accommodation)</source>
+			</trans-unit>
+			<trans-unit id="tax_class.exempt">
+				<source>Tax exempt</source>
+			</trans-unit>
+			<trans-unit id="product.tax_class">
+				<source>Tax class</source>
+			</trans-unit>
+			<trans-unit id="shippingmethod">
+				<source>Shipping method</source>
+			</trans-unit>
+			<trans-unit id="shippingmethod.title">
+				<source>Title</source>
+			</trans-unit>
+			<trans-unit id="shippingmethod.description">
+				<source>Description</source>
+			</trans-unit>
+			<trans-unit id="shippingmethod.pickup">
+				<source>Pickup</source>
+			</trans-unit>
+			<trans-unit id="shippingmethod.pickup.description">
+				<source>The customer collects the goods: no shipping address. Offered for every country.</source>
+			</trans-unit>
+			<trans-unit id="shippingmethod.price">
+				<source>Price</source>
+			</trans-unit>
+			<trans-unit id="shippingmethod.free_from">
+				<source>Free from goods value</source>
+			</trans-unit>
+			<trans-unit id="shippingmethod.free_from.description">
+				<source>Empty: never free.</source>
+			</trans-unit>
+			<trans-unit id="taxrate">
+				<source>Tax rate</source>
+			</trans-unit>
+			<trans-unit id="taxrate.title">
+				<source>Name</source>
+			</trans-unit>
+			<trans-unit id="taxrate.country">
+				<source>Country</source>
+			</trans-unit>
+			<trans-unit id="taxrate.country.description">
+				<source>"All countries" applies where a country has no own rate for the class.</source>
+			</trans-unit>
+			<trans-unit id="taxrate.country.all">
+				<source>All countries</source>
+			</trans-unit>
+			<trans-unit id="taxrate.rate">
+				<source>Rate in %</source>
+			</trans-unit>
+			<trans-unit id="order">
+				<source>Order</source>
+			</trans-unit>
+			<trans-unit id="order.crdate">
+				<source>Ordered on</source>
+			</trans-unit>
+			<trans-unit id="order.order_number">
+				<source>Order number</source>
+			</trans-unit>
+			<trans-unit id="order.status">
+				<source>Status</source>
+			</trans-unit>
+			<trans-unit id="order.status.new">
+				<source>New</source>
+			</trans-unit>
+			<trans-unit id="order.status.processing">
+				<source>In progress</source>
+			</trans-unit>
+			<trans-unit id="order.status.shipped">
+				<source>Shipped</source>
+			</trans-unit>
+			<trans-unit id="order.status.completed">
+				<source>Completed</source>
+			</trans-unit>
+			<trans-unit id="order.status.canceled">
+				<source>Canceled</source>
+			</trans-unit>
+			<trans-unit id="order.payment_status">
+				<source>Payment</source>
+			</trans-unit>
+			<trans-unit id="order.payment_status.pending">
+				<source>Open</source>
+			</trans-unit>
+			<trans-unit id="order.payment_status.paid">
+				<source>Paid</source>
+			</trans-unit>
+			<trans-unit id="order.payment_status.failed">
+				<source>Failed</source>
+			</trans-unit>
+			<trans-unit id="order.payment_status.refunded">
+				<source>Refunded</source>
+			</trans-unit>
+			<trans-unit id="order.email">
+				<source>E-mail</source>
+			</trans-unit>
+			<trans-unit id="order.phone">
+				<source>Phone</source>
+			</trans-unit>
+			<trans-unit id="order.fe_user">
+				<source>Customer account</source>
+			</trans-unit>
+			<trans-unit id="order.address.company">
+				<source>Company</source>
+			</trans-unit>
+			<trans-unit id="order.address.first_name">
+				<source>First name</source>
+			</trans-unit>
+			<trans-unit id="order.address.last_name">
+				<source>Last name</source>
+			</trans-unit>
+			<trans-unit id="order.address.street">
+				<source>Street</source>
+			</trans-unit>
+			<trans-unit id="order.address.zip">
+				<source>Postcode</source>
+			</trans-unit>
+			<trans-unit id="order.address.city">
+				<source>City</source>
+			</trans-unit>
+			<trans-unit id="order.address.country">
+				<source>Country</source>
+			</trans-unit>
+			<trans-unit id="order.billing">
+				<source>Billing address</source>
+			</trans-unit>
+			<trans-unit id="order.shipping">
+				<source>Shipping address</source>
+			</trans-unit>
+			<trans-unit id="order.shipping_same">
+				<source>Delivery to the billing address</source>
+			</trans-unit>
+			<trans-unit id="order.shipping_title">
+				<source>Shipping method</source>
+			</trans-unit>
+			<trans-unit id="order.payment_title">
+				<source>Payment method</source>
+			</trans-unit>
+			<trans-unit id="order.payment_provider">
+				<source>Provider</source>
+			</trans-unit>
+			<trans-unit id="order.currency">
+				<source>Currency</source>
+			</trans-unit>
+			<trans-unit id="order.subtotal">
+				<source>Goods</source>
+			</trans-unit>
+			<trans-unit id="order.shipping_total">
+				<source>Shipping</source>
+			</trans-unit>
+			<trans-unit id="order.payment_fee">
+				<source>Payment fee</source>
+			</trans-unit>
+			<trans-unit id="order.tax_total">
+				<source>Tax</source>
+			</trans-unit>
+			<trans-unit id="order.grand_total">
+				<source>Total</source>
+			</trans-unit>
+			<trans-unit id="order.comment">
+				<source>Comment</source>
+			</trans-unit>
+			<trans-unit id="order.items">
+				<source>Items</source>
+			</trans-unit>
+			<trans-unit id="order.tab.order">
+				<source>Order</source>
+			</trans-unit>
+			<trans-unit id="order.tab.customer">
+				<source>Customer</source>
+			</trans-unit>
+			<trans-unit id="order.tab.methods">
+				<source>Shipping and payment</source>
+			</trans-unit>
+			<trans-unit id="order_item">
+				<source>Order item</source>
+			</trans-unit>
+			<trans-unit id="order_item.title">
+				<source>Product</source>
+			</trans-unit>
+			<trans-unit id="order_item.sku">
+				<source>Item no.</source>
+			</trans-unit>
+			<trans-unit id="order_item.details">
+				<source>Variant and options</source>
+			</trans-unit>
+			<trans-unit id="order_item.quantity">
+				<source>Quantity</source>
+			</trans-unit>
+			<trans-unit id="order_item.unit_price">
+				<source>Unit price</source>
+			</trans-unit>
+			<trans-unit id="order_item.row_total">
+				<source>Total</source>
+			</trans-unit>
+			<trans-unit id="order_item.tax_rate">
+				<source>Tax rate in %</source>
+			</trans-unit>
+			<trans-unit id="order_item.tax_amount">
+				<source>Tax</source>
+			</trans-unit>
+			<trans-unit id="order_item.product">
+				<source>Product record</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

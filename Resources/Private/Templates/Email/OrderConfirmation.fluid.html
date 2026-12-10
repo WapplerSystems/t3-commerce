@@ -1,0 +1,44 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="ShopEmail" />
+<f:comment>Order confirmation; forShop = copy for the shop (other intro). Variables: order, items, taxLines, bankDetails, siteTitle</f:comment>
+<f:section name="Subject"><f:if condition="{forShop}"><f:then><f:translate key="mail.subject.shop" extensionName="WsCommerce" arguments="{0: order.order_number}" /></f:then><f:else><f:translate key="mail.subject" extensionName="WsCommerce" arguments="{0: order.order_number, 1: siteTitle}" /></f:else></f:if></f:section>
+<f:section name="Main">
+    <h1 style="font-size:22px;margin:0 0 16px;"><f:translate key="mail.title" extensionName="WsCommerce" arguments="{0: order.order_number}" /></h1>
+    <f:if condition="{forShop}">
+        <f:then><p><f:translate key="mail.introShop" extensionName="WsCommerce" /></p></f:then>
+        <f:else>
+            <p><f:translate key="mail.greeting" extensionName="WsCommerce" arguments="{0: '{order.billing_first_name} {order.billing_last_name}'}" /></p>
+            <p><f:translate key="mail.intro" extensionName="WsCommerce" /></p>
+        </f:else>
+    </f:if>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:16px 0;">
+        <f:for each="{items}" as="item">
+            <tr>
+                <td style="padding:8px 0;border-bottom:1px solid #dddddd;vertical-align:top;">
+                    <strong>{item.quantity} × {item.title}</strong><br>
+                    <f:if condition="{item.details}"><span style="color:#555555;font-size:13px;"><f:format.nl2br>{item.details}</f:format.nl2br></span><br></f:if>
+                    <span style="color:#555555;font-size:13px;"><f:translate key="sku" extensionName="WsCommerce" /> {item.sku}</span>
+                </td>
+                <td style="padding:8px 0;border-bottom:1px solid #dddddd;text-align:right;vertical-align:top;white-space:nowrap;"><commerce:price amount="{item.row_total}" currency="{order.currency}" /></td>
+            </tr>
+        </f:for>
+        <tr><td style="padding:6px 0;"><f:translate key="cart.subtotal" extensionName="WsCommerce" /></td><td style="padding:6px 0;text-align:right;"><commerce:price amount="{order.subtotal}" currency="{order.currency}" /></td></tr>
+        <f:if condition="{order.shipping_title}"><tr><td style="padding:6px 0;"><f:translate key="checkout.shippingCost" extensionName="WsCommerce" /> ({order.shipping_title})</td><td style="padding:6px 0;text-align:right;"><commerce:price amount="{order.shipping_total}" currency="{order.currency}" /></td></tr></f:if>
+        <f:if condition="{order.payment_fee} > 0"><tr><td style="padding:6px 0;"><f:translate key="checkout.paymentFee" extensionName="WsCommerce" /></td><td style="padding:6px 0;text-align:right;"><commerce:price amount="{order.payment_fee}" currency="{order.currency}" /></td></tr></f:if>
+        <f:if condition="!{order.prices_include_tax}"><f:for each="{taxLines}" as="tax"><tr><td style="padding:6px 0;"><f:translate key="checkout.taxExcl" extensionName="WsCommerce" arguments="{0: '{commerce:number(value: tax.rate)}'}" /></td><td style="padding:6px 0;text-align:right;"><commerce:price amount="{tax.amount}" currency="{order.currency}" /></td></tr></f:for></f:if>
+        <tr><td style="padding:10px 0;border-top:2px solid #1a1a1a;font-size:17px;"><strong><f:translate key="checkout.grandTotal" extensionName="WsCommerce" /></strong></td><td style="padding:10px 0;border-top:2px solid #1a1a1a;text-align:right;font-size:17px;"><strong><commerce:price amount="{order.grand_total}" currency="{order.currency}" /></strong></td></tr>
+        <f:if condition="{order.prices_include_tax}"><f:for each="{taxLines}" as="tax"><tr><td style="padding:2px 0;color:#555555;font-size:13px;"><f:translate key="checkout.taxIncl" extensionName="WsCommerce" arguments="{0: '{commerce:number(value: tax.rate)}'}" /></td><td style="padding:2px 0;text-align:right;color:#555555;font-size:13px;"><commerce:price amount="{tax.amount}" currency="{order.currency}" /></td></tr></f:for></f:if>
+    </table>
+    <f:if condition="{order.payment_provider} == 'prepayment' && {bankDetails}">
+        <p style="background:#f4f4f4;padding:12px;border-radius:4px;"><strong><f:translate key="confirmation.prepayment" extensionName="WsCommerce" arguments="{0: '{commerce:price(amount: order.grand_total, currency: order.currency)}', 1: order.order_number}" /></strong><br><f:format.nl2br>{bankDetails}</f:format.nl2br></p>
+    </f:if>
+    <p><strong><f:translate key="checkout.billing" extensionName="WsCommerce" /></strong><br>
+        <f:if condition="{order.billing_company}">{order.billing_company}<br></f:if>{order.billing_first_name} {order.billing_last_name}<br>{order.billing_street}<br>{order.billing_zip} {order.billing_city}, {order.billing_country}<br>{order.email}<f:if condition="{order.phone}"><br>{order.phone}</f:if></p>
+    <f:if condition="{order.shipping_last_name}">
+        <p><strong><f:translate key="checkout.shipping" extensionName="WsCommerce" /></strong><br>
+            <f:if condition="{order.shipping_company}">{order.shipping_company}<br></f:if>{order.shipping_first_name} {order.shipping_last_name}<br>{order.shipping_street}<br>{order.shipping_zip} {order.shipping_city}, {order.shipping_country}</p>
+    </f:if>
+    <p><strong><f:translate key="checkout.methods" extensionName="WsCommerce" /></strong><br><f:if condition="{order.shipping_title}">{order.shipping_title}<br></f:if>{order.payment_title}</p>
+    <f:if condition="{order.comment}"><p><strong><f:translate key="checkout.comment" extensionName="WsCommerce" /></strong><br><f:format.nl2br>{order.comment}</f:format.nl2br></p></f:if>
+</f:section>
+</html>

@@ -263,6 +263,222 @@
 				<source>Show current cart</source>
 				<target>Aktuellen Warenkorb anzeigen</target>
 			</trans-unit>
+			<trans-unit id="checkout.contact" approved="yes">
+				<source>Contact</source>
+				<target>Kontakt</target>
+			</trans-unit>
+			<trans-unit id="checkout.billing" approved="yes">
+				<source>Billing address</source>
+				<target>Rechnungsadresse</target>
+			</trans-unit>
+			<trans-unit id="checkout.shipping" approved="yes">
+				<source>Shipping address</source>
+				<target>Lieferadresse</target>
+			</trans-unit>
+			<trans-unit id="checkout.shippingSame" approved="yes">
+				<source>Ship to the billing address</source>
+				<target>Lieferung an die Rechnungsadresse</target>
+			</trans-unit>
+			<trans-unit id="checkout.shippingHint" approved="yes">
+				<source>Different address for the delivery:</source>
+				<target>Abweichende Adresse für die Lieferung:</target>
+			</trans-unit>
+			<trans-unit id="checkout.shippingMethod" approved="yes">
+				<source>Shipping</source>
+				<target>Versand</target>
+			</trans-unit>
+			<trans-unit id="checkout.paymentMethod" approved="yes">
+				<source>Payment</source>
+				<target>Zahlung</target>
+			</trans-unit>
+			<trans-unit id="checkout.comment" approved="yes">
+				<source>Comment on your order</source>
+				<target>Bemerkung zur Bestellung</target>
+			</trans-unit>
+			<trans-unit id="checkout.summary" approved="yes">
+				<source>Your order</source>
+				<target>Ihre Bestellung</target>
+			</trans-unit>
+			<trans-unit id="checkout.shippingCost" approved="yes">
+				<source>Shipping</source>
+				<target>Versandkosten</target>
+			</trans-unit>
+			<trans-unit id="checkout.paymentFee" approved="yes">
+				<source>Payment fee</source>
+				<target>Zahlungsgebühr</target>
+			</trans-unit>
+			<trans-unit id="checkout.grandTotal" approved="yes">
+				<source>Total</source>
+				<target>Gesamtbetrag</target>
+			</trans-unit>
+			<trans-unit id="checkout.taxIncl" approved="yes">
+				<source>incl. %s %% VAT</source>
+				<target>inkl. %s %% MWST</target>
+			</trans-unit>
+			<trans-unit id="checkout.taxExcl" approved="yes">
+				<source>plus %s %% VAT</source>
+				<target>zzgl. %s %% MWST</target>
+			</trans-unit>
+			<trans-unit id="checkout.free" approved="yes">
+				<source>free</source>
+				<target>kostenlos</target>
+			</trans-unit>
+			<trans-unit id="checkout.terms" approved="yes">
+				<source>I accept the terms and conditions. *</source>
+				<target>Ich akzeptiere die AGB. *</target>
+			</trans-unit>
+			<trans-unit id="checkout.termsWithLink" approved="yes">
+				<source>I accept the &lt;a href="%s" target="_blank" rel="noopener"&gt;terms and conditions&lt;/a&gt;. *</source>
+				<target>Ich akzeptiere die &lt;a href="%s" target="_blank" rel="noopener"&gt;AGB&lt;/a&gt;. *</target>
+			</trans-unit>
+			<trans-unit id="checkout.privacy" approved="yes">
+				<source>How we handle your data</source>
+				<target>So gehen wir mit Ihren Daten um</target>
+			</trans-unit>
+			<trans-unit id="checkout.recalculate" approved="yes">
+				<source>Recalculate</source>
+				<target>Neu berechnen</target>
+			</trans-unit>
+			<trans-unit id="checkout.place" approved="yes">
+				<source>Place order with obligation to pay</source>
+				<target>Zahlungspflichtig bestellen</target>
+			</trans-unit>
+			<trans-unit id="checkout.backToCart" approved="yes">
+				<source>Back to the cart</source>
+				<target>Zurück zum Warenkorb</target>
+			</trans-unit>
+			<trans-unit id="checkout.methods" approved="yes">
+				<source>Shipping and payment</source>
+				<target>Versand und Zahlung</target>
+			</trans-unit>
+			<trans-unit id="checkout.toCheckout" approved="yes">
+				<source>Proceed to checkout</source>
+				<target>Zur Kasse</target>
+			</trans-unit>
+			<trans-unit id="checkout.field.email" approved="yes">
+				<source>E-mail</source>
+				<target>E-Mail</target>
+			</trans-unit>
+			<trans-unit id="checkout.field.phone" approved="yes">
+				<source>Phone</source>
+				<target>Telefon</target>
+			</trans-unit>
+			<trans-unit id="checkout.field.company" approved="yes">
+				<source>Company</source>
+				<target>Firma</target>
+			</trans-unit>
+			<trans-unit id="checkout.field.first_name" approved="yes">
+				<source>First name</source>
+				<target>Vorname</target>
+			</trans-unit>
+			<trans-unit id="checkout.field.last_name" approved="yes">
+				<source>Last name</source>
+				<target>Nachname</target>
+			</trans-unit>
+			<trans-unit id="checkout.field.street" approved="yes">
+				<source>Street and number</source>
+				<target>Strasse und Nr.</target>
+			</trans-unit>
+			<trans-unit id="checkout.field.zip" approved="yes">
+				<source>Postcode</source>
+				<target>PLZ</target>
+			</trans-unit>
+			<trans-unit id="checkout.field.city" approved="yes">
+				<source>City</source>
+				<target>Ort</target>
+			</trans-unit>
+			<trans-unit id="checkout.field.country" approved="yes">
+				<source>Country</source>
+				<target>Land</target>
+			</trans-unit>
+			<trans-unit id="checkout.error.summary" approved="yes">
+				<source>Please check the marked fields.</source>
+				<target>Bitte prüfen Sie die markierten Felder.</target>
+			</trans-unit>
+			<trans-unit id="checkout.error.required" approved="yes">
+				<source>Please fill in this field.</source>
+				<target>Bitte füllen Sie dieses Feld aus.</target>
+			</trans-unit>
+			<trans-unit id="checkout.error.email" approved="yes">
+				<source>Please enter a valid e-mail address.</source>
+				<target>Bitte geben Sie eine gültige E-Mail-Adresse an.</target>
+			</trans-unit>
+			<trans-unit id="checkout.error.country" approved="yes">
+				<source>We do not deliver to this country.</source>
+				<target>In dieses Land liefern wir nicht.</target>
+			</trans-unit>
+			<trans-unit id="checkout.error.terms" approved="yes">
+				<source>Please accept the terms and conditions.</source>
+				<target>Bitte akzeptieren Sie die AGB.</target>
+			</trans-unit>
+			<trans-unit id="checkout.error.method.unavailable" approved="yes">
+				<source>No method is available for your address. Please contact us.</source>
+				<target>Für Ihre Adresse ist keine Methode verfügbar. Bitte kontaktieren Sie uns.</target>
+			</trans-unit>
+			<trans-unit id="checkout.error.method.changed" approved="yes">
+				<source>Your choice is not available for this address; please check the selection.</source>
+				<target>Ihre Wahl ist für diese Adresse nicht verfügbar, bitte prüfen Sie die Auswahl.</target>
+			</trans-unit>
+			<trans-unit id="checkout.error.cart.empty" approved="yes">
+				<source>Your cart is empty.</source>
+				<target>Ihr Warenkorb ist leer.</target>
+			</trans-unit>
+			<trans-unit id="checkout.error.cart.changed" approved="yes">
+				<source>Your cart or the total has changed in the meantime. Please check the order again.</source>
+				<target>Ihr Warenkorb oder der Gesamtbetrag hat sich inzwischen geändert. Bitte prüfen Sie die Bestellung noch einmal.</target>
+			</trans-unit>
+			<trans-unit id="checkout.error.cart.sold_out_meanwhile" approved="yes">
+				<source>"%s" has just been sold out. Please check your cart.</source>
+				<target>„%s“ ist soeben ausverkauft. Bitte prüfen Sie Ihren Warenkorb.</target>
+			</trans-unit>
+			<trans-unit id="checkout.error.cart.cart_empty" approved="yes">
+				<source>Your cart is empty.</source>
+				<target>Ihr Warenkorb ist leer.</target>
+			</trans-unit>
+			<trans-unit id="confirmation.title" approved="yes">
+				<source>Thank you for your order!</source>
+				<target>Vielen Dank für Ihre Bestellung!</target>
+			</trans-unit>
+			<trans-unit id="confirmation.number" approved="yes">
+				<source>Your order number: %s</source>
+				<target>Ihre Bestellnummer: %s</target>
+			</trans-unit>
+			<trans-unit id="confirmation.mail" approved="yes">
+				<source>A confirmation has been sent to %s.</source>
+				<target>Eine Bestätigung wurde an %s gesendet.</target>
+			</trans-unit>
+			<trans-unit id="confirmation.prepayment" approved="yes">
+				<source>Please transfer %1$s with the reference %2$s:</source>
+				<target>Bitte überweisen Sie %1$s mit dem Vermerk %2$s:</target>
+			</trans-unit>
+			<trans-unit id="confirmation.notFound" approved="yes">
+				<source>This order could not be found.</source>
+				<target>Diese Bestellung wurde nicht gefunden.</target>
+			</trans-unit>
+			<trans-unit id="mail.subject" approved="yes">
+				<source>Your order %1$s at %2$s</source>
+				<target>Ihre Bestellung %1$s bei %2$s</target>
+			</trans-unit>
+			<trans-unit id="mail.subject.shop" approved="yes">
+				<source>New order %s</source>
+				<target>Neue Bestellung %s</target>
+			</trans-unit>
+			<trans-unit id="mail.title" approved="yes">
+				<source>Order %s</source>
+				<target>Bestellung %s</target>
+			</trans-unit>
+			<trans-unit id="mail.greeting" approved="yes">
+				<source>Hello %s,</source>
+				<target>Guten Tag %s</target>
+			</trans-unit>
+			<trans-unit id="mail.intro" approved="yes">
+				<source>thank you for your order. We have received it as follows:</source>
+				<target>vielen Dank für Ihre Bestellung. Wir haben sie wie folgt erhalten:</target>
+			</trans-unit>
+			<trans-unit id="mail.introShop" approved="yes">
+				<source>A new order has been placed:</source>
+				<target>Es ist eine neue Bestellung eingegangen:</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

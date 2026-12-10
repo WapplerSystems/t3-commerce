@@ -1,7 +1,8 @@
 # ws_commerce — E-commerce for TYPO3 v14
 
-**Status: alpha.** Data model, value services, pricing, a database-based product listing and detail page and the
-cart are in place; checkout, orders, backend module and Meilisearch index are being built. Not for production use yet.
+**Status: alpha.** Data model, value services, pricing, product listing and detail page, cart and checkout with
+orders are in place; backend module (order processing), customer account and Meilisearch index are being built.
+Not for production use yet.
 
 A shop extension for TYPO3 v14 with a catalog as flexible as Magento's: freely definable attributes grouped in
 attribute sets, values stored in typed tables (EAV), product listing and faceted search via Meilisearch, all six
@@ -119,12 +120,37 @@ Magento's quote model: a cart (`tx_wscommerce_cart`) with lines (`tx_wscommerce_
 - `vendor/bin/typo3 wscommerce:cart:cleanup [--guest-days=30] [--customer-days=180]` deletes abandoned carts;
   run it daily. PSR-14: `CartChangedEvent` (add, update, remove, merge).
 
+## Checkout and orders
+
+Content element **Checkout** on its own page (site setting `commerce.checkoutPid`; the cart then shows "Proceed to
+checkout"). One page: contact, billing address, shipping method, shipping address, payment method, comment, terms,
+totals. Works without JavaScript ("recalculate" button); `checkout.js` recalculates on every change of country or
+method and folds the shipping address away.
+
+- **Configuration records** in a folder (site setting `commerce.storagePid`): shipping methods (price, free from a goods
+  value, countries, pickup without shipping address, tax class), payment methods (provider invoice / prepayment / cash,
+  fee fixed or percent, min/max total, currencies, countries, customer groups) and tax rates (tax class + country,
+  "all countries" as fallback). Products have a tax class (standard, reduced, special, exempt).
+- **Tax:** prices including tax by default (`commerce.pricesIncludeTax`). The tax country is the delivery address
+  (billing address for pickup and goods without shipping). Tax per rate is calculated on the total and shared out to
+  lines, shipping and fee by delta rounding, so the shares always add up to the invoice total.
+- **Placing the order** is one transaction: stock is booked with a conditional UPDATE (no overselling when two
+  customers buy the last piece), the gapless order number is drawn (`commerce.orderNumberPrefix` + 6 digits), order and
+  lines are written with copies of addresses, method titles, prices and tax rates, the cart is deleted. The form carries
+  the cart version and the total it showed; if either changed, the customer has to confirm again.
+- After the commit: `OrderPlacedEvent`, the payment provider is initiated, confirmation mail to the customer and a copy
+  to `commerce.mail.shopEmail` (FluidEmail, templates in `Resources/Private/Templates/Email/`, overridable).
+  The confirmation page is reached through a random token (only its hash is stored), with `Referrer-Policy: no-referrer`.
+- **Orders** (`tx_wscommerce_order`, `tx_wscommerce_order_item`) are records in the order folder
+  (`commerce.orderStoragePid`), read-only in the backend until the backend module brings status changes with their
+  consequences (stock back on cancel, release of downloads on payment).
+
 ## Payment
 
-Payment providers implement `PaymentProviderInterface` (DI tag `ws_commerce.payment_provider`):
-availability, `initiate()` (redirect, embedded form or completed immediately), return handling, webhooks on
-`/_commerce/payment/{provider}/webhook` and optional refunds. Built in: invoice, prepayment, cash on pickup.
-Payment service providers ship as separate packages.
+Payment providers implement `PaymentProviderInterface` (DI tag `ws_commerce.payment_provider`): identifier,
+availability and `initiate()` (pending for offline payment, paid, or a redirect to the provider). Built in: invoice,
+prepayment, cash on pickup. Return handling, webhooks on `/_commerce/payment/{provider}/webhook` and refunds are added
+with the first online provider package; until then the interface is marked `@internal`.
 
 PSR-14 events: `ModifyAvailablePaymentMethodsEvent`, `BeforePaymentInitiatedEvent`,
 `PaymentStatusChangedEvent`, `OrderPlacedEvent`.

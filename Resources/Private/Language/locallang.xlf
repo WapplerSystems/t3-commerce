@@ -198,6 +198,168 @@
 			<trans-unit id="cart.sync.reload">
 				<source>Show current cart</source>
 			</trans-unit>
+			<trans-unit id="checkout.contact">
+				<source>Contact</source>
+			</trans-unit>
+			<trans-unit id="checkout.billing">
+				<source>Billing address</source>
+			</trans-unit>
+			<trans-unit id="checkout.shipping">
+				<source>Shipping address</source>
+			</trans-unit>
+			<trans-unit id="checkout.shippingSame">
+				<source>Ship to the billing address</source>
+			</trans-unit>
+			<trans-unit id="checkout.shippingHint">
+				<source>Different address for the delivery:</source>
+			</trans-unit>
+			<trans-unit id="checkout.shippingMethod">
+				<source>Shipping</source>
+			</trans-unit>
+			<trans-unit id="checkout.paymentMethod">
+				<source>Payment</source>
+			</trans-unit>
+			<trans-unit id="checkout.comment">
+				<source>Comment on your order</source>
+			</trans-unit>
+			<trans-unit id="checkout.summary">
+				<source>Your order</source>
+			</trans-unit>
+			<trans-unit id="checkout.shippingCost">
+				<source>Shipping</source>
+			</trans-unit>
+			<trans-unit id="checkout.paymentFee">
+				<source>Payment fee</source>
+			</trans-unit>
+			<trans-unit id="checkout.grandTotal">
+				<source>Total</source>
+			</trans-unit>
+			<trans-unit id="checkout.taxIncl">
+				<source>incl. %s %% VAT</source>
+			</trans-unit>
+			<trans-unit id="checkout.taxExcl">
+				<source>plus %s %% VAT</source>
+			</trans-unit>
+			<trans-unit id="checkout.free">
+				<source>free</source>
+			</trans-unit>
+			<trans-unit id="checkout.terms">
+				<source>I accept the terms and conditions. *</source>
+			</trans-unit>
+			<trans-unit id="checkout.termsWithLink">
+				<source>I accept the &lt;a href="%s" target="_blank" rel="noopener"&gt;terms and conditions&lt;/a&gt;. *</source>
+			</trans-unit>
+			<trans-unit id="checkout.privacy">
+				<source>How we handle your data</source>
+			</trans-unit>
+			<trans-unit id="checkout.recalculate">
+				<source>Recalculate</source>
+			</trans-unit>
+			<trans-unit id="checkout.place">
+				<source>Place order with obligation to pay</source>
+			</trans-unit>
+			<trans-unit id="checkout.backToCart">
+				<source>Back to the cart</source>
+			</trans-unit>
+			<trans-unit id="checkout.methods">
+				<source>Shipping and payment</source>
+			</trans-unit>
+			<trans-unit id="checkout.toCheckout">
+				<source>Proceed to checkout</source>
+			</trans-unit>
+			<trans-unit id="checkout.field.email">
+				<source>E-mail</source>
+			</trans-unit>
+			<trans-unit id="checkout.field.phone">
+				<source>Phone</source>
+			</trans-unit>
+			<trans-unit id="checkout.field.company">
+				<source>Company</source>
+			</trans-unit>
+			<trans-unit id="checkout.field.first_name">
+				<source>First name</source>
+			</trans-unit>
+			<trans-unit id="checkout.field.last_name">
+				<source>Last name</source>
+			</trans-unit>
+			<trans-unit id="checkout.field.street">
+				<source>Street and number</source>
+			</trans-unit>
+			<trans-unit id="checkout.field.zip">
+				<source>Postcode</source>
+			</trans-unit>
+			<trans-unit id="checkout.field.city">
+				<source>City</source>
+			</trans-unit>
+			<trans-unit id="checkout.field.country">
+				<source>Country</source>
+			</trans-unit>
+			<trans-unit id="checkout.error.summary">
+				<source>Please check the marked fields.</source>
+			</trans-unit>
+			<trans-unit id="checkout.error.required">
+				<source>Please fill in this field.</source>
+			</trans-unit>
+			<trans-unit id="checkout.error.email">
+				<source>Please enter a valid e-mail address.</source>
+			</trans-unit>
+			<trans-unit id="checkout.error.country">
+				<source>We do not deliver to this country.</source>
+			</trans-unit>
+			<trans-unit id="checkout.error.terms">
+				<source>Please accept the terms and conditions.</source>
+			</trans-unit>
+			<trans-unit id="checkout.error.method.unavailable">
+				<source>No method is available for your address. Please contact us.</source>
+			</trans-unit>
+			<trans-unit id="checkout.error.method.changed">
+				<source>Your choice is not available for this address; please check the selection.</source>
+			</trans-unit>
+			<trans-unit id="checkout.error.cart.empty">
+				<source>Your cart is empty.</source>
+			</trans-unit>
+			<trans-unit id="checkout.error.cart.changed">
+				<source>Your cart or the total has changed in the meantime. Please check the order again.</source>
+			</trans-unit>
+			<trans-unit id="checkout.error.cart.sold_out_meanwhile">
+				<source>"%s" has just been sold out. Please check your cart.</source>
+			</trans-unit>
+			<trans-unit id="checkout.error.cart.cart_empty">
+				<source>Your cart is empty.</source>
+			</trans-unit>
+			<trans-unit id="confirmation.title">
+				<source>Thank you for your order!</source>
+			</trans-unit>
+			<trans-unit id="confirmation.number">
+				<source>Your order number: %s</source>
+			</trans-unit>
+			<trans-unit id="confirmation.mail">
+				<source>A confirmation has been sent to %s.</source>
+			</trans-unit>
+			<trans-unit id="confirmation.prepayment">
+				<source>Please transfer %1$s with the reference %2$s:</source>
+			</trans-unit>
+			<trans-unit id="confirmation.notFound">
+				<source>This order could not be found.</source>
+			</trans-unit>
+			<trans-unit id="mail.subject">
+				<source>Your order %1$s at %2$s</source>
+			</trans-unit>
+			<trans-unit id="mail.subject.shop">
+				<source>New order %s</source>
+			</trans-unit>
+			<trans-unit id="mail.title">
+				<source>Order %s</source>
+			</trans-unit>
+			<trans-unit id="mail.greeting">
+				<source>Hello %s,</source>
+			</trans-unit>
+			<trans-unit id="mail.intro">
+				<source>thank you for your order. We have received it as follows:</source>
+			</trans-unit>
+			<trans-unit id="mail.introShop">
+				<source>A new order has been placed:</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

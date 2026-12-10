@@ -1,0 +1,8 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>Address of an order as text. Arguments: order, prefix (billing|shipping), countries</f:comment>
+<f:variable name="company" value="{order.{prefix}_company}" />
+<f:if condition="{company}">{company}<br></f:if>{order.{prefix}_first_name} {order.{prefix}_last_name}<br>
+{order.{prefix}_street}<br>
+{order.{prefix}_zip} {order.{prefix}_city}<br>
+<f:variable name="country" value="{order.{prefix}_country}" />{f:if(condition: '{countries.{country}}', then: '{countries.{country}}', else: country)}
+</html>

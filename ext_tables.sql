@@ -13,6 +13,8 @@ CREATE TABLE tx_wscommerce_domain_model_product (
 	weight decimal(12,4) DEFAULT '0.0000' NOT NULL,
 	# bundle only: dynamic = sum of the chosen selections, fixed = own price plus selection surcharges
 	price_type varchar(16) DEFAULT 'dynamic' NOT NULL,
+	# rate per country in tx_wscommerce_domain_model_taxrate
+	tax_class varchar(32) DEFAULT 'standard' NOT NULL,
 	# explicit: TCA type=group would generate longtext, which cannot be indexed without a permanent diff
 	parent int(11) unsigned DEFAULT '0' NOT NULL,
 	KEY sku (sku),
@@ -270,6 +272,8 @@ CREATE TABLE tx_wscommerce_cart (
 	revision int(11) unsigned DEFAULT '0' NOT NULL,
 	# messages for the next display of the cart (after the redirect of add/update/remove), JSON
 	notices text,
+	# what the customer entered in the checkout so far (address, methods), JSON – survives a reload
+	checkout mediumtext,
 	PRIMARY KEY (uid),
 	KEY token_hash (token_hash),
 	KEY user_site (fe_user,site),
@@ -293,4 +297,100 @@ CREATE TABLE tx_wscommerce_cart_item (
 	PRIMARY KEY (uid),
 	UNIQUE KEY cart_line (cart,product,parent_product,options_hash),
 	KEY product (product)
+);
+
+#
+# Shipping methods (TCA). free_from NULL = never free. pickup = no shipping address, no shipping costs per se.
+#
+CREATE TABLE tx_wscommerce_domain_model_shippingmethod (
+	price decimal(12,4) DEFAULT '0.0000' NOT NULL,
+	free_from decimal(12,4) DEFAULT NULL,
+	tax_class varchar(32) DEFAULT 'standard' NOT NULL
+);
+
+#
+# Tax rates (TCA): rate of a tax class in a country; country '' = every country without an own rate.
+#
+CREATE TABLE tx_wscommerce_domain_model_taxrate (
+	tax_class varchar(32) DEFAULT 'standard' NOT NULL,
+	country char(2) DEFAULT '' NOT NULL,
+	rate decimal(7,4) DEFAULT '0.0000' NOT NULL,
+	KEY class_country (tax_class,country)
+);
+
+#
+# Orders (TCA, read-only in the backend for now). Everything the customer agreed to is copied: addresses,
+# method titles, prices, tax rates – an order never changes when products or settings change later.
+# access_token_hash: sha256 of the token in the link of the confirmation page.
+#
+CREATE TABLE tx_wscommerce_order (
+	order_number varchar(32) DEFAULT '' NOT NULL,
+	site varchar(255) DEFAULT '' NOT NULL,
+	order_language int(11) DEFAULT '0' NOT NULL,
+	status varchar(16) DEFAULT 'new' NOT NULL,
+	payment_status varchar(16) DEFAULT 'pending' NOT NULL,
+	fe_user int(11) unsigned DEFAULT '0' NOT NULL,
+	email varchar(255) DEFAULT '' NOT NULL,
+	phone varchar(64) DEFAULT '' NOT NULL,
+	billing_company varchar(255) DEFAULT '' NOT NULL,
+	billing_first_name varchar(255) DEFAULT '' NOT NULL,
+	billing_last_name varchar(255) DEFAULT '' NOT NULL,
+	billing_street varchar(255) DEFAULT '' NOT NULL,
+	billing_zip varchar(16) DEFAULT '' NOT NULL,
+	billing_city varchar(255) DEFAULT '' NOT NULL,
+	billing_country char(2) DEFAULT '' NOT NULL,
+	shipping_same smallint(5) unsigned DEFAULT '1' NOT NULL,
+	shipping_company varchar(255) DEFAULT '' NOT NULL,
+	shipping_first_name varchar(255) DEFAULT '' NOT NULL,
+	shipping_last_name varchar(255) DEFAULT '' NOT NULL,
+	shipping_street varchar(255) DEFAULT '' NOT NULL,
+	shipping_zip varchar(16) DEFAULT '' NOT NULL,
+	shipping_city varchar(255) DEFAULT '' NOT NULL,
+	shipping_country char(2) DEFAULT '' NOT NULL,
+	shipping_method int(11) unsigned DEFAULT '0' NOT NULL,
+	shipping_title varchar(255) DEFAULT '' NOT NULL,
+	payment_method int(11) unsigned DEFAULT '0' NOT NULL,
+	payment_title varchar(255) DEFAULT '' NOT NULL,
+	payment_provider varchar(64) DEFAULT '' NOT NULL,
+	currency char(3) DEFAULT '' NOT NULL,
+	prices_include_tax smallint(5) unsigned DEFAULT '1' NOT NULL,
+	subtotal decimal(12,4) DEFAULT '0.0000' NOT NULL,
+	shipping_total decimal(12,4) DEFAULT '0.0000' NOT NULL,
+	payment_fee decimal(12,4) DEFAULT '0.0000' NOT NULL,
+	tax_total decimal(12,4) DEFAULT '0.0000' NOT NULL,
+	grand_total decimal(12,4) DEFAULT '0.0000' NOT NULL,
+	tax_breakdown text,
+	comment text,
+	access_token_hash char(64) DEFAULT '' NOT NULL,
+	UNIQUE KEY order_number (order_number),
+	KEY fe_user (fe_user),
+	KEY access_token_hash (access_token_hash)
+);
+
+CREATE TABLE tx_wscommerce_order_item (
+	order_uid int(11) unsigned DEFAULT '0' NOT NULL,
+	product int(11) unsigned DEFAULT '0' NOT NULL,
+	parent_product int(11) unsigned DEFAULT '0' NOT NULL,
+	product_type varchar(32) DEFAULT '' NOT NULL,
+	sku varchar(64) DEFAULT '' NOT NULL,
+	title varchar(255) DEFAULT '' NOT NULL,
+	# variant axes and custom options as text lines ("Farbe: Rot")
+	details text,
+	options text,
+	quantity int(11) unsigned DEFAULT '1' NOT NULL,
+	unit_price decimal(12,4) DEFAULT '0.0000' NOT NULL,
+	row_total decimal(12,4) DEFAULT '0.0000' NOT NULL,
+	tax_class varchar(32) DEFAULT '' NOT NULL,
+	tax_rate decimal(7,4) DEFAULT '0.0000' NOT NULL,
+	tax_amount decimal(12,4) DEFAULT '0.0000' NOT NULL,
+	KEY order_uid (order_uid),
+	KEY product (product)
+);
+
+# Gapless counters (order numbers), runtime table. Incremented with UPDATE ... value = value + 1 in the order
+# transaction: a failed order rolls the number back with it.
+CREATE TABLE tx_wscommerce_sequence (
+	name varchar(64) DEFAULT '' NOT NULL,
+	value int(11) unsigned DEFAULT '0' NOT NULL,
+	PRIMARY KEY (name)
 );

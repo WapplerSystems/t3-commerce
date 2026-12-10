@@ -1,0 +1,42 @@
+<?php
+
+declare(strict_types=1);
+
+namespace WapplerSystems\Commerce\Checkout;
+
+use WapplerSystems\Commerce\Cart\View\CartView;
+
+/** Everything the checkout page shows and the order stores. Amounts as decimal strings with 2 places. */
+final readonly class CheckoutSummary
+{
+    /**
+     * @param list<array<string, mixed>> $shippingMethods records plus "cost"
+     * @param list<array<string, mixed>> $paymentMethods records plus "fee"
+     * @param array<int, array{rate: string, tax: string}> $lineTaxes cart line uid => tax
+     * @param list<array{rate: string, amount: string}> $taxLines tax per rate, ascending
+     */
+    public function __construct(
+        public CartView $cart,
+        public bool $needsShipping,
+        public bool $needsShippingAddress,
+        public string $taxCountry,
+        public array $shippingMethods,
+        public ?array $shippingMethod,
+        public array $paymentMethods,
+        public ?array $paymentMethod,
+        public string $goodsTotal,
+        public string $shippingCost,
+        public string $shippingTaxRate,
+        public string $shippingTax,
+        public string $paymentFee,
+        public string $paymentTaxRate,
+        public string $paymentTax,
+        public array $lineTaxes,
+        public array $taxLines,
+        public string $taxTotal,
+        public string $netTotal,
+        public string $grandTotal,
+        public bool $pricesIncludeTax,
+        public string $currency,
+    ) {}
+}

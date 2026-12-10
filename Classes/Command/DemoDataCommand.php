@@ -43,6 +43,9 @@ final class DemoDataCommand extends Command
         'tx_wscommerce_domain_model_downloadablelink', 'tx_wscommerce_domain_model_productlink',
         'tx_wscommerce_domain_model_tierprice', self::PRODUCT, self::GROUP, self::SET, self::OPTION, self::ATTRIBUTE,
         'sys_category', 'fe_groups',
+        'tx_wscommerce_domain_model_taxrate', 'tx_wscommerce_domain_model_shippingmethod', 'tx_wscommerce_domain_model_paymentmethod',
+        // demo orders are placed into the demo folder (commerce.orderStoragePid)
+        'tx_wscommerce_order_item', 'tx_wscommerce_order',
     ];
 
     private int $folder = 0;
@@ -112,6 +115,7 @@ final class DemoDataCommand extends Command
         $this->createRelations($data['products'], $data['links']);
         $count = $this->saveValues($data['products']);
         $shopPage = $this->createPages($data['pages'], $data['categories']);
+        $this->createCheckoutConfiguration($data['checkout']);
 
         $output->writeln(sprintf(
             'Created %d attribute sets, %d products (incl. variants), %d categories; values saved for %d products.',
@@ -123,7 +127,11 @@ final class DemoDataCommand extends Command
             }
         }
         $output->writeln(sprintf('Shop page: %d (needs the site set "wapplersystems/commerce"; routes: EXT:ws_commerce/Configuration/Routes/Default.yaml)', $shopPage));
-        $output->writeln(sprintf('Site settings for the demo: commerce.detailPid: %d, commerce.cartPid: %d', $this->pageUids['detail'], $this->pageUids['cart']));
+        $output->writeln('Site settings for the demo (config/sites/<site>/settings.yaml):');
+        $output->writeln(sprintf(
+            "commerce:\n  detailPid: %d\n  cartPid: %d\n  checkoutPid: %d\n  storagePid: '%d'",
+            $this->pageUids['detail'], $this->pageUids['cart'], $this->pageUids['checkout'], $this->folder
+        ));
         return Command::SUCCESS;
     }
 
@@ -369,7 +377,9 @@ final class DemoDataCommand extends Command
         $this->create('tt_content', ['pid' => $detail, 'CType' => 'wscommerce_productdetail', 'colPos' => 0]);
         $cart = $this->create('pages', ['pid' => $shop, 'title' => $pages['cart']['title'], 'doktype' => 1, 'hidden' => 0]);
         $this->create('tt_content', ['pid' => $cart, 'CType' => 'wscommerce_cart', 'colPos' => 0, 'header' => $pages['cart']['title']]);
-        $this->pageUids = ['detail' => $detail, 'cart' => $cart];
+        $checkout = $this->create('pages', ['pid' => $shop, 'title' => $pages['checkout']['title'], 'doktype' => 1, 'hidden' => 0, 'nav_hide' => 1]);
+        $this->create('tt_content', ['pid' => $checkout, 'CType' => 'wscommerce_checkout', 'colPos' => 0, 'header' => $pages['checkout']['title']]);
+        $this->pageUids = ['detail' => $detail, 'cart' => $cart, 'checkout' => $checkout];
         // mini cart on shop and detail page (a positive pid inserts at the top: above the list / detail element)
         foreach ([$shop, $detail] as $page) {
             $this->create('tt_content', ['pid' => $page, 'CType' => 'wscommerce_minicart', 'colPos' => 0]);
@@ -380,6 +390,23 @@ final class DemoDataCommand extends Command
             $this->createListElement($page, $title, $detail, (int)$pages['shop']['items_per_page'], [$category]);
         }
         return $shop;
+    }
+
+    /** Tax rates, shipping and payment methods in the demo folder (site setting commerce.storagePid). */
+    private function createCheckoutConfiguration(array $checkout): void
+    {
+        $datamap = [];
+        foreach ($checkout['tax_rates'] as $i => $rate) {
+            $datamap['tx_wscommerce_domain_model_taxrate']['NEWtax' . $i] = ['pid' => $this->folder] + $rate;
+        }
+        // reversed: a positive pid inserts at the top, the data file order is the display order
+        foreach (array_reverse($checkout['shipping_methods'], true) as $i => $method) {
+            $datamap['tx_wscommerce_domain_model_shippingmethod']['NEWship' . $i] = ['pid' => $this->folder, 'hidden' => 0] + $method;
+        }
+        foreach (array_reverse($checkout['payment_methods'], true) as $i => $method) {
+            $datamap['tx_wscommerce_domain_model_paymentmethod']['NEWpay' . $i] = ['pid' => $this->folder, 'hidden' => 0] + $method;
+        }
+        $this->process($datamap);
     }
 
     /** @param list<int> $categories */

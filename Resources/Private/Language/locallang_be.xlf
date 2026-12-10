@@ -60,6 +60,12 @@
 			<trans-unit id="plugin.minicart.description">
 				<source>Cart link with item count for the page header; stays cached. Themes can use lib.commerceMiniCart.</source>
 			</trans-unit>
+			<trans-unit id="plugin.checkout.title">
+				<source>Checkout</source>
+			</trans-unit>
+			<trans-unit id="plugin.checkout.description">
+				<source>Address, shipping and payment, order. Set it as "Checkout page" in the site settings (Commerce).</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

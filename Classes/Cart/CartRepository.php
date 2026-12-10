@@ -171,6 +171,19 @@ final class CartRepository
         );
     }
 
+    /** @return array{data?: array<string, mixed>, errors?: array<string, string>} checkout state on the cart */
+    public function getCheckout(int $cart): array
+    {
+        $json = (string)($this->findCart($cart)['checkout'] ?? '');
+        $state = $json === '' ? [] : json_decode($json, true);
+        return is_array($state) ? $state : [];
+    }
+
+    public function setCheckout(int $cart, array $state): void
+    {
+        $this->connection(self::CART_TABLE)->update(self::CART_TABLE, ['checkout' => json_encode($state, JSON_UNESCAPED_UNICODE)], ['uid' => $cart]);
+    }
+
     /** @param list<string|int> $arguments */
     public function addNotice(int $cart, string $type, string $key, array $arguments = []): void
     {

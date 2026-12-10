@@ -113,6 +113,18 @@ final class CartSession
         }
     }
 
+    /** The cart was turned into an order and deleted: no cart any more, and the guest cookie goes. */
+    public function forget(): void
+    {
+        $this->cart = null;
+        $this->looked = true;
+        if ($this->feUser === 0 && $this->token !== '') {
+            $this->token = '';
+            $this->sendCookie = false;
+            $this->expireCookie = true;
+        }
+    }
+
     public function getSite(): string
     {
         return $this->site;

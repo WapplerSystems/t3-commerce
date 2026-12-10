@@ -79,6 +79,14 @@
 				<source>Cart link with item count for the page header; stays cached. Themes can use lib.commerceMiniCart.</source>
 				<target>Warenkorb-Link mit Artikelanzahl für den Seitenkopf; bleibt im Cache. Themes können lib.commerceMiniCart nutzen.</target>
 			</trans-unit>
+			<trans-unit id="plugin.checkout.title" approved="yes">
+				<source>Checkout</source>
+				<target>Kasse</target>
+			</trans-unit>
+			<trans-unit id="plugin.checkout.description" approved="yes">
+				<source>Address, shipping and payment, order. Set it as "Checkout page" in the site settings (Commerce).</source>
+				<target>Adresse, Versand und Zahlung, Bestellung. In den Site-Einstellungen (Commerce) als „Checkout page“ eintragen.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

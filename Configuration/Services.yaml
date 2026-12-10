@@ -29,3 +29,10 @@ services:
     public: true
   WapplerSystems\Commerce\Cart\CartService:
     public: true
+  # entry points for payment provider packages, user functions and scripts (makeInstance needs public services)
+  WapplerSystems\Commerce\Checkout\CheckoutCalculator:
+    public: true
+  WapplerSystems\Commerce\Order\OrderService:
+    public: true
+  WapplerSystems\Commerce\Order\OrderRepository:
+    public: true

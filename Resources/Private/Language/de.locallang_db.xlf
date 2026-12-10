@@ -642,6 +642,286 @@
 				<source>Conditions</source>
 				<target>Bedingungen</target>
 			</trans-unit>
+			<trans-unit id="tax_class.standard" approved="yes">
+				<source>Standard rate</source>
+				<target>Normalsatz</target>
+			</trans-unit>
+			<trans-unit id="tax_class.reduced" approved="yes">
+				<source>Reduced rate</source>
+				<target>Reduzierter Satz</target>
+			</trans-unit>
+			<trans-unit id="tax_class.special" approved="yes">
+				<source>Special rate (accommodation)</source>
+				<target>Sondersatz (Beherbergung)</target>
+			</trans-unit>
+			<trans-unit id="tax_class.exempt" approved="yes">
+				<source>Tax exempt</source>
+				<target>Steuerfrei</target>
+			</trans-unit>
+			<trans-unit id="product.tax_class" approved="yes">
+				<source>Tax class</source>
+				<target>Steuerklasse</target>
+			</trans-unit>
+			<trans-unit id="shippingmethod" approved="yes">
+				<source>Shipping method</source>
+				<target>Versandart</target>
+			</trans-unit>
+			<trans-unit id="shippingmethod.title" approved="yes">
+				<source>Title</source>
+				<target>Titel</target>
+			</trans-unit>
+			<trans-unit id="shippingmethod.description" approved="yes">
+				<source>Description</source>
+				<target>Beschreibung</target>
+			</trans-unit>
+			<trans-unit id="shippingmethod.pickup" approved="yes">
+				<source>Pickup</source>
+				<target>Abholung</target>
+			</trans-unit>
+			<trans-unit id="shippingmethod.pickup.description" approved="yes">
+				<source>The customer collects the goods: no shipping address. Offered for every country.</source>
+				<target>Die Kundin holt die Ware ab: keine Lieferadresse. Wird für jedes Land angeboten.</target>
+			</trans-unit>
+			<trans-unit id="shippingmethod.price" approved="yes">
+				<source>Price</source>
+				<target>Preis</target>
+			</trans-unit>
+			<trans-unit id="shippingmethod.free_from" approved="yes">
+				<source>Free from goods value</source>
+				<target>Kostenlos ab Warenwert</target>
+			</trans-unit>
+			<trans-unit id="shippingmethod.free_from.description" approved="yes">
+				<source>Empty: never free.</source>
+				<target>Leer: nie kostenlos.</target>
+			</trans-unit>
+			<trans-unit id="taxrate" approved="yes">
+				<source>Tax rate</source>
+				<target>Steuersatz</target>
+			</trans-unit>
+			<trans-unit id="taxrate.title" approved="yes">
+				<source>Name</source>
+				<target>Bezeichnung</target>
+			</trans-unit>
+			<trans-unit id="taxrate.country" approved="yes">
+				<source>Country</source>
+				<target>Land</target>
+			</trans-unit>
+			<trans-unit id="taxrate.country.description" approved="yes">
+				<source>"All countries" applies where a country has no own rate for the class.</source>
+				<target>„Alle Länder“ gilt, wo ein Land für die Klasse keinen eigenen Satz hat.</target>
+			</trans-unit>
+			<trans-unit id="taxrate.country.all" approved="yes">
+				<source>All countries</source>
+				<target>Alle Länder</target>
+			</trans-unit>
+			<trans-unit id="taxrate.rate" approved="yes">
+				<source>Rate in %</source>
+				<target>Satz in %</target>
+			</trans-unit>
+			<trans-unit id="order" approved="yes">
+				<source>Order</source>
+				<target>Bestellung</target>
+			</trans-unit>
+			<trans-unit id="order.crdate" approved="yes">
+				<source>Ordered on</source>
+				<target>Bestellt am</target>
+			</trans-unit>
+			<trans-unit id="order.order_number" approved="yes">
+				<source>Order number</source>
+				<target>Bestellnummer</target>
+			</trans-unit>
+			<trans-unit id="order.status" approved="yes">
+				<source>Status</source>
+				<target>Status</target>
+			</trans-unit>
+			<trans-unit id="order.status.new" approved="yes">
+				<source>New</source>
+				<target>Neu</target>
+			</trans-unit>
+			<trans-unit id="order.status.processing" approved="yes">
+				<source>In progress</source>
+				<target>In Bearbeitung</target>
+			</trans-unit>
+			<trans-unit id="order.status.shipped" approved="yes">
+				<source>Shipped</source>
+				<target>Versendet</target>
+			</trans-unit>
+			<trans-unit id="order.status.completed" approved="yes">
+				<source>Completed</source>
+				<target>Abgeschlossen</target>
+			</trans-unit>
+			<trans-unit id="order.status.canceled" approved="yes">
+				<source>Canceled</source>
+				<target>Storniert</target>
+			</trans-unit>
+			<trans-unit id="order.payment_status" approved="yes">
+				<source>Payment</source>
+				<target>Zahlung</target>
+			</trans-unit>
+			<trans-unit id="order.payment_status.pending" approved="yes">
+				<source>Open</source>
+				<target>Offen</target>
+			</trans-unit>
+			<trans-unit id="order.payment_status.paid" approved="yes">
+				<source>Paid</source>
+				<target>Bezahlt</target>
+			</trans-unit>
+			<trans-unit id="order.payment_status.failed" approved="yes">
+				<source>Failed</source>
+				<target>Fehlgeschlagen</target>
+			</trans-unit>
+			<trans-unit id="order.payment_status.refunded" approved="yes">
+				<source>Refunded</source>
+				<target>Erstattet</target>
+			</trans-unit>
+			<trans-unit id="order.email" approved="yes">
+				<source>E-mail</source>
+				<target>E-Mail</target>
+			</trans-unit>
+			<trans-unit id="order.phone" approved="yes">
+				<source>Phone</source>
+				<target>Telefon</target>
+			</trans-unit>
+			<trans-unit id="order.fe_user" approved="yes">
+				<source>Customer account</source>
+				<target>Kundenkonto</target>
+			</trans-unit>
+			<trans-unit id="order.address.company" approved="yes">
+				<source>Company</source>
+				<target>Firma</target>
+			</trans-unit>
+			<trans-unit id="order.address.first_name" approved="yes">
+				<source>First name</source>
+				<target>Vorname</target>
+			</trans-unit>
+			<trans-unit id="order.address.last_name" approved="yes">
+				<source>Last name</source>
+				<target>Nachname</target>
+			</trans-unit>
+			<trans-unit id="order.address.street" approved="yes">
+				<source>Street</source>
+				<target>Strasse</target>
+			</trans-unit>
+			<trans-unit id="order.address.zip" approved="yes">
+				<source>Postcode</source>
+				<target>PLZ</target>
+			</trans-unit>
+			<trans-unit id="order.address.city" approved="yes">
+				<source>City</source>
+				<target>Ort</target>
+			</trans-unit>
+			<trans-unit id="order.address.country" approved="yes">
+				<source>Country</source>
+				<target>Land</target>
+			</trans-unit>
+			<trans-unit id="order.billing" approved="yes">
+				<source>Billing address</source>
+				<target>Rechnungsadresse</target>
+			</trans-unit>
+			<trans-unit id="order.shipping" approved="yes">
+				<source>Shipping address</source>
+				<target>Lieferadresse</target>
+			</trans-unit>
+			<trans-unit id="order.shipping_same" approved="yes">
+				<source>Delivery to the billing address</source>
+				<target>Lieferung an Rechnungsadresse</target>
+			</trans-unit>
+			<trans-unit id="order.shipping_title" approved="yes">
+				<source>Shipping method</source>
+				<target>Versandart</target>
+			</trans-unit>
+			<trans-unit id="order.payment_title" approved="yes">
+				<source>Payment method</source>
+				<target>Zahlungsart</target>
+			</trans-unit>
+			<trans-unit id="order.payment_provider" approved="yes">
+				<source>Provider</source>
+				<target>Anbieter</target>
+			</trans-unit>
+			<trans-unit id="order.currency" approved="yes">
+				<source>Currency</source>
+				<target>Währung</target>
+			</trans-unit>
+			<trans-unit id="order.subtotal" approved="yes">
+				<source>Goods</source>
+				<target>Warenwert</target>
+			</trans-unit>
+			<trans-unit id="order.shipping_total" approved="yes">
+				<source>Shipping</source>
+				<target>Versand</target>
+			</trans-unit>
+			<trans-unit id="order.payment_fee" approved="yes">
+				<source>Payment fee</source>
+				<target>Zahlungsgebühr</target>
+			</trans-unit>
+			<trans-unit id="order.tax_total" approved="yes">
+				<source>Tax</source>
+				<target>Steuer</target>
+			</trans-unit>
+			<trans-unit id="order.grand_total" approved="yes">
+				<source>Total</source>
+				<target>Gesamt</target>
+			</trans-unit>
+			<trans-unit id="order.comment" approved="yes">
+				<source>Comment</source>
+				<target>Bemerkung</target>
+			</trans-unit>
+			<trans-unit id="order.items" approved="yes">
+				<source>Items</source>
+				<target>Positionen</target>
+			</trans-unit>
+			<trans-unit id="order.tab.order" approved="yes">
+				<source>Order</source>
+				<target>Bestellung</target>
+			</trans-unit>
+			<trans-unit id="order.tab.customer" approved="yes">
+				<source>Customer</source>
+				<target>Kunde</target>
+			</trans-unit>
+			<trans-unit id="order.tab.methods" approved="yes">
+				<source>Shipping and payment</source>
+				<target>Versand und Zahlung</target>
+			</trans-unit>
+			<trans-unit id="order_item" approved="yes">
+				<source>Order item</source>
+				<target>Bestellposition</target>
+			</trans-unit>
+			<trans-unit id="order_item.title" approved="yes">
+				<source>Product</source>
+				<target>Produkt</target>
+			</trans-unit>
+			<trans-unit id="order_item.sku" approved="yes">
+				<source>Item no.</source>
+				<target>Artikelnr.</target>
+			</trans-unit>
+			<trans-unit id="order_item.details" approved="yes">
+				<source>Variant and options</source>
+				<target>Variante und Optionen</target>
+			</trans-unit>
+			<trans-unit id="order_item.quantity" approved="yes">
+				<source>Quantity</source>
+				<target>Menge</target>
+			</trans-unit>
+			<trans-unit id="order_item.unit_price" approved="yes">
+				<source>Unit price</source>
+				<target>Einzelpreis</target>
+			</trans-unit>
+			<trans-unit id="order_item.row_total" approved="yes">
+				<source>Total</source>
+				<target>Summe</target>
+			</trans-unit>
+			<trans-unit id="order_item.tax_rate" approved="yes">
+				<source>Tax rate in %</source>
+				<target>Steuersatz in %</target>
+			</trans-unit>
+			<trans-unit id="order_item.tax_amount" approved="yes">
+				<source>Tax</source>
+				<target>Steuer</target>
+			</trans-unit>
+			<trans-unit id="order_item.product" approved="yes">
+				<source>Product record</source>
+				<target>Produktdatensatz</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

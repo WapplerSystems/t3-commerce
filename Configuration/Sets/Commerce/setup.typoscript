@@ -8,6 +8,7 @@ plugin.tx_wscommerce {
         currency = {$commerce.currency}
         detailPid = {$commerce.detailPid}
         cartPid = {$commerce.cartPid}
+        checkoutPid = {$commerce.checkoutPid}
         itemsPerPage = {$commerce.itemsPerPage}
     }
     # an empty FlexForm field keeps the site setting instead of overriding it with ""

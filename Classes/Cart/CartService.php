@@ -225,6 +225,11 @@ final class CartService
                 $regular->toDecimalString(2),
                 $unit->isLessThan($regular),
                 $rowTotal->toDecimalString(2),
+                (int)$bought['uid'],
+                $parent !== null ? (int)$parent['uid'] : 0,
+                (string)$bought['product_type'],
+                (string)($bought['tax_class'] ?? '') ?: 'standard',
+                $this->types->get((string)$bought['product_type'])->isShippable(),
             );
         }
 

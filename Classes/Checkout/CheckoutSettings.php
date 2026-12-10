@@ -1,0 +1,58 @@
+<?php
+
+declare(strict_types=1);
+
+namespace WapplerSystems\Commerce\Checkout;
+
+use TYPO3\CMS\Core\Site\Entity\Site;
+use TYPO3\CMS\Core\Utility\GeneralUtility;
+
+/** Checkout configuration of a site (site settings "commerce.*", defined in the site set). */
+final readonly class CheckoutSettings
+{
+    /**
+     * @param list<int> $storagePids folders with shipping methods, payment methods, tax rates
+     * @param list<string> $countries ISO codes customers can choose, in this order
+     */
+    public function __construct(
+        public array $storagePids,
+        public int $orderStoragePid,
+        public array $countries,
+        public bool $pricesIncludeTax,
+        public string $currency,
+        public string $orderNumberPrefix,
+        public int $cartPid,
+        public int $termsPid,
+        public int $privacyPid,
+        public string $mailFrom,
+        public string $mailFromName,
+        public string $shopEmail,
+        public string $bankDetails,
+    ) {}
+
+    public static function fromSite(Site $site): self
+    {
+        $settings = $site->getSettings();
+        $get = static fn(string $key, mixed $default) => $settings->get('commerce.' . $key, $default);
+        $storage = GeneralUtility::intExplode(',', (string)$get('storagePid', ''), true);
+        $countries = array_values(array_unique(array_filter(array_map(
+            static fn(string $c) => strtoupper(trim($c)),
+            explode(',', (string)$get('countries', 'CH,LI,DE,AT'))
+        ), static fn(string $c) => (bool)preg_match('/^[A-Z]{2}$/', $c))));
+        return new self(
+            $storage,
+            (int)$get('orderStoragePid', 0) ?: ($storage[0] ?? 0),
+            $countries,
+            (bool)$get('pricesIncludeTax', true),
+            strtoupper((string)$get('currency', 'EUR')) ?: 'EUR',
+            (string)$get('orderNumberPrefix', ''),
+            (int)$get('cartPid', 0),
+            (int)$get('termsPid', 0),
+            (int)$get('privacyPid', 0),
+            (string)$get('mail.from', ''),
+            (string)$get('mail.fromName', ''),
+            (string)$get('mail.shopEmail', ''),
+            (string)$get('bankDetails', ''),
+        );
+    }
+}

@@ -1,0 +1,40 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="ShopEmail" />
+<f:section name="Subject"><f:if condition="{forShop}"><f:then><f:translate key="mail.subject.shop" extensionName="WsCommerce" arguments="{0: order.order_number}" /></f:then><f:else><f:translate key="mail.subject" extensionName="WsCommerce" arguments="{0: order.order_number, 1: siteTitle}" /></f:else></f:if></f:section>
+<f:section name="Main"><f:translate key="mail.title" extensionName="WsCommerce" arguments="{0: order.order_number}" />
+
+<f:if condition="{forShop}"><f:then><f:translate key="mail.introShop" extensionName="WsCommerce" /></f:then><f:else><f:translate key="mail.greeting" extensionName="WsCommerce" arguments="{0: '{order.billing_first_name} {order.billing_last_name}'}" />
+
+<f:translate key="mail.intro" extensionName="WsCommerce" /></f:else></f:if>
+
+<f:for each="{items}" as="item">{item.quantity} x {item.title} ({item.sku}): <commerce:price amount="{item.row_total}" currency="{order.currency}" />
+<f:if condition="{item.details}">{item.details}
+</f:if>
+</f:for>
+<f:translate key="cart.subtotal" extensionName="WsCommerce" />: <commerce:price amount="{order.subtotal}" currency="{order.currency}" />
+<f:if condition="{order.shipping_title}"><f:translate key="checkout.shippingCost" extensionName="WsCommerce" /> ({order.shipping_title}): <commerce:price amount="{order.shipping_total}" currency="{order.currency}" />
+</f:if><f:if condition="{order.payment_fee} > 0"><f:translate key="checkout.paymentFee" extensionName="WsCommerce" />: <commerce:price amount="{order.payment_fee}" currency="{order.currency}" />
+</f:if><f:translate key="checkout.grandTotal" extensionName="WsCommerce" />: <commerce:price amount="{order.grand_total}" currency="{order.currency}" />
+<f:for each="{taxLines}" as="tax"><f:translate key="{f:if(condition: order.prices_include_tax, then: 'checkout.taxIncl', else: 'checkout.taxExcl')}" extensionName="WsCommerce" arguments="{0: '{commerce:number(value: tax.rate)}'}" />: <commerce:price amount="{tax.amount}" currency="{order.currency}" />
+</f:for>
+<f:if condition="{order.payment_provider} == 'prepayment' && {bankDetails}"><f:translate key="confirmation.prepayment" extensionName="WsCommerce" arguments="{0: '{commerce:price(amount: order.grand_total, currency: order.currency)}', 1: order.order_number}" />
+{bankDetails}
+
+</f:if><f:translate key="checkout.billing" extensionName="WsCommerce" />:
+<f:if condition="{order.billing_company}">{order.billing_company}
+</f:if>{order.billing_first_name} {order.billing_last_name}
+{order.billing_street}
+{order.billing_zip} {order.billing_city}, {order.billing_country}
+{order.email}
+<f:if condition="{order.shipping_last_name}">
+<f:translate key="checkout.shipping" extensionName="WsCommerce" />:
+<f:if condition="{order.shipping_company}">{order.shipping_company}
+</f:if>{order.shipping_first_name} {order.shipping_last_name}
+{order.shipping_street}
+{order.shipping_zip} {order.shipping_city}, {order.shipping_country}
+</f:if>
+<f:translate key="checkout.methods" extensionName="WsCommerce" />: <f:if condition="{order.shipping_title}">{order.shipping_title}, </f:if>{order.payment_title}
+<f:if condition="{order.comment}">
+<f:translate key="checkout.comment" extensionName="WsCommerce" />:
+{order.comment}</f:if></f:section>
+</html>
