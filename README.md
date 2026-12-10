@@ -362,6 +362,38 @@ A refusal reason of `BeforeOrderPlacedEvent` is shown on the checkout page: tran
 `CheckoutCalculator`, `OrderService`, `OrderRepository`, `OrderWorkflow`, `DownloadService`, `PriceCalculator`,
 `CatalogRepository`, `PriceRuleRepository`, `CouponUsageService`, `InvoiceRenderer`.
 
+## ERP and other integrations: asynchronous messages
+
+Besides the PSR-14 events (synchronous, inside the request), the shop puts messages on the TYPO3 message bus (Symfony
+Messenger) after the commit: `Message\OrderPlacedMessage`, `Message\OrderStatusChangedMessage` (status and payment
+status, also from payment providers and the scheduler) and `Message\StockChangedMessage`. They carry ids – a handler
+loads the current order with `OrderRepository` when it runs.
+
+```php
+#[\Symfony\Component\Messenger\Attribute\AsMessageHandler]
+final readonly class ExportOrderToErp
+{
+    public function __construct(private \WapplerSystems\Commerce\Order\OrderRepository $orders, private ErpClient $erp) {}
+
+    public function __invoke(\WapplerSystems\Commerce\Message\OrderPlacedMessage $message): void
+    {
+        $order = $this->orders->findByUid($message->orderUid);
+        $this->erp->createOrder($order, $this->orders->findItems($message->orderUid)); // an exception = retry by the worker
+    }
+}
+```
+
+By default messages are handled synchronously. Route them to the database queue so the checkout never waits for the
+ERP (measured with a 2-second handler: placing the order 2.3 s synchronously, 0.3 s with the queue):
+
+```php
+// config/system/additional.php
+$GLOBALS['TYPO3_CONF_VARS']['SYS']['messenger']['routing']['WapplerSystems\Commerce\Message\*'] = 'doctrine';
+```
+and run a worker (systemd, supervisor or a cron with `--time-limit`): `vendor/bin/typo3 messenger:consume doctrine`.
+A failing synchronous handler is logged and never breaks the checkout or a backend action. A built-in handler logs
+every message (debug), so the bus works without own handlers.
+
 ## Meilisearch
 
 Planned: a dedicated product index per site and language (the site-search index of `wapplersystems/meilisearch`
