@@ -160,7 +160,7 @@ method and folds the shipping address away.
 - **Minimum order value** (`commerce.minimumOrderTotal`, goods without shipping): below it the cart shows a hint, the
   checkout a hint and a disabled order button, and placing is refused on the server.
 - **Placing the order** is one transaction: stock is booked with a conditional UPDATE (no overselling when two
-  customers buy the last piece), the gapless order number is drawn (`commerce.orderNumberPrefix` + 6 digits), order and
+  customers buy the last piece), the gapless order number is drawn from the order number range (see below), order and
   lines are written with copies of addresses, method titles, prices and tax rates, the cart is deleted. The form carries
   the cart version and the total it showed; if either changed, the customer has to confirm again.
 - After the commit: `OrderPlacedEvent`, the payment provider is initiated, confirmation mail to the customer and a copy
@@ -169,6 +169,23 @@ method and folds the shipping address away.
 - **Orders** (`tx_wscommerce_order`, `tx_wscommerce_order_item`) are records in the order folder
   (`commerce.orderStoragePid`). The tables are `readOnly`: FormEngine, list module and DataHandler cannot edit, hide or
   delete them (accounting data).
+
+### Number ranges
+
+Order, invoice and credit memo numbers come from gapless number ranges per site (Magento: sequences), set in the site
+settings under *Commerce › Number ranges* (`commerce.numbers.<order|invoice|creditmemo>.*`):
+
+| Setting | Meaning |
+|---|---|
+| `prefix`, `suffix` | text around the counter; `{Y}` `{y}` `{m}` `{d}` = date of the document, e.g. `RE-{Y}-` |
+| `start`, `step` | first value of a new counter, increment |
+| `padLength` | digits of the counter (leading zeros), 1–12 |
+| `reset` | `never`, `yearly`, `monthly` – a new counter per period (put `{Y}`/`{m}` into prefix or suffix) |
+
+The counter row is locked inside the transaction of the document, a rolled-back order gives its number back. Invoices
+carry the order number unless `commerce.numbers.invoice.separate` is on – then every order also gets an invoice number
+from its own range. Credit memos default to the prefix `GS-`. The old `commerce.orderNumberPrefix` is still read while
+the order prefix is empty; switching to number ranges continues the old counter.
 
 ## Price rules and coupons
 
@@ -216,6 +233,25 @@ Permission: modify access to the order table and "edit content" on the order fol
 - **CSV export:** two buttons below the filter export all orders matching the filter (not only the current page) –
   one row per order or one row per item. UTF-8 with BOM, semicolon, amounts with a dot, dates `Y-m-d H:i`; cells
   starting with `= + - @` get a leading apostrophe (no formulas from customer input). Each export is logged in sys_log.
+
+## Credit memos (refunds)
+
+In the order module, *Create credit memo* refunds chosen quantities of the order lines, part or all of the shipping
+costs and the payment fee, optionally puts the pieces back into stock and mails the credit memo (with the ZUGFeRD PDF)
+to the customer. Several partial credit memos per order are possible; each gets a number from the credit memo range.
+
+- Amounts follow the order: the refunded share of a line is its value after discounts and its tax in proportion to
+  the quantity; the last pieces of a line take the exact remainder, so all credit memos add up to the order to the cent,
+  tax per rate included.
+- One transaction with a row lock on the order: two editors cannot refund the same pieces twice; more than the order
+  total is refused.
+- Downloads of fully refunded lines are revoked. Once everything is refunded, the payment status changes to "refunded".
+- Canceling a paid order or setting its payment to "refunded" creates a credit memo over whatever is left (the
+  cancellation books the stock back, without booking pieces twice that a credit memo already restocked).
+- Each credit memo is a credit note (type 381) referring to the invoice: HTML, ZUGFeRD PDF and XRechnung, in the order
+  module and in the customer account (`…/credit-note/<n>`).
+- The shop does not move money: refund at the payment provider – e.g. in a listener for `CreditMemoCreatedEvent` or a
+  handler for `CreditMemoCreatedMessage` – or by bank transfer.
 
 ## Reports (backend)
 
@@ -298,7 +334,8 @@ optional contact name and phone) every invoice is also available as
 
 The XML is built with horstoeko/zugferd. EN 16931 works with net amounts: line net = row total − discount share − tax
 share (gross shops), shipping and payment fee are document-level charges with their stored tax share, the tax per rate
-is the stored one – lines, charges and tax add up exactly to the grand total. Paid orders carry the amount as prepaid
+is the stored one – lines, charges and tax add up exactly to the grand total. Credit memos are credit notes (381) with
+their own lines and totals and a reference to the invoice (BT-25/26). Paid orders carry the amount as prepaid
 (due 0). The buyer reference (BT-10) is the order number; a public-sector routing id (Leitweg-ID) is not collected.
 
 ## Payment
@@ -356,17 +393,20 @@ Register listeners with `#[AsEventListener]`. Namespace prefix `WapplerSystems\C
 | `Invoice\Event\ModifyInvoiceVariablesEvent` | before the invoice is rendered | add/change template variables, remove the QR bill |
 | `Download\Event\DownloadsReleasedEvent` | new download purchases after payment | licence keys, ERP |
 | `Product\Event\ProductValuesChangedEvent` | attribute values saved | reindex |
+| `Refund\Event\CreditMemoCreatedEvent` | credit memo created (after the commit) | refund at the payment provider, ERP |
 
 A refusal reason of `BeforeOrderPlacedEvent` is shown on the checkout page: translated if
 `checkout.error.cart.<reason>` exists in the extension's labels, otherwise as given. Public services for project code:
 `CheckoutCalculator`, `OrderService`, `OrderRepository`, `OrderWorkflow`, `DownloadService`, `PriceCalculator`,
-`CatalogRepository`, `PriceRuleRepository`, `CouponUsageService`, `InvoiceRenderer`.
+`CatalogRepository`, `PriceRuleRepository`, `CouponUsageService`, `InvoiceRenderer`, `ZugferdPdfGenerator`,
+`CreditMemoService`, `CreditMemoRepository`, `NumberRangeService`.
 
 ## ERP and other integrations: asynchronous messages
 
 Besides the PSR-14 events (synchronous, inside the request), the shop puts messages on the TYPO3 message bus (Symfony
 Messenger) after the commit: `Message\OrderPlacedMessage`, `Message\OrderStatusChangedMessage` (status and payment
-status, also from payment providers and the scheduler) and `Message\StockChangedMessage`. They carry ids – a handler
+status, also from payment providers and the scheduler), `Message\StockChangedMessage` and
+`Message\CreditMemoCreatedMessage`. They carry ids – a handler
 loads the current order with `OrderRepository` when it runs.
 
 ```php

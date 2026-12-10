@@ -30,6 +30,7 @@ final readonly class InvoiceRenderer
         private CountryProvider $countryProvider,
         private LanguageServiceFactory $languageServiceFactory,
         private \Psr\EventDispatcher\EventDispatcherInterface $eventDispatcher,
+        private \WapplerSystems\Commerce\Refund\CreditMemoRepository $memos,
     ) {}
 
     /** @param array<string, mixed> $order */
@@ -37,8 +38,15 @@ final readonly class InvoiceRenderer
      * @param bool $pdf for dompdf: embedded font, QR code as image, no toolbar
      * @param string $pdfUrl link to the ZUGFeRD PDF in the toolbar (screen only)
      */
-    public function render(array $order, Site $site, ?ServerRequestInterface $request = null, bool $pdf = false, string $pdfUrl = '', bool $creditNote = false): string
+    public function render(array $order, Site $site, ?ServerRequestInterface $request = null, bool $pdf = false, string $pdfUrl = '', ?array $memo = null): string
     {
+        $creditNote = $memo !== null;
+        $invoiceNumber = EInvoiceBuilder::invoiceNumber($order);
+        $invoiceDate = (int)$order['crdate'];
+        $items = null;
+        if ($memo !== null) {
+            ['order' => $order, 'items' => $items] = $this->memos->asDocument($order, $memo);
+        }
         $language = $this->language($site, (int)$order['order_language']);
         $invoice = InvoiceSettings::fromSite($site);
         $checkout = CheckoutSettings::fromSite($site);
@@ -55,7 +63,7 @@ final readonly class InvoiceRenderer
         ));
         $view->assignMultiple($this->eventDispatcher->dispatch(new Event\ModifyInvoiceVariablesEvent([
             'order' => $order,
-            'items' => $this->orders->findItems((int)$order['uid']),
+            'items' => $items ?? $this->orders->findItems((int)$order['uid']),
             'taxLines' => json_decode((string)$order['tax_breakdown'], true) ?: [],
             'invoice' => $invoice,
             'checkout' => $checkout,
@@ -66,8 +74,10 @@ final readonly class InvoiceRenderer
             'qrImage' => $qrSvg !== '' ? 'data:image/svg+xml;base64,' . base64_encode($qrSvg) : '',
             'pdf' => $pdf,
             'creditNote' => $creditNote,
-            'creditNoteNumber' => EInvoiceBuilder::creditNoteNumber($order),
-            'creditNoteDate' => EInvoiceBuilder::creditNoteDate($order),
+            'creditNoteNumber' => (string)($memo['number'] ?? ''),
+            'creditNoteDate' => (int)($memo['crdate'] ?? 0),
+            'invoiceNumber' => $invoiceNumber,
+            'invoiceDate' => $invoiceDate,
             'fontPath' => \TYPO3\CMS\Core\Utility\GeneralUtility::getFileAbsFileName('EXT:ws_commerce/Resources/Private/Fonts/'),
             'pdfUrl' => $pdfUrl,
             'countries' => $this->countries($language, [(string)$order['billing_country'], (string)$order['shipping_country']]),

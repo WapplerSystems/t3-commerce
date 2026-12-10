@@ -87,7 +87,20 @@ final class OrderMailer
         $this->send('DownloadsReady', $order, [], $settings, $site, false, '', ['downloads' => $downloads]);
     }
 
-    private function send(string $template, array $order, array $items, CheckoutSettings $settings, Site $site, bool $forShop, string $comment = '', array $variables = []): void
+    /**
+     * The credit memo to the customer, with the ZUGFeRD PDF when given.
+     *
+     * @param array<string, mixed> $memo
+     * @param list<array<string, mixed>> $memoItems
+     * @param array{body: string, name: string}|null $pdf
+     */
+    public function sendCreditMemo(array $order, array $memo, array $memoItems, CheckoutSettings $settings, Site $site, string $url, ?array $pdf): void
+    {
+        $this->send('CreditMemo', $order, $memoItems, $settings, $site, false, (string)$memo['comment'], ['memo' => $memo, 'memoUrl' => $url], $pdf !== null ? [$pdf] : []);
+    }
+
+    /** @param list<array{body: string, name: string}> $attachments PDF files */
+    private function send(string $template, array $order, array $items, CheckoutSettings $settings, Site $site, bool $forShop, string $comment = '', array $variables = [], array $attachments = []): void
     {
         $language = $this->language($site, (int)($order['order_language'] ?? 0));
         $from = $settings->mailFrom !== ''
@@ -120,6 +133,9 @@ final class OrderMailer
             if ($settings->shopEmail !== '') {
                 $email->replyTo(new Address($settings->shopEmail));
             }
+        }
+        foreach ($attachments as $attachment) {
+            $email->attach($attachment['body'], $attachment['name'], 'application/pdf');
         }
         if ($this->eventDispatcher->dispatch(new Event\BeforeOrderMailSentEvent($template, $email, $order, $forShop))->isSkipped()) {
             return;

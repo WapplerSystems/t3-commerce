@@ -381,7 +381,9 @@ CREATE TABLE tx_wscommerce_domain_model_taxrate (
 # access_token_hash: sha256 of the token in the link of the confirmation page.
 #
 CREATE TABLE tx_wscommerce_order (
-	order_number varchar(32) DEFAULT '' NOT NULL,
+	order_number varchar(48) DEFAULT '' NOT NULL,
+	# own invoice number (commerce.numbers.invoice.separate); empty = the order number is the invoice number
+	invoice_number varchar(48) DEFAULT '' NOT NULL,
 	site varchar(255) DEFAULT '' NOT NULL,
 	order_language int(11) DEFAULT '0' NOT NULL,
 	status varchar(16) DEFAULT 'new' NOT NULL,
@@ -426,6 +428,8 @@ CREATE TABLE tx_wscommerce_order (
 	discount_total decimal(12,4) DEFAULT '0.0000' NOT NULL,
 	discounts text,
 	coupon_code varchar(64) DEFAULT '' NOT NULL,
+	# sum of all credit memos (partial refunds); equal to grand_total = fully refunded
+	refunded_total decimal(12,4) DEFAULT '0.0000' NOT NULL,
 	# e-invoice: the buyer's order reference / Leitweg-ID (BT-10) and VAT number (BT-48)
 	buyer_reference varchar(100) DEFAULT '' NOT NULL,
 	buyer_vat_id varchar(30) DEFAULT '' NOT NULL,
@@ -464,6 +468,67 @@ CREATE TABLE tx_wscommerce_order_item (
 	discount_amount decimal(12,4) DEFAULT '0.0000' NOT NULL,
 	KEY order_uid (order_uid),
 	KEY product (product)
+);
+
+# Credit memos (partial or full refund of an order), runtime tables: number GS-<order number>-<n>, lines with the
+# refunded share of the order items (gross after discount and tax, proportional to the quantity), refunded shipping,
+# totals and tax per rate as snapshot. Created in the order module, optionally from a return request.
+CREATE TABLE tx_wscommerce_creditmemo (
+	uid int(11) unsigned NOT NULL auto_increment,
+	crdate int(11) unsigned DEFAULT '0' NOT NULL,
+	order_uid int(11) unsigned DEFAULT '0' NOT NULL,
+	sequence int(11) unsigned DEFAULT '0' NOT NULL,
+	number varchar(48) DEFAULT '' NOT NULL,
+	be_user int(11) unsigned DEFAULT '0' NOT NULL,
+	return_uid int(11) unsigned DEFAULT '0' NOT NULL,
+	subtotal decimal(12,4) DEFAULT '0.0000' NOT NULL,
+	shipping_refund decimal(12,4) DEFAULT '0.0000' NOT NULL,
+	shipping_tax decimal(12,4) DEFAULT '0.0000' NOT NULL,
+	shipping_tax_rate decimal(7,4) DEFAULT '0.0000' NOT NULL,
+	payment_fee_refund decimal(12,4) DEFAULT '0.0000' NOT NULL,
+	payment_fee_tax decimal(12,4) DEFAULT '0.0000' NOT NULL,
+	payment_fee_tax_rate decimal(7,4) DEFAULT '0.0000' NOT NULL,
+	tax_total decimal(12,4) DEFAULT '0.0000' NOT NULL,
+	grand_total decimal(12,4) DEFAULT '0.0000' NOT NULL,
+	tax_breakdown text,
+	restocked smallint(5) unsigned DEFAULT '0' NOT NULL,
+	comment text,
+	PRIMARY KEY (uid),
+	UNIQUE KEY number (number),
+	KEY order_uid (order_uid)
+);
+
+CREATE TABLE tx_wscommerce_creditmemo_item (
+	uid int(11) unsigned NOT NULL auto_increment,
+	memo_uid int(11) unsigned DEFAULT '0' NOT NULL,
+	order_item int(11) unsigned DEFAULT '0' NOT NULL,
+	product int(11) unsigned DEFAULT '0' NOT NULL,
+	sku varchar(64) DEFAULT '' NOT NULL,
+	title varchar(255) DEFAULT '' NOT NULL,
+	details text,
+	quantity int(11) unsigned DEFAULT '0' NOT NULL,
+	row_total decimal(12,4) DEFAULT '0.0000' NOT NULL,
+	tax_rate decimal(7,4) DEFAULT '0.0000' NOT NULL,
+	tax_amount decimal(12,4) DEFAULT '0.0000' NOT NULL,
+	restocked smallint(5) unsigned DEFAULT '0' NOT NULL,
+	PRIMARY KEY (uid),
+	KEY memo_uid (memo_uid),
+	KEY order_item (order_item)
+);
+
+# Return requests of customers (account) or the shop: requested → approved → completed (credit memo) | rejected.
+CREATE TABLE tx_wscommerce_return (
+	uid int(11) unsigned NOT NULL auto_increment,
+	crdate int(11) unsigned DEFAULT '0' NOT NULL,
+	tstamp int(11) unsigned DEFAULT '0' NOT NULL,
+	order_uid int(11) unsigned DEFAULT '0' NOT NULL,
+	status varchar(16) DEFAULT 'requested' NOT NULL,
+	items text,
+	reason text,
+	answer text,
+	creditmemo_uid int(11) unsigned DEFAULT '0' NOT NULL,
+	PRIMARY KEY (uid),
+	KEY order_uid (order_uid)
 );
 
 # Gapless counters (order numbers), runtime table. Incremented with UPDATE ... value = value + 1 in the order

@@ -246,14 +246,24 @@ final class OrderWorkflow
     private function restock(Connection $connection, int $orderUid): array
     {
         $restocked = [];
+        // pieces a credit memo already put back into stock are not booked twice
+        $alreadyRestocked = [];
+        foreach ($connection->executeQuery(
+            'SELECT i.order_item, SUM(i.quantity) AS quantity FROM tx_wscommerce_creditmemo_item i JOIN tx_wscommerce_creditmemo m ON m.uid = i.memo_uid WHERE m.order_uid = ? AND i.restocked = 1 GROUP BY i.order_item',
+            [$orderUid],
+            [Connection::PARAM_INT]
+        )->fetchAllAssociative() as $row) {
+            $alreadyRestocked[(int)$row['order_item']] = (int)$row['quantity'];
+        }
         foreach ($this->orders->findItems($orderUid) as $item) {
             $type = (string)$item['product_type'];
-            if (!$this->types->has($type) || !$this->types->get($type)->hasOwnStock()) {
+            $quantity = (int)$item['quantity'] - ($alreadyRestocked[(int)$item['uid']] ?? 0);
+            if ($quantity <= 0 || !$this->types->has($type) || !$this->types->get($type)->hasOwnStock()) {
                 continue;
             }
             $connection->executeStatement(
                 'UPDATE ' . ProductRowRepository::TABLE . ' SET stock = stock + ? WHERE uid = ?',
-                [(int)$item['quantity'], (int)$item['product']],
+                [$quantity, (int)$item['product']],
                 [Connection::PARAM_INT, Connection::PARAM_INT]
             );
             $restocked[] = (int)$item['product'];

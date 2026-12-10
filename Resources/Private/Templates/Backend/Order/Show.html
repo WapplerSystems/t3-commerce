@@ -105,6 +105,88 @@
                 <p><f:if condition="{order.buyer_reference}"><strong><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:buyerReference" />:</strong> {order.buyer_reference}<br></f:if>
                 <f:if condition="{order.buyer_vat_id}"><strong><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:buyerVatId" />:</strong> {order.buyer_vat_id}</f:if></p>
             </f:if>
+            <h2 class="h4 mt-4" id="wsc-creditmemos"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditMemos" /></h2>
+            <f:if condition="{creditMemos}">
+                <f:then>
+                    <div class="table-fit">
+                        <table class="table table-striped table-hover">
+                            <thead><tr><th><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditMemo.number" /></th><th><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:date" /></th><th class="text-end"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditMemo.amount" /></th><th><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:comment" /></th><th><span class="visually-hidden"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:documents" /></span></th></tr></thead>
+                            <tbody>
+                                <f:for each="{creditMemos}" as="memo">
+                                    <tr>
+                                        <td>{memo.number}</td>
+                                        <td>{memo.crdate -> f:format.date(format: 'd.m.Y H:i')}</td>
+                                        <td class="text-end text-nowrap"><commerce:price amount="{memo.grand_total}" currency="{order.currency}" locale="{locale}" /></td>
+                                        <td>{memo.comment}<f:if condition="{memo.restocked}"> <span class="badge badge-info"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditMemo.restocked" /></span></f:if></td>
+                                        <td class="text-end">
+                                            <div class="btn-group" role="group" aria-label="{memo.number}">
+                                                <a class="btn btn-default btn-sm" href="{memo.url}" target="_blank" rel="noopener" title="{f:translate(key: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditNote')}"><core:icon identifier="actions-document-print" size="small" /></a>
+                                                <a class="btn btn-default btn-sm" href="{memo.pdfUrl}" title="ZUGFeRD"><core:icon identifier="mimetypes-pdf" size="small" /></a>
+                                                <a class="btn btn-default btn-sm" href="{memo.xmlUrl}" title="XRechnung"><core:icon identifier="mimetypes-text-xml" size="small" /></a>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </f:for>
+                            </tbody>
+                            <tfoot><tr><th colspan="2"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:refundedTotal" /></th><th class="text-end text-nowrap"><commerce:price amount="{order.refunded_total}" currency="{order.currency}" locale="{locale}" /></th><th colspan="2"></th></tr></tfoot>
+                        </table>
+                    </div>
+                </f:then>
+                <f:else><p class="text-body-secondary"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditMemos.none" /></p></f:else>
+            </f:if>
+            <f:if condition="{canChange} && {canRefund}">
+                <details class="card mb-3">
+                    <summary class="card-header"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditMemo.create" /></summary>
+                    <form method="post" action="{changeUrl}" class="card-body">
+                        <input type="hidden" name="action" value="createCreditMemo" />
+                        <input type="hidden" name="order" value="{order.uid}" />
+                        <div class="table-fit">
+                            <table class="table">
+                                <thead><tr><th><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:item" /></th><th class="text-end"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditMemo.ordered" /></th><th class="text-end"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditMemo.refundable" /></th><th><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditMemo.quantity" /></th></tr></thead>
+                                <tbody>
+                                    <f:for each="{refundable.items}" as="entry" key="itemUid">
+                                        <tr>
+                                            <td><label for="wsc-qty-{itemUid}">{entry.item.title}</label><br><small class="text-body-secondary">{entry.item.sku}</small></td>
+                                            <td class="text-end">{entry.item.quantity}</td>
+                                            <td class="text-end">{entry.quantity}</td>
+                                            <td style="max-width:7rem"><input class="form-control" type="number" id="wsc-qty-{itemUid}" name="qty[{itemUid}]" min="0" max="{entry.quantity}" value="0" {f:if(condition: '{entry.quantity} == 0', then: 'disabled')} /></td>
+                                        </tr>
+                                    </f:for>
+                                </tbody>
+                            </table>
+                        </div>
+                        <div class="row g-3 mb-3">
+                            <div class="col-sm-6">
+                                <label class="form-label" for="wsc-refund-shipping"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditMemo.shipping" /></label>
+                                <input class="form-control" type="text" inputmode="decimal" id="wsc-refund-shipping" name="shipping" value="0.00" aria-describedby="wsc-refund-shipping-hint" />
+                                <div class="form-text" id="wsc-refund-shipping-hint"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditMemo.max" arguments="{0: refundable.shipping}" /></div>
+                            </div>
+                            <f:if condition="{refundable.fee} > 0">
+                                <div class="col-sm-6">
+                                    <label class="form-label" for="wsc-refund-fee"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditMemo.fee" /></label>
+                                    <input class="form-control" type="text" inputmode="decimal" id="wsc-refund-fee" name="fee" value="0.00" aria-describedby="wsc-refund-fee-hint" />
+                                    <div class="form-text" id="wsc-refund-fee-hint"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditMemo.max" arguments="{0: refundable.fee}" /></div>
+                                </div>
+                            </f:if>
+                        </div>
+                        <div class="mb-2">
+                            <label class="form-label" for="wsc-refund-comment"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:comment" /></label>
+                            <textarea class="form-control" id="wsc-refund-comment" name="comment" rows="2" maxlength="2000"></textarea>
+                        </div>
+                        <div class="form-check mb-2">
+                            <input class="form-check-input" type="checkbox" id="wsc-refund-restock" name="restock" value="1" checked />
+                            <label class="form-check-label" for="wsc-refund-restock"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditMemo.restock" /></label>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="checkbox" id="wsc-refund-notify" name="notify" value="1" checked />
+                            <label class="form-check-label" for="wsc-refund-notify"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:notify" arguments="{0: order.email}" /></label>
+                        </div>
+                        <p class="small text-body-secondary"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditMemo.hint" /></p>
+                        <button type="submit" class="btn btn-primary"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditMemo.submit" /></button>
+                    </form>
+                </details>
+            </f:if>
+
             <f:if condition="{order.comment}">
                 <h2 class="h4"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:customerComment" /></h2>
                 <blockquote class="blockquote fs-6"><f:format.nl2br>{order.comment}</f:format.nl2br></blockquote>
@@ -175,13 +257,6 @@
                 <a class="btn btn-default" href="{invoicePdfUrl}"><core:icon identifier="mimetypes-pdf" size="small" /> ZUGFeRD</a>
                 <a class="btn btn-default" href="{xrechnungUrl}"><core:icon identifier="mimetypes-text-xml" size="small" /> XRechnung</a>
             </div>
-            <f:if condition="{creditNote}">
-                <div class="btn-group mt-2" role="group" aria-label="{f:translate(key: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditNote')}">
-                    <a class="btn btn-default" href="{creditNoteUrl}" target="_blank" rel="noopener"><core:icon identifier="actions-document-print" size="small" /> <f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditNote" /></a>
-                    <a class="btn btn-default" href="{creditNotePdfUrl}"><core:icon identifier="mimetypes-pdf" size="small" /> ZUGFeRD</a>
-                    <a class="btn btn-default" href="{creditNoteXmlUrl}"><core:icon identifier="mimetypes-text-xml" size="small" /> XRechnung</a>
-                </div>
-            </f:if>
             <f:if condition="{canChange}">
                 <form method="post" action="{changeUrl}" class="mt-3">
                     <input type="hidden" name="action" value="resendConfirmation" />

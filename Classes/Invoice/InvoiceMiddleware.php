@@ -31,6 +31,7 @@ final readonly class InvoiceMiddleware implements MiddlewareInterface
         private OrderRepository $orders,
         private InvoiceRenderer $renderer,
         private ZugferdPdfGenerator $zugferd,
+        private \WapplerSystems\Commerce\Refund\CreditMemoRepository $memos,
     ) {}
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
@@ -53,10 +54,11 @@ final readonly class InvoiceMiddleware implements MiddlewareInterface
             $format = $m[1];
             $rest = substr($rest, 0, -4);
         }
-        // …/credit-note: the credit note of a refunded or canceled paid order
-        $creditNote = str_ends_with($rest, '/' . self::CREDIT_NOTE);
-        if ($creditNote) {
-            $rest = substr($rest, 0, -strlen('/' . self::CREDIT_NOTE));
+        // …/credit-note/<n>: the n-th credit memo of the order (without n: the latest)
+        $creditNote = null;
+        if (preg_match('#/' . self::CREDIT_NOTE . '(?:/(\d{1,4}))?$#', $rest, $m)) {
+            $creditNote = isset($m[1]) ? (int)$m[1] : 0;
+            $rest = substr($rest, 0, -strlen($m[0]));
         }
         if (str_starts_with($rest, self::ACCOUNT)) {
             $uid = substr($rest, strlen(self::ACCOUNT));
@@ -67,25 +69,33 @@ final readonly class InvoiceMiddleware implements MiddlewareInterface
             $order = $this->orders->findByToken($rest);
             $order = $order !== null && (string)$order['site'] === $site->getIdentifier() ? $order : null;
         }
-        if ($order === null || ($creditNote && !EInvoiceBuilder::hasCreditNote($order))) {
+        if ($order === null) {
             return $this->notFound(404);
+        }
+        $memo = null;
+        if ($creditNote !== null) {
+            $memos = $this->memos->findForOrder((int)$order['uid']);
+            $memo = $creditNote > 0 ? $this->memos->findBySequence((int)$order['uid'], $creditNote) : ($memos !== [] ? end($memos) : null);
+            if ($memo === null) {
+                return $this->notFound(404);
+            }
         }
         $eInvoice = EInvoiceBuilder::isEnabledFor($site);
         if ($format !== 'html') {
             if (!$eInvoice) {
                 return $this->notFound(404);
             }
-            $body = $format === 'pdf' ? $this->zugferd->pdf($order, $site, $creditNote) : $this->zugferd->xrechnung($order, $site, $creditNote);
+            $body = $format === 'pdf' ? $this->zugferd->pdf($order, $site, $memo) : $this->zugferd->xrechnung($order, $site, $memo);
             return (new Response())
                 ->withHeader('Content-Type', $format === 'pdf' ? 'application/pdf' : 'application/xml; charset=utf-8')
-                ->withHeader('Content-Disposition', ($format === 'pdf' ? 'inline' : 'attachment') . '; filename="' . ZugferdPdfGenerator::fileName($order, $format === 'pdf' ? 'pdf' : 'xrechnung.xml', $creditNote) . '"')
+                ->withHeader('Content-Disposition', ($format === 'pdf' ? 'inline' : 'attachment') . '; filename="' . ZugferdPdfGenerator::fileName($order, $format === 'pdf' ? 'pdf' : 'xrechnung.xml', $memo) . '"')
                 ->withHeader('Cache-Control', 'no-store, private')
                 ->withHeader('X-Robots-Tag', 'noindex')
                 ->withHeader('Referrer-Policy', 'no-referrer')
                 ->withBody((new StreamFactory())->createStream($body));
         }
         $pdfUrl = $eInvoice ? $request->getUri()->getPath() . '.pdf' : '';
-        return (new HtmlResponse($this->renderer->render($order, $site, $request, false, $pdfUrl, $creditNote)))
+        return (new HtmlResponse($this->renderer->render($order, $site, $request, false, $pdfUrl, $memo)))
             ->withHeader('Cache-Control', 'no-store, private')
             ->withHeader('X-Robots-Tag', 'noindex')
             ->withHeader('Referrer-Policy', 'no-referrer');

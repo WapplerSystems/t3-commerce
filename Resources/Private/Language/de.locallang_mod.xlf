@@ -575,6 +575,118 @@
 				<source>Credit note</source>
 				<target>Gutschrift</target>
 			</trans-unit>
+			<trans-unit id="item" approved="yes">
+				<source>Item</source>
+				<target>Position</target>
+			</trans-unit>
+			<trans-unit id="documents" approved="yes">
+				<source>Documents</source>
+				<target>Belege</target>
+			</trans-unit>
+			<trans-unit id="creditMemos" approved="yes">
+				<source>Credit memos</source>
+				<target>Gutschriften</target>
+			</trans-unit>
+			<trans-unit id="creditMemos.none" approved="yes">
+				<source>No credit memos yet.</source>
+				<target>Noch keine Gutschriften.</target>
+			</trans-unit>
+			<trans-unit id="creditMemo.number" approved="yes">
+				<source>Number</source>
+				<target>Nummer</target>
+			</trans-unit>
+			<trans-unit id="creditMemo.amount" approved="yes">
+				<source>Amount</source>
+				<target>Betrag</target>
+			</trans-unit>
+			<trans-unit id="creditMemo.restocked" approved="yes">
+				<source>back in stock</source>
+				<target>ins Lager gebucht</target>
+			</trans-unit>
+			<trans-unit id="refundedTotal" approved="yes">
+				<source>Refunded in total</source>
+				<target>Insgesamt erstattet</target>
+			</trans-unit>
+			<trans-unit id="creditMemo.create" approved="yes">
+				<source>Create credit memo (refund)</source>
+				<target>Gutschrift erstellen (Erstattung)</target>
+			</trans-unit>
+			<trans-unit id="creditMemo.ordered" approved="yes">
+				<source>Ordered</source>
+				<target>Bestellt</target>
+			</trans-unit>
+			<trans-unit id="creditMemo.refundable" approved="yes">
+				<source>Refundable</source>
+				<target>Erstattbar</target>
+			</trans-unit>
+			<trans-unit id="creditMemo.quantity" approved="yes">
+				<source>Refund quantity</source>
+				<target>Menge erstatten</target>
+			</trans-unit>
+			<trans-unit id="creditMemo.shipping" approved="yes">
+				<source>Refund shipping costs</source>
+				<target>Versandkosten erstatten</target>
+			</trans-unit>
+			<trans-unit id="creditMemo.fee" approved="yes">
+				<source>Refund payment fee</source>
+				<target>Zahlungsgebühr erstatten</target>
+			</trans-unit>
+			<trans-unit id="creditMemo.max" approved="yes">
+				<source>At most %s</source>
+				<target>Höchstens %s</target>
+			</trans-unit>
+			<trans-unit id="creditMemo.restock" approved="yes">
+				<source>Put the refunded pieces back into stock</source>
+				<target>Erstattete Stücke ins Lager zurückbuchen</target>
+			</trans-unit>
+			<trans-unit id="creditMemo.hint" approved="yes">
+				<source>Amounts follow the order: the share of the line after discounts and its tax, in proportion to the quantity. The credit memo does not move money – refund it at the payment provider or by bank transfer. Once everything is refunded, the payment status changes to "refunded".</source>
+				<target>Die Beträge folgen der Bestellung: Anteil der Position nach Rabatten samt Steuer, im Verhältnis zur Menge. Die Gutschrift bewegt kein Geld – erstatten Sie beim Zahlungsanbieter oder per Überweisung. Ist alles erstattet, wechselt der Zahlungsstatus auf „erstattet“.</target>
+			</trans-unit>
+			<trans-unit id="creditMemo.submit" approved="yes">
+				<source>Create credit memo</source>
+				<target>Gutschrift erstellen</target>
+			</trans-unit>
+			<trans-unit id="refund.created" approved="yes">
+				<source>Credit memo %1$s over %2$s created.</source>
+				<target>Gutschrift %1$s über %2$s erstellt.</target>
+			</trans-unit>
+			<trans-unit id="refund.error.empty" approved="yes">
+				<source>Choose at least one quantity or an amount.</source>
+				<target>Bitte mindestens eine Menge oder einen Betrag wählen.</target>
+			</trans-unit>
+			<trans-unit id="refund.error.negative" approved="yes">
+				<source>Amounts must not be negative.</source>
+				<target>Beträge dürfen nicht negativ sein.</target>
+			</trans-unit>
+			<trans-unit id="refund.error.not_found" approved="yes">
+				<source>Order not found.</source>
+				<target>Bestellung nicht gefunden.</target>
+			</trans-unit>
+			<trans-unit id="refund.error.already_refunded" approved="yes">
+				<source>The order is already fully refunded.</source>
+				<target>Die Bestellung ist bereits vollständig erstattet.</target>
+			</trans-unit>
+			<trans-unit id="refund.error.unknown_item" approved="yes">
+				<source>The item does not belong to this order.</source>
+				<target>Die Position gehört nicht zu dieser Bestellung.</target>
+			</trans-unit>
+			<trans-unit id="refund.error.too_many" approved="yes">
+				<source>"%1$s": at most %2$s pieces can still be refunded.</source>
+				<target>„%1$s“: Es können höchstens noch %2$s Stück erstattet werden.</target>
+			</trans-unit>
+			<trans-unit id="refund.error.shipping_too_high" approved="yes">
+				<source>At most %s of the shipping costs can still be refunded.</source>
+				<target>Von den Versandkosten können höchstens noch %s erstattet werden.</target>
+			</trans-unit>
+			<trans-unit id="refund.error.fee_too_high" approved="yes">
+				<source>At most %s of the payment fee can still be refunded.</source>
+				<target>Von der Zahlungsgebühr können höchstens noch %s erstattet werden.</target>
+			</trans-unit>
+			<trans-unit id="refund.error.exceeds_total" approved="yes">
+				<source>The credit memo would exceed the order total.</source>
+				<target>Die Gutschrift würde die Bestellsumme übersteigen.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

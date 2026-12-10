@@ -36,7 +36,7 @@ final class OrderService
         private readonly ConnectionPool $connectionPool,
         private readonly CartSession $session,
         private readonly CartRepository $carts,
-        private readonly OrderNumberGenerator $numbers,
+        private readonly \WapplerSystems\Commerce\Numbering\NumberRangeService $numbers,
         private readonly OrderRepository $orders,
         private readonly ProductTypeRegistry $types,
         private readonly \WapplerSystems\Commerce\Payment\PaymentService $payments,
@@ -101,7 +101,11 @@ final class OrderService
                 'pid' => $settings->orderStoragePid,
                 'crdate' => $now,
                 'tstamp' => $now,
-                'order_number' => $this->numbers->next($connection, $settings->orderNumberPrefix),
+                'order_number' => $this->numbers->next($connection, \WapplerSystems\Commerce\Numbering\NumberRange::fromSite($site, 'order'), $now),
+                // own invoice number range (Magento style), else the invoice carries the order number
+                'invoice_number' => (bool)$site->getSettings()->get('commerce.numbers.invoice.separate', false)
+                    ? $this->numbers->next($connection, \WapplerSystems\Commerce\Numbering\NumberRange::fromSite($site, 'invoice'), $now)
+                    : '',
                 'site' => $site->getIdentifier(),
                 'order_language' => $language->getLanguageId(),
                 'status' => 'new',

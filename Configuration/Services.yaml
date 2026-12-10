@@ -55,6 +55,15 @@ services:
   # catalog queries: entry point for own listings in project code
   WapplerSystems\Commerce\Catalog\CatalogRepository:
     public: true
+  # credit memos and number ranges: entry points for payment provider packages (refund webhooks), ERP imports, scripts
+  WapplerSystems\Commerce\Refund\CreditMemoService:
+    public: true
+  WapplerSystems\Commerce\Refund\CreditMemoRepository:
+    public: true
+  WapplerSystems\Commerce\Numbering\NumberRangeService:
+    public: true
+  WapplerSystems\Commerce\Invoice\ZugferdPdfGenerator:
+    public: true
   # invoice HTML: entry point for project code (e.g. a PDF attachment via BeforeOrderMailSentEvent)
   WapplerSystems\Commerce\Invoice\InvoiceRenderer:
     public: true

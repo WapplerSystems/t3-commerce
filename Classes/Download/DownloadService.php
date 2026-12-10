@@ -92,6 +92,12 @@ final class DownloadService
         return $this->connection()->update(self::TABLE, ['status' => 'revoked', 'tstamp' => $this->now()], ['order_uid' => (int)$order['uid'], 'status' => 'active']);
     }
 
+    /** One order item fully refunded (credit memo): its links stop working. */
+    public function revokeItem(int $orderItem): int
+    {
+        return $this->connection()->update(self::TABLE, ['status' => 'revoked', 'tstamp' => $this->now()], ['order_item' => $orderItem, 'status' => 'active']);
+    }
+
     /** New tokens for all active purchases (lost mail, forwarded link) and a new mail; the old links stop working. */
     public function renew(array $order): int
     {

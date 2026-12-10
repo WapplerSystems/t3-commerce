@@ -1,6 +1,9 @@
 categories:
   commerce:
     label: 'Commerce'
+  commerce.numbers:
+    label: 'Number ranges'
+    parent: commerce
 settings:
   commerce.currency:
     label: 'Currency (ISO 4217)'
@@ -95,11 +98,134 @@ settings:
       firstDownload: 'At the first download'
     default: 'release'
   commerce.orderNumberPrefix:
-    label: 'Order number prefix'
-    description: 'Prefix of the gapless order numbers, e.g. "W-" gives W-000001.'
-    category: commerce
+    label: 'Order number prefix (old setting)'
+    description: 'Used only while "Order numbers: prefix" is empty. Use the number ranges instead.'
+    category: commerce.numbers
     type: string
     default: ''
+  commerce.numbers.invoice.separate:
+    label: 'Invoices: own number range'
+    description: 'Off: the order number is the invoice number. On: every order gets an invoice number from the invoice number range.'
+    category: commerce.numbers
+    type: bool
+    default: false
+  commerce.numbers.order.prefix:
+    label: 'Order numbers: prefix'
+    description: 'Text in front of the counter. Placeholders for the document date: {Y} = 2026, {y} = 26, {m} = month, {d} = day – e.g. "{Y}-".'
+    category: commerce.numbers
+    type: string
+    default: ''
+  commerce.numbers.order.suffix:
+    label: 'Order numbers: suffix'
+    description: 'Text after the counter, same placeholders as the prefix.'
+    category: commerce.numbers
+    type: string
+    default: ''
+  commerce.numbers.order.start:
+    label: 'Order numbers: start value'
+    description: 'First number of a new counter (also after a yearly or monthly reset). Does not change a running counter.'
+    category: commerce.numbers
+    type: int
+    default: 1
+  commerce.numbers.order.step:
+    label: 'Order numbers: step'
+    category: commerce.numbers
+    type: int
+    default: 1
+  commerce.numbers.order.padLength:
+    label: 'Order numbers: digits'
+    description: 'The counter is padded with leading zeros to this length (1–12).'
+    category: commerce.numbers
+    type: int
+    default: 6
+  commerce.numbers.order.reset:
+    label: 'Order numbers: start again'
+    description: 'A new counter per year or month – put {Y} (and {m}) into prefix or suffix, otherwise numbers repeat.'
+    category: commerce.numbers
+    type: string
+    enum:
+      never: 'Never'
+      yearly: 'Every year'
+      monthly: 'Every month'
+    default: 'never'
+  commerce.numbers.invoice.prefix:
+    label: 'Invoice numbers: prefix'
+    description: 'Text in front of the counter. Placeholders for the document date: {Y} = 2026, {y} = 26, {m} = month, {d} = day – e.g. "{Y}-".'
+    category: commerce.numbers
+    type: string
+    default: 'RE-'
+  commerce.numbers.invoice.suffix:
+    label: 'Invoice numbers: suffix'
+    description: 'Text after the counter, same placeholders as the prefix.'
+    category: commerce.numbers
+    type: string
+    default: ''
+  commerce.numbers.invoice.start:
+    label: 'Invoice numbers: start value'
+    description: 'First number of a new counter (also after a yearly or monthly reset). Does not change a running counter.'
+    category: commerce.numbers
+    type: int
+    default: 1
+  commerce.numbers.invoice.step:
+    label: 'Invoice numbers: step'
+    category: commerce.numbers
+    type: int
+    default: 1
+  commerce.numbers.invoice.padLength:
+    label: 'Invoice numbers: digits'
+    description: 'The counter is padded with leading zeros to this length (1–12).'
+    category: commerce.numbers
+    type: int
+    default: 6
+  commerce.numbers.invoice.reset:
+    label: 'Invoice numbers: start again'
+    description: 'A new counter per year or month – put {Y} (and {m}) into prefix or suffix, otherwise numbers repeat.'
+    category: commerce.numbers
+    type: string
+    enum:
+      never: 'Never'
+      yearly: 'Every year'
+      monthly: 'Every month'
+    default: 'never'
+  commerce.numbers.creditmemo.prefix:
+    label: 'Credit memo numbers: prefix'
+    description: 'Text in front of the counter. Placeholders for the document date: {Y} = 2026, {y} = 26, {m} = month, {d} = day – e.g. "{Y}-".'
+    category: commerce.numbers
+    type: string
+    default: 'GS-'
+  commerce.numbers.creditmemo.suffix:
+    label: 'Credit memo numbers: suffix'
+    description: 'Text after the counter, same placeholders as the prefix.'
+    category: commerce.numbers
+    type: string
+    default: ''
+  commerce.numbers.creditmemo.start:
+    label: 'Credit memo numbers: start value'
+    description: 'First number of a new counter (also after a yearly or monthly reset). Does not change a running counter.'
+    category: commerce.numbers
+    type: int
+    default: 1
+  commerce.numbers.creditmemo.step:
+    label: 'Credit memo numbers: step'
+    category: commerce.numbers
+    type: int
+    default: 1
+  commerce.numbers.creditmemo.padLength:
+    label: 'Credit memo numbers: digits'
+    description: 'The counter is padded with leading zeros to this length (1–12).'
+    category: commerce.numbers
+    type: int
+    default: 6
+  commerce.numbers.creditmemo.reset:
+    label: 'Credit memo numbers: start again'
+    description: 'A new counter per year or month – put {Y} (and {m}) into prefix or suffix, otherwise numbers repeat.'
+    category: commerce.numbers
+    type: string
+    enum:
+      never: 'Never'
+      yearly: 'Every year'
+      monthly: 'Every month'
+    default: 'never'
   commerce.termsPid:
     label: 'Terms and conditions page'
     category: commerce

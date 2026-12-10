@@ -51,6 +51,12 @@ final readonly class DispatchCommerceMessages
         $this->send(new StockChangedMessage((int)$event->order['uid'], $event->remaining, array_map(static fn(array $p) => (int)$p['uid'], $event->lowStock)));
     }
 
+    #[AsEventListener(identifier: 'ws-commerce/message-credit-memo')]
+    public function creditMemoCreated(\WapplerSystems\Commerce\Refund\Event\CreditMemoCreatedEvent $event): void
+    {
+        $this->send(new \WapplerSystems\Commerce\Message\CreditMemoCreatedMessage((int)$event->memo['uid'], (int)$event->order['uid'], (string)$event->memo['number'], (string)$event->memo['grand_total']));
+    }
+
     private function send(CommerceMessage $message): void
     {
         try {

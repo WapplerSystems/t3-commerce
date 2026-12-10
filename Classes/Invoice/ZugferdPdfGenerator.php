@@ -22,7 +22,7 @@ final readonly class ZugferdPdfGenerator
     ) {}
 
     /** @param array<string, mixed> $order */
-    public function pdf(array $order, Site $site, bool $creditNote = false): string
+    public function pdf(array $order, Site $site, ?array $memo = null): string
     {
         $options = new Options();
         $options->setDefaultFont('Liberation Sans');
@@ -37,24 +37,25 @@ final readonly class ZugferdPdfGenerator
         $options->setTempDir(sys_get_temp_dir());
         $dompdf = new Dompdf($options);
         $dompdf->setPaper('A4');
-        $dompdf->loadHtml($this->renderer->render($order, $site, null, true, '', $creditNote), 'UTF-8');
+        $dompdf->loadHtml($this->renderer->render($order, $site, null, true, '', $memo), 'UTF-8');
         $dompdf->render();
-        $dompdf->addInfo('Title', $creditNote ? 'Credit note ' . EInvoiceBuilder::creditNoteNumber($order) : 'Invoice ' . $order['order_number']);
+        $dompdf->addInfo('Title', $memo !== null ? 'Credit note ' . $memo['number'] : 'Invoice ' . EInvoiceBuilder::invoiceNumber($order));
 
-        $builder = ZugferdDocumentPdfBuilder::fromPdfString($this->builder->build($order, $site, false, $creditNote), (string)$dompdf->output());
+        $builder = ZugferdDocumentPdfBuilder::fromPdfString($this->builder->build($order, $site, false, $memo), (string)$dompdf->output());
         $builder->generateDocument();
         return $builder->downloadString();
     }
 
     /** XRechnung 3.0 (CII) as plain XML. */
-    public function xrechnung(array $order, Site $site, bool $creditNote = false): string
+    public function xrechnung(array $order, Site $site, ?array $memo = null): string
     {
-        return $this->builder->build($order, $site, true, $creditNote)->getContent();
+        return $this->builder->build($order, $site, true, $memo)->getContent();
     }
 
     /** File name of an invoice document. */
-    public static function fileName(array $order, string $extension, bool $creditNote = false): string
+    public static function fileName(array $order, string $extension, ?array $memo = null): string
     {
-        return preg_replace('/[^A-Za-z0-9_-]/', '_', ($creditNote ? 'credit-note-' : 'invoice-') . $order['order_number']) . '.' . $extension;
+        $name = $memo !== null ? 'credit-note-' . $memo['number'] : 'invoice-' . EInvoiceBuilder::invoiceNumber($order);
+        return preg_replace('/[^A-Za-z0-9_-]/', '_', $name) . '.' . $extension;
     }
 }

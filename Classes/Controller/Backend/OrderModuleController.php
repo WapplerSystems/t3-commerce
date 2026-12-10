@@ -60,6 +60,8 @@ final class OrderModuleController
         private readonly SiteFinder $siteFinder,
         private readonly \WapplerSystems\Commerce\Invoice\InvoiceRenderer $invoices,
         private readonly \WapplerSystems\Commerce\Invoice\ZugferdPdfGenerator $zugferd,
+        private readonly \WapplerSystems\Commerce\Refund\CreditMemoService $creditMemos,
+        private readonly \WapplerSystems\Commerce\Refund\CreditMemoRepository $memoRepository,
     ) {}
 
     public function handleRequest(ServerRequestInterface $request): ResponseInterface
@@ -85,7 +87,8 @@ final class OrderModuleController
             'change' => $this->change($request, $id, $params),
             'renewDownloads' => $this->renewDownloads($request, $id, (int)($params['order'] ?? 0)),
             'resendConfirmation' => $this->resendConfirmation($request, $id, (int)($params['order'] ?? 0)),
-            'invoice', 'invoicePdf', 'xrechnung', 'creditNote', 'creditNotePdf', 'creditNoteXml' => $this->invoice($request, $id, (int)($params['order'] ?? 0), (string)$params['action']),
+            'invoice', 'invoicePdf', 'xrechnung', 'creditNote', 'creditNotePdf', 'creditNoteXml' => $this->invoice($request, $id, (int)($params['order'] ?? 0), (string)$params['action'], (int)($params['memo'] ?? 0)),
+            'createCreditMemo' => $this->createCreditMemo($request, $id, $params),
             'export', 'exportItems' => $this->export($request, $id, $params),
             default => $this->list($view, $id, $params),
         };
@@ -170,10 +173,14 @@ final class OrderModuleController
             'invoiceUrl' => $this->url(['id' => $id, 'action' => 'invoice', 'order' => $uid]),
             'invoicePdfUrl' => $this->url(['id' => $id, 'action' => 'invoicePdf', 'order' => $uid]),
             'xrechnungUrl' => $this->url(['id' => $id, 'action' => 'xrechnung', 'order' => $uid]),
-            'creditNote' => \WapplerSystems\Commerce\Invoice\EInvoiceBuilder::hasCreditNote($order),
-            'creditNoteUrl' => $this->url(['id' => $id, 'action' => 'creditNote', 'order' => $uid]),
-            'creditNotePdfUrl' => $this->url(['id' => $id, 'action' => 'creditNotePdf', 'order' => $uid]),
-            'creditNoteXmlUrl' => $this->url(['id' => $id, 'action' => 'creditNoteXml', 'order' => $uid]),
+            'creditMemos' => array_map(fn(array $memo) => $memo + [
+                'url' => $this->url(['id' => $id, 'action' => 'creditNote', 'order' => $uid, 'memo' => $memo['uid']]),
+                'pdfUrl' => $this->url(['id' => $id, 'action' => 'creditNotePdf', 'order' => $uid, 'memo' => $memo['uid']]),
+                'xmlUrl' => $this->url(['id' => $id, 'action' => 'creditNoteXml', 'order' => $uid, 'memo' => $memo['uid']]),
+            ], $this->memoRepository->findForOrder($uid)),
+            'refundable' => $refundable = $this->creditMemos->refundable($order),
+            'canRefund' => bccomp((string)$order['refunded_total'], (string)$order['grand_total'], 2) < 0
+                && (array_filter(array_column($refundable['items'], 'quantity')) !== [] || bccomp($refundable['shipping'], '0', 2) > 0 || bccomp($refundable['fee'], '0', 2) > 0),
             // prepayment not paid yet: shipping is possible, but worth a warning
             'warnUnpaid' => $order['payment_provider'] === 'prepayment' && $order['payment_status'] !== 'paid',
             'downloads' => $downloads = $this->downloads->findForOrder($uid),
@@ -253,7 +260,7 @@ final class OrderModuleController
     }
 
     /** The printable invoice (same page as for the customer), in a new window. */
-    private function invoice(ServerRequestInterface $request, int $id, int $uid, string $format): ResponseInterface
+    private function invoice(ServerRequestInterface $request, int $id, int $uid, string $format, int $memoUid = 0): ResponseInterface
     {
         $order = $this->orders->findByUid($uid);
         if ($order === null || (int)$order['pid'] !== $id) {
@@ -261,9 +268,12 @@ final class OrderModuleController
             return new RedirectResponse($this->url(['id' => $id]));
         }
         $site = $this->siteFinder->getSiteByIdentifier((string)$order['site']);
-        $creditNote = str_starts_with($format, 'creditNote');
-        if ($creditNote && !\WapplerSystems\Commerce\Invoice\EInvoiceBuilder::hasCreditNote($order)) {
-            return new RedirectResponse($this->url(['id' => $id, 'action' => 'show', 'order' => $uid]));
+        $memo = null;
+        if (str_starts_with($format, 'creditNote')) {
+            $memo = $this->memoRepository->findByUid($memoUid);
+            if ($memo === null || (int)$memo['order_uid'] !== $uid) {
+                return new RedirectResponse($this->url(['id' => $id, 'action' => 'show', 'order' => $uid]));
+            }
         }
         $format = match ($format) {
             'creditNote' => 'invoice',
@@ -280,12 +290,70 @@ final class OrderModuleController
             $pdf = $format === 'invoicePdf';
             return (new \TYPO3\CMS\Core\Http\Response())
                 ->withHeader('Content-Type', $pdf ? 'application/pdf' : 'application/xml; charset=utf-8')
-                ->withHeader('Content-Disposition', 'attachment; filename="' . \WapplerSystems\Commerce\Invoice\ZugferdPdfGenerator::fileName($order, $pdf ? 'pdf' : 'xrechnung.xml', $creditNote) . '"')
+                ->withHeader('Content-Disposition', 'attachment; filename="' . \WapplerSystems\Commerce\Invoice\ZugferdPdfGenerator::fileName($order, $pdf ? 'pdf' : 'xrechnung.xml', $memo) . '"')
                 ->withHeader('Cache-Control', 'no-store, private')
-                ->withBody((new StreamFactory())->createStream($pdf ? $this->zugferd->pdf($order, $site, $creditNote) : $this->zugferd->xrechnung($order, $site, $creditNote)));
+                ->withBody((new StreamFactory())->createStream($pdf ? $this->zugferd->pdf($order, $site, $memo) : $this->zugferd->xrechnung($order, $site, $memo)));
         }
-        $html = $this->invoices->render($order, $site, $request, false, '', $creditNote);
+        $html = $this->invoices->render($order, $site, $request, false, '', $memo);
         return (new \TYPO3\CMS\Core\Http\HtmlResponse($html))->withHeader('Cache-Control', 'no-store, private');
+    }
+
+    /**
+     * Credit memo for chosen quantities (and shipping / payment fee) of the order, optionally back into stock and
+     * mailed to the customer.
+     */
+    private function createCreditMemo(ServerRequestInterface $request, int $id, array $params): ResponseInterface
+    {
+        $uid = (int)($params['order'] ?? 0);
+        $back = $this->url(['id' => $id, 'action' => 'show', 'order' => $uid]);
+        $order = $this->orders->findByUid($uid);
+        if ($request->getMethod() !== 'POST' || $order === null || (int)$order['pid'] !== $id) {
+            return new RedirectResponse($back);
+        }
+        if (!$this->workflow->canChange($order, $this->user())) {
+            $this->flash($this->label('error.no_access'), ContextualFeedbackSeverity::ERROR);
+            return new RedirectResponse($back);
+        }
+        $quantities = [];
+        foreach ((array)($params['qty'] ?? []) as $item => $quantity) {
+            $quantities[(int)$item] = max(0, (int)$quantity);
+        }
+        try {
+            $memo = $this->creditMemos->create(
+                $uid,
+                $quantities,
+                (string)($params['shipping'] ?? '0'),
+                (bool)($params['restock'] ?? false),
+                (string)($params['comment'] ?? ''),
+                (int)($this->user()->user['uid'] ?? 0),
+                0,
+                (string)($params['fee'] ?? '0'),
+            );
+        } catch (\WapplerSystems\Commerce\Refund\Exception\RefundException $e) {
+            $this->flash(vsprintf($this->label('refund.error.' . $e->reason), $e->arguments), ContextualFeedbackSeverity::ERROR);
+            return new RedirectResponse($back);
+        }
+        $this->flash(sprintf($this->label('refund.created'), $memo['number'], $memo['grand_total'] . ' ' . $order['currency']), ContextualFeedbackSeverity::OK);
+        if ((bool)($params['notify'] ?? false)) {
+            $error = $this->creditMemos->sendMail($memo);
+            $this->flash(
+                $error === null ? sprintf($this->label('mailSent'), (string)$order['email']) : sprintf($this->label('error.mail'), $error),
+                $error === null ? ContextualFeedbackSeverity::INFO : ContextualFeedbackSeverity::WARNING
+            );
+        }
+        $this->user()->writelog(
+            \TYPO3\CMS\Core\SysLog\Type::DB,
+            \TYPO3\CMS\Core\SysLog\Action\Database::UPDATE,
+            \TYPO3\CMS\Core\SysLog\Error::MESSAGE,
+            null,
+            'Order {number}: credit memo {memo} over {amount}',
+            ['number' => $order['order_number'], 'memo' => $memo['number'], 'amount' => $memo['grand_total']],
+            OrderRepository::TABLE,
+            $uid,
+            null,
+            $id,
+        );
+        return new RedirectResponse($back);
     }
 
     /** The confirmation mail once more to the customer. */

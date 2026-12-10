@@ -789,6 +789,24 @@
 			<trans-unit id="search.unavailable">
 				<source>The search is not available at the moment – all products are shown.</source>
 			</trans-unit>
+			<trans-unit id="mail.creditMemo.subject">
+				<source>Credit memo %1$s for your order %2$s – %3$s</source>
+			</trans-unit>
+			<trans-unit id="mail.creditMemo.title">
+				<source>Credit memo %s</source>
+			</trans-unit>
+			<trans-unit id="mail.creditMemo.text">
+				<source>we have issued a credit memo for your order %s. The amount will be refunded to you via your payment method.</source>
+			</trans-unit>
+			<trans-unit id="mail.creditMemo.total">
+				<source>Credit total</source>
+			</trans-unit>
+			<trans-unit id="mail.creditMemo.link">
+				<source>Show credit memo</source>
+			</trans-unit>
+			<trans-unit id="invoice.orderNumber">
+				<source>Order number</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

@@ -37,6 +37,7 @@ final class AccountController extends ActionController
         private readonly Context $context,
         private readonly CountryProvider $countryProvider,
         private readonly LanguageServiceFactory $languageServiceFactory,
+        private readonly \WapplerSystems\Commerce\Refund\CreditMemoRepository $memos,
     ) {}
 
     public function listAction(int $page = 1): ResponseInterface
@@ -79,7 +80,7 @@ final class AccountController extends ActionController
             'hasDownloadItems' => array_filter($items, static fn(array $item): bool => (string)$item['downloadable_links'] !== '') !== [],
             'invoiceUrl' => $row !== null ? \WapplerSystems\Commerce\Invoice\InvoiceMiddleware::url($this->site(), \WapplerSystems\Commerce\Invoice\InvoiceMiddleware::ACCOUNT . (int)$row['uid']) : '',
             'eInvoice' => \WapplerSystems\Commerce\Invoice\EInvoiceBuilder::isEnabledFor($this->site()),
-            'creditNote' => $row !== null && \WapplerSystems\Commerce\Invoice\EInvoiceBuilder::hasCreditNote($row),
+            'creditMemos' => $row !== null ? $this->memos->findForOrder((int)$row['uid']) : [],
             'canReorder' => $this->reorderable($items) !== [] && (int)($this->settings['cartPid'] ?? 0) > 0,
             'checkout' => $checkout,
             'countries' => $this->countries($checkout),

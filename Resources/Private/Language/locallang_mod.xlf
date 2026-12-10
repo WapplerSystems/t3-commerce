@@ -432,6 +432,90 @@
 			<trans-unit id="creditNote">
 				<source>Credit note</source>
 			</trans-unit>
+			<trans-unit id="item">
+				<source>Item</source>
+			</trans-unit>
+			<trans-unit id="documents">
+				<source>Documents</source>
+			</trans-unit>
+			<trans-unit id="creditMemos">
+				<source>Credit memos</source>
+			</trans-unit>
+			<trans-unit id="creditMemos.none">
+				<source>No credit memos yet.</source>
+			</trans-unit>
+			<trans-unit id="creditMemo.number">
+				<source>Number</source>
+			</trans-unit>
+			<trans-unit id="creditMemo.amount">
+				<source>Amount</source>
+			</trans-unit>
+			<trans-unit id="creditMemo.restocked">
+				<source>back in stock</source>
+			</trans-unit>
+			<trans-unit id="refundedTotal">
+				<source>Refunded in total</source>
+			</trans-unit>
+			<trans-unit id="creditMemo.create">
+				<source>Create credit memo (refund)</source>
+			</trans-unit>
+			<trans-unit id="creditMemo.ordered">
+				<source>Ordered</source>
+			</trans-unit>
+			<trans-unit id="creditMemo.refundable">
+				<source>Refundable</source>
+			</trans-unit>
+			<trans-unit id="creditMemo.quantity">
+				<source>Refund quantity</source>
+			</trans-unit>
+			<trans-unit id="creditMemo.shipping">
+				<source>Refund shipping costs</source>
+			</trans-unit>
+			<trans-unit id="creditMemo.fee">
+				<source>Refund payment fee</source>
+			</trans-unit>
+			<trans-unit id="creditMemo.max">
+				<source>At most %s</source>
+			</trans-unit>
+			<trans-unit id="creditMemo.restock">
+				<source>Put the refunded pieces back into stock</source>
+			</trans-unit>
+			<trans-unit id="creditMemo.hint">
+				<source>Amounts follow the order: the share of the line after discounts and its tax, in proportion to the quantity. The credit memo does not move money – refund it at the payment provider or by bank transfer. Once everything is refunded, the payment status changes to "refunded".</source>
+			</trans-unit>
+			<trans-unit id="creditMemo.submit">
+				<source>Create credit memo</source>
+			</trans-unit>
+			<trans-unit id="refund.created">
+				<source>Credit memo %1$s over %2$s created.</source>
+			</trans-unit>
+			<trans-unit id="refund.error.empty">
+				<source>Choose at least one quantity or an amount.</source>
+			</trans-unit>
+			<trans-unit id="refund.error.negative">
+				<source>Amounts must not be negative.</source>
+			</trans-unit>
+			<trans-unit id="refund.error.not_found">
+				<source>Order not found.</source>
+			</trans-unit>
+			<trans-unit id="refund.error.already_refunded">
+				<source>The order is already fully refunded.</source>
+			</trans-unit>
+			<trans-unit id="refund.error.unknown_item">
+				<source>The item does not belong to this order.</source>
+			</trans-unit>
+			<trans-unit id="refund.error.too_many">
+				<source>"%1$s": at most %2$s pieces can still be refunded.</source>
+			</trans-unit>
+			<trans-unit id="refund.error.shipping_too_high">
+				<source>At most %s of the shipping costs can still be refunded.</source>
+			</trans-unit>
+			<trans-unit id="refund.error.fee_too_high">
+				<source>At most %s of the payment fee can still be refunded.</source>
+			</trans-unit>
+			<trans-unit id="refund.error.exceeds_total">
+				<source>The credit memo would exceed the order total.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

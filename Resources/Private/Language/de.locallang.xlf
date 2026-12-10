@@ -1051,6 +1051,30 @@
 				<source>The search is not available at the moment – all products are shown.</source>
 				<target>Die Suche ist gerade nicht verfügbar – es werden alle Produkte angezeigt.</target>
 			</trans-unit>
+			<trans-unit id="mail.creditMemo.subject" approved="yes">
+				<source>Credit memo %1$s for your order %2$s – %3$s</source>
+				<target>Gutschrift %1$s zu Ihrer Bestellung %2$s – %3$s</target>
+			</trans-unit>
+			<trans-unit id="mail.creditMemo.title" approved="yes">
+				<source>Credit memo %s</source>
+				<target>Gutschrift %s</target>
+			</trans-unit>
+			<trans-unit id="mail.creditMemo.text" approved="yes">
+				<source>we have issued a credit memo for your order %s. The amount will be refunded to you via your payment method.</source>
+				<target>wir haben zu Ihrer Bestellung %s eine Gutschrift erstellt. Der Betrag wird Ihnen über Ihre Zahlungsart erstattet.</target>
+			</trans-unit>
+			<trans-unit id="mail.creditMemo.total" approved="yes">
+				<source>Credit total</source>
+				<target>Gutschriftsbetrag</target>
+			</trans-unit>
+			<trans-unit id="mail.creditMemo.link" approved="yes">
+				<source>Show credit memo</source>
+				<target>Gutschrift anzeigen</target>
+			</trans-unit>
+			<trans-unit id="invoice.orderNumber" approved="yes">
+				<source>Order number</source>
+				<target>Bestellnummer</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

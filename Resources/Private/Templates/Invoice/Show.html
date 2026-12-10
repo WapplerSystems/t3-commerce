@@ -8,7 +8,7 @@ Swiss QR bill layout: 210 × 105 mm at the bottom of its own page, receipt 62 mm
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title><f:if condition="{creditNote}"><f:then><f:translate key="{ll}creditNote.title" languageKey="{languageKey}" /> {creditNoteNumber}</f:then><f:else><f:translate key="{ll}invoice.title" languageKey="{languageKey}" /> {order.order_number}</f:else></f:if></title>
+<title><f:if condition="{creditNote}"><f:then><f:translate key="{ll}creditNote.title" languageKey="{languageKey}" /> {creditNoteNumber}</f:then><f:else><f:translate key="{ll}invoice.title" languageKey="{languageKey}" /> {invoiceNumber}</f:else></f:if></title>
 <f:if condition="{pdf}"><style>
     @font-face { font-family: "Liberation Sans"; font-weight: normal; src: url("{fontPath}LiberationSans-Regular.ttf") format("truetype"); }
     @font-face { font-family: "Liberation Sans"; font-weight: bold; src: url("{fontPath}LiberationSans-Bold.ttf") format("truetype"); }
@@ -104,8 +104,9 @@ Swiss QR bill layout: 210 × 105 mm at the bottom of its own page, receipt 62 mm
                 <dt><f:translate key="{ll}creditNote.number" languageKey="{languageKey}" /></dt><dd>{creditNoteNumber}</dd>
                 <dt><f:translate key="{ll}creditNote.date" languageKey="{languageKey}" /></dt><dd><f:format.date format="d.m.Y">{creditNoteDate}</f:format.date></dd>
             </f:if>
-            <dt><f:translate key="{ll}invoice.number" languageKey="{languageKey}" /></dt><dd>{order.order_number}</dd>
-            <dt><f:translate key="{ll}invoice.date" languageKey="{languageKey}" /></dt><dd><f:format.date format="d.m.Y">{order.crdate}</f:format.date></dd>
+            <dt><f:translate key="{ll}invoice.number" languageKey="{languageKey}" /></dt><dd>{invoiceNumber}</dd>
+            <dt><f:translate key="{ll}invoice.date" languageKey="{languageKey}" /></dt><dd><f:format.date format="d.m.Y">{invoiceDate}</f:format.date></dd>
+            <f:if condition="{invoiceNumber} != {order.order_number}"><dt><f:translate key="{ll}invoice.orderNumber" languageKey="{languageKey}" /></dt><dd>{order.order_number}</dd></f:if>
             <f:if condition="{order.buyer_reference}"><dt><f:translate key="{ll}invoice.buyerReference" languageKey="{languageKey}" /></dt><dd>{order.buyer_reference}</dd></f:if>
             <f:if condition="{order.buyer_vat_id}"><dt><f:translate key="{ll}checkout.field.buyerVatId" languageKey="{languageKey}" /></dt><dd>{order.buyer_vat_id}</dd></f:if>
             <f:if condition="!{creditNote} && {order.payment_status} != 'paid' && {invoice.paymentTermDays}">
@@ -114,8 +115,8 @@ Swiss QR bill layout: 210 × 105 mm at the bottom of its own page, receipt 62 mm
         </dl>
     </div>
 
-    <h1><f:if condition="{creditNote}"><f:then><f:translate key="{ll}creditNote.title" languageKey="{languageKey}" /> {creditNoteNumber}</f:then><f:else><f:translate key="{ll}invoice.title" languageKey="{languageKey}" /> {order.order_number}</f:else></f:if></h1>
-    <f:if condition="{creditNote}"><p><f:translate key="{ll}creditNote.intro" languageKey="{languageKey}" arguments="{0: order.order_number, 1: '{f:format.date(format: \'d.m.Y\', date: order.crdate)}'}" /></p></f:if>
+    <h1><f:if condition="{creditNote}"><f:then><f:translate key="{ll}creditNote.title" languageKey="{languageKey}" /> {creditNoteNumber}</f:then><f:else><f:translate key="{ll}invoice.title" languageKey="{languageKey}" /> {invoiceNumber}</f:else></f:if></h1>
+    <f:if condition="{creditNote}"><p><f:translate key="{ll}creditNote.intro" languageKey="{languageKey}" arguments="{0: invoiceNumber, 1: '{f:format.date(format: \'d.m.Y\', date: invoiceDate)}'}" /></p></f:if>
 
     <table>
         <thead><tr>

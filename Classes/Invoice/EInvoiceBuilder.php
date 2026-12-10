@@ -21,26 +21,15 @@ use WapplerSystems\Commerce\Order\OrderRepository;
  */
 final readonly class EInvoiceBuilder
 {
-    public function __construct(private OrderRepository $orders) {}
+    public function __construct(
+        private OrderRepository $orders,
+        private \WapplerSystems\Commerce\Refund\CreditMemoRepository $memos,
+    ) {}
 
-    /**
-     * A credit note (type 381) documents the refund of a paid order: payment refunded, or canceled after it was paid.
-     */
-    public static function hasCreditNote(array $order): bool
+    /** Number of the invoice: own invoice number range, else the order number. */
+    public static function invoiceNumber(array $order): string
     {
-        return $order['payment_status'] === 'refunded' || ($order['status'] === 'canceled' && (int)($order['paid_at'] ?? 0) > 0);
-    }
-
-    /** Number of the credit note: "GS-" + order number (unique as the order number is). */
-    public static function creditNoteNumber(array $order): string
-    {
-        return 'GS-' . $order['order_number'];
-    }
-
-    /** Date of the credit note: cancellation, else the last change (refund). */
-    public static function creditNoteDate(array $order): int
-    {
-        return (int)($order['canceled_at'] ?? 0) ?: (int)$order['tstamp'];
+        return trim((string)($order['invoice_number'] ?? '')) ?: (string)$order['order_number'];
     }
 
     /** E-invoices switched on for the site and the seller data complete. */
@@ -66,21 +55,30 @@ final readonly class EInvoiceBuilder
         return $missing;
     }
 
-    /** @param array<string, mixed> $order */
-    public function build(array $order, Site $site, bool $xrechnung = false, bool $creditNote = false): ZugferdDocumentBuilder
+    /**
+     * @param array<string, mixed> $order
+     * @param array<string, mixed>|null $memo a credit memo of the order: credit note (381) with its lines and totals
+     */
+    public function build(array $order, Site $site, bool $xrechnung = false, ?array $memo = null): ZugferdDocumentBuilder
     {
+        $creditNote = $memo !== null;
+        $items = null;
+        $invoiceNumber = self::invoiceNumber($order);
+        if ($memo !== null) {
+            ['order' => $order, 'items' => $items] = $this->memos->asDocument($order, $memo);
+        }
         $invoice = InvoiceSettings::fromSite($site);
         $checkout = CheckoutSettings::fromSite($site);
         $currency = (string)$order['currency'];
         $inclTax = (bool)$order['prices_include_tax'];
         $date = (new \DateTimeImmutable())->setTimestamp((int)$order['crdate']);
         $doc = ZugferdDocumentBuilder::createNew($xrechnung ? ZugferdProfiles::PROFILE_XRECHNUNG_3 : ZugferdProfiles::PROFILE_EN16931);
-        if ($creditNote) {
+        if ($memo !== null) {
             // credit note: own number and date, refers to the invoice (BT-25/26), amounts stay positive
-            $doc->setDocumentInformation(self::creditNoteNumber($order), '381', (new \DateTimeImmutable())->setTimestamp(self::creditNoteDate($order)), $currency);
-            $doc->setDocumentInvoiceReferencedDocument((string)$order['order_number'], null, $date);
+            $doc->setDocumentInformation((string)$memo['number'], '381', (new \DateTimeImmutable())->setTimestamp((int)$memo['crdate']), $currency);
+            $doc->setDocumentInvoiceReferencedDocument($invoiceNumber, null, $date);
         } else {
-            $doc->setDocumentInformation((string)$order['order_number'], '380', $date, $currency);
+            $doc->setDocumentInformation($invoiceNumber, '380', $date, $currency);
         }
         // BT-10: the buyer's reference / Leitweg-ID; XRechnung requires one – without it, the order number
         $doc->setDocumentBuyerReference(trim((string)($order['buyer_reference'] ?? '')) ?: (string)$order['order_number']);
@@ -111,7 +109,8 @@ final readonly class EInvoiceBuilder
         $bases = [];
         $lineTotal = '0.00';
         $position = 0;
-        foreach ($this->orders->findItems((int)$order['uid']) as $item) {
+        $items ??= $this->orders->findItems((int)$order['uid']);
+        foreach ($items as $item) {
             $rate = self::rate((string)$item['tax_rate']);
             $net = bcsub((string)$item['row_total'], (string)$item['discount_amount'], 2);
             if ($inclTax) {
@@ -129,7 +128,7 @@ final readonly class EInvoiceBuilder
         }
 
         $chargeTotal = '0.00';
-        foreach ($this->charges($order) as [$amount, $tax, $rate, $reason]) {
+        foreach ($this->charges($order, $items) as [$amount, $tax, $rate, $reason]) {
             $net = $inclTax ? bcsub($amount, $tax, 2) : $amount;
             $doc->addDocumentAllowanceCharge((float)$net, true, self::category($rate), 'VAT', (float)$rate, null, null, null, null, null, null, $reason);
             $bases[$rate] = bcadd($bases[$rate] ?? '0.00', $net, 2);
@@ -169,7 +168,7 @@ final readonly class EInvoiceBuilder
         }
         $due = $date->modify('+' . $invoice->paymentTermDays . ' days');
         if ($creditNote) {
-            $doc->addDocumentPaymentTerm(sprintf('Refund of invoice %1$s / Erstattung zur Rechnung %1$s', $order['order_number']));
+            $doc->addDocumentPaymentTerm(sprintf('Refund of invoice %1$s / Erstattung zur Rechnung %1$s', $invoiceNumber));
         } elseif ($paid) {
             $doc->addDocumentPaymentTerm('Paid / bezahlt');
         } else {
@@ -184,14 +183,14 @@ final readonly class EInvoiceBuilder
      *
      * @return list<array{0: string, 1: string, 2: string, 3: string}>
      */
-    private function charges(array $order): array
+    private function charges(array $order, array $items): array
     {
         $charges = [];
         $shipping = bcadd((string)$order['shipping_total'], '0', 2);
         $fee = bcadd((string)$order['payment_fee'], '0', 2);
         $legacy = bccomp((string)($order['shipping_tax_rate'] ?? '0'), '0', 4) === 0 && bccomp((string)($order['payment_fee_tax_rate'] ?? '0'), '0', 4) === 0;
         if ($legacy && (bccomp($shipping, '0', 2) > 0 || bccomp($fee, '0', 2) > 0)) {
-            [$shippingTax, $shippingRate, $feeTax, $feeRate] = $this->legacyChargeTaxes($order, $shipping, $fee);
+            [$shippingTax, $shippingRate, $feeTax, $feeRate] = $this->legacyChargeTaxes($order, $shipping, $fee, $items);
         } else {
             $shippingTax = bcadd((string)($order['shipping_tax'] ?? '0'), '0', 2);
             $shippingRate = self::rate((string)($order['shipping_tax_rate'] ?? '0'));
@@ -208,13 +207,13 @@ final readonly class EInvoiceBuilder
     }
 
     /** @return array{0: string, 1: string, 2: string, 3: string} */
-    private function legacyChargeTaxes(array $order, string $shipping, string $fee): array
+    private function legacyChargeTaxes(array $order, string $shipping, string $fee, array $items): array
     {
         $remainder = [];
         foreach (json_decode((string)$order['tax_breakdown'], true) ?: [] as $line) {
             $remainder[self::rate((string)$line['rate'])] = bcadd('0', (string)$line['amount'], 2);
         }
-        foreach ($this->orders->findItems((int)$order['uid']) as $item) {
+        foreach ($items as $item) {
             $rate = self::rate((string)$item['tax_rate']);
             $remainder[$rate] = bcsub($remainder[$rate] ?? '0.00', (string)$item['tax_amount'], 2);
         }
