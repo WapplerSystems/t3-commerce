@@ -426,6 +426,9 @@ CREATE TABLE tx_wscommerce_order (
 	discount_total decimal(12,4) DEFAULT '0.0000' NOT NULL,
 	discounts text,
 	coupon_code varchar(64) DEFAULT '' NOT NULL,
+	# e-invoice: the buyer's order reference / Leitweg-ID (BT-10) and VAT number (BT-48)
+	buyer_reference varchar(100) DEFAULT '' NOT NULL,
+	buyer_vat_id varchar(30) DEFAULT '' NOT NULL,
 	comment text,
 	access_token_hash char(64) DEFAULT '' NOT NULL,
 	tracking_number varchar(255) DEFAULT '' NOT NULL,

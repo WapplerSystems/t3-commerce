@@ -423,6 +423,15 @@
 			<trans-unit id="einvoice.missing">
 				<source>E-invoice not possible – missing site settings: %s</source>
 			</trans-unit>
+			<trans-unit id="buyerReference">
+				<source>Order reference / Leitweg-ID</source>
+			</trans-unit>
+			<trans-unit id="buyerVatId">
+				<source>VAT number of the buyer</source>
+			</trans-unit>
+			<trans-unit id="creditNote">
+				<source>Credit note</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

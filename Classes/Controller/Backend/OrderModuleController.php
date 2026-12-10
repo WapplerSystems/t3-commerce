@@ -85,7 +85,7 @@ final class OrderModuleController
             'change' => $this->change($request, $id, $params),
             'renewDownloads' => $this->renewDownloads($request, $id, (int)($params['order'] ?? 0)),
             'resendConfirmation' => $this->resendConfirmation($request, $id, (int)($params['order'] ?? 0)),
-            'invoice', 'invoicePdf', 'xrechnung' => $this->invoice($request, $id, (int)($params['order'] ?? 0), (string)$params['action']),
+            'invoice', 'invoicePdf', 'xrechnung', 'creditNote', 'creditNotePdf', 'creditNoteXml' => $this->invoice($request, $id, (int)($params['order'] ?? 0), (string)$params['action']),
             'export', 'exportItems' => $this->export($request, $id, $params),
             default => $this->list($view, $id, $params),
         };
@@ -170,6 +170,10 @@ final class OrderModuleController
             'invoiceUrl' => $this->url(['id' => $id, 'action' => 'invoice', 'order' => $uid]),
             'invoicePdfUrl' => $this->url(['id' => $id, 'action' => 'invoicePdf', 'order' => $uid]),
             'xrechnungUrl' => $this->url(['id' => $id, 'action' => 'xrechnung', 'order' => $uid]),
+            'creditNote' => \WapplerSystems\Commerce\Invoice\EInvoiceBuilder::hasCreditNote($order),
+            'creditNoteUrl' => $this->url(['id' => $id, 'action' => 'creditNote', 'order' => $uid]),
+            'creditNotePdfUrl' => $this->url(['id' => $id, 'action' => 'creditNotePdf', 'order' => $uid]),
+            'creditNoteXmlUrl' => $this->url(['id' => $id, 'action' => 'creditNoteXml', 'order' => $uid]),
             // prepayment not paid yet: shipping is possible, but worth a warning
             'warnUnpaid' => $order['payment_provider'] === 'prepayment' && $order['payment_status'] !== 'paid',
             'downloads' => $downloads = $this->downloads->findForOrder($uid),
@@ -257,6 +261,16 @@ final class OrderModuleController
             return new RedirectResponse($this->url(['id' => $id]));
         }
         $site = $this->siteFinder->getSiteByIdentifier((string)$order['site']);
+        $creditNote = str_starts_with($format, 'creditNote');
+        if ($creditNote && !\WapplerSystems\Commerce\Invoice\EInvoiceBuilder::hasCreditNote($order)) {
+            return new RedirectResponse($this->url(['id' => $id, 'action' => 'show', 'order' => $uid]));
+        }
+        $format = match ($format) {
+            'creditNote' => 'invoice',
+            'creditNotePdf' => 'invoicePdf',
+            'creditNoteXml' => 'xrechnung',
+            default => $format,
+        };
         if ($format !== 'invoice') {
             $missing = \WapplerSystems\Commerce\Invoice\EInvoiceBuilder::missingSettings(\WapplerSystems\Commerce\Invoice\InvoiceSettings::fromSite($site), CheckoutSettings::fromSite($site));
             if ($missing !== []) {
@@ -266,11 +280,11 @@ final class OrderModuleController
             $pdf = $format === 'invoicePdf';
             return (new \TYPO3\CMS\Core\Http\Response())
                 ->withHeader('Content-Type', $pdf ? 'application/pdf' : 'application/xml; charset=utf-8')
-                ->withHeader('Content-Disposition', 'attachment; filename="' . \WapplerSystems\Commerce\Invoice\ZugferdPdfGenerator::fileName($order, $pdf ? 'pdf' : 'xrechnung.xml') . '"')
+                ->withHeader('Content-Disposition', 'attachment; filename="' . \WapplerSystems\Commerce\Invoice\ZugferdPdfGenerator::fileName($order, $pdf ? 'pdf' : 'xrechnung.xml', $creditNote) . '"')
                 ->withHeader('Cache-Control', 'no-store, private')
-                ->withBody((new StreamFactory())->createStream($pdf ? $this->zugferd->pdf($order, $site) : $this->zugferd->xrechnung($order, $site)));
+                ->withBody((new StreamFactory())->createStream($pdf ? $this->zugferd->pdf($order, $site, $creditNote) : $this->zugferd->xrechnung($order, $site, $creditNote)));
         }
-        $html = $this->invoices->render($order, $site, $request);
+        $html = $this->invoices->render($order, $site, $request, false, '', $creditNote);
         return (new \TYPO3\CMS\Core\Http\HtmlResponse($html))->withHeader('Cache-Control', 'no-store, private');
     }
 

@@ -12,7 +12,7 @@ namespace WapplerSystems\Commerce\Order;
 final class OrderCsvExporter
 {
     private const ORDER_COLUMNS = [
-        'order_number', 'crdate', 'status', 'payment_status', 'email', 'phone',
+        'order_number', 'crdate', 'status', 'payment_status', 'email', 'phone', 'buyer_reference', 'buyer_vat_id',
         'billing_company', 'billing_first_name', 'billing_last_name', 'billing_street', 'billing_zip', 'billing_city', 'billing_country',
         'shipping_company', 'shipping_first_name', 'shipping_last_name', 'shipping_street', 'shipping_zip', 'shipping_city', 'shipping_country',
         'shipping_title', 'payment_title', 'currency', 'prices_include_tax',

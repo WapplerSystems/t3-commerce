@@ -133,6 +133,8 @@ final class OrderService
                 'discounts' => json_encode($summary->discount->discounts, JSON_UNESCAPED_UNICODE),
                 'coupon_code' => $summary->discount->couponCode,
                 'comment' => $data->comment,
+                'buyer_reference' => $data->buyerReference,
+                'buyer_vat_id' => $data->buyerVatId,
                 'access_token_hash' => hash('sha256', $token),
             ];
             // own columns from listeners; the extension's fields win

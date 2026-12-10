@@ -88,6 +88,8 @@ return [
         'payment_fee' => $amount('payment_fee'),
         'tax_total' => $amount('tax_total'),
         'grand_total' => $amount('grand_total'),
+        'buyer_reference' => $text('buyer_reference'),
+        'buyer_vat_id' => $text('buyer_vat_id', 20),
         'comment' => [
             'label' => $ll . '.comment',
             'config' => ['type' => 'text', 'rows' => 3, 'readOnly' => true],
@@ -106,7 +108,7 @@ return [
     'types' => [
         '0' => ['showitem' => implode(', ', [
             '--div--;' . $ll . '.tab.order, --palette--;;head, items, --palette--;;totals, comment',
-            '--div--;' . $ll . '.tab.customer, email, phone, fe_user, --palette--;' . $ll . '.billing;billing, shipping_same, --palette--;' . $ll . '.shipping;shipping',
+            '--div--;' . $ll . '.tab.customer, email, phone, fe_user, buyer_reference, buyer_vat_id, --palette--;' . $ll . '.billing;billing, shipping_same, --palette--;' . $ll . '.shipping;shipping',
             '--div--;' . $ll . '.tab.methods, shipping_title, tracking_number, --palette--;;payment, --palette--;;dates',
         ])],
     ],

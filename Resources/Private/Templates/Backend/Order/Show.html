@@ -101,6 +101,10 @@
                     <f:else><p class="text-body-secondary"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:downloads.none" /></p></f:else>
                 </f:if>
             </f:if>
+            <f:if condition="{order.buyer_reference} || {order.buyer_vat_id}">
+                <p><f:if condition="{order.buyer_reference}"><strong><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:buyerReference" />:</strong> {order.buyer_reference}<br></f:if>
+                <f:if condition="{order.buyer_vat_id}"><strong><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:buyerVatId" />:</strong> {order.buyer_vat_id}</f:if></p>
+            </f:if>
             <f:if condition="{order.comment}">
                 <h2 class="h4"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:customerComment" /></h2>
                 <blockquote class="blockquote fs-6"><f:format.nl2br>{order.comment}</f:format.nl2br></blockquote>
@@ -171,6 +175,13 @@
                 <a class="btn btn-default" href="{invoicePdfUrl}"><core:icon identifier="mimetypes-pdf" size="small" /> ZUGFeRD</a>
                 <a class="btn btn-default" href="{xrechnungUrl}"><core:icon identifier="mimetypes-text-xml" size="small" /> XRechnung</a>
             </div>
+            <f:if condition="{creditNote}">
+                <div class="btn-group mt-2" role="group" aria-label="{f:translate(key: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditNote')}">
+                    <a class="btn btn-default" href="{creditNoteUrl}" target="_blank" rel="noopener"><core:icon identifier="actions-document-print" size="small" /> <f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditNote" /></a>
+                    <a class="btn btn-default" href="{creditNotePdfUrl}"><core:icon identifier="mimetypes-pdf" size="small" /> ZUGFeRD</a>
+                    <a class="btn btn-default" href="{creditNoteXmlUrl}"><core:icon identifier="mimetypes-text-xml" size="small" /> XRechnung</a>
+                </div>
+            </f:if>
             <f:if condition="{canChange}">
                 <form method="post" action="{changeUrl}" class="mt-3">
                     <input type="hidden" name="action" value="resendConfirmation" />

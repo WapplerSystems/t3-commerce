@@ -21,6 +21,7 @@
 
                 <f:render partial="Order/Overview" arguments="{order: order, items: items, taxLines: taxLines, countries: countries}" />
                 <p class="wsc-invoice-links"><a href="{invoiceUrl}" target="_blank" rel="noopener"><f:translate key="invoice.show" extensionName="WsCommerce" /></a><f:if condition="{eInvoice}"> · <a href="{invoiceUrl}.pdf" target="_blank" rel="noopener" type="application/pdf"><f:translate key="invoice.pdf" extensionName="WsCommerce" /></a> · <a href="{invoiceUrl}.xml" download="" type="application/xml"><f:translate key="invoice.xrechnung" extensionName="WsCommerce" /></a></f:if></p>
+                <f:if condition="{creditNote}"><p class="wsc-invoice-links"><a href="{invoiceUrl}/credit-note" target="_blank" rel="noopener"><f:translate key="creditNote.show" extensionName="WsCommerce" /></a><f:if condition="{eInvoice}"> · <a href="{invoiceUrl}/credit-note.pdf" target="_blank" rel="noopener" type="application/pdf"><f:translate key="creditNote.pdf" extensionName="WsCommerce" /></a></f:if></p></f:if>
 
                 <f:if condition="{downloads}">
                     <f:then>

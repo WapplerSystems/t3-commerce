@@ -49,6 +49,22 @@
             <fieldset class="wsc-checkout__section">
                 <legend class="wsc-section__title"><f:translate key="checkout.billing" extensionName="WsCommerce" /></legend>
                 <f:render partial="Checkout/Address" arguments="{prefix: 'billing', address: data.billing, errors: errors.billing, countries: countries}" />
+                <f:comment>Business customers: own order reference / Leitweg-ID and VAT number for the (e-)invoice; open when filled or wrong</f:comment>
+                <details class="wsc-business" {f:if(condition: '{data.buyerReference} || {data.buyerVatId} || {errors.buyer_vat_id}', then: 'open')}>
+                    <summary><f:translate key="checkout.business" extensionName="WsCommerce" /></summary>
+                    <div class="wsc-form-grid">
+                        <div class="wsc-field">
+                            <label class="wsc-field__label" for="wsc-co-buyer-reference"><f:translate key="checkout.field.buyerReference" extensionName="WsCommerce" /></label>
+                            <input class="wsc-input" type="text" id="wsc-co-buyer-reference" name="tx_wscommerce_checkout[data][buyer_reference]" value="{data.buyerReference}" maxlength="100" aria-describedby="wsc-co-buyer-reference-hint" />
+                            <p class="wsc-field__hint" id="wsc-co-buyer-reference-hint"><f:translate key="checkout.field.buyerReference.hint" extensionName="WsCommerce" /></p>
+                        </div>
+                        <div class="wsc-field">
+                            <label class="wsc-field__label" for="wsc-co-buyer-vat"><f:translate key="checkout.field.buyerVatId" extensionName="WsCommerce" /></label>
+                            <input class="wsc-input" type="text" id="wsc-co-buyer-vat" name="tx_wscommerce_checkout[data][buyer_vat_id]" value="{data.buyerVatId}" maxlength="30" autocomplete="off" aria-invalid="{f:if(condition: errors.buyer_vat_id, then: 'true', else: 'false')}" />
+                            <f:if condition="{errors.buyer_vat_id}"><p class="wsc-field__error"><f:translate key="checkout.error.{errors.buyer_vat_id}" extensionName="WsCommerce" /></p></f:if>
+                        </div>
+                    </div>
+                </details>
             </fieldset>
 
             <f:if condition="{summary.needsShipping}">

@@ -687,6 +687,45 @@
 			<trans-unit id="invoice.downloadPdf">
 				<source>Download as e-invoice (ZUGFeRD PDF)</source>
 			</trans-unit>
+			<trans-unit id="checkout.business">
+				<source>For businesses: order reference and VAT number (optional)</source>
+			</trans-unit>
+			<trans-unit id="checkout.field.buyerReference">
+				<source>Your order reference / Leitweg-ID</source>
+			</trans-unit>
+			<trans-unit id="checkout.field.buyerReference.hint">
+				<source>Appears on the invoice; public authorities in Germany: please enter the Leitweg-ID.</source>
+			</trans-unit>
+			<trans-unit id="checkout.field.buyerVatId">
+				<source>VAT number</source>
+			</trans-unit>
+			<trans-unit id="checkout.error.vat_id">
+				<source>Please enter the VAT number with country code, e.g. DE123456789 or CHE123456789.</source>
+			</trans-unit>
+			<trans-unit id="invoice.buyerReference">
+				<source>Your reference</source>
+			</trans-unit>
+			<trans-unit id="creditNote.title">
+				<source>Credit note</source>
+			</trans-unit>
+			<trans-unit id="creditNote.number">
+				<source>Credit note number</source>
+			</trans-unit>
+			<trans-unit id="creditNote.date">
+				<source>Credit note date</source>
+			</trans-unit>
+			<trans-unit id="creditNote.intro">
+				<source>Credit note for invoice %1$s of %2$s.</source>
+			</trans-unit>
+			<trans-unit id="creditNote.refund">
+				<source>The amount will be refunded to you.</source>
+			</trans-unit>
+			<trans-unit id="creditNote.show">
+				<source>Credit note</source>
+			</trans-unit>
+			<trans-unit id="creditNote.pdf">
+				<source>Credit note (ZUGFeRD PDF)</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

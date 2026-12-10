@@ -915,6 +915,58 @@
 				<source>Download as e-invoice (ZUGFeRD PDF)</source>
 				<target>Als E-Rechnung herunterladen (ZUGFeRD-PDF)</target>
 			</trans-unit>
+			<trans-unit id="checkout.business" approved="yes">
+				<source>For businesses: order reference and VAT number (optional)</source>
+				<target>Für Firmen: Bestellreferenz und USt-/MWST-Nummer (optional)</target>
+			</trans-unit>
+			<trans-unit id="checkout.field.buyerReference" approved="yes">
+				<source>Your order reference / Leitweg-ID</source>
+				<target>Ihre Bestellreferenz / Leitweg-ID</target>
+			</trans-unit>
+			<trans-unit id="checkout.field.buyerReference.hint" approved="yes">
+				<source>Appears on the invoice; public authorities in Germany: please enter the Leitweg-ID.</source>
+				<target>Erscheint auf der Rechnung; deutsche Behörden: bitte die Leitweg-ID angeben.</target>
+			</trans-unit>
+			<trans-unit id="checkout.field.buyerVatId" approved="yes">
+				<source>VAT number</source>
+				<target>USt-/MWST-Nummer</target>
+			</trans-unit>
+			<trans-unit id="checkout.error.vat_id" approved="yes">
+				<source>Please enter the VAT number with country code, e.g. DE123456789 or CHE123456789.</source>
+				<target>Bitte die Nummer mit Länderkennung angeben, z. B. DE123456789 oder CHE123456789.</target>
+			</trans-unit>
+			<trans-unit id="invoice.buyerReference" approved="yes">
+				<source>Your reference</source>
+				<target>Ihre Referenz</target>
+			</trans-unit>
+			<trans-unit id="creditNote.title" approved="yes">
+				<source>Credit note</source>
+				<target>Gutschrift</target>
+			</trans-unit>
+			<trans-unit id="creditNote.number" approved="yes">
+				<source>Credit note number</source>
+				<target>Gutschriftsnummer</target>
+			</trans-unit>
+			<trans-unit id="creditNote.date" approved="yes">
+				<source>Credit note date</source>
+				<target>Gutschriftsdatum</target>
+			</trans-unit>
+			<trans-unit id="creditNote.intro" approved="yes">
+				<source>Credit note for invoice %1$s of %2$s.</source>
+				<target>Gutschrift zur Rechnung %1$s vom %2$s.</target>
+			</trans-unit>
+			<trans-unit id="creditNote.refund" approved="yes">
+				<source>The amount will be refunded to you.</source>
+				<target>Der Betrag wird Ihnen erstattet.</target>
+			</trans-unit>
+			<trans-unit id="creditNote.show" approved="yes">
+				<source>Credit note</source>
+				<target>Gutschrift</target>
+			</trans-unit>
+			<trans-unit id="creditNote.pdf" approved="yes">
+				<source>Credit note (ZUGFeRD PDF)</source>
+				<target>Gutschrift (ZUGFeRD-PDF)</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

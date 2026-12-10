@@ -563,6 +563,18 @@
 				<source>E-invoice not possible – missing site settings: %s</source>
 				<target>E-Rechnung nicht möglich – es fehlen Site-Einstellungen: %s</target>
 			</trans-unit>
+			<trans-unit id="buyerReference" approved="yes">
+				<source>Order reference / Leitweg-ID</source>
+				<target>Bestellreferenz / Leitweg-ID</target>
+			</trans-unit>
+			<trans-unit id="buyerVatId" approved="yes">
+				<source>VAT number of the buyer</source>
+				<target>USt-/MWST-Nummer der Käuferin</target>
+			</trans-unit>
+			<trans-unit id="creditNote" approved="yes">
+				<source>Credit note</source>
+				<target>Gutschrift</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

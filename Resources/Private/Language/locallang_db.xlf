@@ -848,6 +848,12 @@
 			<trans-unit id="product.backorders.description">
 				<source>Can be ordered when the stock is used up; the stock goes below 0 and the product shows "available with delivery time".</source>
 			</trans-unit>
+			<trans-unit id="order.buyer_reference">
+				<source>Order reference / Leitweg-ID</source>
+			</trans-unit>
+			<trans-unit id="order.buyer_vat_id">
+				<source>VAT number of the buyer</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

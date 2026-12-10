@@ -8,7 +8,7 @@ Swiss QR bill layout: 210 × 105 mm at the bottom of its own page, receipt 62 mm
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title><f:translate key="{ll}invoice.title" languageKey="{languageKey}" /> {order.order_number}</title>
+<title><f:if condition="{creditNote}"><f:then><f:translate key="{ll}creditNote.title" languageKey="{languageKey}" /> {creditNoteNumber}</f:then><f:else><f:translate key="{ll}invoice.title" languageKey="{languageKey}" /> {order.order_number}</f:else></f:if></title>
 <f:if condition="{pdf}"><style>
     @font-face { font-family: "Liberation Sans"; font-weight: normal; src: url("{fontPath}LiberationSans-Regular.ttf") format("truetype"); }
     @font-face { font-family: "Liberation Sans"; font-weight: bold; src: url("{fontPath}LiberationSans-Bold.ttf") format("truetype"); }
@@ -100,15 +100,22 @@ Swiss QR bill layout: 210 × 105 mm at the bottom of its own page, receipt 62 mm
             </div>
         </div>
         <dl class="meta">
+            <f:if condition="{creditNote}">
+                <dt><f:translate key="{ll}creditNote.number" languageKey="{languageKey}" /></dt><dd>{creditNoteNumber}</dd>
+                <dt><f:translate key="{ll}creditNote.date" languageKey="{languageKey}" /></dt><dd><f:format.date format="d.m.Y">{creditNoteDate}</f:format.date></dd>
+            </f:if>
             <dt><f:translate key="{ll}invoice.number" languageKey="{languageKey}" /></dt><dd>{order.order_number}</dd>
             <dt><f:translate key="{ll}invoice.date" languageKey="{languageKey}" /></dt><dd><f:format.date format="d.m.Y">{order.crdate}</f:format.date></dd>
-            <f:if condition="{order.payment_status} != 'paid' && {invoice.paymentTermDays}">
+            <f:if condition="{order.buyer_reference}"><dt><f:translate key="{ll}invoice.buyerReference" languageKey="{languageKey}" /></dt><dd>{order.buyer_reference}</dd></f:if>
+            <f:if condition="{order.buyer_vat_id}"><dt><f:translate key="{ll}checkout.field.buyerVatId" languageKey="{languageKey}" /></dt><dd>{order.buyer_vat_id}</dd></f:if>
+            <f:if condition="!{creditNote} && {order.payment_status} != 'paid' && {invoice.paymentTermDays}">
                 <dt><f:translate key="{ll}invoice.due" languageKey="{languageKey}" /></dt><dd><f:format.date format="d.m.Y">{dueDate}</f:format.date></dd>
             </f:if>
         </dl>
     </div>
 
-    <h1><f:translate key="{ll}invoice.title" languageKey="{languageKey}" /> {order.order_number}</h1>
+    <h1><f:if condition="{creditNote}"><f:then><f:translate key="{ll}creditNote.title" languageKey="{languageKey}" /> {creditNoteNumber}</f:then><f:else><f:translate key="{ll}invoice.title" languageKey="{languageKey}" /> {order.order_number}</f:else></f:if></h1>
+    <f:if condition="{creditNote}"><p><f:translate key="{ll}creditNote.intro" languageKey="{languageKey}" arguments="{0: order.order_number, 1: '{f:format.date(format: \'d.m.Y\', date: order.crdate)}'}" /></p></f:if>
 
     <table>
         <thead><tr>
@@ -156,6 +163,9 @@ Swiss QR bill layout: 210 × 105 mm at the bottom of its own page, receipt 62 mm
     </table>
 
     <div class="note">
+        <f:if condition="{creditNote}">
+            <f:then><p><f:translate key="{ll}creditNote.refund" languageKey="{languageKey}" /></p></f:then>
+        <f:else>
         <f:if condition="{order.payment_status} == 'paid'">
             <f:then><p><f:translate key="{ll}invoice.paid" languageKey="{languageKey}" /></p></f:then>
             <f:else if="{qr}"><p><f:translate key="{ll}invoice.payWithQr" languageKey="{languageKey}" arguments="{0: '{f:format.date(format: \'d.m.Y\', date: dueDate)}'}" /></p></f:else>
@@ -163,6 +173,8 @@ Swiss QR bill layout: 210 × 105 mm at the bottom of its own page, receipt 62 mm
                 <p><f:translate key="{ll}invoice.payBy" languageKey="{languageKey}" arguments="{0: '{f:format.date(format: \'d.m.Y\', date: dueDate)}', 1: order.order_number}" /></p>
                 <f:if condition="{checkout.bankDetails}"><p><f:format.nl2br>{checkout.bankDetails}</f:format.nl2br></p></f:if>
             </f:else>
+        </f:if>
+        </f:else>
         </f:if>
         <p><f:translate key="{ll}checkout.methods" languageKey="{languageKey}" />: <f:if condition="{order.shipping_title}">{order.shipping_title}, </f:if>{order.payment_title}</p>
     </div>

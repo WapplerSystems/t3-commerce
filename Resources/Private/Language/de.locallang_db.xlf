@@ -1130,6 +1130,14 @@
 				<source>Can be ordered when the stock is used up; the stock goes below 0 and the product shows "available with delivery time".</source>
 				<target>Kann bestellt werden, wenn der Bestand aufgebraucht ist; der Bestand wird negativ, das Produkt zeigt „Lieferbar mit Wartezeit“.</target>
 			</trans-unit>
+			<trans-unit id="order.buyer_reference" approved="yes">
+				<source>Order reference / Leitweg-ID</source>
+				<target>Bestellreferenz / Leitweg-ID</target>
+			</trans-unit>
+			<trans-unit id="order.buyer_vat_id" approved="yes">
+				<source>VAT number of the buyer</source>
+				<target>USt-/MWST-Nummer der Käuferin</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

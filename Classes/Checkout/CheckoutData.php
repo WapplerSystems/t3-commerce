@@ -29,6 +29,10 @@ final readonly class CheckoutData
         public bool $termsAccepted = false,
         /** entered coupon code (upper case), checked by the cart rules */
         public string $coupon = '',
+        /** the buyer's order reference or public-sector routing id (Leitweg-ID), BT-10 of the e-invoice */
+        public string $buyerReference = '',
+        /** the buyer's VAT number (BT-48), upper case without spaces */
+        public string $buyerVatId = '',
     ) {}
 
     public static function fromArray(array $input): self
@@ -54,6 +58,8 @@ final readonly class CheckoutData
             self::clean($input['comment'] ?? '', self::MAX['comment'], true),
             (bool)($input['terms'] ?? false),
             \WapplerSystems\Commerce\Promotion\CartRuleEngine::normalizeCode(self::clean($input['coupon'] ?? '', 64)),
+            self::clean($input['buyer_reference'] ?? '', 100),
+            strtoupper((string)preg_replace('/[\s.\-]+/', '', self::clean($input['buyer_vat_id'] ?? '', 30))),
         );
     }
 
@@ -70,6 +76,8 @@ final readonly class CheckoutData
             'payment_method' => $this->paymentMethod,
             'comment' => $this->comment,
             'coupon' => $this->coupon,
+            'buyer_reference' => $this->buyerReference,
+            'buyer_vat_id' => $this->buyerVatId,
         ];
     }
 
@@ -97,6 +105,10 @@ final readonly class CheckoutData
         }
         if (!$this->termsAccepted) {
             $errors['terms'] = 'terms';
+        }
+        // two letters (country, "CHE" for Switzerland) followed by 2–15 letters/digits; checked digits are the tax office's job
+        if ($this->buyerVatId !== '' && !preg_match('/^[A-Z]{2,3}[A-Z0-9]{2,15}$/', $this->buyerVatId)) {
+            $errors['buyer_vat_id'] = 'vat_id';
         }
         return $errors;
     }

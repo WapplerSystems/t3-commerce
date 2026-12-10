@@ -23,6 +23,26 @@ final readonly class EInvoiceBuilder
 {
     public function __construct(private OrderRepository $orders) {}
 
+    /**
+     * A credit note (type 381) documents the refund of a paid order: payment refunded, or canceled after it was paid.
+     */
+    public static function hasCreditNote(array $order): bool
+    {
+        return $order['payment_status'] === 'refunded' || ($order['status'] === 'canceled' && (int)($order['paid_at'] ?? 0) > 0);
+    }
+
+    /** Number of the credit note: "GS-" + order number (unique as the order number is). */
+    public static function creditNoteNumber(array $order): string
+    {
+        return 'GS-' . $order['order_number'];
+    }
+
+    /** Date of the credit note: cancellation, else the last change (refund). */
+    public static function creditNoteDate(array $order): int
+    {
+        return (int)($order['canceled_at'] ?? 0) ?: (int)$order['tstamp'];
+    }
+
     /** E-invoices switched on for the site and the seller data complete. */
     public static function isEnabledFor(Site $site): bool
     {
@@ -47,7 +67,7 @@ final readonly class EInvoiceBuilder
     }
 
     /** @param array<string, mixed> $order */
-    public function build(array $order, Site $site, bool $xrechnung = false): ZugferdDocumentBuilder
+    public function build(array $order, Site $site, bool $xrechnung = false, bool $creditNote = false): ZugferdDocumentBuilder
     {
         $invoice = InvoiceSettings::fromSite($site);
         $checkout = CheckoutSettings::fromSite($site);
@@ -55,9 +75,15 @@ final readonly class EInvoiceBuilder
         $inclTax = (bool)$order['prices_include_tax'];
         $date = (new \DateTimeImmutable())->setTimestamp((int)$order['crdate']);
         $doc = ZugferdDocumentBuilder::createNew($xrechnung ? ZugferdProfiles::PROFILE_XRECHNUNG_3 : ZugferdProfiles::PROFILE_EN16931);
-        $doc->setDocumentInformation((string)$order['order_number'], '380', $date, $currency);
-        // BT-10: XRechnung requires a buyer reference; without a routing id the order number is used
-        $doc->setDocumentBuyerReference((string)$order['order_number']);
+        if ($creditNote) {
+            // credit note: own number and date, refers to the invoice (BT-25/26), amounts stay positive
+            $doc->setDocumentInformation(self::creditNoteNumber($order), '381', (new \DateTimeImmutable())->setTimestamp(self::creditNoteDate($order)), $currency);
+            $doc->setDocumentInvoiceReferencedDocument((string)$order['order_number'], null, $date);
+        } else {
+            $doc->setDocumentInformation((string)$order['order_number'], '380', $date, $currency);
+        }
+        // BT-10: the buyer's reference / Leitweg-ID; XRechnung requires one – without it, the order number
+        $doc->setDocumentBuyerReference(trim((string)($order['buyer_reference'] ?? '')) ?: (string)$order['order_number']);
 
         $email = $invoice->contactEmail ?: $checkout->shopEmail;
         $doc->setDocumentSeller($invoice->creditorName)
@@ -72,6 +98,9 @@ final readonly class EInvoiceBuilder
         $doc->setDocumentBuyer($buyerName)
             ->setDocumentBuyerAddress((string)$order['billing_street'], trim((string)$order['billing_company']) !== '' ? trim($order['billing_first_name'] . ' ' . $order['billing_last_name']) : null, null, (string)$order['billing_zip'], (string)$order['billing_city'], (string)$order['billing_country'])
             ->setDocumentBuyerCommunication('EM', (string)$order['email']);
+        if (trim((string)($order['buyer_vat_id'] ?? '')) !== '') {
+            $doc->addDocumentBuyerTaxRegistration('VA', (string)$order['buyer_vat_id']);
+        }
         if ((string)$order['shipping_last_name'] !== '') {
             $doc->setDocumentShipTo(trim(((string)$order['shipping_company'] !== '' ? $order['shipping_company'] . ', ' : '') . $order['shipping_first_name'] . ' ' . $order['shipping_last_name']))
                 ->setDocumentShipToAddress((string)$order['shipping_street'], null, null, (string)$order['shipping_zip'], (string)$order['shipping_city'], (string)$order['shipping_country']);
@@ -121,16 +150,29 @@ final readonly class EInvoiceBuilder
 
         $basisTotal = bcadd($lineTotal, $chargeTotal, 2);
         $grand = bcadd($basisTotal, $taxTotal, 2);
-        $paid = $order['payment_status'] === 'paid';
+        // a credit note is "paid" to the buyer: the full amount is due (refund), nothing prepaid
+        $paid = !$creditNote && $order['payment_status'] === 'paid';
         $doc->setDocumentSummation((float)$grand, $paid ? 0.0 : (float)$grand, (float)$lineTotal, (float)$chargeTotal, 0.0, (float)$basisTotal, (float)$taxTotal, null, $paid ? (float)$grand : 0.0);
 
+        // payment instructions (BG-16) are mandatory in XRechnung – also for paid invoices and credit notes
+        if ($creditNote) {
+            $doc->addDocumentPaymentMean('1', 'Refund / Erstattung');
+        } elseif (SwissQrBill::isValidIban($invoice->iban) && (string)$order['payment_provider'] !== 'cash') {
+            // SEPA credit transfer only for EUR; a CHF account is an ordinary credit transfer (30)
+            $currency === 'EUR'
+                ? $doc->addDocumentPaymentMeanToCreditTransfer($invoice->iban, $invoice->creditorName, null, null, (string)$order['order_number'])
+                : $doc->addDocumentPaymentMeanToCreditTransferNonSepa($invoice->iban, $invoice->creditorName, null, null, (string)$order['order_number']);
+        } elseif ((string)$order['payment_provider'] === 'cash') {
+            $doc->addDocumentPaymentMean('10', (string)$order['payment_title']);
+        } else {
+            $doc->addDocumentPaymentMean('1', (string)$order['payment_title']);
+        }
         $due = $date->modify('+' . $invoice->paymentTermDays . ' days');
-        if ($paid) {
+        if ($creditNote) {
+            $doc->addDocumentPaymentTerm(sprintf('Refund of invoice %1$s / Erstattung zur Rechnung %1$s', $order['order_number']));
+        } elseif ($paid) {
             $doc->addDocumentPaymentTerm('Paid / bezahlt');
         } else {
-            if (SwissQrBill::isValidIban($invoice->iban)) {
-                $doc->addDocumentPaymentMeanToCreditTransfer($invoice->iban, $invoice->creditorName, null, null, (string)$order['order_number']);
-            }
             $doc->addDocumentPaymentTerm(sprintf('Payable by %s / zahlbar bis %s', $due->format('Y-m-d'), $due->format('d.m.Y')), $due);
         }
         return $doc;

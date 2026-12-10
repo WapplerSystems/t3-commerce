@@ -25,6 +25,7 @@ final readonly class InvoiceMiddleware implements MiddlewareInterface
 {
     public const PATH = '_commerce/invoice/';
     public const ACCOUNT = 'account/';
+    public const CREDIT_NOTE = 'credit-note';
 
     public function __construct(
         private OrderRepository $orders,
@@ -52,6 +53,11 @@ final readonly class InvoiceMiddleware implements MiddlewareInterface
             $format = $m[1];
             $rest = substr($rest, 0, -4);
         }
+        // …/credit-note: the credit note of a refunded or canceled paid order
+        $creditNote = str_ends_with($rest, '/' . self::CREDIT_NOTE);
+        if ($creditNote) {
+            $rest = substr($rest, 0, -strlen('/' . self::CREDIT_NOTE));
+        }
         if (str_starts_with($rest, self::ACCOUNT)) {
             $uid = substr($rest, strlen(self::ACCOUNT));
             $user = $request->getAttribute('frontend.user');
@@ -61,7 +67,7 @@ final readonly class InvoiceMiddleware implements MiddlewareInterface
             $order = $this->orders->findByToken($rest);
             $order = $order !== null && (string)$order['site'] === $site->getIdentifier() ? $order : null;
         }
-        if ($order === null) {
+        if ($order === null || ($creditNote && !EInvoiceBuilder::hasCreditNote($order))) {
             return $this->notFound(404);
         }
         $eInvoice = EInvoiceBuilder::isEnabledFor($site);
@@ -69,17 +75,17 @@ final readonly class InvoiceMiddleware implements MiddlewareInterface
             if (!$eInvoice) {
                 return $this->notFound(404);
             }
-            $body = $format === 'pdf' ? $this->zugferd->pdf($order, $site) : $this->zugferd->xrechnung($order, $site);
+            $body = $format === 'pdf' ? $this->zugferd->pdf($order, $site, $creditNote) : $this->zugferd->xrechnung($order, $site, $creditNote);
             return (new Response())
                 ->withHeader('Content-Type', $format === 'pdf' ? 'application/pdf' : 'application/xml; charset=utf-8')
-                ->withHeader('Content-Disposition', ($format === 'pdf' ? 'inline' : 'attachment') . '; filename="' . ZugferdPdfGenerator::fileName($order, $format === 'pdf' ? 'pdf' : 'xrechnung.xml') . '"')
+                ->withHeader('Content-Disposition', ($format === 'pdf' ? 'inline' : 'attachment') . '; filename="' . ZugferdPdfGenerator::fileName($order, $format === 'pdf' ? 'pdf' : 'xrechnung.xml', $creditNote) . '"')
                 ->withHeader('Cache-Control', 'no-store, private')
                 ->withHeader('X-Robots-Tag', 'noindex')
                 ->withHeader('Referrer-Policy', 'no-referrer')
                 ->withBody((new StreamFactory())->createStream($body));
         }
         $pdfUrl = $eInvoice ? $request->getUri()->getPath() . '.pdf' : '';
-        return (new HtmlResponse($this->renderer->render($order, $site, $request, false, $pdfUrl)))
+        return (new HtmlResponse($this->renderer->render($order, $site, $request, false, $pdfUrl, $creditNote)))
             ->withHeader('Cache-Control', 'no-store, private')
             ->withHeader('X-Robots-Tag', 'noindex')
             ->withHeader('Referrer-Policy', 'no-referrer');

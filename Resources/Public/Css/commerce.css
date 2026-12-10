@@ -305,3 +305,7 @@ a.wsc-button { text-decoration: none; }
 .wsc-coupon { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem 1rem; }
 .wsc-coupon .wsc-field { flex: 1 1 12rem; margin: 0; }
 .wsc-summary__discount dd { color: var(--wsc-ok); }
+
+/* business customers (optional details below the billing address) */
+.wsc-business { margin-top: 1rem; }
+.wsc-business > summary { cursor: pointer; color: var(--wsc-accent); text-decoration: underline; margin-bottom: .75rem; }

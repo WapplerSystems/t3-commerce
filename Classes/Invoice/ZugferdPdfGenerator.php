@@ -22,7 +22,7 @@ final readonly class ZugferdPdfGenerator
     ) {}
 
     /** @param array<string, mixed> $order */
-    public function pdf(array $order, Site $site): string
+    public function pdf(array $order, Site $site, bool $creditNote = false): string
     {
         $options = new Options();
         $options->setDefaultFont('Liberation Sans');
@@ -37,24 +37,24 @@ final readonly class ZugferdPdfGenerator
         $options->setTempDir(sys_get_temp_dir());
         $dompdf = new Dompdf($options);
         $dompdf->setPaper('A4');
-        $dompdf->loadHtml($this->renderer->render($order, $site, null, true), 'UTF-8');
+        $dompdf->loadHtml($this->renderer->render($order, $site, null, true, '', $creditNote), 'UTF-8');
         $dompdf->render();
-        $dompdf->addInfo('Title', 'Invoice ' . $order['order_number']);
+        $dompdf->addInfo('Title', $creditNote ? 'Credit note ' . EInvoiceBuilder::creditNoteNumber($order) : 'Invoice ' . $order['order_number']);
 
-        $builder = ZugferdDocumentPdfBuilder::fromPdfString($this->builder->build($order, $site), (string)$dompdf->output());
+        $builder = ZugferdDocumentPdfBuilder::fromPdfString($this->builder->build($order, $site, false, $creditNote), (string)$dompdf->output());
         $builder->generateDocument();
         return $builder->downloadString();
     }
 
     /** XRechnung 3.0 (CII) as plain XML. */
-    public function xrechnung(array $order, Site $site): string
+    public function xrechnung(array $order, Site $site, bool $creditNote = false): string
     {
-        return $this->builder->build($order, $site, true)->getContent();
+        return $this->builder->build($order, $site, true, $creditNote)->getContent();
     }
 
     /** File name of an invoice document. */
-    public static function fileName(array $order, string $extension): string
+    public static function fileName(array $order, string $extension, bool $creditNote = false): string
     {
-        return preg_replace('/[^A-Za-z0-9_-]/', '_', 'invoice-' . $order['order_number']) . '.' . $extension;
+        return preg_replace('/[^A-Za-z0-9_-]/', '_', ($creditNote ? 'credit-note-' : 'invoice-') . $order['order_number']) . '.' . $extension;
     }
 }

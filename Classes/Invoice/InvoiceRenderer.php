@@ -37,12 +37,12 @@ final readonly class InvoiceRenderer
      * @param bool $pdf for dompdf: embedded font, QR code as image, no toolbar
      * @param string $pdfUrl link to the ZUGFeRD PDF in the toolbar (screen only)
      */
-    public function render(array $order, Site $site, ?ServerRequestInterface $request = null, bool $pdf = false, string $pdfUrl = ''): string
+    public function render(array $order, Site $site, ?ServerRequestInterface $request = null, bool $pdf = false, string $pdfUrl = '', bool $creditNote = false): string
     {
         $language = $this->language($site, (int)$order['order_language']);
         $invoice = InvoiceSettings::fromSite($site);
         $checkout = CheckoutSettings::fromSite($site);
-        $qr = in_array((string)$order['payment_provider'], ['invoice', 'prepayment'], true) && $order['payment_status'] !== 'paid'
+        $qr = !$creditNote && in_array((string)$order['payment_provider'], ['invoice', 'prepayment'], true) && $order['payment_status'] !== 'paid' && $order['status'] !== 'canceled'
             ? SwissQrBill::forOrder($order, $invoice)
             : null;
         $paths = ['EXT:ws_commerce/Resources/Private/'];
@@ -65,6 +65,9 @@ final readonly class InvoiceRenderer
             'qrSvg' => $qrSvg = ($qr !== null ? $this->qrCodes->svg($qr['payload']) : ''),
             'qrImage' => $qrSvg !== '' ? 'data:image/svg+xml;base64,' . base64_encode($qrSvg) : '',
             'pdf' => $pdf,
+            'creditNote' => $creditNote,
+            'creditNoteNumber' => EInvoiceBuilder::creditNoteNumber($order),
+            'creditNoteDate' => EInvoiceBuilder::creditNoteDate($order),
             'fontPath' => \TYPO3\CMS\Core\Utility\GeneralUtility::getFileAbsFileName('EXT:ws_commerce/Resources/Private/Fonts/'),
             'pdfUrl' => $pdfUrl,
             'countries' => $this->countries($language, [(string)$order['billing_country'], (string)$order['shipping_country']]),
