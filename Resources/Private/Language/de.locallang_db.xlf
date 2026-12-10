@@ -1142,6 +1142,74 @@
 				<source>Test payment (simulated, development only)</source>
 				<target>Testzahlung (simuliert, nur Entwicklung)</target>
 			</trans-unit>
+			<trans-unit id="review" approved="yes">
+				<source>Review</source>
+				<target>Bewertung</target>
+			</trans-unit>
+			<trans-unit id="review.product" approved="yes">
+				<source>Product</source>
+				<target>Produkt</target>
+			</trans-unit>
+			<trans-unit id="review.approved" approved="yes">
+				<source>Approved (visible in the shop)</source>
+				<target>Freigegeben (im Shop sichtbar)</target>
+			</trans-unit>
+			<trans-unit id="review.rating" approved="yes">
+				<source>Rating</source>
+				<target>Bewertung</target>
+			</trans-unit>
+			<trans-unit id="review.title" approved="yes">
+				<source>Title</source>
+				<target>Titel</target>
+			</trans-unit>
+			<trans-unit id="review.text" approved="yes">
+				<source>Text</source>
+				<target>Text</target>
+			</trans-unit>
+			<trans-unit id="review.author" approved="yes">
+				<source>Name</source>
+				<target>Name</target>
+			</trans-unit>
+			<trans-unit id="review.fe_user" approved="yes">
+				<source>Customer account</source>
+				<target>Kundenkonto</target>
+			</trans-unit>
+			<trans-unit id="review.verified" approved="yes">
+				<source>Verified purchase</source>
+				<target>Verifizierter Kauf</target>
+			</trans-unit>
+			<trans-unit id="review.verified.description" approved="yes">
+				<source>The customer bought the product.</source>
+				<target>Die Kundin/der Kunde hat das Produkt gekauft.</target>
+			</trans-unit>
+			<trans-unit id="review.language" approved="yes">
+				<source>Written in</source>
+				<target>Geschrieben in</target>
+			</trans-unit>
+			<trans-unit id="review.answer" approved="yes">
+				<source>Answer from the shop</source>
+				<target>Antwort des Shops</target>
+			</trans-unit>
+			<trans-unit id="review.answer.description" approved="yes">
+				<source>Shown below the review.</source>
+				<target>Wird unter der Bewertung angezeigt.</target>
+			</trans-unit>
+			<trans-unit id="product.tab.reviews" approved="yes">
+				<source>Reviews</source>
+				<target>Bewertungen</target>
+			</trans-unit>
+			<trans-unit id="product.reviews" approved="yes">
+				<source>Reviews</source>
+				<target>Bewertungen</target>
+			</trans-unit>
+			<trans-unit id="product.rating_average" approved="yes">
+				<source>Average rating</source>
+				<target>Durchschnittliche Bewertung</target>
+			</trans-unit>
+			<trans-unit id="product.rating_count" approved="yes">
+				<source>Number of reviews</source>
+				<target>Anzahl Bewertungen</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

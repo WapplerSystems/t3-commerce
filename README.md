@@ -219,7 +219,7 @@ extra CSS (`commerce.css` only carries a zero-specificity fallback). Each form i
   (`CommerceCheckout`: cart unchanged since it was shown, methods still available, coupon, countries).
 
 **Extending a form** – the event `Form\Event\ModifyCommerceFormEvent` is dispatched by every factory before the form is
-built (`formType` `checkout` / `return` / `productOptions` / `address`, the definition as array, the runtime data, the request):
+built (`formType` `checkout` / `return` / `productOptions` / `address` / `review`, the definition as array, the runtime data, the request):
 
 ```php
 #[AsEventListener]
@@ -533,6 +533,23 @@ $GLOBALS['TYPO3_CONF_VARS']['SYS']['messenger']['routing']['WapplerSystems\Comme
 and run a worker (systemd, supervisor or a cron with `--time-limit`): `vendor/bin/typo3 messenger:consume doctrine`.
 A failing synchronous handler is logged and never breaks the checkout or a backend action. A built-in handler logs
 every message (debug), so the bus works without own handlers.
+
+## Product reviews
+
+With `commerce.reviews.enabled` the detail page shows the reviews (average, distribution, list with "verified
+purchase" and the shop's answer) and a "Write a review" block; listings show the stars. Who may write:
+`commerce.reviews.who` – `buyers` (default: customers who bought the product in an order that was not canceled),
+`customers` (any logged-in customer) or `everyone` (guests with name field and the fork's spam protection). One review
+per customer and product.
+
+- **Form**: EXT:form (`Review.form.yaml`, site setting `commerce.forms.review`), rendered not cached inside the cached
+  detail page (`lib.commerceReviewForm`, data `product`), finisher `CommerceSaveReview`.
+- **Moderation** (`commerce.reviews.moderation`, default on): new reviews stay hidden until approved – in the product,
+  tab *Reviews* (switch "approved", the shop's answer), or in the list module. `commerce.reviews.notify` mails the shop.
+- **Figures**: average and count of the approved reviews are kept on the product (`rating_average`, `rating_count`,
+  also on its translations) – recalculated on every approval, change, deletion (DataHandler) and new review, together
+  with flushing the product's pages.
+- **Structured data**: `aggregateRating` and the latest reviews in the product's JSON-LD (stars in search results).
 
 ## Product search (Meilisearch)
 

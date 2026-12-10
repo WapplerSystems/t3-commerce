@@ -30,6 +30,13 @@ lib.commerceProductOptions {
     pluginName = ProductOptions
 }
 
+# "write a review" block of the detail page (EXT:form, not cached), data="{product: uid}"
+lib.commerceReviewForm = EXTBASEPLUGIN
+lib.commerceReviewForm {
+    extensionName = WsCommerce
+    pluginName = ReviewForm
+}
+
 # mini cart for the page header of a theme: lib.commerceMiniCart (<f:cObject typoscriptObjectPath="lib.commerceMiniCart" />)
 lib.commerceMiniCart = EXTBASEPLUGIN
 lib.commerceMiniCart {

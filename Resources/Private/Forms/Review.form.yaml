@@ -1,0 +1,66 @@
+# Product review (detail page, not cached block). ReviewFormFactory removes "author" for logged-in customers (their
+# name is taken) and adds the spam protection for guests. Own copy: site setting commerce.forms.review.
+identifier: commerceReview
+type: Form
+prototypeName: standard
+label: ''
+renderingOptions:
+  submitButtonLabel: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:review.submit'
+  controllerAction: form
+  addQueryString: true
+finishers:
+  - identifier: CommerceSaveReview
+renderables:
+  - type: Page
+    identifier: page
+    label: ''
+    renderables:
+      - type: RadioButton
+        identifier: rating
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:review.rating'
+        properties:
+          options:
+            5: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:review.rating.5'
+            4: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:review.rating.4'
+            3: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:review.rating.3'
+            2: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:review.rating.2'
+            1: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:review.rating.1'
+        validators:
+          - identifier: NotEmpty
+      - type: Text
+        identifier: title
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:review.title'
+        properties:
+          fluidAdditionalAttributes:
+            maxlength: '120'
+        validators:
+          - identifier: NotEmpty
+          - identifier: StringLength
+            options:
+              maximum: 120
+      - type: Textarea
+        identifier: text
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:review.text'
+        properties:
+          fluidAdditionalAttributes:
+            maxlength: '5000'
+            rows: '5'
+        validators:
+          - identifier: NotEmpty
+          - identifier: StringLength
+            options:
+              minimum: 10
+              maximum: 5000
+      - type: Text
+        identifier: author
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:review.author'
+        properties:
+          elementDescription: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:review.author.hint'
+          fluidAdditionalAttributes:
+            maxlength: '100'
+            autocomplete: nickname
+        validators:
+          - identifier: NotEmpty
+          - identifier: StringLength
+            options:
+              maximum: 100

@@ -23,6 +23,13 @@
         <f:if condition="{product.sku}">
             <p class="wsc-card__sku"><f:translate key="sku" extensionName="WsCommerce" /> {product.sku}</p>
         </f:if>
+        <f:if condition="{product.ratingCount}">
+            <p class="wsc-card__rating">
+                <f:variable name="cardStars"><f:translate key="review.stars" extensionName="WsCommerce" arguments="{0: '{commerce:number(value: product.ratingAverage, maxDecimals: 1)}'}" /></f:variable>
+                <f:render partial="Product/Stars" arguments="{percent: product.ratingPercent, label: cardStars}" />
+                <span class="wsc-card__rating-count">({product.ratingCount})</span>
+            </p>
+        </f:if>
         <f:render partial="Product/Swatches" arguments="{options: product.swatches}" />
         <f:if condition="{product.variantCount} > 0">
             <p class="wsc-card__meta"><f:translate key="variants.count" extensionName="WsCommerce" arguments="{0: product.variantCount}" /></p>

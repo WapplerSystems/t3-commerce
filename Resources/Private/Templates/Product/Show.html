@@ -21,6 +21,13 @@
                     <p class="wsc-detail__type"><f:translate key="type.{product.type}" extensionName="WsCommerce" /></p>
                 </f:if>
                 <h1 class="wsc-detail__title">{product.title}</h1>
+                <f:if condition="{reviews.enabled} && {product.ratingCount}">
+                    <p class="wsc-rating-summary">
+                        <f:variable name="starsLabel"><f:translate key="review.stars" extensionName="WsCommerce" arguments="{0: '{commerce:number(value: product.ratingAverage, maxDecimals: 1)}'}" /></f:variable>
+                        <f:render partial="Product/Stars" arguments="{percent: product.ratingPercent, label: starsLabel}" />
+                        <a href="#reviews"><f:translate key="review.count" extensionName="WsCommerce" arguments="{0: product.ratingCount}" /></a>
+                    </p>
+                </f:if>
                 <f:if condition="{product.sku}">
                     <p class="wsc-card__sku"><f:translate key="sku" extensionName="WsCommerce" /> {product.sku}</p>
                 </f:if>
@@ -131,6 +138,44 @@
                 </dl>
             </section>
         </f:for>
+
+        <f:if condition="{reviews.enabled}">
+            <section class="wsc-section wsc-reviews" id="reviews" aria-labelledby="wsc-reviews-title">
+                <h2 class="wsc-section__title" id="wsc-reviews-title"><f:translate key="review.title.section" extensionName="WsCommerce" /><f:if condition="{detail.product.ratingCount}"> ({detail.product.ratingCount})</f:if></h2>
+                <f:if condition="{detail.product.ratingCount}">
+                    <f:then>
+                        <div class="wsc-reviews__overview">
+                            <p class="wsc-reviews__average">
+                                <span class="wsc-reviews__value"><commerce:number value="{detail.product.ratingAverage}" maxDecimals="1" /></span>
+                                <f:variable name="averageLabel"><f:translate key="review.stars" extensionName="WsCommerce" arguments="{0: '{commerce:number(value: detail.product.ratingAverage, maxDecimals: 1)}'}" /></f:variable>
+                                <f:render partial="Product/Stars" arguments="{percent: detail.product.ratingPercent, label: averageLabel}" />
+                            </p>
+                            <ul class="wsc-reviews__distribution">
+                                <f:for each="{reviews.distribution}" as="row">
+                                    <li><span class="wsc-reviews__label"><f:translate key="review.starsShort{f:if(condition: '{row.stars} == 1', then: '.one')}" extensionName="WsCommerce" arguments="{0: row.stars}" /></span><span class="wsc-reviews__bar" aria-hidden="true"><span style="width: {row.percent}%"></span></span><span class="wsc-reviews__n">{row.count}</span></li>
+                                </f:for>
+                            </ul>
+                        </div>
+                        <ul class="wsc-reviews__list">
+                            <f:for each="{reviews.items}" as="review">
+                                <li class="wsc-review">
+                                    <p class="wsc-review__head">
+                                        <f:variable name="reviewLabel"><f:translate key="review.stars" extensionName="WsCommerce" arguments="{0: review.rating}" /></f:variable>
+                                        <f:render partial="Product/Stars" arguments="{percent: '{review.rating * 20}', label: reviewLabel}" />
+                                        <strong class="wsc-review__title">{review.title}</strong>
+                                    </p>
+                                    <p class="wsc-review__meta">{review.author} · <f:format.date format="d.m.Y">{review.crdate}</f:format.date><f:if condition="{review.verified}"> · <span class="wsc-review__verified"><f:translate key="review.verified" extensionName="WsCommerce" /></span></f:if></p>
+                                    <p class="wsc-review__text"><f:format.nl2br>{review.text}</f:format.nl2br></p>
+                                    <f:if condition="{review.answer}"><div class="wsc-review__answer"><p class="wsc-review__answer-title"><f:translate key="review.answer" extensionName="WsCommerce" /></p><p><f:format.nl2br>{review.answer}</f:format.nl2br></p></div></f:if>
+                                </li>
+                            </f:for>
+                        </ul>
+                    </f:then>
+                    <f:else><p class="wsc-empty"><f:translate key="review.none" extensionName="WsCommerce" /></p></f:else>
+                </f:if>
+                <f:cObject typoscriptObjectPath="lib.commerceReviewForm" data="{product: detail.product.uid}" />
+            </section>
+        </f:if>
 
         <f:render partial="Product/LinkedProducts" arguments="{products: detail.links.upsell, titleKey: 'links.upsell', currency: currency, settings: settings}" />
         <f:render partial="Product/LinkedProducts" arguments="{products: detail.links.crosssell, titleKey: 'links.crosssell', currency: currency, settings: settings}" />

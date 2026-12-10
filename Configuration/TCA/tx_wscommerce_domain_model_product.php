@@ -7,7 +7,7 @@ $media = '--div--;' . $ll . '.tab.media, images';
 $links = '--div--;' . $ll . '.tab.links, links_related, links_upsell, links_crosssell';
 $options = '--div--;' . $ll . '.tab.custom_options, custom_options';
 $tier = '--div--;' . $ll . '.tab.tier_prices, tier_prices';
-$rest = '--div--;core.form.tabs:categories, categories, --div--;core.form.tabs:access, hidden, starttime, endtime, --div--;core.form.tabs:language, sys_language_uid, l10n_parent';
+$rest = '--div--;' . $ll . '.tab.reviews, --palette--;;rating, reviews, --div--;core.form.tabs:categories, categories, --div--;core.form.tabs:access, hidden, starttime, endtime, --div--;core.form.tabs:language, sys_language_uid, l10n_parent';
 
 return [
     'ctrl' => [
@@ -225,6 +225,29 @@ return [
                 'appearance' => ['useSortable' => true, 'collapseAll' => true],
             ],
         ],
+        // product reviews (moderation: "approved" switch), average and count kept by ReviewRepository::recalculate()
+        'reviews' => [
+            'label' => $ll . '.reviews',
+            'l10n_mode' => 'exclude',
+            'config' => [
+                'type' => 'inline',
+                'foreign_table' => 'tx_wscommerce_domain_model_review',
+                'foreign_field' => 'product',
+                'foreign_default_sortby' => 'crdate DESC',
+                'appearance' => ['collapseAll' => true, 'enabledControls' => ['hide' => true, 'delete' => true, 'info' => true, 'new' => false, 'sort' => false, 'dragdrop' => false]],
+                'overrideChildTca' => ['columns' => ['product' => ['config' => ['type' => 'passthrough']]]],
+            ],
+        ],
+        'rating_average' => [
+            'label' => $ll . '.rating_average',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'number', 'format' => 'decimal', 'readOnly' => true],
+        ],
+        'rating_count' => [
+            'label' => $ll . '.rating_count',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'number', 'readOnly' => true],
+        ],
         'images' => [
             'label' => $ll . '.images',
             'config' => ['type' => 'file', 'allowed' => 'common-image-types'],
@@ -248,6 +271,7 @@ return [
     ],
     'palettes' => [
         'prices' => ['showitem' => 'price, special_price, tax_class'],
+        'rating' => ['showitem' => 'rating_average, rating_count'],
         'stock' => ['showitem' => 'stock, backorders, weight'],
     ],
 ];

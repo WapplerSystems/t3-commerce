@@ -13,6 +13,9 @@ categories:
   commerce.cartReminder:
     label: 'Cart reminder'
     parent: commerce
+  commerce.reviews:
+    label: 'Reviews'
+    parent: commerce
 settings:
   commerce.currency:
     label: 'Currency (ISO 4217)'
@@ -154,6 +157,39 @@ settings:
     category: commerce.forms
     type: string
     default: 'EXT:ws_commerce/Resources/Private/Forms/Return.form.yaml'
+  commerce.reviews.enabled:
+    label: 'Reviews: on'
+    description: 'Reviews and stars on the detail page and in listings; customers can write reviews.'
+    category: commerce.reviews
+    type: bool
+    default: false
+  commerce.reviews.who:
+    label: 'Reviews: who may write'
+    category: commerce.reviews
+    type: string
+    enum:
+      buyers: 'Customers who bought the product'
+      customers: 'Logged-in customers'
+      everyone: 'Everybody (guests with spam protection)'
+    default: 'buyers'
+  commerce.reviews.moderation:
+    label: 'Reviews: approve before publishing'
+    description: 'New reviews stay hidden until approved in the product (tab "Reviews").'
+    category: commerce.reviews
+    type: bool
+    default: true
+  commerce.reviews.notify:
+    label: 'Reviews: mail to the shop'
+    description: 'A mail to the shop address (commerce.mail.shopEmail) for every new review.'
+    category: commerce.reviews
+    type: bool
+    default: true
+  commerce.forms.review:
+    label: 'Form: product review'
+    description: 'Form definition (EXT:form) of a product review. Copy EXT:ws_commerce/Resources/Private/Forms/Review.form.yaml to adapt it.'
+    category: commerce.forms
+    type: string
+    default: 'EXT:ws_commerce/Resources/Private/Forms/Review.form.yaml'
   commerce.cartReminder.enabled:
     label: 'Cart reminder: on'
     description: 'Customers can ask for a reminder in the checkout (checkbox, not pre-checked). Run "wscommerce:cart:remind" every 15–60 minutes (scheduler/cron).'

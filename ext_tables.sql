@@ -4,6 +4,10 @@
 # Do not name an index "parent": TYPO3 adds INDEX parent (pid) to every TCA table itself.
 #
 CREATE TABLE tx_wscommerce_domain_model_product (
+	# approved reviews: average (1–5) and number, kept by ReviewRepository::recalculate()
+	rating_average decimal(3,2) DEFAULT '0.00' NOT NULL,
+	rating_count int(11) unsigned DEFAULT '0' NOT NULL,
+	reviews int(11) unsigned DEFAULT '0' NOT NULL,
 	# explicit: with an itemsProcFunc the core cannot derive the length and would make it longtext
 	product_type varchar(255) DEFAULT 'simple' NOT NULL,
 	sku varchar(64) DEFAULT '' NOT NULL,
@@ -300,6 +304,17 @@ CREATE TABLE tx_wscommerce_cart (
 	KEY tstamp (tstamp),
 	KEY reminder (reminded_at, reminder_consent_at),
 	KEY reminder_token (reminder_token_hash)
+);
+
+CREATE TABLE tx_wscommerce_domain_model_review (
+	product int(11) unsigned DEFAULT '0' NOT NULL,
+	rating smallint(5) unsigned DEFAULT '5' NOT NULL,
+	author varchar(100) DEFAULT '' NOT NULL,
+	fe_user int(11) unsigned DEFAULT '0' NOT NULL,
+	verified smallint(5) unsigned DEFAULT '0' NOT NULL,
+	language int(11) DEFAULT '0' NOT NULL,
+	KEY product (product, hidden, deleted),
+	KEY fe_user (fe_user, product)
 );
 
 # Addresses that unsubscribed from cart reminders (sha256 of the lower-case address only).

@@ -19,7 +19,8 @@ final class ProductStructuredData
     private const BRAND_CODES = ['brand', 'manufacturer'];
 
     /** @return array<string, mixed> */
-    public function build(ProductDetail $detail, string $url, string $currency, string $baseUrl): array
+    /** @param list<array<string, mixed>> $reviews approved reviews (newest first) for "review" */
+    public function build(ProductDetail $detail, string $url, string $currency, string $baseUrl, array $reviews = []): array
     {
         $card = $detail->product;
         $data = [
@@ -74,6 +75,24 @@ final class ProductStructuredData
                 'lowPrice' => $card->price->amount->toDecimalString(2),
                 'availability' => self::availability($card->inStock),
             ];
+        }
+        // approved reviews: the stars in search results
+        if ($card->ratingCount > 0) {
+            $data['aggregateRating'] = [
+                '@type' => 'AggregateRating',
+                'ratingValue' => number_format($card->ratingAverage, 1, '.', ''),
+                'reviewCount' => $card->ratingCount,
+                'bestRating' => 5,
+                'worstRating' => 1,
+            ];
+            $data['review'] = array_map(static fn(array $review) => array_filter([
+                '@type' => 'Review',
+                'author' => ['@type' => 'Person', 'name' => (string)$review['author']],
+                'datePublished' => date('Y-m-d', (int)$review['crdate']),
+                'name' => (string)$review['title'],
+                'reviewBody' => mb_substr((string)$review['text'], 0, 2000),
+                'reviewRating' => ['@type' => 'Rating', 'ratingValue' => (int)$review['rating'], 'bestRating' => 5, 'worstRating' => 1],
+            ], static fn($v) => $v !== ''), array_slice($reviews, 0, 5));
         }
         return $data;
     }

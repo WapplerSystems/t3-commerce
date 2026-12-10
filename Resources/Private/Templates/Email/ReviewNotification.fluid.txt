@@ -1,0 +1,10 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="ShopEmail" />
+<f:section name="Subject"><f:format.raw><f:translate key="mail.review.subject" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: product, 1: review.rating}" /></f:format.raw></f:section>
+<f:section name="Main"><f:format.raw><f:translate key="mail.review.{f:if(condition: hidden, then: 'moderate', else: 'published')}" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: product}" />
+
+{review.rating}/5 – {review.title}
+{review.text}
+<f:if condition="{review.author}">
+– {review.author}</f:if></f:format.raw></f:section>
+</html>

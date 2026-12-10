@@ -857,6 +857,57 @@
 			<trans-unit id="paymentmethod.provider.test">
 				<source>Test payment (simulated, development only)</source>
 			</trans-unit>
+			<trans-unit id="review">
+				<source>Review</source>
+			</trans-unit>
+			<trans-unit id="review.product">
+				<source>Product</source>
+			</trans-unit>
+			<trans-unit id="review.approved">
+				<source>Approved (visible in the shop)</source>
+			</trans-unit>
+			<trans-unit id="review.rating">
+				<source>Rating</source>
+			</trans-unit>
+			<trans-unit id="review.title">
+				<source>Title</source>
+			</trans-unit>
+			<trans-unit id="review.text">
+				<source>Text</source>
+			</trans-unit>
+			<trans-unit id="review.author">
+				<source>Name</source>
+			</trans-unit>
+			<trans-unit id="review.fe_user">
+				<source>Customer account</source>
+			</trans-unit>
+			<trans-unit id="review.verified">
+				<source>Verified purchase</source>
+			</trans-unit>
+			<trans-unit id="review.verified.description">
+				<source>The customer bought the product.</source>
+			</trans-unit>
+			<trans-unit id="review.language">
+				<source>Written in</source>
+			</trans-unit>
+			<trans-unit id="review.answer">
+				<source>Answer from the shop</source>
+			</trans-unit>
+			<trans-unit id="review.answer.description">
+				<source>Shown below the review.</source>
+			</trans-unit>
+			<trans-unit id="product.tab.reviews">
+				<source>Reviews</source>
+			</trans-unit>
+			<trans-unit id="product.reviews">
+				<source>Reviews</source>
+			</trans-unit>
+			<trans-unit id="product.rating_average">
+				<source>Average rating</source>
+			</trans-unit>
+			<trans-unit id="product.rating_count">
+				<source>Number of reviews</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

@@ -17,6 +17,11 @@ $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['proc
 // readable weight rates of shipping methods
 $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processDatamapClass']['ws_commerce_shipping']
     = \WapplerSystems\Commerce\Hooks\ShippingMethodDataHandlerHook::class;
+// moderated reviews: average and count on the product
+$GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processDatamapClass']['ws_commerce_review']
+    = \WapplerSystems\Commerce\Hooks\ReviewDataHandlerHook::class;
+$GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processCmdmapClass']['ws_commerce_review']
+    = \WapplerSystems\Commerce\Hooks\ReviewDataHandlerHook::class;
 // deleting a frontend user deletes their address book
 $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processCmdmapClass']['ws_commerce_customer']
     = \WapplerSystems\Commerce\Hooks\CustomerDataHandlerHook::class;
@@ -55,6 +60,15 @@ $GLOBALS['TYPO3_CONF_VARS']['FE']['cacheHash']['excludedParameters'][] = '^tx_ws
     \TYPO3\CMS\Extbase\Utility\ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT
 );
 // mini cart for the page header: cached, filled by cart-sync.js
+// "write a review" (EXT:form): not cached inside the cached detail page, see lib.commerceReviewForm
+\TYPO3\CMS\Extbase\Utility\ExtensionUtility::configurePlugin(
+    'WsCommerce',
+    'ReviewForm',
+    [\WapplerSystems\Commerce\Controller\ReviewFormController::class => 'form'],
+    [\WapplerSystems\Commerce\Controller\ReviewFormController::class => 'form'],
+    \TYPO3\CMS\Extbase\Utility\ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT
+);
+
 // add-to-cart with custom options (EXT:form): not cached inside the cached detail page, see lib.commerceProductOptions
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::configurePlugin(
     'WsCommerce',

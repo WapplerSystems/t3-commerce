@@ -1059,6 +1059,96 @@
 			<trans-unit id="reminder.invalid">
 				<source>This link is no longer valid.</source>
 			</trans-unit>
+			<trans-unit id="review.title.section">
+				<source>Reviews</source>
+			</trans-unit>
+			<trans-unit id="review.stars">
+				<source>%s out of 5 stars</source>
+			</trans-unit>
+			<trans-unit id="review.starsShort">
+				<source>%s stars</source>
+			</trans-unit>
+			<trans-unit id="review.count">
+				<source>%s reviews</source>
+			</trans-unit>
+			<trans-unit id="review.none">
+				<source>No reviews yet.</source>
+			</trans-unit>
+			<trans-unit id="review.verified">
+				<source>Verified purchase</source>
+			</trans-unit>
+			<trans-unit id="review.answer">
+				<source>Answer from the shop</source>
+			</trans-unit>
+			<trans-unit id="review.write">
+				<source>Write a review</source>
+			</trans-unit>
+			<trans-unit id="review.rating">
+				<source>Your rating</source>
+			</trans-unit>
+			<trans-unit id="review.rating.5">
+				<source>★★★★★ Excellent</source>
+			</trans-unit>
+			<trans-unit id="review.rating.4">
+				<source>★★★★☆ Good</source>
+			</trans-unit>
+			<trans-unit id="review.rating.3">
+				<source>★★★☆☆ Average</source>
+			</trans-unit>
+			<trans-unit id="review.rating.2">
+				<source>★★☆☆☆ Poor</source>
+			</trans-unit>
+			<trans-unit id="review.rating.1">
+				<source>★☆☆☆☆ Bad</source>
+			</trans-unit>
+			<trans-unit id="review.title">
+				<source>Title</source>
+			</trans-unit>
+			<trans-unit id="review.text">
+				<source>Your review</source>
+			</trans-unit>
+			<trans-unit id="review.author">
+				<source>Name</source>
+			</trans-unit>
+			<trans-unit id="review.author.hint">
+				<source>Shown with your review.</source>
+			</trans-unit>
+			<trans-unit id="review.submit">
+				<source>Submit review</source>
+			</trans-unit>
+			<trans-unit id="review.thanks">
+				<source>Thank you – your review has been published.</source>
+			</trans-unit>
+			<trans-unit id="review.thanksModerated">
+				<source>Thank you – your review will be published after a short check.</source>
+			</trans-unit>
+			<trans-unit id="review.already">
+				<source>You have already reviewed this product.</source>
+			</trans-unit>
+			<trans-unit id="review.alreadyHint">
+				<source>Thank you, you have already reviewed this product.</source>
+			</trans-unit>
+			<trans-unit id="review.loginFirst">
+				<source>Please log in to write a review.</source>
+			</trans-unit>
+			<trans-unit id="review.login">
+				<source>Log in</source>
+			</trans-unit>
+			<trans-unit id="review.buyersOnly">
+				<source>Only customers who bought this product can review it.</source>
+			</trans-unit>
+			<trans-unit id="mail.review.subject">
+				<source>New review: %1$s (%2$s/5)</source>
+			</trans-unit>
+			<trans-unit id="mail.review.moderate">
+				<source>A new review for "%s" is waiting for approval (product, tab "Reviews"):</source>
+			</trans-unit>
+			<trans-unit id="mail.review.published">
+				<source>A new review for "%s" has been published:</source>
+			</trans-unit>
+			<trans-unit id="review.starsShort.one">
+				<source>%s star</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

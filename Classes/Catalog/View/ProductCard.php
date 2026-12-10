@@ -28,5 +28,14 @@ final readonly class ProductCard
         public bool $tracksStock = true,
         /** out of stock, but can be ordered (backorders): "available with delivery time" */
         public bool $backorder = false,
+        /** approved reviews: average 1–5 and number (0 = no reviews) */
+        public float $ratingAverage = 0.0,
+        public int $ratingCount = 0,
     ) {}
+
+    /** Width of the filled stars in percent (for the star display). */
+    public function getRatingPercent(): int
+    {
+        return (int)round($this->ratingAverage / 5 * 100);
+    }
 }

@@ -1411,6 +1411,126 @@
 				<source>This link is no longer valid.</source>
 				<target>Dieser Link ist nicht mehr gültig.</target>
 			</trans-unit>
+			<trans-unit id="review.title.section" approved="yes">
+				<source>Reviews</source>
+				<target>Bewertungen</target>
+			</trans-unit>
+			<trans-unit id="review.stars" approved="yes">
+				<source>%s out of 5 stars</source>
+				<target>%s von 5 Sternen</target>
+			</trans-unit>
+			<trans-unit id="review.starsShort" approved="yes">
+				<source>%s stars</source>
+				<target>%s Sterne</target>
+			</trans-unit>
+			<trans-unit id="review.count" approved="yes">
+				<source>%s reviews</source>
+				<target>%s Bewertungen</target>
+			</trans-unit>
+			<trans-unit id="review.none" approved="yes">
+				<source>No reviews yet.</source>
+				<target>Noch keine Bewertungen.</target>
+			</trans-unit>
+			<trans-unit id="review.verified" approved="yes">
+				<source>Verified purchase</source>
+				<target>Verifizierter Kauf</target>
+			</trans-unit>
+			<trans-unit id="review.answer" approved="yes">
+				<source>Answer from the shop</source>
+				<target>Antwort des Shops</target>
+			</trans-unit>
+			<trans-unit id="review.write" approved="yes">
+				<source>Write a review</source>
+				<target>Bewertung schreiben</target>
+			</trans-unit>
+			<trans-unit id="review.rating" approved="yes">
+				<source>Your rating</source>
+				<target>Ihre Bewertung</target>
+			</trans-unit>
+			<trans-unit id="review.rating.5" approved="yes">
+				<source>★★★★★ Excellent</source>
+				<target>★★★★★ Ausgezeichnet</target>
+			</trans-unit>
+			<trans-unit id="review.rating.4" approved="yes">
+				<source>★★★★☆ Good</source>
+				<target>★★★★☆ Gut</target>
+			</trans-unit>
+			<trans-unit id="review.rating.3" approved="yes">
+				<source>★★★☆☆ Average</source>
+				<target>★★★☆☆ Durchschnittlich</target>
+			</trans-unit>
+			<trans-unit id="review.rating.2" approved="yes">
+				<source>★★☆☆☆ Poor</source>
+				<target>★★☆☆☆ Mässig</target>
+			</trans-unit>
+			<trans-unit id="review.rating.1" approved="yes">
+				<source>★☆☆☆☆ Bad</source>
+				<target>★☆☆☆☆ Schlecht</target>
+			</trans-unit>
+			<trans-unit id="review.title" approved="yes">
+				<source>Title</source>
+				<target>Titel</target>
+			</trans-unit>
+			<trans-unit id="review.text" approved="yes">
+				<source>Your review</source>
+				<target>Ihre Bewertung</target>
+			</trans-unit>
+			<trans-unit id="review.author" approved="yes">
+				<source>Name</source>
+				<target>Name</target>
+			</trans-unit>
+			<trans-unit id="review.author.hint" approved="yes">
+				<source>Shown with your review.</source>
+				<target>Wird mit Ihrer Bewertung angezeigt.</target>
+			</trans-unit>
+			<trans-unit id="review.submit" approved="yes">
+				<source>Submit review</source>
+				<target>Bewertung senden</target>
+			</trans-unit>
+			<trans-unit id="review.thanks" approved="yes">
+				<source>Thank you – your review has been published.</source>
+				<target>Vielen Dank – Ihre Bewertung ist veröffentlicht.</target>
+			</trans-unit>
+			<trans-unit id="review.thanksModerated" approved="yes">
+				<source>Thank you – your review will be published after a short check.</source>
+				<target>Vielen Dank – Ihre Bewertung wird nach einer kurzen Prüfung veröffentlicht.</target>
+			</trans-unit>
+			<trans-unit id="review.already" approved="yes">
+				<source>You have already reviewed this product.</source>
+				<target>Sie haben dieses Produkt bereits bewertet.</target>
+			</trans-unit>
+			<trans-unit id="review.alreadyHint" approved="yes">
+				<source>Thank you, you have already reviewed this product.</source>
+				<target>Danke, Sie haben dieses Produkt bereits bewertet.</target>
+			</trans-unit>
+			<trans-unit id="review.loginFirst" approved="yes">
+				<source>Please log in to write a review.</source>
+				<target>Bitte melden Sie sich an, um eine Bewertung zu schreiben.</target>
+			</trans-unit>
+			<trans-unit id="review.login" approved="yes">
+				<source>Log in</source>
+				<target>Anmelden</target>
+			</trans-unit>
+			<trans-unit id="review.buyersOnly" approved="yes">
+				<source>Only customers who bought this product can review it.</source>
+				<target>Nur Kundinnen und Kunden, die dieses Produkt gekauft haben, können es bewerten.</target>
+			</trans-unit>
+			<trans-unit id="mail.review.subject" approved="yes">
+				<source>New review: %1$s (%2$s/5)</source>
+				<target>Neue Bewertung: %1$s (%2$s/5)</target>
+			</trans-unit>
+			<trans-unit id="mail.review.moderate" approved="yes">
+				<source>A new review for "%s" is waiting for approval (product, tab "Reviews"):</source>
+				<target>Eine neue Bewertung für „%s“ wartet auf Freigabe (Produkt, Reiter „Bewertungen“):</target>
+			</trans-unit>
+			<trans-unit id="mail.review.published" approved="yes">
+				<source>A new review for "%s" has been published:</source>
+				<target>Eine neue Bewertung für „%s“ wurde veröffentlicht:</target>
+			</trans-unit>
+			<trans-unit id="review.starsShort.one" approved="yes">
+				<source>%s star</source>
+				<target>%s Stern</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

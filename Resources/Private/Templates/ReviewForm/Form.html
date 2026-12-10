@@ -1,0 +1,21 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:formvh="http://typo3.org/ns/TYPO3/CMS/Form/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>"Write a review" (not cached inside the detail page). Variables: state (form|login|buyersOnly|already), reviewForm, accountPid</f:comment>
+<f:flashMessages as="messages">
+    <div class="wsc-notices" role="status"><f:for each="{messages}" as="message"><p class="wsc-notice wsc-notice--{f:if(condition: '{message.severity.value} == 1', then: 'warning', else: 'ok')}">{message.message}</p></f:for></div>
+</f:flashMessages>
+<f:switch expression="{state}">
+    <f:case value="form">
+        <details class="wsc-review-form">
+            <summary class="wsc-button wsc-button--secondary"><f:translate key="review.write" extensionName="WsCommerce" /></summary>
+            <div class="wsc-form">
+                <formvh:render persistenceIdentifier="{reviewForm.persistenceIdentifier}" factoryClass="{reviewForm.factory}" overrideConfiguration="{reviewForm.override}" />
+            </div>
+        </details>
+    </f:case>
+    <f:case value="login">
+        <p class="wsc-field__hint"><f:translate key="review.loginFirst" extensionName="WsCommerce" /><f:if condition="{accountPid}"> <f:link.page pageUid="{accountPid}"><f:translate key="review.login" extensionName="WsCommerce" /></f:link.page></f:if></p>
+    </f:case>
+    <f:case value="buyersOnly"><p class="wsc-field__hint"><f:translate key="review.buyersOnly" extensionName="WsCommerce" /></p></f:case>
+    <f:case value="already"><p class="wsc-field__hint"><f:translate key="review.alreadyHint" extensionName="WsCommerce" /></p></f:case>
+</f:switch>
+</html>

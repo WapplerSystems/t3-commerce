@@ -38,6 +38,7 @@ final class ProductController extends ActionController
         private readonly ProductPageTitleProvider $titleProvider,
         private readonly \WapplerSystems\Commerce\Seo\ProductStructuredData $structuredData,
         private readonly \TYPO3\CMS\Core\Page\PageRenderer $pageRenderer,
+        private readonly \WapplerSystems\Commerce\Review\ReviewRepository $reviews,
         private readonly \WapplerSystems\Commerce\Search\ProductSearch $search,
         private readonly ?\Psr\Log\LoggerInterface $logger = null,
     ) {}
@@ -76,14 +77,25 @@ final class ProductController extends ActionController
         $this->titleProvider->setTitle((string)$row['title']);
 
         $detail = $this->views->detail($row, PriceContext::fromContext($this->context), $this->siteLanguage());
+        $reviewSettings = \WapplerSystems\Commerce\Review\ReviewSettings::fromSite($this->request->getAttribute('site'));
+        $reviewProduct = (int)($row['l10n_parent'] ?? 0) ?: (int)$row['uid'];
+        $reviews = $reviewSettings->enabled ? $this->reviews->findApproved($reviewProduct, 20) : [];
         // rich results: schema.org Product with offers (cached with the page)
         $url = $this->uriBuilder->reset()->setCreateAbsoluteUri(true)->uriFor('show', ['product' => (int)$row['uid']]);
         $this->pageRenderer->addHeaderData($this->structuredData->scriptTag(
-            $this->structuredData->build($detail, $url, $this->currency(), (string)$this->request->getAttribute('site')->getBase())
+            $this->structuredData->build($detail, $url, $this->currency(), (string)$this->request->getAttribute('site')->getBase(), $reviews)
         ));
+        $distribution = $reviewSettings->enabled && $detail->product->ratingCount > 0 ? $this->reviews->distribution($reviewProduct) : [];
         $this->view->assignMultiple([
             'detail' => $detail,
             'currency' => $this->currency(),
+            'reviews' => [
+                'enabled' => $reviewSettings->enabled,
+                'items' => $reviews,
+                'distribution' => array_map(static fn(int $stars, int $count) => [
+                    'stars' => $stars, 'count' => $count, 'percent' => $detail->product->ratingCount > 0 ? (int)round($count / $detail->product->ratingCount * 100) : 0,
+                ], array_keys($distribution), $distribution),
+            ],
         ]);
         return $this->htmlResponse();
     }

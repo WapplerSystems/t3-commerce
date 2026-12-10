@@ -217,6 +217,8 @@ final class ProductViewFactory
             isset($row['_link_qty']) ? rtrim(rtrim((string)$row['_link_qty'], '0'), '.') : '1',
             $tracksStock,
             $backorder,
+            (float)($row['rating_average'] ?? 0),
+            (int)($row['rating_count'] ?? 0),
         );
     }
 
