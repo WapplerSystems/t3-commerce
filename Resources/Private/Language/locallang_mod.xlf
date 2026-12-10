@@ -516,6 +516,78 @@
 			<trans-unit id="refund.error.exceeds_total">
 				<source>The credit memo would exceed the order total.</source>
 			</trans-unit>
+			<trans-unit id="filter.openReturns">
+				<source>Only orders with open returns</source>
+			</trans-unit>
+			<trans-unit id="list.openReturns">
+				<source>%s open return(s)</source>
+			</trans-unit>
+			<trans-unit id="returns">
+				<source>Returns</source>
+			</trans-unit>
+			<trans-unit id="return.status.requested">
+				<source>Requested</source>
+			</trans-unit>
+			<trans-unit id="return.status.approved">
+				<source>Approved</source>
+			</trans-unit>
+			<trans-unit id="return.status.rejected">
+				<source>Rejected</source>
+			</trans-unit>
+			<trans-unit id="return.status.completed">
+				<source>Completed</source>
+			</trans-unit>
+			<trans-unit id="return.reason">
+				<source>Reason</source>
+			</trans-unit>
+			<trans-unit id="return.customerComment">
+				<source>Customer's comment</source>
+			</trans-unit>
+			<trans-unit id="return.answer">
+				<source>Answer</source>
+			</trans-unit>
+			<trans-unit id="return.decide">
+				<source>Decide</source>
+			</trans-unit>
+			<trans-unit id="return.answerLabel">
+				<source>Message to the customer</source>
+			</trans-unit>
+			<trans-unit id="return.answerHint">
+				<source>When approving: how and where to send the goods. When rejecting: the reason (required).</source>
+			</trans-unit>
+			<trans-unit id="return.approve">
+				<source>Approve</source>
+			</trans-unit>
+			<trans-unit id="return.reject">
+				<source>Reject</source>
+			</trans-unit>
+			<trans-unit id="return.receive">
+				<source>Goods received: credit memo</source>
+			</trans-unit>
+			<trans-unit id="return.notifyMemo">
+				<source>Mail the credit memo to the customer</source>
+			</trans-unit>
+			<trans-unit id="return.complete">
+				<source>Create credit memo and complete</source>
+			</trans-unit>
+			<trans-unit id="return.changed">
+				<source>Return %1$s: %2$s.</source>
+			</trans-unit>
+			<trans-unit id="return.completed">
+				<source>Return %1$s completed, credit memo %2$s created.</source>
+			</trans-unit>
+			<trans-unit id="return.error.not_found">
+				<source>Return not found.</source>
+			</trans-unit>
+			<trans-unit id="return.error.changed_meanwhile">
+				<source>The return was changed in the meantime – please check again.</source>
+			</trans-unit>
+			<trans-unit id="return.error.answer_required">
+				<source>Please give the customer a reason for the rejection.</source>
+			</trans-unit>
+			<trans-unit id="return.error.nothing_refundable">
+				<source>The returned pieces are already refunded.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

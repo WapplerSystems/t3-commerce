@@ -3,6 +3,13 @@
 <f:section name="Main">
     <div class="wsc-account">
         <p><f:link.action action="list">&lsaquo; <f:translate key="account.back" extensionName="WsCommerce" /></f:link.action></p>
+        <f:flashMessages as="messages">
+            <div class="wsc-notices" role="status">
+                <f:for each="{messages}" as="message">
+                    <p class="wsc-notice wsc-notice--{f:if(condition: '{message.severity.value} == 2', then: 'error', else: 'ok')}">{message.message}</p>
+                </f:for>
+            </div>
+        </f:flashMessages>
         <f:if condition="{order}">
             <f:then>
                 <h2 class="wsc-section__title"><f:translate key="account.order" extensionName="WsCommerce" arguments="{0: order.order_number}" /></h2>
@@ -24,6 +31,59 @@
                 <f:for each="{creditMemos}" as="memo">
                     <p class="wsc-invoice-links"><a href="{invoiceUrl}/credit-note/{memo.sequence}" target="_blank" rel="noopener"><f:translate key="creditNote.show" extensionName="WsCommerce" /> {memo.number}</a> (<commerce:price amount="{memo.grand_total}" currency="{order.currency}" />)<f:if condition="{eInvoice}"> · <a href="{invoiceUrl}/credit-note/{memo.sequence}.pdf" target="_blank" rel="noopener" type="application/pdf"><f:translate key="creditNote.pdf" extensionName="WsCommerce" /></a></f:if></p>
                 </f:for>
+
+                <f:if condition="{returns}">
+                    <section class="wsc-account__returns" aria-labelledby="wsc-returns-title">
+                        <h3 id="wsc-returns-title" class="wsc-section__title"><f:translate key="return.title" extensionName="WsCommerce" /></h3>
+                        <ul class="wsc-returns">
+                            <f:for each="{returns}" as="return">
+                                <li class="wsc-returns__item">
+                                    <strong>{return.number}</strong> · {return.crdate -> f:format.date(format: 'd.m.Y')} · <span class="wsc-badge wsc-badge--return-{return.status}"><f:translate key="return.status.{return.status}" extensionName="WsCommerce" /></span>
+                                    <br><f:for each="{return.lines}" as="line" iteration="it">{line.quantity} × {line.title}<f:if condition="!{it.isLast}">, </f:if></f:for>
+                                    <f:if condition="{return.answer}"><p class="wsc-field__hint"><f:format.nl2br>{return.answer}</f:format.nl2br></p></f:if>
+                                </li>
+                            </f:for>
+                        </ul>
+                    </section>
+                </f:if>
+                <f:if condition="{returnable.allowed}">
+                    <details class="wsc-account__return-form">
+                        <summary><f:translate key="return.request" extensionName="WsCommerce" /></summary>
+                        <form method="post" action="{f:uri.page()}" class="wsc-return-form">
+                            <input type="hidden" name="tx_wscommerce_account[action]" value="requestReturn" />
+                            <input type="hidden" name="tx_wscommerce_account[order]" value="{order.uid}" />
+                            <f:if condition="{returnable.until}"><p class="wsc-field__hint"><f:translate key="return.until" extensionName="WsCommerce" arguments="{0: '{returnable.until -> f:format.date(format: \'d.m.Y\')}'}" /></p></f:if>
+                            <div class="wsc-table-wrap">
+                                <table class="wsc-table">
+                                    <thead><tr><th scope="col"><f:translate key="return.item" extensionName="WsCommerce" /></th><th scope="col" class="wsc-table__num"><f:translate key="return.possible" extensionName="WsCommerce" /></th><th scope="col" class="wsc-table__num"><f:translate key="return.quantity" extensionName="WsCommerce" /></th></tr></thead>
+                                    <tbody>
+                                        <f:for each="{returnable.items}" as="entry" key="itemUid">
+                                            <tr>
+                                                <td><label for="wsc-return-qty-{itemUid}">{entry.item.title}</label></td>
+                                                <td class="wsc-table__num">{entry.quantity}</td>
+                                                <td class="wsc-table__num"><input class="wsc-input wsc-input--qty" type="number" id="wsc-return-qty-{itemUid}" name="tx_wscommerce_account[qty][{itemUid}]" min="0" max="{entry.quantity}" value="0" inputmode="numeric" /></td>
+                                            </tr>
+                                        </f:for>
+                                    </tbody>
+                                </table>
+                            </div>
+                            <div class="wsc-field">
+                                <label class="wsc-field__label" for="wsc-return-reason"><f:translate key="return.reason" extensionName="WsCommerce" /> *</label>
+                                <select class="wsc-input" id="wsc-return-reason" name="tx_wscommerce_account[reason]" required>
+                                    <option value=""><f:translate key="return.reason.choose" extensionName="WsCommerce" /></option>
+                                    <f:for each="{returnReasons}" as="reasonKey">
+                                        <option value="{reasonKey}"><f:translate key="return.reason.{reasonKey}" extensionName="WsCommerce" default="{reasonKey}" /></option>
+                                    </f:for>
+                                </select>
+                            </div>
+                            <div class="wsc-field">
+                                <label class="wsc-field__label" for="wsc-return-comment"><f:translate key="return.comment" extensionName="WsCommerce" /></label>
+                                <textarea class="wsc-input" id="wsc-return-comment" name="tx_wscommerce_account[comment]" rows="3" maxlength="2000"></textarea>
+                            </div>
+                            <p><button type="submit" class="wsc-button"><f:translate key="return.submit" extensionName="WsCommerce" /></button></p>
+                        </form>
+                    </details>
+                </f:if>
 
                 <f:if condition="{downloads}">
                     <f:then>

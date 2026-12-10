@@ -173,7 +173,7 @@ method and folds the shipping address away.
 ### Number ranges
 
 Order, invoice and credit memo numbers come from gapless number ranges per site (Magento: sequences), set in the site
-settings under *Commerce › Number ranges* (`commerce.numbers.<order|invoice|creditmemo>.*`):
+settings under *Commerce › Number ranges* (`commerce.numbers.<order|invoice|creditmemo|return>.*`):
 
 | Setting | Meaning |
 |---|---|
@@ -252,6 +252,24 @@ to the customer. Several partial credit memos per order are possible; each gets 
   module and in the customer account (`…/credit-note/<n>`).
 - The shop does not move money: refund at the payment provider – e.g. in a listener for `CreditMemoCreatedEvent` or a
   handler for `CreditMemoCreatedMessage` – or by bank transfer.
+
+## Returns (RMA)
+
+With `commerce.returns.enabled` the customer account offers a return form for shipped orders, within
+`commerce.returns.days` after shipping (0 = no limit): quantities of the shippable items (not downloads or services),
+a reason (`commerce.returns.reasons`, labels `return.reason.<key>`) and a comment. Every return gets a number from its
+own number range (default `RMA-`), customer and shop get a mail.
+
+In the order module (filter "only orders with open returns", badge in the list) the shop
+
+- **approves** the return with a message (how and where to send the goods) – mailed to the customer,
+- **rejects** it with a reason (required) – mailed to the customer, the pieces can be requested again,
+- **completes** it once the goods are back: a credit memo over the returned pieces (as far as they are still
+  refundable), optionally with shipping refund and back into stock, mailed with the ZUGFeRD PDF.
+
+Pieces in an open return or already refunded cannot be requested twice; the request runs with a row lock on the order,
+"complete" claims the return first, so a double click does not create two credit memos. `ReturnStatusChangedEvent`
+and `ReturnStatusChangedMessage` report every step (e.g. for return labels or the warehouse).
 
 ## Reports (backend)
 
@@ -394,19 +412,20 @@ Register listeners with `#[AsEventListener]`. Namespace prefix `WapplerSystems\C
 | `Download\Event\DownloadsReleasedEvent` | new download purchases after payment | licence keys, ERP |
 | `Product\Event\ProductValuesChangedEvent` | attribute values saved | reindex |
 | `Refund\Event\CreditMemoCreatedEvent` | credit memo created (after the commit) | refund at the payment provider, ERP |
+| `Returns\Event\ReturnStatusChangedEvent` | return requested, approved, rejected, completed | return label, warehouse, ERP |
 
 A refusal reason of `BeforeOrderPlacedEvent` is shown on the checkout page: translated if
 `checkout.error.cart.<reason>` exists in the extension's labels, otherwise as given. Public services for project code:
 `CheckoutCalculator`, `OrderService`, `OrderRepository`, `OrderWorkflow`, `DownloadService`, `PriceCalculator`,
 `CatalogRepository`, `PriceRuleRepository`, `CouponUsageService`, `InvoiceRenderer`, `ZugferdPdfGenerator`,
-`CreditMemoService`, `CreditMemoRepository`, `NumberRangeService`.
+`CreditMemoService`, `CreditMemoRepository`, `NumberRangeService`, `ReturnService`, `ReturnRepository`.
 
 ## ERP and other integrations: asynchronous messages
 
 Besides the PSR-14 events (synchronous, inside the request), the shop puts messages on the TYPO3 message bus (Symfony
 Messenger) after the commit: `Message\OrderPlacedMessage`, `Message\OrderStatusChangedMessage` (status and payment
-status, also from payment providers and the scheduler), `Message\StockChangedMessage` and
-`Message\CreditMemoCreatedMessage`. They carry ids – a handler
+status, also from payment providers and the scheduler), `Message\StockChangedMessage`,
+`Message\CreditMemoCreatedMessage` and `Message\ReturnStatusChangedMessage`. They carry ids – a handler
 loads the current order with `OrderRepository` when it runs.
 
 ```php

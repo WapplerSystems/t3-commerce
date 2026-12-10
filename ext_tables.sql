@@ -516,19 +516,25 @@ CREATE TABLE tx_wscommerce_creditmemo_item (
 	KEY order_item (order_item)
 );
 
-# Return requests of customers (account) or the shop: requested → approved → completed (credit memo) | rejected.
+# Return requests (Magento: RMA) from the customer account: requested → approved → completed (credit memo), or
+# rejected. items: JSON list of {order_item, sku, title, quantity}; reason: key from commerce.returns.reasons.
 CREATE TABLE tx_wscommerce_return (
 	uid int(11) unsigned NOT NULL auto_increment,
 	crdate int(11) unsigned DEFAULT '0' NOT NULL,
 	tstamp int(11) unsigned DEFAULT '0' NOT NULL,
 	order_uid int(11) unsigned DEFAULT '0' NOT NULL,
+	number varchar(48) DEFAULT '' NOT NULL,
 	status varchar(16) DEFAULT 'requested' NOT NULL,
 	items text,
-	reason text,
+	reason varchar(64) DEFAULT '' NOT NULL,
+	comment text,
 	answer text,
+	be_user int(11) unsigned DEFAULT '0' NOT NULL,
 	creditmemo_uid int(11) unsigned DEFAULT '0' NOT NULL,
 	PRIMARY KEY (uid),
-	KEY order_uid (order_uid)
+	UNIQUE KEY number (number),
+	KEY order_uid (order_uid),
+	KEY status (status)
 );
 
 # Gapless counters (order numbers), runtime table. Incremented with UPDATE ... value = value + 1 in the order

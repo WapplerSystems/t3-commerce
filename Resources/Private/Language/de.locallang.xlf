@@ -1075,6 +1075,170 @@
 				<source>Order number</source>
 				<target>Bestellnummer</target>
 			</trans-unit>
+			<trans-unit id="return.title" approved="yes">
+				<source>Returns</source>
+				<target>Retouren</target>
+			</trans-unit>
+			<trans-unit id="return.request" approved="yes">
+				<source>Return items</source>
+				<target>Artikel zurücksenden</target>
+			</trans-unit>
+			<trans-unit id="return.until" approved="yes">
+				<source>A return can be requested until %s.</source>
+				<target>Eine Retoure ist bis zum %s möglich.</target>
+			</trans-unit>
+			<trans-unit id="return.item" approved="yes">
+				<source>Item</source>
+				<target>Artikel</target>
+			</trans-unit>
+			<trans-unit id="return.possible" approved="yes">
+				<source>Possible</source>
+				<target>Möglich</target>
+			</trans-unit>
+			<trans-unit id="return.quantity" approved="yes">
+				<source>Quantity to return</source>
+				<target>Menge zurücksenden</target>
+			</trans-unit>
+			<trans-unit id="return.reason" approved="yes">
+				<source>Reason</source>
+				<target>Grund</target>
+			</trans-unit>
+			<trans-unit id="return.reason.choose" approved="yes">
+				<source>Please choose</source>
+				<target>Bitte wählen</target>
+			</trans-unit>
+			<trans-unit id="return.reason.damaged" approved="yes">
+				<source>Damaged or defective</source>
+				<target>Beschädigt oder defekt</target>
+			</trans-unit>
+			<trans-unit id="return.reason.wrong_item" approved="yes">
+				<source>Wrong item received</source>
+				<target>Falscher Artikel geliefert</target>
+			</trans-unit>
+			<trans-unit id="return.reason.not_as_described" approved="yes">
+				<source>Not as described</source>
+				<target>Entspricht nicht der Beschreibung</target>
+			</trans-unit>
+			<trans-unit id="return.reason.no_longer_needed" approved="yes">
+				<source>No longer needed</source>
+				<target>Nicht mehr benötigt</target>
+			</trans-unit>
+			<trans-unit id="return.reason.other" approved="yes">
+				<source>Other reason</source>
+				<target>Anderer Grund</target>
+			</trans-unit>
+			<trans-unit id="return.comment" approved="yes">
+				<source>Comment (optional)</source>
+				<target>Kommentar (optional)</target>
+			</trans-unit>
+			<trans-unit id="return.submit" approved="yes">
+				<source>Request return</source>
+				<target>Retoure anmelden</target>
+			</trans-unit>
+			<trans-unit id="return.requested" approved="yes">
+				<source>Your return %s has been registered. We will get back to you shortly.</source>
+				<target>Ihre Retoure %s ist angemeldet. Wir melden uns in Kürze bei Ihnen.</target>
+			</trans-unit>
+			<trans-unit id="return.status.requested" approved="yes">
+				<source>requested</source>
+				<target>angemeldet</target>
+			</trans-unit>
+			<trans-unit id="return.status.approved" approved="yes">
+				<source>approved</source>
+				<target>genehmigt</target>
+			</trans-unit>
+			<trans-unit id="return.status.rejected" approved="yes">
+				<source>rejected</source>
+				<target>abgelehnt</target>
+			</trans-unit>
+			<trans-unit id="return.status.completed" approved="yes">
+				<source>completed</source>
+				<target>abgeschlossen</target>
+			</trans-unit>
+			<trans-unit id="return.error.empty" approved="yes">
+				<source>Please choose at least one item.</source>
+				<target>Bitte mindestens einen Artikel wählen.</target>
+			</trans-unit>
+			<trans-unit id="return.error.reason" approved="yes">
+				<source>Please choose a reason.</source>
+				<target>Bitte einen Grund wählen.</target>
+			</trans-unit>
+			<trans-unit id="return.error.not_found" approved="yes">
+				<source>Order not found.</source>
+				<target>Bestellung nicht gefunden.</target>
+			</trans-unit>
+			<trans-unit id="return.error.disabled" approved="yes">
+				<source>Returns are not possible in this shop.</source>
+				<target>In diesem Shop sind keine Retouren möglich.</target>
+			</trans-unit>
+			<trans-unit id="return.error.not_shipped" approved="yes">
+				<source>A return is possible once the order has been shipped.</source>
+				<target>Eine Retoure ist möglich, sobald die Bestellung versandt ist.</target>
+			</trans-unit>
+			<trans-unit id="return.error.expired" approved="yes">
+				<source>The return period for this order has expired.</source>
+				<target>Die Rückgabefrist für diese Bestellung ist abgelaufen.</target>
+			</trans-unit>
+			<trans-unit id="return.error.nothing_left" approved="yes">
+				<source>All items of this order are already returned or refunded.</source>
+				<target>Alle Artikel dieser Bestellung sind bereits zurückgemeldet oder erstattet.</target>
+			</trans-unit>
+			<trans-unit id="return.error.unknown_item" approved="yes">
+				<source>The item does not belong to this order.</source>
+				<target>Der Artikel gehört nicht zu dieser Bestellung.</target>
+			</trans-unit>
+			<trans-unit id="return.error.too_many" approved="yes">
+				<source>"%1$s": at most %2$s pieces can be returned.</source>
+				<target>„%1$s“: Es können höchstens %2$s Stück zurückgesendet werden.</target>
+			</trans-unit>
+			<trans-unit id="mail.return.requested.subject" approved="yes">
+				<source>Return %1$s for order %2$s registered – %3$s</source>
+				<target>Retoure %1$s zu Bestellung %2$s angemeldet – %3$s</target>
+			</trans-unit>
+			<trans-unit id="mail.return.requested.title" approved="yes">
+				<source>Return %s registered</source>
+				<target>Retoure %s angemeldet</target>
+			</trans-unit>
+			<trans-unit id="mail.return.requested.text" approved="yes">
+				<source>we have received your return request for order %1$s. Please do not send anything yet – you will hear from us shortly.</source>
+				<target>wir haben Ihre Retourenanfrage zur Bestellung %1$s erhalten. Bitte senden Sie noch nichts zurück – Sie hören in Kürze von uns.</target>
+			</trans-unit>
+			<trans-unit id="mail.return.approved.subject" approved="yes">
+				<source>Return %1$s approved – %3$s</source>
+				<target>Retoure %1$s genehmigt – %3$s</target>
+			</trans-unit>
+			<trans-unit id="mail.return.approved.title" approved="yes">
+				<source>Return %s approved</source>
+				<target>Retoure %s genehmigt</target>
+			</trans-unit>
+			<trans-unit id="mail.return.approved.text" approved="yes">
+				<source>your return for order %1$s is approved. Please send the items back with the return number %2$s – see the instructions below.</source>
+				<target>Ihre Retoure zur Bestellung %1$s ist genehmigt. Bitte senden Sie die Artikel mit der Retourennummer %2$s zurück – Hinweise siehe unten.</target>
+			</trans-unit>
+			<trans-unit id="mail.return.rejected.subject" approved="yes">
+				<source>Return %1$s – %3$s</source>
+				<target>Retoure %1$s – %3$s</target>
+			</trans-unit>
+			<trans-unit id="mail.return.rejected.title" approved="yes">
+				<source>Return %s not possible</source>
+				<target>Retoure %s nicht möglich</target>
+			</trans-unit>
+			<trans-unit id="mail.return.rejected.text" approved="yes">
+				<source>unfortunately we cannot accept your return for order %1$s:</source>
+				<target>leider können wir Ihre Retoure zur Bestellung %1$s nicht annehmen:</target>
+			</trans-unit>
+			<trans-unit id="mail.return.shop.subject" approved="yes">
+				<source>New return %1$s for order %2$s</source>
+				<target>Neue Retoure %1$s zu Bestellung %2$s</target>
+			</trans-unit>
+			<trans-unit id="mail.return.shop.title" approved="yes">
+				<source>New return %s</source>
+				<target>Neue Retoure %s</target>
+			</trans-unit>
+			<trans-unit id="mail.return.shop.text" approved="yes">
+				<source>A customer has requested a return for order %1$s. Approve or reject it in the order module.</source>
+				<target>Eine Kundin oder ein Kunde hat eine Retoure zur Bestellung %1$s angemeldet. Genehmigen oder ablehnen im Bestellmodul.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

@@ -12,11 +12,11 @@ use TYPO3\CMS\Core\Site\Entity\Site;
  * reset: "never", "yearly" or "monthly" – the counter starts again at "start" in a new year/month (use {Y} then).
  *
  * Site settings commerce.numbers.<type>.prefix / suffix / start / step / padLength / reset; types: order, invoice,
- * creditmemo.
+ * creditmemo, return.
  */
 final readonly class NumberRange
 {
-    public const TYPES = ['order', 'invoice', 'creditmemo'];
+    public const TYPES = ['order', 'invoice', 'creditmemo', 'return'];
     public const RESETS = ['never', 'yearly', 'monthly'];
 
     public function __construct(
@@ -39,8 +39,8 @@ final readonly class NumberRange
             // older setting
             $prefix = (string)$settings->get('commerce.orderNumberPrefix', '');
         }
-        if ($type === 'creditmemo' && $prefix === '') {
-            $prefix = 'GS-';
+        if ($prefix === '') {
+            $prefix = ['creditmemo' => 'GS-', 'return' => 'RMA-'][$type] ?? '';
         }
         $reset = (string)$get('reset', 'never');
         return new self(

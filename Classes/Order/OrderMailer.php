@@ -99,6 +99,16 @@ final class OrderMailer
         $this->send('CreditMemo', $order, $memoItems, $settings, $site, false, (string)$memo['comment'], ['memo' => $memo, 'memoUrl' => $url], $pdf !== null ? [$pdf] : []);
     }
 
+    /**
+     * Return request steps: to the customer (requested, approved, rejected) or, for a new request, to the shop.
+     *
+     * @param array<string, mixed> $return with "lines"
+     */
+    public function sendReturn(array $order, array $return, CheckoutSettings $settings, Site $site, bool $forShop): void
+    {
+        $this->send('ReturnStatus', $order, $return['lines'], $settings, $site, $forShop, $forShop ? (string)$return['comment'] : (string)$return['answer'], ['return' => $return]);
+    }
+
     /** @param list<array{body: string, name: string}> $attachments PDF files */
     private function send(string $template, array $order, array $items, CheckoutSettings $settings, Site $site, bool $forShop, string $comment = '', array $variables = [], array $attachments = []): void
     {

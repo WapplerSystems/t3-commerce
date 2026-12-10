@@ -38,6 +38,8 @@ final class AccountController extends ActionController
         private readonly CountryProvider $countryProvider,
         private readonly LanguageServiceFactory $languageServiceFactory,
         private readonly \WapplerSystems\Commerce\Refund\CreditMemoRepository $memos,
+        private readonly \WapplerSystems\Commerce\Returns\ReturnService $returnService,
+        private readonly \WapplerSystems\Commerce\Returns\ReturnRepository $returns,
     ) {}
 
     public function listAction(int $page = 1): ResponseInterface
@@ -81,6 +83,9 @@ final class AccountController extends ActionController
             'invoiceUrl' => $row !== null ? \WapplerSystems\Commerce\Invoice\InvoiceMiddleware::url($this->site(), \WapplerSystems\Commerce\Invoice\InvoiceMiddleware::ACCOUNT . (int)$row['uid']) : '',
             'eInvoice' => \WapplerSystems\Commerce\Invoice\EInvoiceBuilder::isEnabledFor($this->site()),
             'creditMemos' => $row !== null ? $this->memos->findForOrder((int)$row['uid']) : [],
+            'returns' => $row !== null ? $this->returns->findForOrder((int)$row['uid']) : [],
+            'returnable' => $row !== null ? $this->returnService->returnable($row, $this->site()) : null,
+            'returnReasons' => \WapplerSystems\Commerce\Returns\ReturnSettings::fromSite($this->site())->reasons,
             'canReorder' => $this->reorderable($items) !== [] && (int)($this->settings['cartPid'] ?? 0) > 0,
             'checkout' => $checkout,
             'countries' => $this->countries($checkout),
@@ -123,6 +128,32 @@ final class AccountController extends ActionController
             }
         }
         return $this->redirectToUri($this->uriBuilder->reset()->setTargetPageUid($cartPid)->setCreateAbsoluteUri(true)->build(), null, 303);
+    }
+
+    /**
+     * Return request for pieces of a shipped order (POST from the order page). Errors and the success message are
+     * shown on the order page again.
+     *
+     * @param array<int|string, int|string> $qty order item uid => pieces
+     */
+    public function requestReturnAction(int $order = 0, array $qty = [], string $reason = '', string $comment = ''): ResponseInterface
+    {
+        if ($this->request->getMethod() !== 'POST') {
+            return $this->redirect('show', null, null, ['order' => $order]);
+        }
+        $quantities = [];
+        foreach ($qty as $item => $quantity) {
+            $quantities[(int)$item] = (int)$quantity;
+        }
+        $label = static fn(string $key, array $arguments) => \TYPO3\CMS\Extbase\Utility\LocalizationUtility::translate($key, 'WsCommerce', $arguments) ?? $key;
+        try {
+            $return = $this->returnService->request($order, $this->feUser(), $this->site(), $quantities, $reason, $comment);
+            $this->addFlashMessage($label('return.requested', [$return['number']]), '', \TYPO3\CMS\Core\Type\ContextualFeedbackSeverity::OK);
+        } catch (\WapplerSystems\Commerce\Returns\Exception\ReturnException $e) {
+            $this->addFlashMessage($label('return.error.' . $e->reason, $e->arguments), '', \TYPO3\CMS\Core\Type\ContextualFeedbackSeverity::ERROR);
+        }
+        // post/redirect/get: a reload does not send the request again
+        return $this->redirect('show', null, null, ['order' => $order]);
     }
 
     /**

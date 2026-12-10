@@ -687,6 +687,102 @@
 				<source>The credit memo would exceed the order total.</source>
 				<target>Die Gutschrift würde die Bestellsumme übersteigen.</target>
 			</trans-unit>
+			<trans-unit id="filter.openReturns" approved="yes">
+				<source>Only orders with open returns</source>
+				<target>Nur Bestellungen mit offenen Retouren</target>
+			</trans-unit>
+			<trans-unit id="list.openReturns" approved="yes">
+				<source>%s open return(s)</source>
+				<target>%s offene Retoure(n)</target>
+			</trans-unit>
+			<trans-unit id="returns" approved="yes">
+				<source>Returns</source>
+				<target>Retouren</target>
+			</trans-unit>
+			<trans-unit id="return.status.requested" approved="yes">
+				<source>Requested</source>
+				<target>Angemeldet</target>
+			</trans-unit>
+			<trans-unit id="return.status.approved" approved="yes">
+				<source>Approved</source>
+				<target>Genehmigt</target>
+			</trans-unit>
+			<trans-unit id="return.status.rejected" approved="yes">
+				<source>Rejected</source>
+				<target>Abgelehnt</target>
+			</trans-unit>
+			<trans-unit id="return.status.completed" approved="yes">
+				<source>Completed</source>
+				<target>Abgeschlossen</target>
+			</trans-unit>
+			<trans-unit id="return.reason" approved="yes">
+				<source>Reason</source>
+				<target>Grund</target>
+			</trans-unit>
+			<trans-unit id="return.customerComment" approved="yes">
+				<source>Customer's comment</source>
+				<target>Kommentar der Kundin/des Kunden</target>
+			</trans-unit>
+			<trans-unit id="return.answer" approved="yes">
+				<source>Answer</source>
+				<target>Antwort</target>
+			</trans-unit>
+			<trans-unit id="return.decide" approved="yes">
+				<source>Decide</source>
+				<target>Entscheiden</target>
+			</trans-unit>
+			<trans-unit id="return.answerLabel" approved="yes">
+				<source>Message to the customer</source>
+				<target>Nachricht an die Kundin/den Kunden</target>
+			</trans-unit>
+			<trans-unit id="return.answerHint" approved="yes">
+				<source>When approving: how and where to send the goods. When rejecting: the reason (required).</source>
+				<target>Bei Genehmigung: wie und wohin die Ware geschickt wird. Bei Ablehnung: der Grund (Pflicht).</target>
+			</trans-unit>
+			<trans-unit id="return.approve" approved="yes">
+				<source>Approve</source>
+				<target>Genehmigen</target>
+			</trans-unit>
+			<trans-unit id="return.reject" approved="yes">
+				<source>Reject</source>
+				<target>Ablehnen</target>
+			</trans-unit>
+			<trans-unit id="return.receive" approved="yes">
+				<source>Goods received: credit memo</source>
+				<target>Ware erhalten: Gutschrift</target>
+			</trans-unit>
+			<trans-unit id="return.notifyMemo" approved="yes">
+				<source>Mail the credit memo to the customer</source>
+				<target>Gutschrift per Mail an die Kundin/den Kunden</target>
+			</trans-unit>
+			<trans-unit id="return.complete" approved="yes">
+				<source>Create credit memo and complete</source>
+				<target>Gutschrift erstellen und abschliessen</target>
+			</trans-unit>
+			<trans-unit id="return.changed" approved="yes">
+				<source>Return %1$s: %2$s.</source>
+				<target>Retoure %1$s: %2$s.</target>
+			</trans-unit>
+			<trans-unit id="return.completed" approved="yes">
+				<source>Return %1$s completed, credit memo %2$s created.</source>
+				<target>Retoure %1$s abgeschlossen, Gutschrift %2$s erstellt.</target>
+			</trans-unit>
+			<trans-unit id="return.error.not_found" approved="yes">
+				<source>Return not found.</source>
+				<target>Retoure nicht gefunden.</target>
+			</trans-unit>
+			<trans-unit id="return.error.changed_meanwhile" approved="yes">
+				<source>The return was changed in the meantime – please check again.</source>
+				<target>Die Retoure wurde inzwischen geändert – bitte erneut prüfen.</target>
+			</trans-unit>
+			<trans-unit id="return.error.answer_required" approved="yes">
+				<source>Please give the customer a reason for the rejection.</source>
+				<target>Bitte der Kundin/dem Kunden einen Grund für die Ablehnung nennen.</target>
+			</trans-unit>
+			<trans-unit id="return.error.nothing_refundable" approved="yes">
+				<source>The returned pieces are already refunded.</source>
+				<target>Die zurückgesendeten Stücke sind bereits erstattet.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

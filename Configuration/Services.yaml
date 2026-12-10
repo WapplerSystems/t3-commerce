@@ -62,6 +62,10 @@ services:
     public: true
   WapplerSystems\Commerce\Numbering\NumberRangeService:
     public: true
+  WapplerSystems\Commerce\Returns\ReturnService:
+    public: true
+  WapplerSystems\Commerce\Returns\ReturnRepository:
+    public: true
   WapplerSystems\Commerce\Invoice\ZugferdPdfGenerator:
     public: true
   # invoice HTML: entry point for project code (e.g. a PDF attachment via BeforeOrderMailSentEvent)

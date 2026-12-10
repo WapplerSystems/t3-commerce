@@ -297,6 +297,14 @@ a.wsc-button { text-decoration: none; }
 .wsc-downloads__meta { color: var(--wsc-muted); font-size: .9rem; flex: 1 1 12rem; }
 .wsc-downloads__form { margin: 0; }
 .wsc-account__reorder { margin-top: var(--wsc-gap); }
+.wsc-badge--return-approved, .wsc-badge--return-completed { color: var(--wsc-ok); }
+.wsc-badge--return-requested { color: var(--wsc-warning); }
+.wsc-badge--return-rejected { color: var(--wsc-sale); }
+.wsc-account__returns, .wsc-account__return-form { margin-top: var(--wsc-gap); }
+.wsc-returns { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--wsc-border); }
+.wsc-returns__item { padding: .7rem 0; border-bottom: 1px solid var(--wsc-border); }
+.wsc-account__return-form > summary { cursor: pointer; font-weight: 600; padding: .4rem 0; }
+.wsc-return-form { display: flex; flex-direction: column; gap: var(--wsc-gap); margin-top: .5rem; }
 
 /* a disabled button stays visible, greyed out; the reason is next to it (aria-describedby) */
 .wsc-button:disabled, .wsc-button[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }

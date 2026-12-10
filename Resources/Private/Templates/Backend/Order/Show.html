@@ -105,6 +105,71 @@
                 <p><f:if condition="{order.buyer_reference}"><strong><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:buyerReference" />:</strong> {order.buyer_reference}<br></f:if>
                 <f:if condition="{order.buyer_vat_id}"><strong><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:buyerVatId" />:</strong> {order.buyer_vat_id}</f:if></p>
             </f:if>
+            <f:if condition="{returns}">
+                <f:variable name="returnBadges" value="{requested: 'warning', approved: 'info', rejected: 'danger', completed: 'success'}" />
+                <h2 class="h4 mt-4" id="wsc-returns"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:returns" /></h2>
+                <f:for each="{returns}" as="return">
+                    <div class="card mb-3">
+                        <div class="card-header d-flex flex-wrap gap-2 align-items-center">
+                            <strong>{return.number}</strong>
+                            <span class="badge badge-{returnBadges.{return.status}}"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:return.status.{return.status}" /></span>
+                            <small class="text-body-secondary ms-auto">{return.crdate -> f:format.date(format: 'd.m.Y H:i')}</small>
+                        </div>
+                        <div class="card-body">
+                            <ul class="mb-2"><f:for each="{return.lines}" as="line"><li>{line.quantity} × {line.title} <small class="text-body-secondary">{line.sku}</small></li></f:for></ul>
+                            <p class="mb-1"><strong><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:return.reason" />:</strong> <f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:return.reason.{return.reason}" default="{return.reason}" /></p>
+                            <f:if condition="{return.comment}"><p class="mb-1"><strong><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:return.customerComment" />:</strong> <f:format.nl2br>{return.comment}</f:format.nl2br></p></f:if>
+                            <f:if condition="{return.answer}"><p class="mb-1"><strong><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:return.answer" />:</strong> <f:format.nl2br>{return.answer}</f:format.nl2br></p></f:if>
+                            <f:if condition="{canChange} && ({return.status} == 'requested' || {return.status} == 'approved')">
+                                <div class="row g-3 mt-1">
+                                    <div class="col-xl-6">
+                                        <form method="post" action="{changeUrl}" class="border rounded p-3 h-100">
+                                            <h3 class="h6"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:return.decide" /></h3>
+                                            <input type="hidden" name="action" value="returnStep" />
+                                            <input type="hidden" name="order" value="{order.uid}" />
+                                            <input type="hidden" name="return" value="{return.uid}" />
+                                            <div class="mb-2">
+                                                <label class="form-label" for="wsc-return-answer-{return.uid}"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:return.answerLabel" /></label>
+                                                <textarea class="form-control" id="wsc-return-answer-{return.uid}" name="answer" rows="3" maxlength="2000" aria-describedby="wsc-return-answer-hint-{return.uid}"></textarea>
+                                                <div class="form-text" id="wsc-return-answer-hint-{return.uid}"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:return.answerHint" /></div>
+                                            </div>
+                                            <div class="form-check mb-3">
+                                                <input class="form-check-input" type="checkbox" id="wsc-return-notify-{return.uid}" name="notify" value="1" checked />
+                                                <label class="form-check-label" for="wsc-return-notify-{return.uid}"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:notify" arguments="{0: order.email}" /></label>
+                                            </div>
+                                            <f:if condition="{return.status} == 'requested'"><button type="submit" name="step" value="approve" class="btn btn-primary"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:return.approve" /></button></f:if>
+                                            <button type="submit" name="step" value="reject" class="btn btn-default"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:return.reject" /></button>
+                                        </form>
+                                    </div>
+                                    <div class="col-xl-6">
+                                        <form method="post" action="{changeUrl}" class="border rounded p-3 h-100">
+                                            <h3 class="h6"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:return.receive" /></h3>
+                                            <input type="hidden" name="action" value="returnStep" />
+                                            <input type="hidden" name="step" value="complete" />
+                                            <input type="hidden" name="order" value="{order.uid}" />
+                                            <input type="hidden" name="return" value="{return.uid}" />
+                                            <div class="mb-2">
+                                                <label class="form-label" for="wsc-return-shipping-{return.uid}"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditMemo.shipping" /></label>
+                                                <input class="form-control" type="text" inputmode="decimal" id="wsc-return-shipping-{return.uid}" name="shipping" value="0.00" aria-describedby="wsc-return-shipping-hint-{return.uid}" />
+                                                <div class="form-text" id="wsc-return-shipping-hint-{return.uid}"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditMemo.max" arguments="{0: refundable.shipping}" /></div>
+                                            </div>
+                                            <div class="form-check mb-2">
+                                                <input class="form-check-input" type="checkbox" id="wsc-return-restock-{return.uid}" name="restock" value="1" checked />
+                                                <label class="form-check-label" for="wsc-return-restock-{return.uid}"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditMemo.restock" /></label>
+                                            </div>
+                                            <div class="form-check mb-3">
+                                                <input class="form-check-input" type="checkbox" id="wsc-return-memo-notify-{return.uid}" name="notify" value="1" checked />
+                                                <label class="form-check-label" for="wsc-return-memo-notify-{return.uid}"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:return.notifyMemo" /></label>
+                                            </div>
+                                            <button type="submit" class="btn btn-primary"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:return.complete" /></button>
+                                        </form>
+                                    </div>
+                                </div>
+                            </f:if>
+                        </div>
+                    </div>
+                </f:for>
+            </f:if>
             <h2 class="h4 mt-4" id="wsc-creditmemos"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditMemos" /></h2>
             <f:if condition="{creditMemos}">
                 <f:then>

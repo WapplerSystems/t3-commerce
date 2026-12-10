@@ -807,6 +807,129 @@
 			<trans-unit id="invoice.orderNumber">
 				<source>Order number</source>
 			</trans-unit>
+			<trans-unit id="return.title">
+				<source>Returns</source>
+			</trans-unit>
+			<trans-unit id="return.request">
+				<source>Return items</source>
+			</trans-unit>
+			<trans-unit id="return.until">
+				<source>A return can be requested until %s.</source>
+			</trans-unit>
+			<trans-unit id="return.item">
+				<source>Item</source>
+			</trans-unit>
+			<trans-unit id="return.possible">
+				<source>Possible</source>
+			</trans-unit>
+			<trans-unit id="return.quantity">
+				<source>Quantity to return</source>
+			</trans-unit>
+			<trans-unit id="return.reason">
+				<source>Reason</source>
+			</trans-unit>
+			<trans-unit id="return.reason.choose">
+				<source>Please choose</source>
+			</trans-unit>
+			<trans-unit id="return.reason.damaged">
+				<source>Damaged or defective</source>
+			</trans-unit>
+			<trans-unit id="return.reason.wrong_item">
+				<source>Wrong item received</source>
+			</trans-unit>
+			<trans-unit id="return.reason.not_as_described">
+				<source>Not as described</source>
+			</trans-unit>
+			<trans-unit id="return.reason.no_longer_needed">
+				<source>No longer needed</source>
+			</trans-unit>
+			<trans-unit id="return.reason.other">
+				<source>Other reason</source>
+			</trans-unit>
+			<trans-unit id="return.comment">
+				<source>Comment (optional)</source>
+			</trans-unit>
+			<trans-unit id="return.submit">
+				<source>Request return</source>
+			</trans-unit>
+			<trans-unit id="return.requested">
+				<source>Your return %s has been registered. We will get back to you shortly.</source>
+			</trans-unit>
+			<trans-unit id="return.status.requested">
+				<source>requested</source>
+			</trans-unit>
+			<trans-unit id="return.status.approved">
+				<source>approved</source>
+			</trans-unit>
+			<trans-unit id="return.status.rejected">
+				<source>rejected</source>
+			</trans-unit>
+			<trans-unit id="return.status.completed">
+				<source>completed</source>
+			</trans-unit>
+			<trans-unit id="return.error.empty">
+				<source>Please choose at least one item.</source>
+			</trans-unit>
+			<trans-unit id="return.error.reason">
+				<source>Please choose a reason.</source>
+			</trans-unit>
+			<trans-unit id="return.error.not_found">
+				<source>Order not found.</source>
+			</trans-unit>
+			<trans-unit id="return.error.disabled">
+				<source>Returns are not possible in this shop.</source>
+			</trans-unit>
+			<trans-unit id="return.error.not_shipped">
+				<source>A return is possible once the order has been shipped.</source>
+			</trans-unit>
+			<trans-unit id="return.error.expired">
+				<source>The return period for this order has expired.</source>
+			</trans-unit>
+			<trans-unit id="return.error.nothing_left">
+				<source>All items of this order are already returned or refunded.</source>
+			</trans-unit>
+			<trans-unit id="return.error.unknown_item">
+				<source>The item does not belong to this order.</source>
+			</trans-unit>
+			<trans-unit id="return.error.too_many">
+				<source>"%1$s": at most %2$s pieces can be returned.</source>
+			</trans-unit>
+			<trans-unit id="mail.return.requested.subject">
+				<source>Return %1$s for order %2$s registered – %3$s</source>
+			</trans-unit>
+			<trans-unit id="mail.return.requested.title">
+				<source>Return %s registered</source>
+			</trans-unit>
+			<trans-unit id="mail.return.requested.text">
+				<source>we have received your return request for order %1$s. Please do not send anything yet – you will hear from us shortly.</source>
+			</trans-unit>
+			<trans-unit id="mail.return.approved.subject">
+				<source>Return %1$s approved – %3$s</source>
+			</trans-unit>
+			<trans-unit id="mail.return.approved.title">
+				<source>Return %s approved</source>
+			</trans-unit>
+			<trans-unit id="mail.return.approved.text">
+				<source>your return for order %1$s is approved. Please send the items back with the return number %2$s – see the instructions below.</source>
+			</trans-unit>
+			<trans-unit id="mail.return.rejected.subject">
+				<source>Return %1$s – %3$s</source>
+			</trans-unit>
+			<trans-unit id="mail.return.rejected.title">
+				<source>Return %s not possible</source>
+			</trans-unit>
+			<trans-unit id="mail.return.rejected.text">
+				<source>unfortunately we cannot accept your return for order %1$s:</source>
+			</trans-unit>
+			<trans-unit id="mail.return.shop.subject">
+				<source>New return %1$s for order %2$s</source>
+			</trans-unit>
+			<trans-unit id="mail.return.shop.title">
+				<source>New return %s</source>
+			</trans-unit>
+			<trans-unit id="mail.return.shop.text">
+				<source>A customer has requested a return for order %1$s. Approve or reject it in the order module.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

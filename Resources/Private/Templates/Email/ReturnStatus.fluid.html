@@ -1,0 +1,19 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="ShopEmail" />
+<f:comment>Return request: new request (customer + shop copy with forShop), approved, rejected. Variables: order, return (status, number, reason, comment, answer), items (returned lines: title, sku, quantity), comment (answer of the shop, or the customer's comment in the shop copy), forShop, languageKey, locale, siteTitle</f:comment>
+<f:section name="Subject"><f:variable name="key">mail.return.<f:if condition="{forShop}"><f:then>shop</f:then><f:else>{return.status}</f:else></f:if></f:variable><f:format.raw><f:translate key="{key}.subject" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: return.number, 1: order.order_number, 2: siteTitle}" /></f:format.raw></f:section>
+<f:section name="Main"><f:variable name="key">mail.return.<f:if condition="{forShop}"><f:then>shop</f:then><f:else>{return.status}</f:else></f:if></f:variable>
+
+    <h1 style="font-size:22px;margin:0 0 16px;"><f:translate key="{key}.title" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: return.number}" /></h1>
+    <f:if condition="!{forShop}"><p><f:translate key="mail.greeting" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: '{order.billing_first_name} {order.billing_last_name}'}" /></p></f:if>
+    <p><f:translate key="{key}.text" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: order.order_number, 1: return.number}" /></p>
+    <f:if condition="{comment}"><p style="background:#f4f4f4;padding:12px;border-radius:4px;"><f:format.nl2br>{comment}</f:format.nl2br></p></f:if>
+    <p><strong><f:translate key="return.reason" extensionName="WsCommerce" languageKey="{languageKey}" />:</strong> <f:translate key="return.reason.{return.reason}" extensionName="WsCommerce" languageKey="{languageKey}" default="{return.reason}" /></p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:16px 0;">
+        <f:for each="{items}" as="item">
+            <tr><td style="padding:6px 0;border-bottom:1px solid #dddddd;">{item.quantity} × {item.title}</td><td style="padding:6px 0;border-bottom:1px solid #dddddd;text-align:right;white-space:nowrap;color:#555555;">{item.sku}</td></tr>
+        </f:for>
+    </table>
+    <f:if condition="!{forShop}"><p><f:translate key="mail.status.closing" extensionName="WsCommerce" languageKey="{languageKey}" /></p></f:if>
+</f:section>
+</html>

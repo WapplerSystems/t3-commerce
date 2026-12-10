@@ -57,6 +57,12 @@ final readonly class DispatchCommerceMessages
         $this->send(new \WapplerSystems\Commerce\Message\CreditMemoCreatedMessage((int)$event->memo['uid'], (int)$event->order['uid'], (string)$event->memo['number'], (string)$event->memo['grand_total']));
     }
 
+    #[AsEventListener(identifier: 'ws-commerce/message-return')]
+    public function returnStatusChanged(\WapplerSystems\Commerce\Returns\Event\ReturnStatusChangedEvent $event): void
+    {
+        $this->send(new \WapplerSystems\Commerce\Message\ReturnStatusChangedMessage((int)$event->return['uid'], (int)$event->order['uid'], (string)$event->return['number'], $event->newStatus));
+    }
+
     private function send(CommerceMessage $message): void
     {
         try {

@@ -62,6 +62,8 @@ final class OrderModuleController
         private readonly \WapplerSystems\Commerce\Invoice\ZugferdPdfGenerator $zugferd,
         private readonly \WapplerSystems\Commerce\Refund\CreditMemoService $creditMemos,
         private readonly \WapplerSystems\Commerce\Refund\CreditMemoRepository $memoRepository,
+        private readonly \WapplerSystems\Commerce\Returns\ReturnService $returnService,
+        private readonly \WapplerSystems\Commerce\Returns\ReturnRepository $returnRepository,
     ) {}
 
     public function handleRequest(ServerRequestInterface $request): ResponseInterface
@@ -89,18 +91,21 @@ final class OrderModuleController
             'resendConfirmation' => $this->resendConfirmation($request, $id, (int)($params['order'] ?? 0)),
             'invoice', 'invoicePdf', 'xrechnung', 'creditNote', 'creditNotePdf', 'creditNoteXml' => $this->invoice($request, $id, (int)($params['order'] ?? 0), (string)$params['action'], (int)($params['memo'] ?? 0)),
             'createCreditMemo' => $this->createCreditMemo($request, $id, $params),
+            'returnStep' => $this->returnStep($request, $id, $params),
             'export', 'exportItems' => $this->export($request, $id, $params),
             default => $this->list($view, $id, $params),
         };
     }
 
-    /** @return array{status: string, payment: string, search: string} */
+    /** @return array{status: string, payment: string, search: string, returns: string} */
     private function filter(array $params): array
     {
         return [
             'status' => in_array($params['status'] ?? '', OrderStatus::STATUSES, true) ? $params['status'] : '',
             'payment' => in_array($params['payment'] ?? '', OrderStatus::PAYMENT_STATUSES, true) ? $params['payment'] : '',
             'search' => mb_substr(trim((string)($params['search'] ?? '')), 0, 100),
+            // only orders with open return requests
+            'returns' => ($params['returns'] ?? '') === '1' ? '1' : '',
         ];
     }
 
@@ -117,8 +122,10 @@ final class OrderModuleController
             ->setFirstResult(($current - 1) * self::PER_PAGE)
             ->executeQuery()
             ->fetchAllAssociative();
+        $openReturns = $this->returnRepository->countOpen(array_map('intval', array_column($rows, 'uid')));
         foreach ($rows as &$row) {
             $row['url'] = $this->url(['id' => $id, 'action' => 'show', 'order' => $row['uid']]);
+            $row['openReturns'] = $openReturns[(int)$row['uid']] ?? 0;
         }
         $view->assignMultiple([
             'id' => $id,
@@ -179,6 +186,7 @@ final class OrderModuleController
                 'xmlUrl' => $this->url(['id' => $id, 'action' => 'creditNoteXml', 'order' => $uid, 'memo' => $memo['uid']]),
             ], $this->memoRepository->findForOrder($uid)),
             'refundable' => $refundable = $this->creditMemos->refundable($order),
+            'returns' => $this->returnRepository->findForOrder($uid),
             'canRefund' => bccomp((string)$order['refunded_total'], (string)$order['grand_total'], 2) < 0
                 && (array_filter(array_column($refundable['items'], 'quantity')) !== [] || bccomp($refundable['shipping'], '0', 2) > 0 || bccomp($refundable['fee'], '0', 2) > 0),
             // prepayment not paid yet: shipping is possible, but worth a warning
@@ -356,6 +364,59 @@ final class OrderModuleController
         return new RedirectResponse($back);
     }
 
+    /** Return request: approve, reject or complete (credit memo over the returned pieces). */
+    private function returnStep(ServerRequestInterface $request, int $id, array $params): ResponseInterface
+    {
+        $uid = (int)($params['order'] ?? 0);
+        $back = $this->url(['id' => $id, 'action' => 'show', 'order' => $uid]);
+        $order = $this->orders->findByUid($uid);
+        $return = $this->returnRepository->findByUid((int)($params['return'] ?? 0));
+        if ($request->getMethod() !== 'POST' || $order === null || (int)$order['pid'] !== $id || $return === null || (int)$return['order_uid'] !== $uid) {
+            return new RedirectResponse($back);
+        }
+        if (!$this->workflow->canChange($order, $this->user())) {
+            $this->flash($this->label('error.no_access'), ContextualFeedbackSeverity::ERROR);
+            return new RedirectResponse($back);
+        }
+        $userUid = (int)($this->user()->user['uid'] ?? 0);
+        $notify = (bool)($params['notify'] ?? false);
+        $step = (string)($params['step'] ?? '');
+        try {
+            $result = match ($step) {
+                'approve' => $this->returnService->approve((int)$return['uid'], (string)($params['answer'] ?? ''), $userUid, $notify),
+                'reject' => $this->returnService->reject((int)$return['uid'], (string)($params['answer'] ?? ''), $userUid, $notify),
+                'complete' => $this->returnService->complete((int)$return['uid'], (bool)($params['restock'] ?? false), (string)($params['shipping'] ?? '0'), $userUid, $notify),
+                default => throw new \WapplerSystems\Commerce\Returns\Exception\ReturnException('changed_meanwhile'),
+            };
+        } catch (\WapplerSystems\Commerce\Returns\Exception\ReturnException $e) {
+            $key = str_starts_with($e->reason, 'refund.') ? 'refund.error.' . substr($e->reason, 7) : 'return.error.' . $e->reason;
+            $this->flash(vsprintf($this->label($key), $e->arguments), ContextualFeedbackSeverity::ERROR);
+            return new RedirectResponse($back);
+        }
+        $message = $step === 'complete'
+            ? sprintf($this->label('return.completed'), $return['number'], $result['memo']['number'])
+            : sprintf($this->label('return.changed'), $return['number'], $this->label('return.status.' . $result['return']['status']));
+        $this->flash($message, ContextualFeedbackSeverity::OK);
+        if ($result['mailError'] !== null) {
+            $this->flash(sprintf($this->label('error.mail'), $result['mailError']), ContextualFeedbackSeverity::WARNING);
+        } elseif ($notify) {
+            $this->flash(sprintf($this->label('mailSent'), (string)$order['email']), ContextualFeedbackSeverity::INFO);
+        }
+        $this->user()->writelog(
+            \TYPO3\CMS\Core\SysLog\Type::DB,
+            \TYPO3\CMS\Core\SysLog\Action\Database::UPDATE,
+            \TYPO3\CMS\Core\SysLog\Error::MESSAGE,
+            null,
+            'Order {number}: return {return} {step}',
+            ['number' => $order['order_number'], 'return' => $return['number'], 'step' => $step],
+            OrderRepository::TABLE,
+            $uid,
+            null,
+            $id,
+        );
+        return new RedirectResponse($back);
+    }
+
     /** The confirmation mail once more to the customer. */
     private function resendConfirmation(ServerRequestInterface $request, int $id, int $uid): ResponseInterface
     {
@@ -448,6 +509,9 @@ final class OrderModuleController
                     ['order_number', 'email', 'billing_last_name', 'billing_first_name', 'billing_company', 'billing_city']
                 )
             ));
+        }
+        if ($filter['returns'] === '1') {
+            $qb->andWhere('EXISTS (SELECT 1 FROM ' . \WapplerSystems\Commerce\Returns\ReturnRepository::TABLE . ' r WHERE r.order_uid = ' . $qb->quoteIdentifier(OrderRepository::TABLE . '.uid') . " AND r.status IN ('requested', 'approved'))");
         }
         return $qb;
     }

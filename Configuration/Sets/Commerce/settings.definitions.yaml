@@ -4,6 +4,9 @@ categories:
   commerce.numbers:
     label: 'Number ranges'
     parent: commerce
+  commerce.returns:
+    label: 'Returns'
+    parent: commerce
 settings:
   commerce.currency:
     label: 'Currency (ISO 4217)'
@@ -103,6 +106,24 @@ settings:
     category: commerce.numbers
     type: string
     default: ''
+  commerce.returns.enabled:
+    label: 'Returns: customers can request a return'
+    description: 'Shows a return form for shipped orders in the customer account (physical goods only).'
+    category: commerce.returns
+    type: bool
+    default: false
+  commerce.returns.days:
+    label: 'Returns: days after shipping'
+    description: 'How long after shipping a return can be requested. 0 = no limit.'
+    category: commerce.returns
+    type: int
+    default: 14
+  commerce.returns.reasons:
+    label: 'Returns: reasons'
+    description: 'Comma separated keys; labels come from "return.reason.<key>" in the extension labels (own keys are shown as written).'
+    category: commerce.returns
+    type: string
+    default: 'damaged,wrong_item,not_as_described,no_longer_needed,other'
   commerce.numbers.invoice.separate:
     label: 'Invoices: own number range'
     description: 'Off: the order number is the invoice number. On: every order gets an invoice number from the invoice number range.'
@@ -218,6 +239,45 @@ settings:
     default: 6
   commerce.numbers.creditmemo.reset:
     label: 'Credit memo numbers: start again'
+    description: 'A new counter per year or month – put {Y} (and {m}) into prefix or suffix, otherwise numbers repeat.'
+    category: commerce.numbers
+    type: string
+    enum:
+      never: 'Never'
+      yearly: 'Every year'
+      monthly: 'Every month'
+    default: 'never'
+  commerce.numbers.return.prefix:
+    label: 'Return numbers: prefix'
+    description: 'Text in front of the counter. Placeholders for the document date: {Y} = 2026, {y} = 26, {m} = month, {d} = day – e.g. "{Y}-".'
+    category: commerce.numbers
+    type: string
+    default: 'RMA-'
+  commerce.numbers.return.suffix:
+    label: 'Return numbers: suffix'
+    description: 'Text after the counter, same placeholders as the prefix.'
+    category: commerce.numbers
+    type: string
+    default: ''
+  commerce.numbers.return.start:
+    label: 'Return numbers: start value'
+    description: 'First number of a new counter (also after a yearly or monthly reset). Does not change a running counter.'
+    category: commerce.numbers
+    type: int
+    default: 1
+  commerce.numbers.return.step:
+    label: 'Return numbers: step'
+    category: commerce.numbers
+    type: int
+    default: 1
+  commerce.numbers.return.padLength:
+    label: 'Return numbers: digits'
+    description: 'The counter is padded with leading zeros to this length (1–12).'
+    category: commerce.numbers
+    type: int
+    default: 6
+  commerce.numbers.return.reset:
+    label: 'Return numbers: start again'
     description: 'A new counter per year or month – put {Y} (and {m}) into prefix or suffix, otherwise numbers repeat.'
     category: commerce.numbers
     type: string
