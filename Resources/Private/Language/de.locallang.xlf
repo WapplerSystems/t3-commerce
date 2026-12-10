@@ -903,6 +903,18 @@
 				<source>valid for %s days from the first download</source>
 				<target>gültig %s Tage ab dem ersten Download</target>
 			</trans-unit>
+			<trans-unit id="invoice.pdf" approved="yes">
+				<source>E-invoice (ZUGFeRD PDF)</source>
+				<target>E-Rechnung (ZUGFeRD-PDF)</target>
+			</trans-unit>
+			<trans-unit id="invoice.xrechnung" approved="yes">
+				<source>XRechnung (XML)</source>
+				<target>XRechnung (XML)</target>
+			</trans-unit>
+			<trans-unit id="invoice.downloadPdf" approved="yes">
+				<source>Download as e-invoice (ZUGFeRD PDF)</source>
+				<target>Als E-Rechnung herunterladen (ZUGFeRD-PDF)</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

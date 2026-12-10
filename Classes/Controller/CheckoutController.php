@@ -143,6 +143,7 @@ final class CheckoutController extends ActionController
             'checkout' => $this->checkoutSettings(),
             'countries' => $this->countries($this->checkoutSettings()),
             'invoiceUrl' => $row !== null ? \WapplerSystems\Commerce\Invoice\InvoiceMiddleware::url($this->site(), $order) : '',
+            'eInvoice' => \WapplerSystems\Commerce\Invoice\EInvoiceBuilder::isEnabledFor($this->site()),
         ]);
         // the token is in the URL: never send it to other sites as referrer, never cache the page
         return $this->htmlResponse()

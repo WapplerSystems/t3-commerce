@@ -559,6 +559,10 @@
 				<source>No orders in this period.</source>
 				<target>Keine Bestellungen in diesem Zeitraum.</target>
 			</trans-unit>
+			<trans-unit id="einvoice.missing" approved="yes">
+				<source>E-invoice not possible – missing site settings: %s</source>
+				<target>E-Rechnung nicht möglich – es fehlen Site-Einstellungen: %s</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

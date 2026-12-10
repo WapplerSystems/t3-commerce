@@ -678,6 +678,15 @@
 			<trans-unit id="mail.downloads.validDays">
 				<source>valid for %s days from the first download</source>
 			</trans-unit>
+			<trans-unit id="invoice.pdf">
+				<source>E-invoice (ZUGFeRD PDF)</source>
+			</trans-unit>
+			<trans-unit id="invoice.xrechnung">
+				<source>XRechnung (XML)</source>
+			</trans-unit>
+			<trans-unit id="invoice.downloadPdf">
+				<source>Download as e-invoice (ZUGFeRD PDF)</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

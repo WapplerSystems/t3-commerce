@@ -9,6 +9,8 @@ use Psr\Http\Message\ServerRequestInterface;
 use Psr\Http\Server\MiddlewareInterface;
 use Psr\Http\Server\RequestHandlerInterface;
 use TYPO3\CMS\Core\Http\HtmlResponse;
+use TYPO3\CMS\Core\Http\Response;
+use TYPO3\CMS\Core\Http\StreamFactory;
 use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Frontend\Authentication\FrontendUserAuthentication;
 use WapplerSystems\Commerce\Order\OrderRepository;
@@ -16,7 +18,8 @@ use WapplerSystems\Commerce\Order\OrderRepository;
 /**
  * GET <site base>_commerce/invoice/<token>: the invoice of the order behind the confirmation link (same token, only
  * its hash is stored). GET <site base>_commerce/invoice/account/<order uid>: for the logged-in owner (customer account).
- * Printable HTML, never cached, not indexed, no referrer.
+ * Printable HTML; with ".pdf" the ZUGFeRD PDF (PDF/A-3 with EN 16931 XML), with ".xml" the XRechnung – both only if
+ * e-invoices are enabled and the seller data is complete. Never cached, not indexed, no referrer.
  */
 final readonly class InvoiceMiddleware implements MiddlewareInterface
 {
@@ -26,6 +29,7 @@ final readonly class InvoiceMiddleware implements MiddlewareInterface
     public function __construct(
         private OrderRepository $orders,
         private InvoiceRenderer $renderer,
+        private ZugferdPdfGenerator $zugferd,
     ) {}
 
     public function process(ServerRequestInterface $request, RequestHandlerInterface $handler): ResponseInterface
@@ -43,6 +47,11 @@ final readonly class InvoiceMiddleware implements MiddlewareInterface
             return $this->notFound(405);
         }
         $rest = substr($path, strlen($prefix));
+        $format = 'html';
+        if (preg_match('/\.(pdf|xml)$/', $rest, $m)) {
+            $format = $m[1];
+            $rest = substr($rest, 0, -4);
+        }
         if (str_starts_with($rest, self::ACCOUNT)) {
             $uid = substr($rest, strlen(self::ACCOUNT));
             $user = $request->getAttribute('frontend.user');
@@ -55,7 +64,22 @@ final readonly class InvoiceMiddleware implements MiddlewareInterface
         if ($order === null) {
             return $this->notFound(404);
         }
-        return (new HtmlResponse($this->renderer->render($order, $site, $request)))
+        $eInvoice = EInvoiceBuilder::isEnabledFor($site);
+        if ($format !== 'html') {
+            if (!$eInvoice) {
+                return $this->notFound(404);
+            }
+            $body = $format === 'pdf' ? $this->zugferd->pdf($order, $site) : $this->zugferd->xrechnung($order, $site);
+            return (new Response())
+                ->withHeader('Content-Type', $format === 'pdf' ? 'application/pdf' : 'application/xml; charset=utf-8')
+                ->withHeader('Content-Disposition', ($format === 'pdf' ? 'inline' : 'attachment') . '; filename="' . ZugferdPdfGenerator::fileName($order, $format === 'pdf' ? 'pdf' : 'xrechnung.xml') . '"')
+                ->withHeader('Cache-Control', 'no-store, private')
+                ->withHeader('X-Robots-Tag', 'noindex')
+                ->withHeader('Referrer-Policy', 'no-referrer')
+                ->withBody((new StreamFactory())->createStream($body));
+        }
+        $pdfUrl = $eInvoice ? $request->getUri()->getPath() . '.pdf' : '';
+        return (new HtmlResponse($this->renderer->render($order, $site, $request, false, $pdfUrl)))
             ->withHeader('Cache-Control', 'no-store, private')
             ->withHeader('X-Robots-Tag', 'noindex')
             ->withHeader('Referrer-Policy', 'no-referrer');

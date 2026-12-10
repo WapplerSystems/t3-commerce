@@ -15,7 +15,7 @@
                 </f:if>
 
                 <f:render partial="Order/Overview" arguments="{order: order, items: items, taxLines: taxLines, countries: countries}" />
-                <p><a href="{invoiceUrl}" target="_blank" rel="noopener"><f:translate key="invoice.show" extensionName="WsCommerce" /></a></p>
+                <p class="wsc-invoice-links"><a href="{invoiceUrl}" target="_blank" rel="noopener"><f:translate key="invoice.show" extensionName="WsCommerce" /></a><f:if condition="{eInvoice}"> · <a href="{invoiceUrl}.pdf" target="_blank" rel="noopener" type="application/pdf"><f:translate key="invoice.pdf" extensionName="WsCommerce" /></a> · <a href="{invoiceUrl}.xml" download="" type="application/xml"><f:translate key="invoice.xrechnung" extensionName="WsCommerce" /></a></f:if></p>
                 <f:if condition="{order.fe_user} && {settings.accountPid}">
                     <p><f:link.page pageUid="{settings.accountPid}"><f:translate key="confirmation.account" extensionName="WsCommerce" /></f:link.page></p>
                 </f:if>

@@ -8,6 +8,8 @@
     "php": "^8.3",
     "ext-bcmath": "*",
     "bacon/bacon-qr-code": "^3.0",
+    "dompdf/dompdf": "^3.1",
+    "horstoeko/zugferd": "^1.0.135",
     "typo3/cms-core": "^14.3",
     "typo3/cms-backend": "^14.3",
     "typo3/cms-extbase": "^14.3",

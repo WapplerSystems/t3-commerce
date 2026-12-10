@@ -78,6 +78,7 @@ final class AccountController extends ActionController
             'downloads' => $downloads,
             'hasDownloadItems' => array_filter($items, static fn(array $item): bool => (string)$item['downloadable_links'] !== '') !== [],
             'invoiceUrl' => $row !== null ? \WapplerSystems\Commerce\Invoice\InvoiceMiddleware::url($this->site(), \WapplerSystems\Commerce\Invoice\InvoiceMiddleware::ACCOUNT . (int)$row['uid']) : '',
+            'eInvoice' => \WapplerSystems\Commerce\Invoice\EInvoiceBuilder::isEnabledFor($this->site()),
             'canReorder' => $this->reorderable($items) !== [] && (int)($this->settings['cartPid'] ?? 0) > 0,
             'checkout' => $checkout,
             'countries' => $this->countries($checkout),

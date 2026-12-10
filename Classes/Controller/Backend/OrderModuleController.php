@@ -59,6 +59,7 @@ final class OrderModuleController
         private readonly OrderCsvExporter $exporter,
         private readonly SiteFinder $siteFinder,
         private readonly \WapplerSystems\Commerce\Invoice\InvoiceRenderer $invoices,
+        private readonly \WapplerSystems\Commerce\Invoice\ZugferdPdfGenerator $zugferd,
     ) {}
 
     public function handleRequest(ServerRequestInterface $request): ResponseInterface
@@ -84,7 +85,7 @@ final class OrderModuleController
             'change' => $this->change($request, $id, $params),
             'renewDownloads' => $this->renewDownloads($request, $id, (int)($params['order'] ?? 0)),
             'resendConfirmation' => $this->resendConfirmation($request, $id, (int)($params['order'] ?? 0)),
-            'invoice' => $this->invoice($request, $id, (int)($params['order'] ?? 0)),
+            'invoice', 'invoicePdf', 'xrechnung' => $this->invoice($request, $id, (int)($params['order'] ?? 0), (string)$params['action']),
             'export', 'exportItems' => $this->export($request, $id, $params),
             default => $this->list($view, $id, $params),
         };
@@ -167,6 +168,8 @@ final class OrderModuleController
             'canChange' => $this->workflow->canChange($order, $this->user()),
             'changeUrl' => $this->url(['id' => $id]),
             'invoiceUrl' => $this->url(['id' => $id, 'action' => 'invoice', 'order' => $uid]),
+            'invoicePdfUrl' => $this->url(['id' => $id, 'action' => 'invoicePdf', 'order' => $uid]),
+            'xrechnungUrl' => $this->url(['id' => $id, 'action' => 'xrechnung', 'order' => $uid]),
             // prepayment not paid yet: shipping is possible, but worth a warning
             'warnUnpaid' => $order['payment_provider'] === 'prepayment' && $order['payment_status'] !== 'paid',
             'downloads' => $downloads = $this->downloads->findForOrder($uid),
@@ -246,14 +249,28 @@ final class OrderModuleController
     }
 
     /** The printable invoice (same page as for the customer), in a new window. */
-    private function invoice(ServerRequestInterface $request, int $id, int $uid): ResponseInterface
+    private function invoice(ServerRequestInterface $request, int $id, int $uid, string $format): ResponseInterface
     {
         $order = $this->orders->findByUid($uid);
         if ($order === null || (int)$order['pid'] !== $id) {
             $this->flash($this->label('error.not_found'), ContextualFeedbackSeverity::ERROR);
             return new RedirectResponse($this->url(['id' => $id]));
         }
-        $html = $this->invoices->render($order, $this->siteFinder->getSiteByIdentifier((string)$order['site']), $request);
+        $site = $this->siteFinder->getSiteByIdentifier((string)$order['site']);
+        if ($format !== 'invoice') {
+            $missing = \WapplerSystems\Commerce\Invoice\EInvoiceBuilder::missingSettings(\WapplerSystems\Commerce\Invoice\InvoiceSettings::fromSite($site), CheckoutSettings::fromSite($site));
+            if ($missing !== []) {
+                $this->flash(sprintf($this->label('einvoice.missing'), implode(', ', array_map(static fn(string $k) => 'commerce.invoice.' . $k, $missing))), ContextualFeedbackSeverity::ERROR);
+                return new RedirectResponse($this->url(['id' => $id, 'action' => 'show', 'order' => $uid]));
+            }
+            $pdf = $format === 'invoicePdf';
+            return (new \TYPO3\CMS\Core\Http\Response())
+                ->withHeader('Content-Type', $pdf ? 'application/pdf' : 'application/xml; charset=utf-8')
+                ->withHeader('Content-Disposition', 'attachment; filename="' . \WapplerSystems\Commerce\Invoice\ZugferdPdfGenerator::fileName($order, $pdf ? 'pdf' : 'xrechnung.xml') . '"')
+                ->withHeader('Cache-Control', 'no-store, private')
+                ->withBody((new StreamFactory())->createStream($pdf ? $this->zugferd->pdf($order, $site) : $this->zugferd->xrechnung($order, $site)));
+        }
+        $html = $this->invoices->render($order, $site, $request);
         return (new \TYPO3\CMS\Core\Http\HtmlResponse($html))->withHeader('Cache-Control', 'no-store, private');
     }
 

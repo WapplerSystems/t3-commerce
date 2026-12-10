@@ -193,3 +193,37 @@ settings:
     category: commerce
     type: string
     default: ''
+  commerce.invoice.eInvoice:
+    label: 'Invoice: e-invoice (ZUGFeRD / XRechnung)'
+    description: 'Offers the invoice as ZUGFeRD PDF (PDF/A-3 with EN 16931 XML) and as XRechnung. Needs VAT number, name, address and contact e-mail of the seller.'
+    category: commerce
+    type: bool
+    default: false
+  commerce.invoice.attachToConfirmation:
+    label: 'Invoice: attach the ZUGFeRD PDF to the order confirmation'
+    category: commerce
+    type: bool
+    default: false
+  commerce.invoice.vatId:
+    label: 'Invoice: VAT number of the seller'
+    description: 'E.g. CHE-123.456.789 MWST or DE123456789. Required for e-invoices.'
+    category: commerce
+    type: string
+    default: ''
+  commerce.invoice.contactName:
+    label: 'Invoice: contact person'
+    description: 'Seller contact in e-invoices (XRechnung requires one). Empty: the company name.'
+    category: commerce
+    type: string
+    default: ''
+  commerce.invoice.contactPhone:
+    label: 'Invoice: contact phone'
+    category: commerce
+    type: string
+    default: ''
+  commerce.invoice.contactEmail:
+    label: 'Invoice: contact e-mail'
+    description: 'Contact and electronic address of the seller. Empty: the shop e-mail.'
+    category: commerce
+    type: string
+    default: ''

@@ -33,7 +33,11 @@ final readonly class InvoiceRenderer
     ) {}
 
     /** @param array<string, mixed> $order */
-    public function render(array $order, Site $site, ?ServerRequestInterface $request = null): string
+    /**
+     * @param bool $pdf for dompdf: embedded font, QR code as image, no toolbar
+     * @param string $pdfUrl link to the ZUGFeRD PDF in the toolbar (screen only)
+     */
+    public function render(array $order, Site $site, ?ServerRequestInterface $request = null, bool $pdf = false, string $pdfUrl = ''): string
     {
         $language = $this->language($site, (int)$order['order_language']);
         $invoice = InvoiceSettings::fromSite($site);
@@ -58,7 +62,11 @@ final readonly class InvoiceRenderer
             'shopName' => $invoice->creditorName ?: ($checkout->mailFromName ?: (string)($site->getConfiguration()['websiteTitle'] ?? '')),
             'dueDate' => (int)$order['crdate'] + $invoice->paymentTermDays * 86400,
             'qr' => $qr,
-            'qrSvg' => $qr !== null ? $this->qrCodes->svg($qr['payload']) : '',
+            'qrSvg' => $qrSvg = ($qr !== null ? $this->qrCodes->svg($qr['payload']) : ''),
+            'qrImage' => $qrSvg !== '' ? 'data:image/svg+xml;base64,' . base64_encode($qrSvg) : '',
+            'pdf' => $pdf,
+            'fontPath' => \TYPO3\CMS\Core\Utility\GeneralUtility::getFileAbsFileName('EXT:ws_commerce/Resources/Private/Fonts/'),
+            'pdfUrl' => $pdfUrl,
             'countries' => $this->countries($language, [(string)$order['billing_country'], (string)$order['shipping_country']]),
             'languageKey' => $language->getTypo3Language(),
             'locale' => (string)$language->getLocale(),

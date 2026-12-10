@@ -1,0 +1,199 @@
+<?php
+
+declare(strict_types=1);
+
+namespace WapplerSystems\Commerce\Invoice;
+
+use horstoeko\zugferd\ZugferdDocumentBuilder;
+use horstoeko\zugferd\ZugferdProfiles;
+use TYPO3\CMS\Core\Site\Entity\Site;
+use WapplerSystems\Commerce\Checkout\CheckoutSettings;
+use WapplerSystems\Commerce\Order\OrderRepository;
+
+/**
+ * Structured invoice data (EN 16931, UN/CEFACT CII) of an order, for ZUGFeRD/Factur-X (profile EN 16931, embedded in
+ * a PDF/A-3) and XRechnung 3 (plain XML). Built with horstoeko/zugferd.
+ *
+ * Amounts: EN 16931 works with net amounts. For shops with gross prices the net amount of every line is
+ * row total − discount share − tax share (all stored on the order item), shipping and payment fee are document level
+ * charges with their stored tax share. The tax per rate is the stored one; net bases are the sums of the parts – so
+ * lines + charges + tax add up exactly to the grand total. Cart discounts are already contained in the line amounts.
+ */
+final readonly class EInvoiceBuilder
+{
+    public function __construct(private OrderRepository $orders) {}
+
+    /** E-invoices switched on for the site and the seller data complete. */
+    public static function isEnabledFor(Site $site): bool
+    {
+        $invoice = InvoiceSettings::fromSite($site);
+        return $invoice->eInvoice && self::missingSettings($invoice, CheckoutSettings::fromSite($site)) === [];
+    }
+
+    /** Missing seller data for a valid e-invoice; empty = ready. */
+    public static function missingSettings(InvoiceSettings $invoice, CheckoutSettings $checkout): array
+    {
+        $missing = [];
+        foreach (['creditorName' => $invoice->creditorName, 'creditorStreet' => $invoice->creditorStreet, 'creditorZip' => $invoice->creditorZip,
+            'creditorCity' => $invoice->creditorCity, 'vatId' => $invoice->vatId] as $key => $value) {
+            if (trim($value) === '') {
+                $missing[] = $key;
+            }
+        }
+        if (($invoice->contactEmail ?: $checkout->shopEmail) === '') {
+            $missing[] = 'contactEmail';
+        }
+        return $missing;
+    }
+
+    /** @param array<string, mixed> $order */
+    public function build(array $order, Site $site, bool $xrechnung = false): ZugferdDocumentBuilder
+    {
+        $invoice = InvoiceSettings::fromSite($site);
+        $checkout = CheckoutSettings::fromSite($site);
+        $currency = (string)$order['currency'];
+        $inclTax = (bool)$order['prices_include_tax'];
+        $date = (new \DateTimeImmutable())->setTimestamp((int)$order['crdate']);
+        $doc = ZugferdDocumentBuilder::createNew($xrechnung ? ZugferdProfiles::PROFILE_XRECHNUNG_3 : ZugferdProfiles::PROFILE_EN16931);
+        $doc->setDocumentInformation((string)$order['order_number'], '380', $date, $currency);
+        // BT-10: XRechnung requires a buyer reference; without a routing id the order number is used
+        $doc->setDocumentBuyerReference((string)$order['order_number']);
+
+        $email = $invoice->contactEmail ?: $checkout->shopEmail;
+        $doc->setDocumentSeller($invoice->creditorName)
+            ->setDocumentSellerAddress(trim($invoice->creditorStreet . ' ' . $invoice->creditorBuildingNumber), null, null, $invoice->creditorZip, $invoice->creditorCity, $invoice->creditorCountry)
+            ->addDocumentSellerTaxRegistration('VA', $invoice->vatId)
+            ->setDocumentSellerContact($invoice->contactName ?: $invoice->creditorName, null, $invoice->contactPhone ?: null, null, $email)
+            ->setDocumentSellerCommunication('EM', $email);
+
+        $buyerName = trim((string)$order['billing_company']) !== ''
+            ? (string)$order['billing_company']
+            : trim($order['billing_first_name'] . ' ' . $order['billing_last_name']);
+        $doc->setDocumentBuyer($buyerName)
+            ->setDocumentBuyerAddress((string)$order['billing_street'], trim((string)$order['billing_company']) !== '' ? trim($order['billing_first_name'] . ' ' . $order['billing_last_name']) : null, null, (string)$order['billing_zip'], (string)$order['billing_city'], (string)$order['billing_country'])
+            ->setDocumentBuyerCommunication('EM', (string)$order['email']);
+        if ((string)$order['shipping_last_name'] !== '') {
+            $doc->setDocumentShipTo(trim(((string)$order['shipping_company'] !== '' ? $order['shipping_company'] . ', ' : '') . $order['shipping_first_name'] . ' ' . $order['shipping_last_name']))
+                ->setDocumentShipToAddress((string)$order['shipping_street'], null, null, (string)$order['shipping_zip'], (string)$order['shipping_city'], (string)$order['shipping_country']);
+        }
+        // BT-72 delivery date: shipped date, else the order date
+        $doc->setDocumentSupplyChainEvent((new \DateTimeImmutable())->setTimestamp((int)($order['shipped_at'] ?? 0) ?: (int)$order['crdate']));
+
+        $bases = [];
+        $lineTotal = '0.00';
+        $position = 0;
+        foreach ($this->orders->findItems((int)$order['uid']) as $item) {
+            $rate = self::rate((string)$item['tax_rate']);
+            $net = bcsub((string)$item['row_total'], (string)$item['discount_amount'], 2);
+            if ($inclTax) {
+                $net = bcsub($net, (string)$item['tax_amount'], 2);
+            }
+            $quantity = max(1, (int)$item['quantity']);
+            $doc->addNewPosition((string)++$position)
+                ->setDocumentPositionProductDetails((string)$item['title'], trim((string)$item['details']) !== '' ? (string)$item['details'] : null, (string)$item['sku'] !== '' ? (string)$item['sku'] : null)
+                ->setDocumentPositionNetPrice((float)bcdiv($net, (string)$quantity, 4))
+                ->setDocumentPositionQuantity((float)$quantity, 'H87')
+                ->addDocumentPositionTax(self::category($rate), 'VAT', (float)$rate)
+                ->setDocumentPositionLineSummation((float)$net);
+            $bases[$rate] = bcadd($bases[$rate] ?? '0.00', $net, 2);
+            $lineTotal = bcadd($lineTotal, $net, 2);
+        }
+
+        $chargeTotal = '0.00';
+        foreach ($this->charges($order) as [$amount, $tax, $rate, $reason]) {
+            $net = $inclTax ? bcsub($amount, $tax, 2) : $amount;
+            $doc->addDocumentAllowanceCharge((float)$net, true, self::category($rate), 'VAT', (float)$rate, null, null, null, null, null, null, $reason);
+            $bases[$rate] = bcadd($bases[$rate] ?? '0.00', $net, 2);
+            $chargeTotal = bcadd($chargeTotal, $net, 2);
+        }
+
+        $taxes = [];
+        foreach (json_decode((string)$order['tax_breakdown'], true) ?: [] as $line) {
+            $taxes[self::rate((string)$line['rate'])] = bcadd('0', (string)$line['amount'], 2);
+        }
+        ksort($bases, SORT_NUMERIC);
+        $taxTotal = '0.00';
+        foreach ($bases as $rate => $basis) {
+            $tax = $taxes[$rate] ?? '0.00';
+            $doc->addDocumentTax(self::category((string)$rate), 'VAT', (float)$basis, (float)$tax, (float)$rate);
+            $taxTotal = bcadd($taxTotal, $tax, 2);
+        }
+
+        $basisTotal = bcadd($lineTotal, $chargeTotal, 2);
+        $grand = bcadd($basisTotal, $taxTotal, 2);
+        $paid = $order['payment_status'] === 'paid';
+        $doc->setDocumentSummation((float)$grand, $paid ? 0.0 : (float)$grand, (float)$lineTotal, (float)$chargeTotal, 0.0, (float)$basisTotal, (float)$taxTotal, null, $paid ? (float)$grand : 0.0);
+
+        $due = $date->modify('+' . $invoice->paymentTermDays . ' days');
+        if ($paid) {
+            $doc->addDocumentPaymentTerm('Paid / bezahlt');
+        } else {
+            if (SwissQrBill::isValidIban($invoice->iban)) {
+                $doc->addDocumentPaymentMeanToCreditTransfer($invoice->iban, $invoice->creditorName, null, null, (string)$order['order_number']);
+            }
+            $doc->addDocumentPaymentTerm(sprintf('Payable by %s / zahlbar bis %s', $due->format('Y-m-d'), $due->format('d.m.Y')), $due);
+        }
+        return $doc;
+    }
+
+    /**
+     * Shipping and payment fee: [gross or net amount as stored, tax share, rate, reason]. Orders from before the tax
+     * shares were stored get them from the tax breakdown (remainder per rate after the lines).
+     *
+     * @return list<array{0: string, 1: string, 2: string, 3: string}>
+     */
+    private function charges(array $order): array
+    {
+        $charges = [];
+        $shipping = bcadd((string)$order['shipping_total'], '0', 2);
+        $fee = bcadd((string)$order['payment_fee'], '0', 2);
+        $legacy = bccomp((string)($order['shipping_tax_rate'] ?? '0'), '0', 4) === 0 && bccomp((string)($order['payment_fee_tax_rate'] ?? '0'), '0', 4) === 0;
+        if ($legacy && (bccomp($shipping, '0', 2) > 0 || bccomp($fee, '0', 2) > 0)) {
+            [$shippingTax, $shippingRate, $feeTax, $feeRate] = $this->legacyChargeTaxes($order, $shipping, $fee);
+        } else {
+            $shippingTax = bcadd((string)($order['shipping_tax'] ?? '0'), '0', 2);
+            $shippingRate = self::rate((string)($order['shipping_tax_rate'] ?? '0'));
+            $feeTax = bcadd((string)($order['payment_fee_tax'] ?? '0'), '0', 2);
+            $feeRate = self::rate((string)($order['payment_fee_tax_rate'] ?? '0'));
+        }
+        if (bccomp($shipping, '0', 2) > 0) {
+            $charges[] = [$shipping, $shippingTax, $shippingRate, 'Versand / shipping: ' . $order['shipping_title']];
+        }
+        if (bccomp($fee, '0', 2) > 0) {
+            $charges[] = [$fee, $feeTax, $feeRate, 'Zahlungsgebühr / payment fee: ' . $order['payment_title']];
+        }
+        return $charges;
+    }
+
+    /** @return array{0: string, 1: string, 2: string, 3: string} */
+    private function legacyChargeTaxes(array $order, string $shipping, string $fee): array
+    {
+        $remainder = [];
+        foreach (json_decode((string)$order['tax_breakdown'], true) ?: [] as $line) {
+            $remainder[self::rate((string)$line['rate'])] = bcadd('0', (string)$line['amount'], 2);
+        }
+        foreach ($this->orders->findItems((int)$order['uid']) as $item) {
+            $rate = self::rate((string)$item['tax_rate']);
+            $remainder[$rate] = bcsub($remainder[$rate] ?? '0.00', (string)$item['tax_amount'], 2);
+        }
+        arsort($remainder, SORT_NUMERIC);
+        $rate = (string)(array_key_first($remainder) ?? '0');
+        $tax = $remainder[$rate] ?? '0.00';
+        $sum = bcadd($shipping, $fee, 2);
+        $shippingTax = bccomp($sum, '0', 2) > 0 ? bcdiv(bcmul($tax, $shipping, 6), $sum, 2) : '0.00';
+        return [$shippingTax, $rate, bcsub($tax, $shippingTax, 2), $rate];
+    }
+
+    /** "8.1000" → "8.1", "19.0000" → "19" */
+    private static function rate(string $rate): string
+    {
+        $rate = rtrim(rtrim(bcadd($rate, '0', 4), '0'), '.');
+        return $rate === '' ? '0' : $rate;
+    }
+
+    /** S = standard (any rate > 0), Z = zero rated */
+    private static function category(string $rate): string
+    {
+        return bccomp($rate, '0', 4) > 0 ? 'S' : 'Z';
+    }
+}

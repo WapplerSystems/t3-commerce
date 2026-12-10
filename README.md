@@ -285,7 +285,21 @@ correction M and Swiss cross, rendered as SVG with `bacon/bacon-qr-code`, which 
 - QR-IBAN (institution id 30000–31999) → QR reference (27 digits from the order number, modulo 10 recursive),
 - ordinary IBAN → ISO 11649 creditor reference (`RF…`).
 
-No PDF library is needed. A PDF attachment for mails would need one (e.g. dompdf) and is not part of the extension.
+### E-invoice: ZUGFeRD and XRechnung
+
+With `commerce.invoice.eInvoice` and complete seller data (name, address, `commerce.invoice.vatId`, contact e-mail;
+optional contact name and phone) every invoice is also available as
+
+- **ZUGFeRD / Factur-X PDF** (`…/invoice/<token>.pdf`, account `…/account/<uid>.pdf`, order module): the printed
+  invoice as PDF/A-3B (dompdf, fonts embedded – Liberation Sans, metric-compatible with Arial and allowed by the QR bill
+  style guide, bundled under SIL OFL) with the EN 16931 XML embedded as `factur-x.xml` (profile EN 16931). Optionally
+  attached to the order confirmation (`commerce.invoice.attachToConfirmation`, not to the shop copy).
+- **XRechnung 3.0** (CII XML, `….xml`, order module).
+
+The XML is built with horstoeko/zugferd. EN 16931 works with net amounts: line net = row total − discount share − tax
+share (gross shops), shipping and payment fee are document-level charges with their stored tax share, the tax per rate
+is the stored one – lines, charges and tax add up exactly to the grand total. Paid orders carry the amount as prepaid
+(due 0). The buyer reference (BT-10) is the order number; a public-sector routing id (Leitweg-ID) is not collected.
 
 ## Payment
 

@@ -420,6 +420,9 @@
 			<trans-unit id="report.none">
 				<source>No orders in this period.</source>
 			</trans-unit>
+			<trans-unit id="einvoice.missing">
+				<source>E-invoice not possible – missing site settings: %s</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

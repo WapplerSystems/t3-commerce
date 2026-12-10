@@ -3,12 +3,16 @@
 Swiss QR bill layout: 210 × 105 mm at the bottom of its own page, receipt 62 mm + payment part 148 mm.</f:comment>
 <f:variable name="ll" value="LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:" />
 <f:format.raw><!DOCTYPE html></f:format.raw>
-<html lang="{htmlLang}">
+<html lang="{htmlLang}" class="{f:if(condition: pdf, then: 'pdf')}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title><f:translate key="{ll}invoice.title" languageKey="{languageKey}" /> {order.order_number}</title>
+<f:if condition="{pdf}"><style>
+    @font-face { font-family: "Liberation Sans"; font-weight: normal; src: url("{fontPath}LiberationSans-Regular.ttf") format("truetype"); }
+    @font-face { font-family: "Liberation Sans"; font-weight: bold; src: url("{fontPath}LiberationSans-Bold.ttf") format("truetype"); }
+</style></f:if>
 <style>
     @page { size: A4; margin: 0; }
     * { box-sizing: border-box; }
@@ -16,11 +20,13 @@ Swiss QR bill layout: 210 × 105 mm at the bottom of its own page, receipt 62 mm
     body { margin: 0; font: 10pt/1.4 Arial, Helvetica, sans-serif; color: #000; }
     .page { width: 210mm; min-height: 297mm; margin: 8mm auto; padding: 20mm 18mm 20mm 22mm; background: #fff; position: relative; }
     .toolbar { width: 210mm; margin: 8mm auto 0; text-align: right; }
+    .toolbar__link { margin-left: 1em; color: #0b5cad; }
     .toolbar button { font: inherit; padding: .5em 1.2em; border: 1px solid #0b5cad; background: #0b5cad; color: #fff; border-radius: 4px; cursor: pointer; }
     .sender { font-size: 8pt; color: #333; border-bottom: .3pt solid #333; display: inline-block; margin-bottom: 2mm; }
-    .head { display: flex; justify-content: space-between; gap: 10mm; margin-bottom: 14mm; }
+    .head { display: table; width: 100%; margin-bottom: 14mm; }
+    .head > div, .head > dl { display: table-cell; vertical-align: top; }
     .recipient { margin-top: 18mm; min-height: 30mm; }
-    .meta { text-align: right; font-size: 9pt; }
+    .meta { text-align: right; font-size: 9pt; width: 55mm; margin: 0; }
     .meta dt { color: #333; }
     .meta dd { margin: 0 0 1.5mm; font-weight: bold; }
     h1 { font-size: 16pt; margin: 0 0 6mm; }
@@ -37,22 +43,34 @@ Swiss QR bill layout: 210 × 105 mm at the bottom of its own page, receipt 62 mm
     .footer { position: absolute; left: 22mm; right: 18mm; bottom: 10mm; font-size: 7.5pt; color: #333; border-top: .3pt solid #999; padding-top: 2mm; white-space: pre-line; }
     /* QR bill: fixed sizes in mm, fonts and weights per the style guide */
     .slip-page { padding: 0; }
-    .slip { position: absolute; left: 0; bottom: 0; width: 210mm; height: 105mm; border-top: .2mm dashed #000; display: flex; font-family: Arial, Helvetica, sans-serif; }
+    .slip { position: absolute; left: 0; bottom: 0; width: 210mm; height: 105mm; border-top: .2mm dashed #000; }
     .slip h2 { font-size: 11pt; font-weight: bold; margin: 0 0 5mm; }
     .slip .h { font-size: 8pt; font-weight: bold; margin: 0; }
     .slip .v { font-size: 10pt; margin: 0 0 3.5mm; line-height: 1.25; }
-    .receipt { width: 62mm; padding: 5mm; border-right: .2mm dashed #000; position: relative; }
+    .receipt { position: absolute; left: 0; top: 0; width: 62mm; height: 105mm; padding: 5mm; border-right: .2mm dashed #000; }
     .receipt h2 { margin-bottom: 4mm; }
     .receipt .h { font-size: 6pt; }
     .receipt .v { font-size: 8pt; margin-bottom: 3mm; }
-    .receipt .amount { position: absolute; left: 5mm; top: 68mm; display: flex; gap: 6mm; }
+    .receipt .amount { position: absolute; left: 5mm; top: 68mm; }
+    .amount > div { display: inline-block; vertical-align: top; margin-right: 6mm; }
     .receipt .point { position: absolute; right: 5mm; top: 82mm; font-size: 6pt; font-weight: bold; }
-    .payment { width: 148mm; padding: 5mm; display: flex; }
-    .payment .left { width: 56mm; }
+    .payment { position: absolute; left: 62mm; top: 0; width: 148mm; height: 105mm; }
+    .payment .left { position: absolute; left: 5mm; top: 5mm; width: 51mm; }
     .payment .qr { width: 46mm; height: 46mm; margin: 0 0 5mm; }
-    .payment .qr svg { width: 46mm; height: 46mm; display: block; }
-    .payment .amount { display: flex; gap: 6mm; }
-    .payment .right { flex: 1; padding-left: 0; }
+    .payment .qr svg, .payment .qr img { width: 46mm; height: 46mm; display: block; }
+    .payment .right { position: absolute; left: 56mm; top: 5mm; right: 5mm; }
+    /* PDF (dompdf): Liberation Sans (metric-compatible with Arial, allowed by the QR bill style guide) is embedded for
+       PDF/A; dompdf adds padding to the width (no box-sizing), so the page width stays automatic */
+    html.pdf, html.pdf body { background: #fff; }
+    html.pdf body { font-family: "Liberation Sans", sans-serif; }
+    html.pdf .page { width: auto; min-height: 0; margin: 0; page-break-after: always; }
+    html.pdf .page:last-child { page-break-after: auto; }
+    html.pdf .slip-page { height: 296mm; padding: 0; }
+    html.pdf .footer { position: static; margin-top: 15mm; }
+    /* receipt: 62 mm including its 5 mm padding (dompdf: content box) */
+    html.pdf .receipt { width: 52mm; height: 95mm; }
+    html.pdf .slip .v { line-height: 1.15; }
+    html.pdf .receipt .v { margin-bottom: 2.5mm; }
     @media print {
         html { background: none; }
         .page { margin: 0; box-shadow: none; page-break-after: always; break-after: page; }
@@ -62,7 +80,12 @@ Swiss QR bill layout: 210 × 105 mm at the bottom of its own page, receipt 62 mm
 </style>
 </head>
 <body>
-<div class="toolbar"><button type="button" onclick="window.print()"><f:translate key="{ll}invoice.print" languageKey="{languageKey}" /></button></div>
+<f:if condition="!{pdf}">
+    <div class="toolbar">
+        <button type="button" onclick="window.print()"><f:translate key="{ll}invoice.print" languageKey="{languageKey}" /></button>
+        <f:if condition="{pdfUrl}"> <a class="toolbar__link" href="{pdfUrl}"><f:translate key="{ll}invoice.downloadPdf" languageKey="{languageKey}" /></a></f:if>
+    </div>
+</f:if>
 
 <div class="page">
     <div class="head">
@@ -166,7 +189,7 @@ Swiss QR bill layout: 210 × 105 mm at the bottom of its own page, receipt 62 mm
             <section class="payment" aria-label="{f:translate(key: '{ll}qr.paymentPart', languageKey: languageKey)}">
                 <div class="left">
                     <h2><f:translate key="{ll}qr.paymentPart" languageKey="{languageKey}" /></h2>
-                    <div class="qr" role="img" aria-label="Swiss QR Code"><f:format.raw>{qrSvg}</f:format.raw></div>
+                    <div class="qr" role="img" aria-label="Swiss QR Code"><f:if condition="{pdf}"><f:then><img src="{qrImage}" alt="Swiss QR Code" /></f:then><f:else><f:format.raw>{qrSvg}</f:format.raw></f:else></f:if></div>
                     <div class="amount">
                         <div><p class="h"><f:translate key="{ll}qr.currency" languageKey="{languageKey}" /></p><p class="v">{qr.currency}</p></div>
                         <div><p class="h"><f:translate key="{ll}qr.amount" languageKey="{languageKey}" /></p><p class="v">{qr.amountFormatted}</p></div>

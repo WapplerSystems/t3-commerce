@@ -20,6 +20,15 @@ final readonly class InvoiceSettings
         public bool $qrBill = false,
         public int $paymentTermDays = 30,
         public string $footer = '',
+        /** VAT number of the seller (BT-31), e.g. CHE-123.456.789 MWST or DE123456789 */
+        public string $vatId = '',
+        public string $contactName = '',
+        public string $contactPhone = '',
+        /** e-mail of the seller contact and electronic address; empty: the shop e-mail */
+        public string $contactEmail = '',
+        /** ZUGFeRD PDF with embedded XML instead of / next to the HTML invoice */
+        public bool $eInvoice = false,
+        public bool $attachToConfirmation = false,
     ) {}
 
     public static function fromSite(Site $site): self
@@ -37,6 +46,12 @@ final readonly class InvoiceSettings
             (bool)$get('qrBill', false),
             max(0, (int)$get('paymentTermDays', 30)),
             (string)$get('footer', ''),
+            trim((string)$get('vatId', '')),
+            trim((string)$get('contactName', '')),
+            trim((string)$get('contactPhone', '')),
+            trim((string)$get('contactEmail', '')),
+            (bool)$get('eInvoice', false),
+            (bool)$get('attachToConfirmation', false),
         );
     }
 }
