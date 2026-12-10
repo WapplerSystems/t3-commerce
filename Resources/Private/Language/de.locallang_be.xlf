@@ -87,6 +87,14 @@
 				<source>Address, shipping and payment, order. Set it as "Checkout page" in the site settings (Commerce).</source>
 				<target>Adresse, Versand und Zahlung, Bestellung. In den Site-Einstellungen (Commerce) als „Checkout page“ eintragen.</target>
 			</trans-unit>
+			<trans-unit id="plugin.account.title" approved="yes">
+				<source>Customer account</source>
+				<target>Kundenkonto</target>
+			</trans-unit>
+			<trans-unit id="plugin.account.description" approved="yes">
+				<source>Orders, downloads and "order again" of the logged-in customer. Put a login form (felogin) on the same page and set it as "Customer account page" in the site settings (Commerce).</source>
+				<target>Bestellungen, Downloads und „Erneut bestellen“ der angemeldeten Kundin. Ein Anmeldeformular (felogin) auf dieselbe Seite setzen und die Seite in den Site-Einstellungen (Commerce) als „Customer account page“ eintragen.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

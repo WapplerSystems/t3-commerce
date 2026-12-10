@@ -36,3 +36,31 @@ routeEnhancers:
         type: StaticRangeMapper
         start: '1'
         end: '500'
+  CommerceAccount:
+    type: Extbase
+    extension: WsCommerce
+    plugin: Account
+    routes:
+      - routePath: '/'
+        _controller: 'Account::list'
+      - routePath: '/page-{page}'
+        _controller: 'Account::list'
+        _arguments:
+          page: page
+      - routePath: '/order/{order-number}'
+        _controller: 'Account::show'
+        _arguments:
+          order-number: order
+    defaultController: 'Account::list'
+    requirements:
+      page: '\d+'
+    aspects:
+      page:
+        type: StaticRangeMapper
+        start: '1'
+        end: '500'
+      # the order number in the URL; the controller still checks that the order belongs to the logged-in customer
+      order-number:
+        type: PersistedAliasMapper
+        tableName: tx_wscommerce_order
+        routeFieldName: order_number

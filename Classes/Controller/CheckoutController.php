@@ -144,9 +144,34 @@ final class CheckoutController extends ActionController
             ->withHeader('Cache-Control', 'no-store, private');
     }
 
-    /** First visit: what we know about a logged-in customer, the first allowed country. */
+    /**
+     * First visit: a logged-in customer gets the addresses of the last order on this site (address book light),
+     * otherwise what fe_users knows; a guest the first allowed country.
+     */
     private function prefill(CheckoutSettings $settings): CheckoutData
     {
+        $last = $this->orderRepository->findLatestForCustomer($this->feUser(), $this->site()->getIdentifier());
+        if ($last !== null) {
+            $allowed = static fn(string $country): string => in_array($country, $settings->countries, true) ? $country : ($settings->countries[0] ?? '');
+            $address = static fn(string $prefix): array => [
+                'company' => $last[$prefix . '_company'],
+                'first_name' => $last[$prefix . '_first_name'],
+                'last_name' => $last[$prefix . '_last_name'],
+                'street' => $last[$prefix . '_street'],
+                'zip' => $last[$prefix . '_zip'],
+                'city' => $last[$prefix . '_city'],
+                'country' => $allowed((string)$last[$prefix . '_country']),
+            ];
+            // an order without delivery address (pickup, downloads) says nothing about shipping_same
+            $hasShipping = (string)$last['shipping_last_name'] !== '';
+            return CheckoutData::fromArray([
+                'email' => $last['email'],
+                'phone' => $last['phone'],
+                'shipping_same' => $hasShipping ? (int)$last['shipping_same'] : 1,
+                'billing' => $address('billing'),
+                'shipping' => $hasShipping && !(int)$last['shipping_same'] ? $address('shipping') : ['country' => $settings->countries[0] ?? ''],
+            ]);
+        }
         $user = $this->request->getAttribute('frontend.user');
         $row = $user instanceof FrontendUserAuthentication && is_array($user->user) ? $user->user : [];
         $country = strtoupper((string)($row['country'] ?? ''));

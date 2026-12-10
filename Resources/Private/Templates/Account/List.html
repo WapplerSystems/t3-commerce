@@ -1,0 +1,50 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="Default" />
+<f:section name="Main">
+    <div class="wsc-account">
+        <h2 class="wsc-section__title"><f:translate key="account.title" extensionName="WsCommerce" /></h2>
+        <f:if condition="{loggedIn}">
+            <f:then>
+                <f:if condition="{orders}">
+                    <f:then>
+                        <div class="wsc-table-wrap">
+                            <table class="wsc-table wsc-account__orders">
+                                <caption class="wsc-visually-hidden"><f:translate key="account.title" extensionName="WsCommerce" /></caption>
+                                <thead><tr>
+                                    <th scope="col"><f:translate key="account.number" extensionName="WsCommerce" /></th>
+                                    <th scope="col"><f:translate key="account.date" extensionName="WsCommerce" /></th>
+                                    <th scope="col"><f:translate key="account.status" extensionName="WsCommerce" /></th>
+                                    <th scope="col"><f:translate key="account.payment" extensionName="WsCommerce" /></th>
+                                    <th scope="col" class="wsc-table__num"><f:translate key="account.total" extensionName="WsCommerce" /></th>
+                                </tr></thead>
+                                <tbody>
+                                    <f:for each="{orders}" as="order">
+                                        <tr>
+                                            <th scope="row"><f:link.action action="show" arguments="{order: order.uid}" title="{f:translate(key: 'account.show', extensionName: 'WsCommerce', arguments: '{0: order.order_number}')}">{order.order_number}</f:link.action></th>
+                                            <td><f:format.date format="d.m.Y">{order.crdate}</f:format.date></td>
+                                            <td><f:render partial="Order/Status" arguments="{field: 'status', value: order.status}" /></td>
+                                            <td><f:render partial="Order/Status" arguments="{field: 'payment_status', value: order.payment_status}" /></td>
+                                            <td class="wsc-table__num"><commerce:price amount="{order.grand_total}" currency="{order.currency}" /></td>
+                                        </tr>
+                                    </f:for>
+                                </tbody>
+                            </table>
+                        </div>
+                        <f:if condition="{pagination.pages} > 1">
+                            <nav class="wsc-pagination" aria-label="{f:translate(key: 'account.pages', extensionName: 'WsCommerce')}">
+                                <ul class="wsc-pagination__list">
+                                    <f:if condition="{pagination.previous}"><li><f:link.action action="list" arguments="{page: pagination.previous}" class="wsc-pagination__link"><f:translate key="account.previous" extensionName="WsCommerce" /></f:link.action></li></f:if>
+                                    <li><span class="wsc-pagination__link wsc-pagination__link--current" aria-current="page"><f:translate key="account.pageOf" extensionName="WsCommerce" arguments="{0: pagination.page, 1: pagination.pages}" /></span></li>
+                                    <f:if condition="{pagination.next}"><li><f:link.action action="list" arguments="{page: pagination.next}" class="wsc-pagination__link"><f:translate key="account.next" extensionName="WsCommerce" /></f:link.action></li></f:if>
+                                </ul>
+                            </nav>
+                        </f:if>
+                    </f:then>
+                    <f:else><p class="wsc-empty"><f:translate key="account.empty" extensionName="WsCommerce" /></p></f:else>
+                </f:if>
+            </f:then>
+            <f:else><p class="wsc-empty"><f:translate key="account.loginRequired" extensionName="WsCommerce" /></p></f:else>
+        </f:if>
+    </div>
+</f:section>
+</html>

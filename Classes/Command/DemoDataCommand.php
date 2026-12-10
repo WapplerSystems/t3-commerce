@@ -141,8 +141,8 @@ final class DemoDataCommand extends Command
         $output->writeln(sprintf('Shop page: %d (needs the site set "wapplersystems/commerce"; routes: EXT:ws_commerce/Configuration/Routes/Default.yaml)', $shopPage));
         $output->writeln('Site settings for the demo (config/sites/<site>/settings.yaml):');
         $output->writeln(sprintf(
-            "commerce:\n  detailPid: %d\n  cartPid: %d\n  checkoutPid: %d\n  storagePid: '%d'",
-            $this->pageUids['detail'], $this->pageUids['cart'], $this->pageUids['checkout'], $this->folder
+            "commerce:\n  detailPid: %d\n  cartPid: %d\n  checkoutPid: %d\n  accountPid: %d\n  storagePid: '%d'",
+            $this->pageUids['detail'], $this->pageUids['cart'], $this->pageUids['checkout'], $this->pageUids['account'], $this->folder
         ));
         return Command::SUCCESS;
     }
@@ -391,7 +391,18 @@ final class DemoDataCommand extends Command
         $this->create('tt_content', ['pid' => $cart, 'CType' => 'wscommerce_cart', 'colPos' => 0, 'header' => $pages['cart']['title']]);
         $checkout = $this->create('pages', ['pid' => $shop, 'title' => $pages['checkout']['title'], 'doktype' => 1, 'hidden' => 0, 'nav_hide' => 1]);
         $this->create('tt_content', ['pid' => $checkout, 'CType' => 'wscommerce_checkout', 'colPos' => 0, 'header' => $pages['checkout']['title']]);
-        $this->pageUids = ['detail' => $detail, 'cart' => $cart, 'checkout' => $checkout];
+        // customer account: felogin (users from the demo folder) above the account plugin
+        $account = $this->create('pages', ['pid' => $shop, 'title' => $pages['account']['title'], 'doktype' => 1, 'hidden' => 0]);
+        $this->create('tt_content', ['pid' => $account, 'CType' => 'wscommerce_account', 'colPos' => 0]);
+        $this->create('tt_content', [
+            'pid' => $account,
+            'CType' => 'felogin_login',
+            'colPos' => 0,
+            'pi_flexform' => '<?xml version="1.0" encoding="utf-8" standalone="yes" ?><T3FlexForms><data><sheet index="sDEF"><language index="lDEF">'
+                . '<field index="settings.pages"><value index="vDEF">' . $this->folder . '</value></field>'
+                . '</language></sheet></data></T3FlexForms>',
+        ]);
+        $this->pageUids = ['detail' => $detail, 'cart' => $cart, 'checkout' => $checkout, 'account' => $account];
         // mini cart on shop and detail page (a positive pid inserts at the top: above the list / detail element)
         foreach ([$shop, $detail] as $page) {
             $this->create('tt_content', ['pid' => $page, 'CType' => 'wscommerce_minicart', 'colPos' => 0]);

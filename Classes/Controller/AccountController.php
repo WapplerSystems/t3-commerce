@@ -1,0 +1,174 @@
+<?php
+
+declare(strict_types=1);
+
+namespace WapplerSystems\Commerce\Controller;
+
+use Psr\Http\Message\ResponseInterface;
+use TYPO3\CMS\Core\Context\Context;
+use TYPO3\CMS\Core\Country\CountryProvider;
+use TYPO3\CMS\Core\Localization\LanguageServiceFactory;
+use TYPO3\CMS\Core\Site\Entity\Site;
+use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
+use TYPO3\CMS\Frontend\Authentication\FrontendUserAuthentication;
+use WapplerSystems\Commerce\Cart\CartService;
+use WapplerSystems\Commerce\Cart\Exception\CartException;
+use WapplerSystems\Commerce\Checkout\CheckoutSettings;
+use WapplerSystems\Commerce\Download\DownloadMiddleware;
+use WapplerSystems\Commerce\Download\DownloadService;
+use WapplerSystems\Commerce\Order\OrderRepository;
+
+/**
+ * Customer account (plugin "Account", not cached): the orders of the logged-in customer on this site, one order
+ * with items, addresses, status and its downloads, and "order again". Login itself is felogin's job; without a
+ * login the plugin shows a hint only.
+ *
+ * Downloads are offered as POST buttons to <site base>_commerce/download/account/<purchase uid> – the mail tokens
+ * are stored as hashes only and cannot be shown again; the download middleware checks the owner instead.
+ */
+final class AccountController extends ActionController
+{
+    private const PER_PAGE = 20;
+
+    public function __construct(
+        private readonly OrderRepository $orders,
+        private readonly DownloadService $downloads,
+        private readonly CartService $cart,
+        private readonly Context $context,
+        private readonly CountryProvider $countryProvider,
+        private readonly LanguageServiceFactory $languageServiceFactory,
+    ) {}
+
+    public function listAction(int $page = 1): ResponseInterface
+    {
+        $feUser = $this->feUser();
+        $total = $this->orders->countByCustomer($feUser, $this->site()->getIdentifier());
+        $pages = max(1, (int)ceil($total / self::PER_PAGE));
+        $page = min(max(1, $page), $pages);
+        $this->view->assignMultiple([
+            'loggedIn' => $feUser > 0,
+            'orders' => $this->orders->findByCustomer($feUser, $this->site()->getIdentifier(), self::PER_PAGE, ($page - 1) * self::PER_PAGE),
+            'pagination' => ['page' => $page, 'pages' => $pages, 'previous' => $page > 1 ? $page - 1 : 0, 'next' => $page < $pages ? $page + 1 : 0],
+            'settings' => $this->settings,
+        ]);
+        return $this->privateResponse();
+    }
+
+    public function showAction(int $order = 0): ResponseInterface
+    {
+        $feUser = $this->feUser();
+        $row = $this->orders->findForCustomer($order, $feUser, $this->site()->getIdentifier());
+        $checkout = CheckoutSettings::fromSite($this->site());
+        $now = (int)$this->context->getPropertyFromAspect('date', 'timestamp');
+        $downloads = [];
+        if ($row !== null) {
+            foreach ($this->downloads->findForOrder((int)$row['uid']) as $purchase) {
+                $downloads[] = $purchase + [
+                    'available' => $this->available($purchase, $now),
+                    'action' => rtrim((string)$this->site()->getBase(), '/') . '/' . DownloadService::PATH . DownloadMiddleware::ACCOUNT . (int)$purchase['uid'],
+                ];
+            }
+        }
+        $items = $row !== null ? $this->orders->findItems((int)$row['uid']) : [];
+        $this->view->assignMultiple([
+            'loggedIn' => $feUser > 0,
+            'order' => $row,
+            'items' => $items,
+            'taxLines' => $row !== null ? (json_decode((string)$row['tax_breakdown'], true) ?: []) : [],
+            'downloads' => $downloads,
+            'hasDownloadItems' => array_filter($items, static fn(array $item): bool => (string)$item['downloadable_links'] !== '') !== [],
+            'canReorder' => $this->reorderable($items) !== [] && (int)($this->settings['cartPid'] ?? 0) > 0,
+            'checkout' => $checkout,
+            'countries' => $this->countries($checkout),
+            'settings' => $this->settings,
+        ]);
+        return $this->privateResponse();
+    }
+
+    /**
+     * Puts the items of an old order into the cart again, at today's prices. Items with custom options are left out
+     * (the order keeps their text only, not the choice); what is no longer available is reported by the cart.
+     */
+    public function reorderAction(int $order = 0): ResponseInterface
+    {
+        $row = $this->request->getMethod() === 'POST'
+            ? $this->orders->findForCustomer($order, $this->feUser(), $this->site()->getIdentifier())
+            : null;
+        $cartPid = (int)($this->settings['cartPid'] ?? 0);
+        if ($row === null || $cartPid <= 0) {
+            return $this->redirect('list');
+        }
+        $items = $this->orders->findItems((int)$row['uid']);
+        $reorderable = $this->reorderable($items);
+        foreach ($items as $item) {
+            if (!in_array($item, $reorderable, true)) {
+                $this->cart->addNotice('warning', 'reorder_options', [(string)$item['title']]);
+            }
+        }
+        foreach ($reorderable as $item) {
+            $links = array_values(array_filter(array_map('intval', explode(',', (string)$item['downloadable_links']))));
+            try {
+                if ((int)$item['parent_product'] > 0) {
+                    $this->cart->add((int)$item['parent_product'], (int)$item['quantity'], (int)$item['product']);
+                } else {
+                    $this->cart->add((int)$item['product'], (int)$item['quantity'], 0, [], [], $links);
+                }
+            } catch (CartException $e) {
+                // shown on the cart page from the cart notices
+                $this->cart->addNotice('error', $e->reason, $e->arguments !== [] ? $e->arguments : [(string)$item['title']]);
+            }
+        }
+        return $this->redirectToUri($this->uriBuilder->reset()->setTargetPageUid($cartPid)->setCreateAbsoluteUri(true)->build(), null, 303);
+    }
+
+    /**
+     * @param list<array<string, mixed>> $items
+     * @return list<array<string, mixed>>
+     */
+    private function reorderable(array $items): array
+    {
+        return array_values(array_filter(
+            $items,
+            static fn(array $item): bool => (json_decode((string)$item['options'], true) ?: []) === [] && (int)$item['product'] > 0,
+        ));
+    }
+
+    /** @param array<string, mixed> $purchase */
+    private function available(array $purchase, int $now): bool
+    {
+        return $purchase['status'] === 'active'
+            && ((int)$purchase['expires_at'] === 0 || (int)$purchase['expires_at'] >= $now)
+            && ((int)$purchase['max_downloads'] === 0 || (int)$purchase['downloads_used'] < (int)$purchase['max_downloads']);
+    }
+
+    /** @return array<string, string> */
+    private function countries(CheckoutSettings $settings): array
+    {
+        $languageService = $this->languageServiceFactory->createFromSiteLanguage($this->request->getAttribute('language'));
+        $result = [];
+        foreach ($settings->countries as $code) {
+            $country = $this->countryProvider->getByAlpha2IsoCode($code);
+            $result[$code] = $country !== null ? ($languageService->sL($country->getLocalizedNameLabel()) ?: $country->getName()) : $code;
+        }
+        return $result;
+    }
+
+    private function feUser(): int
+    {
+        $user = $this->request->getAttribute('frontend.user');
+        return $user instanceof FrontendUserAuthentication && is_array($user->user) ? (int)($user->user['uid'] ?? 0) : 0;
+    }
+
+    private function site(): Site
+    {
+        return $this->request->getAttribute('site');
+    }
+
+    /** Personal data: never in a shared cache, never as referrer to other sites. */
+    private function privateResponse(): ResponseInterface
+    {
+        return $this->htmlResponse()
+            ->withHeader('Cache-Control', 'no-store, private')
+            ->withHeader('Referrer-Policy', 'same-origin');
+    }
+}

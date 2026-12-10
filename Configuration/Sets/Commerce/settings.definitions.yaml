@@ -31,6 +31,12 @@ settings:
     category: commerce
     type: page
     default: 0
+  commerce.accountPid:
+    label: 'Customer account page'
+    description: 'Page with the "Customer account" content element (and a login). Linked from the confirmation and the mails.'
+    category: commerce
+    type: page
+    default: 0
   commerce.storagePid:
     label: 'Configuration folder(s)'
     description: 'Folder uid(s), comma separated, with shipping methods, payment methods and tax rates of this site.'

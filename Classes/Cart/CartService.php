@@ -133,6 +133,19 @@ final class CartService
         $this->eventDispatcher->dispatch(new CartChangedEvent((int)$cart['uid'], 'remove'));
     }
 
+    /**
+     * A message for the next display of the cart page – also for a visitor without cart yet.
+     *
+     * @param 'ok'|'warning'|'error' $type
+     * @param list<string|int> $arguments
+     */
+    public function addNotice(string $type, string $key, array $arguments = []): void
+    {
+        $cart = $this->session->getOrCreateCart();
+        $this->repository->addNotice((int)$cart['uid'], $type, $key, $arguments);
+        $this->session->changed();
+    }
+
     /** Number of pieces in the cart, without building it (mini cart). */
     public function countItems(): int
     {

@@ -1,0 +1,73 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="Default" />
+<f:section name="Main">
+    <div class="wsc-account">
+        <p><f:link.action action="list">&lsaquo; <f:translate key="account.back" extensionName="WsCommerce" /></f:link.action></p>
+        <f:if condition="{order}">
+            <f:then>
+                <h2 class="wsc-section__title"><f:translate key="account.order" extensionName="WsCommerce" arguments="{0: order.order_number}" /></h2>
+                <ul class="wsc-account__meta">
+                    <li><f:translate key="account.orderedAt" extensionName="WsCommerce" arguments="{0: '{order.crdate -> f:format.date(format: \'d.m.Y H:i\')}'}" /></li>
+                    <li><f:translate key="account.status" extensionName="WsCommerce" />: <f:render partial="Order/Status" arguments="{field: 'status', value: order.status}" /></li>
+                    <li><f:translate key="account.payment" extensionName="WsCommerce" />: <f:render partial="Order/Status" arguments="{field: 'payment_status', value: order.payment_status}" /></li>
+                    <f:if condition="{order.tracking_number}"><li><f:translate key="account.tracking" extensionName="WsCommerce" />: {order.tracking_number}</li></f:if>
+                </ul>
+                <f:if condition="{order.payment_provider} == 'prepayment' && {order.payment_status} == 'pending' && {checkout.bankDetails}">
+                    <div class="wsc-notice">
+                        <p class="wsc-notice__title"><f:translate key="confirmation.prepayment" extensionName="WsCommerce" arguments="{0: '{commerce:price(amount: order.grand_total, currency: order.currency)}', 1: order.order_number}" /></p>
+                        <p><f:format.nl2br>{checkout.bankDetails}</f:format.nl2br></p>
+                    </div>
+                </f:if>
+
+                <f:render partial="Order/Overview" arguments="{order: order, items: items, taxLines: taxLines, countries: countries}" />
+
+                <f:if condition="{downloads}">
+                    <f:then>
+                        <section class="wsc-account__downloads" aria-labelledby="wsc-downloads-title">
+                            <h3 id="wsc-downloads-title" class="wsc-section__title"><f:translate key="account.downloads" extensionName="WsCommerce" /></h3>
+                            <ul class="wsc-downloads">
+                                <f:for each="{downloads}" as="download">
+                                    <li class="wsc-downloads__item">
+                                        <span class="wsc-downloads__title">{download.title}</span>
+                                        <span class="wsc-downloads__meta">
+                                            <f:if condition="{download.max_downloads}">
+                                                <f:then><f:translate key="account.downloads.used" extensionName="WsCommerce" arguments="{0: download.downloads_used, 1: download.max_downloads}" /></f:then>
+                                                <f:else><f:translate key="account.downloads.usedUnlimited" extensionName="WsCommerce" arguments="{0: download.downloads_used}" /></f:else>
+                                            </f:if>
+                                            <f:if condition="{download.expires_at}"> · <f:translate key="account.downloads.expires" extensionName="WsCommerce" arguments="{0: '{download.expires_at -> f:format.date(format: \'d.m.Y\')}'}" /></f:if>
+                                        </span>
+                                        <f:if condition="{download.available}">
+                                            <f:then>
+                                                <form method="post" action="{download.action}" class="wsc-downloads__form">
+                                                    <button type="submit" class="wsc-button wsc-button--secondary" aria-label="{f:translate(key: 'account.download.label', extensionName: 'WsCommerce', arguments: '{0: download.title}')}"><f:translate key="account.download" extensionName="WsCommerce" /></button>
+                                                </form>
+                                            </f:then>
+                                            <f:else>
+                                                <f:variable name="state"><f:if condition="{download.status} != 'active'"><f:then>revoked</f:then><f:else if="{download.max_downloads} && {download.downloads_used} >= {download.max_downloads}">exhausted</f:else><f:else>expired</f:else></f:if></f:variable>
+                                                <span class="wsc-badge wsc-badge--canceled"><f:translate key="account.downloads.state.{state}" extensionName="WsCommerce" /></span>
+                                            </f:else>
+                                        </f:if>
+                                    </li>
+                                </f:for>
+                            </ul>
+                        </section>
+                    </f:then>
+                    <f:else if="{hasDownloadItems} && {order.payment_status} == 'pending'">
+                        <p class="wsc-notice"><f:translate key="account.downloads.pending" extensionName="WsCommerce" /></p>
+                    </f:else>
+                </f:if>
+
+                <f:if condition="{canReorder}">
+                    <form method="post" action="{f:uri.page()}" class="wsc-account__reorder">
+                        <input type="hidden" name="tx_wscommerce_account[action]" value="reorder" />
+                        <input type="hidden" name="tx_wscommerce_account[order]" value="{order.uid}" />
+                        <button type="submit" class="wsc-button"><f:translate key="account.reorder" extensionName="WsCommerce" /></button>
+                        <p class="wsc-field__hint"><f:translate key="account.reorderHint" extensionName="WsCommerce" /></p>
+                    </form>
+                </f:if>
+            </f:then>
+            <f:else><p class="wsc-empty"><f:translate key="{f:if(condition: loggedIn, then: 'account.notFound', else: 'account.loginRequired')}" extensionName="WsCommerce" /></p></f:else>
+        </f:if>
+    </div>
+</f:section>
+</html>

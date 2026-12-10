@@ -51,6 +51,15 @@ $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['proc
     \TYPO3\CMS\Extbase\Utility\ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT
 );
 
+// customer account (felogin does the login): orders, downloads, order again; never cached
+\TYPO3\CMS\Extbase\Utility\ExtensionUtility::configurePlugin(
+    'WsCommerce',
+    'Account',
+    [\WapplerSystems\Commerce\Controller\AccountController::class => 'list,show,reorder'],
+    [\WapplerSystems\Commerce\Controller\AccountController::class => 'list,show,reorder'],
+    \TYPO3\CMS\Extbase\Utility\ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT
+);
+
 // order mails (FluidEmail): own templates and layout; a site package overrides them with a higher key
 $GLOBALS['TYPO3_CONF_VARS']['MAIL']['templateRootPaths'][1765500] = 'EXT:ws_commerce/Resources/Private/Templates/Email/';
 $GLOBALS['TYPO3_CONF_VARS']['MAIL']['layoutRootPaths'][1765500] = 'EXT:ws_commerce/Resources/Private/Layouts/Email/';

@@ -188,6 +188,25 @@ Links without price are part of the product; links with a price are extras the c
   `/var/www/html/var/commerce-downloads/`, "Is publicly available" off.
 - Demo: `wscommerce:demo --pid=<page> --download-storage=<storage uid>` creates small PDFs for the demo links there.
 
+## Customer account
+
+Content element "Customer account" (`wscommerce_account`, not cached) for logged-in frontend users; the login itself
+is a felogin element on the same page. Set the page as `commerce.accountPid` – the confirmation page then links to it.
+
+- **Orders:** list of the customer's orders on the current site (newest first, 20 per page) with status and payment
+  badges; detail with items, totals, addresses, methods, tracking number and – for pending prepayment – the bank details.
+  Only orders placed while logged in belong to the account (`order.fe_user`); guest orders with the same e-mail address
+  are *not* attached, the address was never verified.
+- **Downloads:** every released file with usage, limit and expiry. The button posts to
+  `<site base>_commerce/download/account/<purchase uid>`: the download middleware checks that the logged-in customer
+  owns the order (no token needed – the mail tokens are stored as hashes only), counts and streams the file. POST only and
+  a foreign `Origin` is refused, so a link on another page cannot use up downloads.
+- **Order again:** puts the items of an old order into the cart at today's prices (variants and download extras
+  included). Items with custom options are skipped with a notice – the order keeps their text, not the choice.
+- **Checkout prefill:** a logged-in customer's next checkout starts with the contact data and addresses of the last
+  order on the site; without an order the fe_users fields are used.
+- Pages are sent with `Cache-Control: no-store, private`.
+
 ## Payment
 
 Payment providers implement `PaymentProviderInterface` (DI tag `ws_commerce.payment_provider`): identifier,

@@ -12,6 +12,8 @@ use Psr\Log\LoggerInterface;
 use TYPO3\CMS\Core\Http\HtmlResponse;
 use TYPO3\CMS\Core\Localization\LanguageServiceFactory;
 use TYPO3\CMS\Core\Site\Entity\Site;
+use TYPO3\CMS\Frontend\Authentication\FrontendUserAuthentication;
+use WapplerSystems\Commerce\Order\OrderRepository;
 use WapplerSystems\Commerce\Product\DownloadableLinkRepository;
 
 /**
@@ -19,12 +21,19 @@ use WapplerSystems\Commerce\Product\DownloadableLinkRepository;
  * one UPDATE (limit, expiry, revoked), then the file is streamed from its FAL storage as attachment.
  * HEAD answers without counting (download managers probe first). The file should lie in a non-public storage:
  * otherwise it is also reachable by its plain URL – that is logged as a warning.
+ *
+ * POST <site base>_commerce/download/account/<purchase uid>: the same from the customer account, without token – the
+ * logged-in customer must own the order. POST only (a link on a foreign page cannot use up a download: the login
+ * cookie is SameSite=Lax), and a foreign Origin is refused.
  */
 final readonly class DownloadMiddleware implements MiddlewareInterface
 {
+    public const ACCOUNT = 'account/';
+
     public function __construct(
         private DownloadService $downloads,
         private DownloadableLinkRepository $links,
+        private OrderRepository $orders,
         private LanguageServiceFactory $languageServiceFactory,
         private LoggerInterface $logger,
     ) {}
@@ -40,21 +49,49 @@ final readonly class DownloadMiddleware implements MiddlewareInterface
         if (!str_starts_with($path, $prefix)) {
             return $handler->handle($request);
         }
+        $rest = substr($path, strlen($prefix));
+        if (str_starts_with($rest, self::ACCOUNT)) {
+            return $this->fromAccount($request, $site, substr($rest, strlen(self::ACCOUNT)));
+        }
         if (!in_array($request->getMethod(), ['GET', 'HEAD'], true)) {
             return $this->error($site, 405, 'invalid');
         }
 
-        $purchase = $this->downloads->findByToken(substr($path, strlen($prefix)));
+        $purchase = $this->downloads->findByToken($rest);
         if ($purchase === null) {
             return $this->error($site, 404, 'invalid');
         }
+        return $this->deliver($request, $site, $purchase);
+    }
+
+    private function fromAccount(ServerRequestInterface $request, Site $site, string $uid): ResponseInterface
+    {
+        if ($request->getMethod() !== 'POST') {
+            return $this->error($site, 405, 'invalid');
+        }
+        $origin = $request->getHeaderLine('Origin');
+        if ($origin !== '' && $origin !== 'null' && strcasecmp(rtrim($origin, '/'), $request->getUri()->getScheme() . '://' . $request->getUri()->getAuthority()) !== 0) {
+            return $this->error($site, 403, 'invalid');
+        }
+        $user = $request->getAttribute('frontend.user');
+        $feUser = $user instanceof FrontendUserAuthentication && is_array($user->user) ? (int)($user->user['uid'] ?? 0) : 0;
+        $purchase = ctype_digit($uid) && $feUser > 0 ? $this->downloads->findByUid((int)$uid) : null;
+        if ($purchase === null || $this->orders->findForCustomer((int)$purchase['order_uid'], $feUser, $site->getIdentifier()) === null) {
+            return $this->error($site, 404, 'invalid');
+        }
+        return $this->deliver($request, $site, $purchase);
+    }
+
+    /** @param array<string, mixed> $purchase */
+    private function deliver(ServerRequestInterface $request, Site $site, array $purchase): ResponseInterface
+    {
         $reference = $this->links->file((int)$purchase['link']);
         if ($reference === null) {
             $this->logger->error('Download {purchase}: link {link} has no file', ['purchase' => $purchase['uid'], 'link' => $purchase['link']]);
             return $this->error($site, 404, 'missing');
         }
         $file = $reference->getOriginalFile();
-        if ($request->getMethod() === 'GET') {
+        if ($request->getMethod() !== 'HEAD') {
             $result = $this->downloads->consume($purchase);
             if ($result !== 'ok') {
                 return $this->error($site, $result === 'revoked' ? 404 : 410, $result);

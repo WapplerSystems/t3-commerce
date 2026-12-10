@@ -1,0 +1,40 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>An order as the customer sees it: items, totals, addresses, methods. Arguments: order, items, taxLines, countries</f:comment>
+<div class="wsc-table-wrap">
+    <table class="wsc-table">
+        <caption class="wsc-visually-hidden"><f:translate key="checkout.summary" extensionName="WsCommerce" /></caption>
+        <thead><tr>
+            <th scope="col"><f:translate key="detail.product" extensionName="WsCommerce" /></th>
+            <th scope="col" class="wsc-table__num"><f:translate key="detail.quantity" extensionName="WsCommerce" /></th>
+            <th scope="col" class="wsc-table__num"><f:translate key="cart.rowTotal" extensionName="WsCommerce" /></th>
+        </tr></thead>
+        <tbody>
+            <f:for each="{items}" as="item">
+                <tr>
+                    <td>{item.title}<f:if condition="{item.details}"><br><small><f:format.nl2br>{item.details}</f:format.nl2br></small></f:if><br><small class="wsc-card__sku"><f:translate key="sku" extensionName="WsCommerce" /> {item.sku}</small></td>
+                    <td class="wsc-table__num">{item.quantity}</td>
+                    <td class="wsc-table__num"><commerce:price amount="{item.row_total}" currency="{order.currency}" /></td>
+                </tr>
+            </f:for>
+        </tbody>
+    </table>
+</div>
+<f:render partial="Checkout/OrderTotals" arguments="{order: order, taxLines: taxLines}" />
+
+<div class="wsc-confirmation__addresses">
+    <div>
+        <h3 class="wsc-field__label"><f:translate key="checkout.billing" extensionName="WsCommerce" /></h3>
+        <p><f:render partial="Checkout/AddressText" arguments="{order: order, prefix: 'billing', countries: countries}" /></p>
+    </div>
+    <f:if condition="{order.shipping_last_name}">
+        <div>
+            <h3 class="wsc-field__label"><f:translate key="checkout.shipping" extensionName="WsCommerce" /></h3>
+            <p><f:render partial="Checkout/AddressText" arguments="{order: order, prefix: 'shipping', countries: countries}" /></p>
+        </div>
+    </f:if>
+    <div>
+        <h3 class="wsc-field__label"><f:translate key="checkout.methods" extensionName="WsCommerce" /></h3>
+        <p><f:if condition="{order.shipping_title}">{order.shipping_title}<br></f:if>{order.payment_title}</p>
+    </div>
+</div>
+</html>

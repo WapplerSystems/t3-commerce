@@ -58,3 +58,12 @@ $listType = \TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
     'commerce',
     $ll . 'plugin.checkout.description',
 );
+
+\TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
+    'WsCommerce',
+    'Account',
+    $ll . 'plugin.account.title',
+    'content-store',
+    'commerce',
+    $ll . 'plugin.account.description',
+);

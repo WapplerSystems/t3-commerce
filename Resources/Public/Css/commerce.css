@@ -281,3 +281,18 @@ a.wsc-button { text-decoration: none; }
 .wsc-confirmation { display: flex; flex-direction: column; gap: .75rem; }
 .wsc-confirmation__addresses { display: grid; gap: 1rem; grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
 .wsc-confirmation__addresses p { margin: .25rem 0 0; }
+
+/* customer account */
+.wsc-badge { display: inline-block; padding: .05rem .55rem; border: 1px solid currentColor; border-radius: 999px; font-size: .85rem; line-height: 1.5; white-space: nowrap; }
+.wsc-badge--paid, .wsc-badge--shipped, .wsc-badge--completed { color: var(--wsc-ok); }
+.wsc-badge--new, .wsc-badge--processing, .wsc-badge--pending { color: var(--wsc-warning); }
+.wsc-badge--canceled, .wsc-badge--failed { color: var(--wsc-sale); }
+.wsc-account__orders th[scope="row"] { font-weight: 600; }
+.wsc-account__meta { list-style: none; display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; margin: 0 0 1rem; padding: 0; }
+.wsc-account__downloads { margin-top: var(--wsc-gap); }
+.wsc-downloads { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--wsc-border); }
+.wsc-downloads__item { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; padding: .7rem 0; border-bottom: 1px solid var(--wsc-border); }
+.wsc-downloads__title { font-weight: 600; flex: 1 1 12rem; }
+.wsc-downloads__meta { color: var(--wsc-muted); font-size: .9rem; flex: 1 1 12rem; }
+.wsc-downloads__form { margin: 0; }
+.wsc-account__reorder { margin-top: var(--wsc-gap); }

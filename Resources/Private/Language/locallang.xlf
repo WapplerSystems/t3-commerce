@@ -447,6 +447,129 @@
 			<trans-unit id="download.error.revoked">
 				<source>This download link is not valid (any more). Please contact us if you need a new link.</source>
 			</trans-unit>
+			<trans-unit id="account.title">
+				<source>My orders</source>
+			</trans-unit>
+			<trans-unit id="account.loginRequired">
+				<source>Please log in to see your orders.</source>
+			</trans-unit>
+			<trans-unit id="account.empty">
+				<source>You have not ordered anything yet.</source>
+			</trans-unit>
+			<trans-unit id="account.number">
+				<source>Order</source>
+			</trans-unit>
+			<trans-unit id="account.date">
+				<source>Date</source>
+			</trans-unit>
+			<trans-unit id="account.status">
+				<source>Status</source>
+			</trans-unit>
+			<trans-unit id="account.payment">
+				<source>Payment</source>
+			</trans-unit>
+			<trans-unit id="account.total">
+				<source>Total</source>
+			</trans-unit>
+			<trans-unit id="account.show">
+				<source>Show order %s</source>
+			</trans-unit>
+			<trans-unit id="account.back">
+				<source>Back to my orders</source>
+			</trans-unit>
+			<trans-unit id="account.order">
+				<source>Order %s</source>
+			</trans-unit>
+			<trans-unit id="account.orderedAt">
+				<source>Ordered on %s</source>
+			</trans-unit>
+			<trans-unit id="account.notFound">
+				<source>This order was not found in your account.</source>
+			</trans-unit>
+			<trans-unit id="account.tracking">
+				<source>Tracking number</source>
+			</trans-unit>
+			<trans-unit id="account.reorder">
+				<source>Order again</source>
+			</trans-unit>
+			<trans-unit id="account.reorderHint">
+				<source>Puts the items into the cart at today's prices.</source>
+			</trans-unit>
+			<trans-unit id="account.downloads">
+				<source>Downloads</source>
+			</trans-unit>
+			<trans-unit id="account.download">
+				<source>Download</source>
+			</trans-unit>
+			<trans-unit id="account.download.label">
+				<source>Download %s</source>
+			</trans-unit>
+			<trans-unit id="account.downloads.used">
+				<source>%1$s of %2$s downloads used</source>
+			</trans-unit>
+			<trans-unit id="account.downloads.usedUnlimited">
+				<source>%s downloads so far</source>
+			</trans-unit>
+			<trans-unit id="account.downloads.expires">
+				<source>available until %s</source>
+			</trans-unit>
+			<trans-unit id="account.downloads.pending">
+				<source>The downloads are released as soon as the payment has been received.</source>
+			</trans-unit>
+			<trans-unit id="account.downloads.state.revoked">
+				<source>no longer available</source>
+			</trans-unit>
+			<trans-unit id="account.downloads.state.expired">
+				<source>expired</source>
+			</trans-unit>
+			<trans-unit id="account.downloads.state.exhausted">
+				<source>limit reached</source>
+			</trans-unit>
+			<trans-unit id="account.pages">
+				<source>Pages of the order list</source>
+			</trans-unit>
+			<trans-unit id="account.previous">
+				<source>Newer orders</source>
+			</trans-unit>
+			<trans-unit id="account.next">
+				<source>Older orders</source>
+			</trans-unit>
+			<trans-unit id="account.pageOf">
+				<source>Page %1$s of %2$s</source>
+			</trans-unit>
+			<trans-unit id="confirmation.account">
+				<source>You can also find the order in your customer account.</source>
+			</trans-unit>
+			<trans-unit id="order.status.new">
+				<source>Received</source>
+			</trans-unit>
+			<trans-unit id="order.status.processing">
+				<source>In progress</source>
+			</trans-unit>
+			<trans-unit id="order.status.shipped">
+				<source>Shipped</source>
+			</trans-unit>
+			<trans-unit id="order.status.completed">
+				<source>Completed</source>
+			</trans-unit>
+			<trans-unit id="order.status.canceled">
+				<source>Canceled</source>
+			</trans-unit>
+			<trans-unit id="order.payment_status.pending">
+				<source>Open</source>
+			</trans-unit>
+			<trans-unit id="order.payment_status.paid">
+				<source>Paid</source>
+			</trans-unit>
+			<trans-unit id="order.payment_status.failed">
+				<source>Failed</source>
+			</trans-unit>
+			<trans-unit id="order.payment_status.refunded">
+				<source>Refunded</source>
+			</trans-unit>
+			<trans-unit id="cart.notice.reorder_options">
+				<source>"%s" has options and was not added again – please choose them on the product page.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

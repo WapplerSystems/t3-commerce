@@ -29,6 +29,61 @@ final class OrderRepository
         return $this->findOneBy('uid', $uid);
     }
 
+    /**
+     * Orders of a customer account on one site, newest first (the account page; guest orders stay out, even with
+     * the same e-mail address – the address was never verified).
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function findByCustomer(int $feUser, string $site, int $limit, int $offset = 0): array
+    {
+        if ($feUser <= 0) {
+            return [];
+        }
+        $qb = $this->connectionPool->getQueryBuilderForTable(self::TABLE);
+        $qb->getRestrictions()->removeAll()->add(new DeletedRestriction());
+        return $qb->select('*')->from(self::TABLE)
+            ->where(
+                $qb->expr()->eq('fe_user', $qb->createNamedParameter($feUser, Connection::PARAM_INT)),
+                $qb->expr()->eq('site', $qb->createNamedParameter($site)),
+            )
+            ->orderBy('crdate', 'DESC')
+            ->addOrderBy('uid', 'DESC')
+            ->setMaxResults($limit)
+            ->setFirstResult($offset)
+            ->executeQuery()
+            ->fetchAllAssociative();
+    }
+
+    public function countByCustomer(int $feUser, string $site): int
+    {
+        if ($feUser <= 0) {
+            return 0;
+        }
+        $qb = $this->connectionPool->getQueryBuilderForTable(self::TABLE);
+        $qb->getRestrictions()->removeAll()->add(new DeletedRestriction());
+        return (int)$qb->count('uid')->from(self::TABLE)
+            ->where(
+                $qb->expr()->eq('fe_user', $qb->createNamedParameter($feUser, Connection::PARAM_INT)),
+                $qb->expr()->eq('site', $qb->createNamedParameter($site)),
+            )
+            ->executeQuery()
+            ->fetchOne();
+    }
+
+    /** One order of a customer account – null if it belongs to somebody else or another site. */
+    public function findForCustomer(int $order, int $feUser, string $site): ?array
+    {
+        $row = $feUser > 0 ? $this->findByUid($order) : null;
+        return $row !== null && (int)$row['fe_user'] === $feUser && (string)$row['site'] === $site ? $row : null;
+    }
+
+    /** The last order of a customer on a site: its addresses prefill the next checkout. */
+    public function findLatestForCustomer(int $feUser, string $site): ?array
+    {
+        return $this->findByCustomer($feUser, $site, 1)[0] ?? null;
+    }
+
     /** @return list<array<string, mixed>> */
     public function findItems(int $order): array
     {

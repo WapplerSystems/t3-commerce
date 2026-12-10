@@ -66,6 +66,12 @@
 			<trans-unit id="plugin.checkout.description">
 				<source>Address, shipping and payment, order. Set it as "Checkout page" in the site settings (Commerce).</source>
 			</trans-unit>
+			<trans-unit id="plugin.account.title">
+				<source>Customer account</source>
+			</trans-unit>
+			<trans-unit id="plugin.account.description">
+				<source>Orders, downloads and "order again" of the logged-in customer. Put a login form (felogin) on the same page and set it as "Customer account page" in the site settings (Commerce).</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

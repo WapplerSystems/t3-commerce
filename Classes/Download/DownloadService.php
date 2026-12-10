@@ -113,6 +113,12 @@ final class DownloadService
             ->fetchAllAssociative();
     }
 
+    public function findByUid(int $uid): ?array
+    {
+        $row = $this->connection()->select(['*'], self::TABLE, ['uid' => $uid])->fetchAssociative();
+        return $row === false ? null : $row;
+    }
+
     public function findByToken(string $token): ?array
     {
         if (!preg_match('/^[a-f0-9]{64}$/', $token)) {

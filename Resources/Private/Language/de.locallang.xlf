@@ -595,6 +595,170 @@
 				<source>This download link is not valid (any more). Please contact us if you need a new link.</source>
 				<target>Dieser Download-Link ist nicht (mehr) gültig. Bitte kontaktieren Sie uns, wenn Sie einen neuen Link benötigen.</target>
 			</trans-unit>
+			<trans-unit id="account.title" approved="yes">
+				<source>My orders</source>
+				<target>Meine Bestellungen</target>
+			</trans-unit>
+			<trans-unit id="account.loginRequired" approved="yes">
+				<source>Please log in to see your orders.</source>
+				<target>Bitte melden Sie sich an, um Ihre Bestellungen zu sehen.</target>
+			</trans-unit>
+			<trans-unit id="account.empty" approved="yes">
+				<source>You have not ordered anything yet.</source>
+				<target>Sie haben noch nichts bestellt.</target>
+			</trans-unit>
+			<trans-unit id="account.number" approved="yes">
+				<source>Order</source>
+				<target>Bestellung</target>
+			</trans-unit>
+			<trans-unit id="account.date" approved="yes">
+				<source>Date</source>
+				<target>Datum</target>
+			</trans-unit>
+			<trans-unit id="account.status" approved="yes">
+				<source>Status</source>
+				<target>Status</target>
+			</trans-unit>
+			<trans-unit id="account.payment" approved="yes">
+				<source>Payment</source>
+				<target>Zahlung</target>
+			</trans-unit>
+			<trans-unit id="account.total" approved="yes">
+				<source>Total</source>
+				<target>Summe</target>
+			</trans-unit>
+			<trans-unit id="account.show" approved="yes">
+				<source>Show order %s</source>
+				<target>Bestellung %s anzeigen</target>
+			</trans-unit>
+			<trans-unit id="account.back" approved="yes">
+				<source>Back to my orders</source>
+				<target>Zurück zu meinen Bestellungen</target>
+			</trans-unit>
+			<trans-unit id="account.order" approved="yes">
+				<source>Order %s</source>
+				<target>Bestellung %s</target>
+			</trans-unit>
+			<trans-unit id="account.orderedAt" approved="yes">
+				<source>Ordered on %s</source>
+				<target>Bestellt am %s</target>
+			</trans-unit>
+			<trans-unit id="account.notFound" approved="yes">
+				<source>This order was not found in your account.</source>
+				<target>Diese Bestellung wurde in Ihrem Konto nicht gefunden.</target>
+			</trans-unit>
+			<trans-unit id="account.tracking" approved="yes">
+				<source>Tracking number</source>
+				<target>Sendungsnummer</target>
+			</trans-unit>
+			<trans-unit id="account.reorder" approved="yes">
+				<source>Order again</source>
+				<target>Erneut bestellen</target>
+			</trans-unit>
+			<trans-unit id="account.reorderHint" approved="yes">
+				<source>Puts the items into the cart at today's prices.</source>
+				<target>Legt die Artikel zu heutigen Preisen in den Warenkorb.</target>
+			</trans-unit>
+			<trans-unit id="account.downloads" approved="yes">
+				<source>Downloads</source>
+				<target>Downloads</target>
+			</trans-unit>
+			<trans-unit id="account.download" approved="yes">
+				<source>Download</source>
+				<target>Herunterladen</target>
+			</trans-unit>
+			<trans-unit id="account.download.label" approved="yes">
+				<source>Download %s</source>
+				<target>%s herunterladen</target>
+			</trans-unit>
+			<trans-unit id="account.downloads.used" approved="yes">
+				<source>%1$s of %2$s downloads used</source>
+				<target>%1$s von %2$s Downloads genutzt</target>
+			</trans-unit>
+			<trans-unit id="account.downloads.usedUnlimited" approved="yes">
+				<source>%s downloads so far</source>
+				<target>bisher %s Downloads</target>
+			</trans-unit>
+			<trans-unit id="account.downloads.expires" approved="yes">
+				<source>available until %s</source>
+				<target>verfügbar bis %s</target>
+			</trans-unit>
+			<trans-unit id="account.downloads.pending" approved="yes">
+				<source>The downloads are released as soon as the payment has been received.</source>
+				<target>Die Downloads werden freigegeben, sobald die Zahlung eingegangen ist.</target>
+			</trans-unit>
+			<trans-unit id="account.downloads.state.revoked" approved="yes">
+				<source>no longer available</source>
+				<target>nicht mehr verfügbar</target>
+			</trans-unit>
+			<trans-unit id="account.downloads.state.expired" approved="yes">
+				<source>expired</source>
+				<target>abgelaufen</target>
+			</trans-unit>
+			<trans-unit id="account.downloads.state.exhausted" approved="yes">
+				<source>limit reached</source>
+				<target>Limit erreicht</target>
+			</trans-unit>
+			<trans-unit id="account.pages" approved="yes">
+				<source>Pages of the order list</source>
+				<target>Seiten der Bestellliste</target>
+			</trans-unit>
+			<trans-unit id="account.previous" approved="yes">
+				<source>Newer orders</source>
+				<target>Neuere Bestellungen</target>
+			</trans-unit>
+			<trans-unit id="account.next" approved="yes">
+				<source>Older orders</source>
+				<target>Ältere Bestellungen</target>
+			</trans-unit>
+			<trans-unit id="account.pageOf" approved="yes">
+				<source>Page %1$s of %2$s</source>
+				<target>Seite %1$s von %2$s</target>
+			</trans-unit>
+			<trans-unit id="confirmation.account" approved="yes">
+				<source>You can also find the order in your customer account.</source>
+				<target>Die Bestellung finden Sie auch in Ihrem Kundenkonto.</target>
+			</trans-unit>
+			<trans-unit id="order.status.new" approved="yes">
+				<source>Received</source>
+				<target>Eingegangen</target>
+			</trans-unit>
+			<trans-unit id="order.status.processing" approved="yes">
+				<source>In progress</source>
+				<target>In Bearbeitung</target>
+			</trans-unit>
+			<trans-unit id="order.status.shipped" approved="yes">
+				<source>Shipped</source>
+				<target>Versendet</target>
+			</trans-unit>
+			<trans-unit id="order.status.completed" approved="yes">
+				<source>Completed</source>
+				<target>Abgeschlossen</target>
+			</trans-unit>
+			<trans-unit id="order.status.canceled" approved="yes">
+				<source>Canceled</source>
+				<target>Storniert</target>
+			</trans-unit>
+			<trans-unit id="order.payment_status.pending" approved="yes">
+				<source>Open</source>
+				<target>Offen</target>
+			</trans-unit>
+			<trans-unit id="order.payment_status.paid" approved="yes">
+				<source>Paid</source>
+				<target>Bezahlt</target>
+			</trans-unit>
+			<trans-unit id="order.payment_status.failed" approved="yes">
+				<source>Failed</source>
+				<target>Fehlgeschlagen</target>
+			</trans-unit>
+			<trans-unit id="order.payment_status.refunded" approved="yes">
+				<source>Refunded</source>
+				<target>Erstattet</target>
+			</trans-unit>
+			<trans-unit id="cart.notice.reorder_options" approved="yes">
+				<source>"%s" has options and was not added again – please choose them on the product page.</source>
+				<target>„%s“ hat Optionen und wurde nicht erneut hinzugefügt – bitte wählen Sie sie auf der Produktseite.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>
