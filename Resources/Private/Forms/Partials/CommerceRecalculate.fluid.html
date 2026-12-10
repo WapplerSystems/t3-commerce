@@ -1,0 +1,20 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:formvh="http://typo3.org/ns/TYPO3/CMS/Form/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>
+    Checkout: "recalculate" (country, methods, coupon) without placing the order – a submit button routed to the
+    controller's update action (properties.argumentName, set by CheckoutFormFactory). formnovalidate: works with a
+    half-filled form. The visually hidden instance comes first in the form, so Enter in a text field recalculates
+    instead of ordering. checkout.js submits it on a change and hides the visible one.
+</f:comment>
+<formvh:renderRenderable renderable="{element}">
+    <f:if condition="{element.properties.visuallyHidden}">
+        <f:then>
+            <button type="submit" name="{element.properties.argumentName}" value="update" formnovalidate="formnovalidate" class="visually-hidden wsc-visually-hidden" tabindex="-1" aria-hidden="true" data-wsc-recalculate-default="" {f:if(condition: element.properties.belowMinimum, then: 'data-wsc-below-minimum="wsc-minimum"')}>{formvh:translateElementProperty(element: element, property: 'label')}</button>
+        </f:then>
+        <f:else>
+            <div class="{element.properties.containerClassAttribute}">
+                <button type="submit" name="{element.properties.argumentName}" value="update" formnovalidate="formnovalidate" class="{element.properties.elementClassAttribute}" data-wsc-recalculate-button="">{formvh:translateElementProperty(element: element, property: 'label')}</button>
+            </div>
+        </f:else>
+    </f:if>
+</formvh:renderRenderable>
+</html>

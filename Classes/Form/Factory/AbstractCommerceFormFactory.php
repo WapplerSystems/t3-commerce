@@ -57,6 +57,7 @@ abstract class AbstractCommerceFormFactory extends ArrayFormFactory
         $configuration = $this->extend($configuration, $context, $request);
         $configuration = $this->commerceEventDispatcher->dispatch(new ModifyCommerceFormEvent($this->getFormType(), $configuration, $context, $request))->configuration;
         $configuration = $this->translate($configuration, $request);
+        $configuration = self::markRequired($configuration);
         $configuration['renderingOptions'][self::CONTEXT] = $context;
         return parent::build($configuration, $prototypeName, $request);
     }
@@ -101,6 +102,21 @@ abstract class AbstractCommerceFormFactory extends ArrayFormFactory
             $renderables[] = $child;
         }
         $element['renderables'] = $renderables;
+        return $element;
+    }
+
+    /**
+     * Fields with a NotEmpty validator get the HTML attribute "required" (browser check, announced by screen readers).
+     * The form editor sets it itself; definitions written by hand or changed by listeners would miss it.
+     */
+    private static function markRequired(array $element): array
+    {
+        if (in_array('NotEmpty', array_column($element['validators'] ?? [], 'identifier'), true) && ($element['type'] ?? '') !== 'Form') {
+            $element['properties']['fluidAdditionalAttributes']['required'] = 'required';
+        }
+        if (isset($element['renderables']) && is_array($element['renderables'])) {
+            $element['renderables'] = array_map(self::markRequired(...), $element['renderables']);
+        }
         return $element;
     }
 

@@ -1,5 +1,6 @@
-# Form Set of ws_commerce for EXT:form (wapplersystems/form): the shop's finishers and validators, and the extension
-# path with the shop's form definitions (Resources/Private/Forms/), so integrators can copy them in the form editor.
+# Form Set of ws_commerce for EXT:form (wapplersystems/form): the shop's finishers, validators and elements, the
+# extension path with the shop's form definitions (Resources/Private/Forms/, so integrators can copy them in the form
+# editor) and the partials of the shop's own elements.
 name: wapplersystems/commerce-forms
 label: 'Commerce'
 priority: 350
@@ -10,9 +11,55 @@ persistenceManager:
 
 prototypes:
   standard:
+    formElementsDefinition:
+      Form:
+        renderingOptions:
+          partialRootPaths:
+            3500: 'EXT:ws_commerce/Resources/Private/Forms/Partials/'
+      # checkout: submit button for "recalculate" (see the partial)
+      CommerceRecalculate:
+        implementationClassName: TYPO3\CMS\Form\Domain\Model\FormElements\GenericFormElement
+        properties:
+          containerClassAttribute: 'form-element form-element-recalculate mb-3'
+          elementClassAttribute: 'btn btn-outline-primary'
+          visuallyHidden: false
+          argumentName: ''
+      # a fieldset that live conditions can show and hide (EXT:form's Fieldset lacks the container attribute)
+      CommerceFieldset:
+        implementationClassName: TYPO3\CMS\Form\Domain\Model\FormElements\Section
+        properties:
+          elementClassAttribute: 'form-element form-element-fieldset mb-3'
+        renderingOptions:
+          _isCompositeFormElement: true
+          _isSection: true
+      # a fieldset folded away (details/summary), see the partial
+      CommerceDetails:
+        implementationClassName: TYPO3\CMS\Form\Domain\Model\FormElements\Section
+        properties:
+          elementClassAttribute: 'form-element form-element-details mb-3'
+          open: false
+        renderingOptions:
+          _isCompositeFormElement: true
+          _isSection: true
+      # checkout: shipping / payment method with description and price (see the partial)
+      CommerceMethod:
+        implementationClassName: TYPO3\CMS\Form\Domain\Model\FormElements\GenericFormElement
+        properties:
+          containerClassAttribute: 'form-check wsc-choice'
+          elementClassAttribute: form-check-input
+          labelTextClassAttribute: 'form-check-label wsc-choice__label'
+          options: {  }
+          descriptions: {  }
+          prices: {  }
+          currency: ''
+          freeLabel: ''
     finishersDefinition:
       CommerceReturnRequest:
         implementationClassName: WapplerSystems\Commerce\Form\Finisher\ReturnRequestFinisher
+      CommercePlaceOrder:
+        implementationClassName: WapplerSystems\Commerce\Form\Finisher\PlaceOrderFinisher
     validatorsDefinition:
       CommerceAtLeastOneQuantity:
         implementationClassName: WapplerSystems\Commerce\Form\Validator\AtLeastOneQuantityValidator
+      CommerceCheckout:
+        implementationClassName: WapplerSystems\Commerce\Form\Validator\CheckoutValidator

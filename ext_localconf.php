@@ -64,8 +64,8 @@ $GLOBALS['TYPO3_CONF_VARS']['FE']['cacheHash']['excludedParameters'][] = '^tx_ws
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::configurePlugin(
     'WsCommerce',
     'Checkout',
-    [\WapplerSystems\Commerce\Controller\CheckoutController::class => 'show,update,place,confirmation'],
-    [\WapplerSystems\Commerce\Controller\CheckoutController::class => 'show,update,place,confirmation'],
+    [\WapplerSystems\Commerce\Controller\CheckoutController::class => 'show,update,confirmation'],
+    [\WapplerSystems\Commerce\Controller\CheckoutController::class => 'show,update,confirmation'],
     \TYPO3\CMS\Extbase\Utility\ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT
 );
 

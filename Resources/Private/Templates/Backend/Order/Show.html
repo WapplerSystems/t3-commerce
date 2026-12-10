@@ -101,6 +101,12 @@
                     <f:else><p class="text-body-secondary"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:downloads.none" /></p></f:else>
                 </f:if>
             </f:if>
+            <f:variable name="additionalFields" value="{commerce:jsonDecode(value: order.additional_fields)}" />
+            <f:if condition="{additionalFields}">
+                <dl class="row">
+                    <f:for each="{additionalFields}" as="field"><dt class="col-sm-4">{field.label}</dt><dd class="col-sm-8"><f:format.nl2br>{field.value}</f:format.nl2br></dd></f:for>
+                </dl>
+            </f:if>
             <f:if condition="{order.buyer_reference} || {order.buyer_vat_id}">
                 <p><f:if condition="{order.buyer_reference}"><strong><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:buyerReference" />:</strong> {order.buyer_reference}<br></f:if>
                 <f:if condition="{order.buyer_vat_id}"><strong><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:buyerVatId" />:</strong> {order.buyer_vat_id}</f:if></p>

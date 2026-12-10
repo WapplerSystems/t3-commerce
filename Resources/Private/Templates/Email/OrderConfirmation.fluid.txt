@@ -41,5 +41,7 @@
 <f:translate key="checkout.methods" extensionName="WsCommerce" languageKey="{languageKey}" />: <f:if condition="{order.shipping_title}">{order.shipping_title}, </f:if>{order.payment_title}
 <f:if condition="{order.comment}">
 <f:translate key="checkout.comment" extensionName="WsCommerce" languageKey="{languageKey}" />:
-{order.comment}</f:if></f:format.raw></f:section>
+{order.comment}</f:if><f:for each="{commerce:jsonDecode(value: order.additional_fields)}" as="field">
+
+{field.label}: {field.value}</f:for></f:format.raw></f:section>
 </html>

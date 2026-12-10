@@ -1,0 +1,17 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:formvh="http://typo3.org/ns/TYPO3/CMS/Form/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>
+    A fieldset that live conditions (variants evaluated in the browser) can show and hide: like EXT:form's Fieldset,
+    plus the data-form-element container attribute that form-conditions.js looks for (checkout: the delivery address,
+    hidden while "deliver to the billing address" is checked).
+</f:comment>
+<formvh:renderRenderable renderable="{element}">
+    <fieldset id="{element.uniqueIdentifier}" class="{element.properties.elementClassAttribute}" data-form-element="{element.identifier}">
+        <f:if condition="{element.label}">
+            <legend>{formvh:translateElementProperty(element: element, property: 'label')}</legend>
+        </f:if>
+        <f:for each="{element.elements}" as="child">
+            <f:render partial="{child.templateName}" arguments="{element: child}" />
+        </f:for>
+    </fieldset>
+</formvh:renderRenderable>
+</html>

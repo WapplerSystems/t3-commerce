@@ -1,0 +1,51 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:formvh="http://typo3.org/ns/TYPO3/CMS/Form/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>
+    Checkout: shipping or payment method – a radio group like "RadioButton", plus description and price per option
+    (properties.descriptions / properties.prices / properties.currency, set by CheckoutFormFactory). Payment
+    descriptions are editor HTML (RTE) and are output as such.
+</f:comment>
+<formvh:renderRenderable renderable="{element}">
+    <f:render partial="Field/Field" arguments="{element: element, renderFieldset: 1}" contentAs="elementContent">
+        <f:form.validationResults for="{element.rootForm.identifier}.{element.identifier}">
+            <f:variable name="errorClass">{f:if(condition: '{validationResults.errors}', then: ' {element.rootForm.renderingOptions.fieldProperties.errorClassAttribute}')}</f:variable>
+            <div id="{element.uniqueIdentifier}" class="wsc-methods{errorClass}" role="radiogroup">
+                <f:for each="{element.properties.options}" as="label" key="value" iteration="i">
+                    <f:variable name="aria" value="{}" />
+                    <f:if condition="{validationResults.errors} && {i.isFirst}">
+                        <f:variable name="aria" value="{invalid: 'true', describedby: '{element.uniqueIdentifier}-errors'}" />
+                    </f:if>
+                    <div class="{element.properties.containerClassAttribute}">
+                        <f:form.radio
+                            property="{element.identifier}"
+                            id="{element.uniqueIdentifier}-{i.index}"
+                            class="{element.properties.elementClassAttribute}"
+                            value="{value}"
+                            additionalAttributes="{formvh:translateElementProperty(element: element, property: 'fluidAdditionalAttributes')}"
+                            aria="{aria}"
+                        />
+                        <label class="{element.properties.labelTextClassAttribute}" for="{element.uniqueIdentifier}-{i.index}">
+                            <span class="wsc-choice__title">{label}</span>
+                            <f:variable name="description" value="{element.properties.descriptions.{value}}" />
+                            <f:if condition="{description}"><span class="wsc-choice__description"><f:format.html>{description}</f:format.html></span></f:if>
+                        </label>
+                        <f:variable name="price" value="{element.properties.prices.{value}}" />
+                        <span class="wsc-choice__price">
+                            <f:if condition="{price} > 0">
+                                <f:then><commerce:price amount="{price}" currency="{element.properties.currency}" /></f:then>
+                                <f:else><f:if condition="{element.properties.freeLabel}">{element.properties.freeLabel}</f:if></f:else>
+                            </f:if>
+                        </span>
+                    </div>
+                </f:for>
+            </div>
+            <f:if condition="{validationResults.flattenedErrors}">
+                <span id="{element.uniqueIdentifier}-errors" class="{element.rootForm.renderingOptions.fieldProperties.errorMsgClassAttribute}" role="alert">
+                    <f:for each="{validationResults.errors}" as="error">
+                        <f:format.htmlspecialchars>{formvh:translateElementError(element: element, error: error)}</f:format.htmlspecialchars><br />
+                    </f:for>
+                </span>
+            </f:if>
+        </f:form.validationResults>
+    </f:render>
+</formvh:renderRenderable>
+</html>

@@ -17,7 +17,7 @@ final class OrderCsvExporter
         'shipping_company', 'shipping_first_name', 'shipping_last_name', 'shipping_street', 'shipping_zip', 'shipping_city', 'shipping_country',
         'shipping_title', 'payment_title', 'currency', 'prices_include_tax',
         'subtotal', 'discount_total', 'coupon_code', 'shipping_total', 'payment_fee', 'tax_total', 'grand_total',
-        'tracking_number', 'paid_at', 'shipped_at', 'completed_at', 'canceled_at', 'comment',
+        'tracking_number', 'paid_at', 'shipped_at', 'completed_at', 'canceled_at', 'comment', 'additional_fields',
     ];
     private const ITEM_COLUMNS = ['sku', 'title', 'details', 'quantity', 'unit_price', 'row_total', 'discount_amount', 'tax_rate', 'tax_amount'];
     private const DATES = ['crdate', 'paid_at', 'shipped_at', 'completed_at', 'canceled_at'];
@@ -58,7 +58,11 @@ final class OrderCsvExporter
         $values = [];
         foreach ($columns as $column) {
             $value = $row[$column] ?? '';
-            if (in_array($column, self::DATES, true)) {
+            if ($column === 'additional_fields') {
+                // fields the integrator added to the checkout: "Label: value | Label: value"
+                $fields = json_decode((string)$value, true) ?: [];
+                $value = implode(' | ', array_map(static fn(array $f) => $f['label'] . ': ' . str_replace(["\r", "\n"], ' ', (string)$f['value']), $fields));
+            } elseif (in_array($column, self::DATES, true)) {
                 $value = (int)$value > 0 ? date('Y-m-d H:i', (int)$value) : '';
             } elseif (in_array($column, self::AMOUNTS, true)) {
                 // decimal(12,4) → 2 places; stored amounts are already rounded to cents, tax rates have at most 2 places

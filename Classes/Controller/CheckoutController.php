@@ -10,26 +10,24 @@ use TYPO3\CMS\Core\Country\CountryProvider;
 use TYPO3\CMS\Core\Localization\LanguageServiceFactory;
 use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Site\Entity\SiteLanguage;
-use TYPO3\CMS\Core\Utility\ArrayUtility;
 use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
 use TYPO3\CMS\Frontend\Authentication\FrontendUserAuthentication;
 use WapplerSystems\Commerce\Cart\CartRepository;
 use WapplerSystems\Commerce\Cart\CartSession;
-use WapplerSystems\Commerce\Cart\Exception\CartException;
 use WapplerSystems\Commerce\Checkout\CheckoutCalculator;
 use WapplerSystems\Commerce\Checkout\CheckoutData;
+use WapplerSystems\Commerce\Checkout\CheckoutFormValues;
 use WapplerSystems\Commerce\Checkout\CheckoutSettings;
 use WapplerSystems\Commerce\Order\OrderRepository;
-use WapplerSystems\Commerce\Order\OrderService;
 use WapplerSystems\Commerce\Pricing\PriceContext;
 
 /**
- * One checkout page (not cached): contact, addresses, shipping and payment method, comment, terms, totals.
- * "update" stores the entries and recalculates (methods depend on country and total), "place" checks everything
- * again and creates the order. Both answer with a redirect (post/redirect/get); entries and errors survive on the cart.
+ * One checkout page (not cached): the checkout form (EXT:form – fields, validation and the order via the
+ * CommercePlaceOrder finisher) and the order summary. "update" stores the entries and recalculates (methods depend on
+ * country and total) with a redirect; entries survive on the cart.
  *
- * The customer must have seen what he pays: the form carries the cart version and the grand total it was rendered
- * with, and placing fails if either changed in the meantime (price, stock, another tab).
+ * The customer must have seen what he pays: the cart version and grand total of the displayed page are kept on the
+ * cart, and placing fails if either changed in the meantime (price, stock, another tab).
  */
 final class CheckoutController extends ActionController
 {
@@ -37,12 +35,12 @@ final class CheckoutController extends ActionController
         private readonly CartSession $session,
         private readonly CartRepository $carts,
         private readonly CheckoutCalculator $calculator,
-        private readonly OrderService $orders,
         private readonly OrderRepository $orderRepository,
         private readonly Context $context,
         private readonly CountryProvider $countryProvider,
         private readonly LanguageServiceFactory $languageServiceFactory,
         private readonly \WapplerSystems\Commerce\Payment\PaymentService $payments,
+        private readonly \WapplerSystems\Commerce\Checkout\CheckoutSubmission $submission,
     ) {}
 
     public function showAction(): ResponseInterface
@@ -50,88 +48,123 @@ final class CheckoutController extends ActionController
         $settings = $this->checkoutSettings();
         $cart = $this->session->getCart();
         $state = $cart !== null ? $this->carts->getCheckout((int)$cart['uid']) : [];
+        $submitted = $this->submittedValues();
+        if ($submitted !== null && $cart !== null) {
+            // a submitted form (with errors): totals and methods follow what the form shows
+            $state = ['data' => CheckoutFormValues::toData($submitted)->toArray(), 'extra' => self::extra($submitted)] + $state;
+            $this->carts->setCheckout((int)$cart['uid'], $state);
+        }
         $data = isset($state['data']) ? CheckoutData::fromArray($state['data']) : $this->prefill($settings);
-        if (!empty($state['errors']) && $cart !== null) {
-            // errors are shown once
-            $this->carts->setCheckout((int)$cart['uid'], ['data' => $state['data'] ?? []]);
-        }
         $summary = $this->calculator->calculate($data, $settings, PriceContext::fromContext($this->context), $this->language(), true, $this->feUser());
-        // "billing.zip" → errors.billing.zip for Fluid
-        $errors = [];
-        foreach ($state['errors'] ?? [] as $path => $code) {
-            $errors = ArrayUtility::setValueByPath($errors, (string)$path, $code, '.');
-        }
         $this->view->assignMultiple([
-            'data' => $data,
-            'errors' => $errors,
-            'errorArguments' => $state['arguments'] ?? [],
             'summary' => $summary,
             'settings' => $this->settings,
             'checkout' => $settings,
-            'countries' => $this->countries($settings),
             'currency' => $settings->currency,
+            'checkoutForm' => $summary->cart->lines !== [] ? $this->checkoutForm($data, (array)($state['extra'] ?? []), $summary, $settings) : null,
         ]);
-        return $this->htmlResponse();
+        // rendering runs the form: validation, and on success the order (the finisher redirects)
+        $html = $this->view->render();
+        // what the customer sees now is what an order must match
+        $this->submission->rememberShown($summary);
+        return $this->htmlResponse($html);
     }
 
-    /** @param array<string, mixed> $data */
-    public function updateAction(array $data = []): ResponseInterface
+    /**
+     * "Recalculate" (country, methods, coupon): stores the entered values on the cart, the checkout is shown again
+     * with new methods and totals. The values come from the checkout form (EXT:form), unvalidated – they are only
+     * defaults for the next display; placing the order validates everything.
+     */
+    public function updateAction(): ResponseInterface
     {
-        if ($this->isPost() && ($cart = $this->session->getCart()) !== null) {
-            $this->carts->setCheckout((int)$cart['uid'], ['data' => CheckoutData::fromArray($data)->toArray()]);
+        $submitted = $this->submittedValues();
+        if ($this->isPost() && $submitted !== null && ($cart = $this->session->getCart()) !== null) {
+            $state = $this->carts->getCheckout((int)$cart['uid']);
+            $this->carts->setCheckout((int)$cart['uid'], ['data' => CheckoutFormValues::toData($submitted)->toArray(), 'extra' => self::extra($submitted)] + $state);
         }
         return $this->backToCheckout();
     }
 
-    /** @param array<string, mixed> $data */
-    public function placeAction(array $data = [], string $expectedVersion = '', string $expectedTotal = ''): ResponseInterface
+    /**
+     * The checkout form (EXT:form, Resources/Private/Forms/Checkout.form.yaml or commerce.forms.checkout) for
+     * formvh:render with the CheckoutFormFactory.
+     *
+     * @param array<string, string> $extra entered values of the integrator's own fields
+     * @return array{persistenceIdentifier: string, factory: class-string, override: array<string, mixed>}
+     */
+    private function checkoutForm(CheckoutData $data, array $extra, \WapplerSystems\Commerce\Checkout\CheckoutSummary $summary, CheckoutSettings $settings): array
     {
-        $cart = $this->session->getCart();
-        if (!$this->isPost() || $cart === null) {
-            return $this->backToCheckout();
-        }
-        $settings = $this->checkoutSettings();
-        $checkout = CheckoutData::fromArray($data);
-        $state = ['data' => $checkout->toArray()];
-        // notices of repairs stay on the cart for the next display
-        $summary = $this->calculator->calculate($checkout, $settings, PriceContext::fromContext($this->context), $this->language(), false, $this->feUser());
+        $siteSettings = $this->site()->getSettings();
+        $list = static fn(string $key): array => array_values(array_filter(array_map('trim', explode(',', (string)$siteSettings->get($key, '')))));
+        $values = $extra + CheckoutFormValues::fromData($data);
+        // the methods the summary uses are the selected ones (the chosen one may be gone)
+        $values['shipping_method'] = $summary->shippingMethod !== null ? (string)$summary->shippingMethod['uid'] : '';
+        $values['payment_method'] = $summary->paymentMethod !== null ? (string)$summary->paymentMethod['uid'] : '';
+        $methods = static function (array $methods, string $priceField): array {
+            $result = [];
+            foreach ($methods as $method) {
+                $result[(int)$method['uid']] = ['title' => (string)$method['title'], 'description' => (string)($method['description'] ?? ''), 'price' => (string)($method[$priceField] ?? '0')];
+            }
+            return $result;
+        };
+        $label = static fn(string $key, array $arguments = []): string => \TYPO3\CMS\Extbase\Utility\LocalizationUtility::translate($key, 'WsCommerce', $arguments) ?? $key;
+        return [
+            'persistenceIdentifier' => (string)$siteSettings->get('commerce.forms.checkout', 'EXT:ws_commerce/Resources/Private/Forms/Checkout.form.yaml'),
+            'factory' => \WapplerSystems\Commerce\Form\Factory\CheckoutFormFactory::class,
+            'override' => [
+                'renderingOptions' => ['controllerAction' => 'show'],
+                \WapplerSystems\Commerce\Form\Factory\AbstractCommerceFormFactory::CONTEXT => [
+                    'values' => $values,
+                    'countries' => $this->countries($settings),
+                    'shippingMethods' => $methods($summary->shippingMethods, 'cost'),
+                    'paymentMethods' => $methods($summary->paymentMethods, 'fee'),
+                    'currency' => $settings->currency,
+                    'freeLabel' => $label('checkout.free'),
+                    'couponMessage' => $data->coupon === '' ? '' : ($summary->discount->couponError !== ''
+                        ? $label('checkout.coupon.error.' . $summary->discount->couponError, [$data->coupon])
+                        : $label('checkout.coupon.applied', [$data->coupon])),
+                    'needsShipping' => $summary->needsShipping,
+                    'belowMinimum' => $summary->belowMinimum,
+                    'needsShippingAddress' => $summary->needsShippingAddress,
+                    'termsLabel' => $settings->termsPid > 0
+                        ? $label('checkout.termsWithLink', [htmlspecialchars($this->uriBuilder->reset()->setTargetPageUid($settings->termsPid)->build())])
+                        : '',
+                    'requiredFields' => $list('commerce.checkout.requiredFields'),
+                    'optionalFields' => $list('commerce.checkout.optionalFields'),
+                    'hiddenFields' => $list('commerce.checkout.hiddenFields'),
+                    'recalculateName' => 'tx_wscommerce_checkout[action]',
+                    'redirect' => $this->uriBuilder->reset()->setCreateAbsoluteUri(true)->setTargetPageUid((int)$this->getCurrentPageUid())->build(),
+                    'flashQueue' => $this->getFlashMessageQueue()->getIdentifier(),
+                ],
+            ],
+        ];
+    }
 
-        $errors = $checkout->validate($settings->countries, $summary->needsShippingAddress);
-        if ($summary->cart->lines === []) {
-            $errors['cart'] = 'empty';
-        } elseif ($summary->cart->version !== $expectedVersion || $summary->grandTotal !== $expectedTotal) {
-            $errors['cart'] = 'changed';
-        } elseif ($summary->belowMinimum) {
-            $errors['cart'] = 'minimum';
+    /** @return array<string, mixed>|null submitted values of the checkout form by identifier (null: nothing submitted) */
+    private function submittedValues(): ?array
+    {
+        $arguments = $this->request->getArguments()['commerceCheckout'] ?? null;
+        if (!is_array($arguments) || !$this->isPost()) {
+            return null;
         }
-        if ($summary->needsShipping && $summary->shippingMethod === null) {
-            $errors['shipping_method'] = 'unavailable';
-        } elseif ($summary->needsShipping && (int)$summary->shippingMethod['uid'] !== $checkout->shippingMethod) {
-            $errors['shipping_method'] = 'changed';
-        }
-        if ($checkout->coupon !== '' && $summary->discount->couponError !== '') {
-            $errors['coupon'] = $summary->discount->couponError;
-        }
-        if ($summary->paymentMethod === null) {
-            $errors['payment_method'] = 'unavailable';
-        } elseif ((int)$summary->paymentMethod['uid'] !== $checkout->paymentMethod) {
-            $errors['payment_method'] = 'changed';
-        }
-        if ($errors !== []) {
-            $this->carts->setCheckout((int)$cart['uid'], $state + ['errors' => $errors]);
-            return $this->backToCheckout();
-        }
+        return array_filter($arguments, static fn($value, $key) => !str_starts_with((string)$key, '__'), ARRAY_FILTER_USE_BOTH);
+    }
 
-        $this->carts->setCheckout((int)$cart['uid'], $state);
-        try {
-            $result = $this->orders->place($checkout, $summary, $settings, $this->site(), $this->language(), $this->feUser());
-        } catch (CartException $e) {
-            $this->carts->setCheckout((int)$cart['uid'], $state + ['errors' => ['cart' => $e->reason], 'arguments' => $e->arguments]);
-            return $this->backToCheckout();
+    /** @return array<string, string> entered values of fields the shop does not know (integrator fields) */
+    private static function extra(array $submitted): array
+    {
+        $extra = [];
+        foreach ($submitted as $identifier => $value) {
+            if (is_scalar($value) && !CheckoutFormValues::isKnown((string)$identifier)) {
+                $extra[(string)$identifier] = mb_substr((string)$value, 0, 5000);
+            }
         }
-        $confirmation = $result['payment']->redirectUrl ?? $this->uriBuilder->reset()->setCreateAbsoluteUri(true)
-            ->uriFor('confirmation', ['order' => $result['token']]);
-        return $this->redirectToUri($confirmation, null, 303);
+        return array_slice($extra, 0, 50, true);
+    }
+
+    private function getCurrentPageUid(): int
+    {
+        return (int)($this->request->getAttribute('routing')?->getPageId() ?? 0);
     }
 
     public function confirmationAction(string $order = ''): ResponseInterface

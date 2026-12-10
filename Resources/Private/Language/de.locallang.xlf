@@ -324,12 +324,12 @@
 				<target>kostenlos</target>
 			</trans-unit>
 			<trans-unit id="checkout.terms" approved="yes">
-				<source>I accept the terms and conditions. *</source>
-				<target>Ich akzeptiere die AGB. *</target>
+				<source>I accept the terms and conditions.</source>
+				<target>Ich akzeptiere die AGB.</target>
 			</trans-unit>
 			<trans-unit id="checkout.termsWithLink" approved="yes">
-				<source>I accept the &lt;a href="%s" target="_blank" rel="noopener"&gt;terms and conditions&lt;/a&gt;. *</source>
-				<target>Ich akzeptiere die &lt;a href="%s" target="_blank" rel="noopener"&gt;AGB&lt;/a&gt;. *</target>
+				<source>I accept the &lt;a href="%s" target="_blank" rel="noopener"&gt;terms and conditions&lt;/a&gt;.</source>
+				<target>Ich akzeptiere die &lt;a href="%s" target="_blank" rel="noopener"&gt;AGB&lt;/a&gt;.</target>
 			</trans-unit>
 			<trans-unit id="checkout.privacy" approved="yes">
 				<source>How we handle your data</source>
@@ -1242,6 +1242,10 @@
 			<trans-unit id="return.possibleCount" approved="yes">
 				<source>Up to %s pieces</source>
 				<target>Bis zu %s Stück</target>
+			</trans-unit>
+			<trans-unit id="checkout.field.buyerVatId.hint" approved="yes">
+				<source>E.g. DE123456789 or CHE-123.456.789 MWST</source>
+				<target>Z. B. DE123456789 oder CHE-123.456.789 MWST</target>
 			</trans-unit>
 		</body>
 	</file>

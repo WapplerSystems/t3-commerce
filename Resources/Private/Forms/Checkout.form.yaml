@@ -1,0 +1,308 @@
+# Checkout (EXT:form). CheckoutFormFactory fills countries, shipping and payment methods, default values, the terms
+# link and the hidden cart checks, removes what the cart does not need (shipping address and methods for downloads)
+# and applies commerce.checkout.requiredFields / hiddenFields. Every element the shop does not know is stored with the
+# order as additional field (label + value) – add fields here or in a copy (site setting commerce.forms.checkout).
+#
+# Identifiers the shop reads: email, phone, buyer_reference, buyer_vat_id, billing_*/shipping_* (company, first_name,
+# last_name, street, zip, city, country), shipping_same, shipping_method, payment_method, coupon, comment, terms.
+identifier: commerceCheckout
+type: Form
+prototypeName: standard
+label: ''
+renderingOptions:
+  submitButtonLabel: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.place'
+  controllerAction: show
+validators:
+  - identifier: CommerceCheckout
+finishers:
+  - identifier: CommercePlaceOrder
+renderables:
+  - type: Page
+    identifier: page
+    label: ''
+    renderables:
+      - type: CommerceRecalculate
+        identifier: recalculate_default
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.recalculate'
+        properties:
+          visuallyHidden: true
+      - type: Fieldset
+        identifier: contact
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.contact'
+        renderables:
+          - type: Email
+            identifier: email
+            label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.email'
+            properties:
+              fluidAdditionalAttributes:
+                autocomplete: email
+                maxlength: '255'
+            validators:
+              - identifier: NotEmpty
+              - identifier: EmailAddress
+          - type: Telephone
+            identifier: phone
+            label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.phone'
+            properties:
+              fluidAdditionalAttributes:
+                autocomplete: tel
+                maxlength: '50'
+            validators:
+              - identifier: StringLength
+                options:
+                  maximum: 50
+      - type: CommerceDetails
+        identifier: business
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.business'
+        renderables:
+          - type: Text
+            identifier: buyer_reference
+            label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.buyerReference'
+            properties:
+              elementDescription: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.buyerReference.hint'
+              fluidAdditionalAttributes:
+                maxlength: '100'
+                autocomplete: 'off'
+            validators:
+              - identifier: StringLength
+                options:
+                  maximum: 100
+          - type: Text
+            identifier: buyer_vat_id
+            label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.buyerVatId'
+            properties:
+              elementDescription: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.buyerVatId.hint'
+              validationErrorMessages:
+                - code: 1221565130
+                  message: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.error.vat_id'
+              fluidAdditionalAttributes:
+                maxlength: '30'
+                autocomplete: 'off'
+            validators:
+              - identifier: RegularExpression
+                options:
+                  # country prefix (2–3 letters, CHE for Switzerland) + 2–15 letters/digits; spaces, dots and hyphens allowed
+                  regularExpression: '/^\s*[A-Za-z]{2,3}[\s.\-]*([A-Za-z0-9][\s.\-]*){2,15}$/'
+      - type: Fieldset
+        identifier: billing
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.billing'
+        renderables:
+          - type: Text
+            identifier: billing_company
+            label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.company'
+            properties:
+              fluidAdditionalAttributes:
+                autocomplete: 'billing organization'
+                maxlength: '255'
+            validators:
+              - identifier: StringLength
+                options:
+                  maximum: 255
+          - type: Text
+            identifier: billing_first_name
+            label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.first_name'
+            properties:
+              fluidAdditionalAttributes:
+                autocomplete: 'billing given-name'
+                maxlength: '100'
+            validators:
+              - identifier: NotEmpty
+              - identifier: StringLength
+                options:
+                  maximum: 100
+          - type: Text
+            identifier: billing_last_name
+            label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.last_name'
+            properties:
+              fluidAdditionalAttributes:
+                autocomplete: 'billing family-name'
+                maxlength: '100'
+            validators:
+              - identifier: NotEmpty
+              - identifier: StringLength
+                options:
+                  maximum: 100
+          - type: Text
+            identifier: billing_street
+            label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.street'
+            properties:
+              fluidAdditionalAttributes:
+                autocomplete: 'billing street-address'
+                maxlength: '255'
+            validators:
+              - identifier: NotEmpty
+              - identifier: StringLength
+                options:
+                  maximum: 255
+          - type: Text
+            identifier: billing_zip
+            label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.zip'
+            properties:
+              fluidAdditionalAttributes:
+                autocomplete: 'billing postal-code'
+                maxlength: '20'
+            validators:
+              - identifier: NotEmpty
+              - identifier: StringLength
+                options:
+                  maximum: 20
+          - type: Text
+            identifier: billing_city
+            label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.city'
+            properties:
+              fluidAdditionalAttributes:
+                autocomplete: 'billing address-level2'
+                maxlength: '100'
+            validators:
+              - identifier: NotEmpty
+              - identifier: StringLength
+                options:
+                  maximum: 100
+          - type: SingleSelect
+            identifier: billing_country
+            label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.country'
+            properties:
+              fluidAdditionalAttributes:
+                autocomplete: 'billing country'
+                data-wsc-recalculate: '1'
+            validators:
+              - identifier: NotEmpty
+      - type: Checkbox
+        identifier: shipping_same
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.shippingSame'
+        defaultValue: 1
+        properties:
+          fluidAdditionalAttributes:
+            data-wsc-recalculate: '1'
+      - type: CommerceFieldset
+        identifier: shipping
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.shipping'
+        variants:
+          - identifier: same-address
+            condition: 'traverse(formValues, "shipping_same") == 1'
+            renderingOptions:
+              enabled: false
+        renderables:
+          - type: Text
+            identifier: shipping_company
+            label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.company'
+            properties:
+              fluidAdditionalAttributes:
+                autocomplete: 'shipping organization'
+                maxlength: '255'
+            validators:
+              - identifier: StringLength
+                options:
+                  maximum: 255
+          - type: Text
+            identifier: shipping_first_name
+            label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.first_name'
+            properties:
+              fluidAdditionalAttributes:
+                autocomplete: 'shipping given-name'
+                maxlength: '100'
+            validators:
+              - identifier: NotEmpty
+              - identifier: StringLength
+                options:
+                  maximum: 100
+          - type: Text
+            identifier: shipping_last_name
+            label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.last_name'
+            properties:
+              fluidAdditionalAttributes:
+                autocomplete: 'shipping family-name'
+                maxlength: '100'
+            validators:
+              - identifier: NotEmpty
+              - identifier: StringLength
+                options:
+                  maximum: 100
+          - type: Text
+            identifier: shipping_street
+            label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.street'
+            properties:
+              fluidAdditionalAttributes:
+                autocomplete: 'shipping street-address'
+                maxlength: '255'
+            validators:
+              - identifier: NotEmpty
+              - identifier: StringLength
+                options:
+                  maximum: 255
+          - type: Text
+            identifier: shipping_zip
+            label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.zip'
+            properties:
+              fluidAdditionalAttributes:
+                autocomplete: 'shipping postal-code'
+                maxlength: '20'
+            validators:
+              - identifier: NotEmpty
+              - identifier: StringLength
+                options:
+                  maximum: 20
+          - type: Text
+            identifier: shipping_city
+            label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.city'
+            properties:
+              fluidAdditionalAttributes:
+                autocomplete: 'shipping address-level2'
+                maxlength: '100'
+            validators:
+              - identifier: NotEmpty
+              - identifier: StringLength
+                options:
+                  maximum: 100
+          - type: SingleSelect
+            identifier: shipping_country
+            label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.country'
+            properties:
+              fluidAdditionalAttributes:
+                autocomplete: 'shipping country'
+                data-wsc-recalculate: '1'
+            validators:
+              - identifier: NotEmpty
+      - type: CommerceMethod
+        identifier: shipping_method
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.shippingMethod'
+        properties:
+          fluidAdditionalAttributes:
+            data-wsc-recalculate: '1'
+        validators:
+          - identifier: NotEmpty
+      - type: CommerceMethod
+        identifier: payment_method
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.paymentMethod'
+        properties:
+          fluidAdditionalAttributes:
+            data-wsc-recalculate: '1'
+        validators:
+          - identifier: NotEmpty
+      - type: Text
+        identifier: coupon
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.coupon.label'
+        properties:
+          fluidAdditionalAttributes:
+            maxlength: '64'
+            autocomplete: 'off'
+            autocapitalize: characters
+      - type: CommerceRecalculate
+        identifier: recalculate
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.coupon.apply'
+      - type: Textarea
+        identifier: comment
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.comment'
+        properties:
+          fluidAdditionalAttributes:
+            maxlength: '2000'
+            rows: '3'
+        validators:
+          - identifier: StringLength
+            options:
+              maximum: 2000
+      - type: Checkbox
+        identifier: terms
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.terms'
+        validators:
+          - identifier: NotEmpty

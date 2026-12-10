@@ -6,7 +6,7 @@ namespace WapplerSystems\Commerce\Checkout;
 
 /**
  * What the customer entered in the checkout, normalized (trimmed, length-limited, no control characters).
- * Stored on the cart between requests; validate() is called when the order is placed.
+ * Stored on the cart between requests. Validation is done by the checkout form (EXT:form, CheckoutValidator).
  */
 final readonly class CheckoutData
 {
@@ -33,6 +33,12 @@ final readonly class CheckoutData
         public string $buyerReference = '',
         /** the buyer's VAT number (BT-48), upper case without spaces */
         public string $buyerVatId = '',
+        /**
+         * Fields of the checkout form the shop does not know (added by the integrator): stored with the order.
+         *
+         * @var list<array{identifier: string, label: string, value: string}>
+         */
+        public array $additionalFields = [],
     ) {}
 
     public static function fromArray(array $input): self
@@ -60,6 +66,7 @@ final readonly class CheckoutData
             \WapplerSystems\Commerce\Promotion\CartRuleEngine::normalizeCode(self::clean($input['coupon'] ?? '', 64)),
             self::clean($input['buyer_reference'] ?? '', 100),
             strtoupper((string)preg_replace('/[\s.\-]+/', '', self::clean($input['buyer_vat_id'] ?? '', 30))),
+            self::additional($input['additional_fields'] ?? []),
         );
     }
 
@@ -78,6 +85,7 @@ final readonly class CheckoutData
             'coupon' => $this->coupon,
             'buyer_reference' => $this->buyerReference,
             'buyer_vat_id' => $this->buyerVatId,
+            'additional_fields' => $this->additionalFields,
         ];
     }
 
@@ -87,45 +95,21 @@ final readonly class CheckoutData
         return $this->shippingSame ? $this->billing : $this->shipping;
     }
 
-    /**
-     * @param list<string> $countries allowed countries
-     * @return array<string, string> field path ("billing.zip") => error key
-     */
-    public function validate(array $countries, bool $needsShippingAddress): array
+    /** @return list<array{identifier: string, label: string, value: string}> */
+    private static function additional(mixed $raw): array
     {
-        $errors = [];
-        if ($this->email === '') {
-            $errors['email'] = 'required';
-        } elseif (filter_var($this->email, FILTER_VALIDATE_EMAIL) === false) {
-            $errors['email'] = 'email';
-        }
-        $errors += $this->validateAddress('billing', $this->billing, $countries);
-        if ($needsShippingAddress && !$this->shippingSame) {
-            $errors += $this->validateAddress('shipping', $this->shipping, $countries);
-        }
-        if (!$this->termsAccepted) {
-            $errors['terms'] = 'terms';
-        }
-        // two letters (country, "CHE" for Switzerland) followed by 2–15 letters/digits; checked digits are the tax office's job
-        if ($this->buyerVatId !== '' && !preg_match('/^[A-Z]{2,3}[A-Z0-9]{2,15}$/', $this->buyerVatId)) {
-            $errors['buyer_vat_id'] = 'vat_id';
-        }
-        return $errors;
-    }
-
-    /** @return array<string, string> */
-    private function validateAddress(string $prefix, array $address, array $countries): array
-    {
-        $errors = [];
-        foreach (['first_name', 'last_name', 'street', 'zip', 'city', 'country'] as $field) {
-            if (($address[$field] ?? '') === '') {
-                $errors[$prefix . '.' . $field] = 'required';
+        $result = [];
+        foreach (is_array($raw) ? array_slice($raw, 0, 50) : [] as $field) {
+            if (!is_array($field) || !is_string($field['identifier'] ?? null) || $field['identifier'] === '') {
+                continue;
             }
+            $result[] = [
+                'identifier' => self::clean($field['identifier'], 100),
+                'label' => self::clean($field['label'] ?? '', 255),
+                'value' => self::clean($field['value'] ?? '', 5000, true),
+            ];
         }
-        if (($address['country'] ?? '') !== '' && !in_array($address['country'], $countries, true)) {
-            $errors[$prefix . '.country'] = 'country';
-        }
-        return $errors;
+        return $result;
     }
 
     private static function clean(mixed $value, int $max, bool $multiLine = false): string

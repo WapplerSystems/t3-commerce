@@ -137,6 +137,7 @@ final class OrderService
                 'comment' => $data->comment,
                 'buyer_reference' => $data->buyerReference,
                 'buyer_vat_id' => $data->buyerVatId,
+                'additional_fields' => $data->additionalFields !== [] ? json_encode($data->additionalFields, JSON_UNESCAPED_UNICODE) : '',
                 'access_token_hash' => hash('sha256', $token),
             ];
             // own columns from listeners; the extension's fields win

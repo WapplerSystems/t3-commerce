@@ -37,4 +37,10 @@
         <p><f:if condition="{order.shipping_title}">{order.shipping_title}<br></f:if>{order.payment_title}</p>
     </div>
 </div>
+<f:variable name="additionalFields" value="{commerce:jsonDecode(value: order.additional_fields)}" />
+<f:if condition="{additionalFields}">
+    <dl class="wsc-additional-fields">
+        <f:for each="{additionalFields}" as="field"><div><dt>{field.label}</dt><dd><f:format.nl2br>{field.value}</f:format.nl2br></dd></div></f:for>
+    </dl>
+</f:if>
 </html>

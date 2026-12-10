@@ -309,13 +309,7 @@ a.wsc-button { text-decoration: none; }
 .wsc-button:disabled, .wsc-button[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
 
 /* coupon */
-.wsc-coupon { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem 1rem; }
-.wsc-coupon .wsc-field { flex: 1 1 12rem; margin: 0; }
 .wsc-summary__discount dd { color: var(--wsc-ok); }
-
-/* business customers (optional details below the billing address) */
-.wsc-business { margin-top: 1rem; }
-.wsc-business > summary { cursor: pointer; color: var(--wsc-accent); text-decoration: underline; margin-bottom: .75rem; }
 
 /* product search */
 .wsc-search__bar { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: 1.25rem; }
@@ -363,3 +357,14 @@ a.wsc-button { text-decoration: none; }
 :where(.wsc-form) :where(.btn-outline-primary) { color: var(--wsc-accent); background: transparent; }
 :where(.wsc-form) :where(.btn):focus-visible { outline: 2px solid var(--wsc-accent); outline-offset: 2px; }
 :where(.wsc-form) :where(.visually-hidden) { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+:where(.wsc-form) :where(.wsc-details) { margin: 0 0 1rem; }
+:where(.wsc-form) :where(.wsc-details__summary) { cursor: pointer; font-weight: 600; padding: .35rem 0; }
+:where(.wsc-form) :where(.wsc-details__body) { margin: .5rem 0 0; padding: 0; border: 0; }
+:where(.wsc-form) :where(.wsc-choice) { display: grid; grid-template-columns: auto 1fr auto; gap: .2rem .6rem; align-items: start; padding: .6rem .75rem; margin: 0 0 .5rem; border: 1px solid var(--wsc-border); border-radius: var(--wsc-radius); }
+:where(.wsc-form) :where(.wsc-choice__label) { display: flex; flex-direction: column; gap: .15rem; cursor: pointer; }
+:where(.wsc-form) :where(.wsc-choice__description) { color: var(--wsc-muted); font-size: .9rem; }
+:where(.wsc-form) :where(.wsc-choice__description p) { margin: 0; }
+:where(.wsc-form) :where(.wsc-choice__price) { white-space: nowrap; font-weight: 600; }
+.wsc-additional-fields { display: grid; gap: .4rem; margin: var(--wsc-gap) 0 0; }
+.wsc-additional-fields dt { font-weight: 600; }
+.wsc-additional-fields dd { margin: 0; }

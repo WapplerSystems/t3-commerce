@@ -430,6 +430,8 @@ CREATE TABLE tx_wscommerce_order (
 	coupon_code varchar(64) DEFAULT '' NOT NULL,
 	# sum of all credit memos (partial refunds); equal to grand_total = fully refunded
 	refunded_total decimal(12,4) DEFAULT '0.0000' NOT NULL,
+	# fields of the checkout form the shop does not know (added by the integrator): JSON list of identifier/label/value
+	additional_fields text,
 	# e-invoice: the buyer's order reference / Leitweg-ID (BT-10) and VAT number (BT-48)
 	buyer_reference varchar(100) DEFAULT '' NOT NULL,
 	buyer_vat_id varchar(30) DEFAULT '' NOT NULL,

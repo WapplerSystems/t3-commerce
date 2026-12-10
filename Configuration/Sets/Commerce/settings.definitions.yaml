@@ -109,6 +109,30 @@ settings:
     category: commerce.numbers
     type: string
     default: ''
+  commerce.forms.checkout:
+    label: 'Form: checkout'
+    description: 'Form definition (EXT:form) of the checkout. Copy EXT:ws_commerce/Resources/Private/Forms/Checkout.form.yaml to add fields (stored with the order), change texts or validators.'
+    category: commerce.forms
+    type: string
+    default: 'EXT:ws_commerce/Resources/Private/Forms/Checkout.form.yaml'
+  commerce.checkout.requiredFields:
+    label: 'Checkout: required fields'
+    description: 'Comma-separated field identifiers that must be filled in, e.g. phone,billing_company.'
+    category: commerce.forms
+    type: string
+    default: ''
+  commerce.checkout.optionalFields:
+    label: 'Checkout: optional fields'
+    description: 'Comma-separated field identifiers that become optional, e.g. billing_street (not: email, names, country, methods, terms).'
+    category: commerce.forms
+    type: string
+    default: ''
+  commerce.checkout.hiddenFields:
+    label: 'Checkout: hidden fields'
+    description: 'Comma-separated field identifiers that are left out, e.g. comment,buyer_reference,buyer_vat_id,coupon.'
+    category: commerce.forms
+    type: string
+    default: ''
   commerce.forms.return:
     label: 'Form: return request'
     description: 'Form definition (EXT:form) of the return request. Copy EXT:ws_commerce/Resources/Private/Forms/Return.form.yaml to adapt fields, texts and validators.'
