@@ -1,0 +1,191 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>Printable invoice (A4). Labels in the order language (languageKey), amounts in its locale. The payment part follows the
+Swiss QR bill layout: 210 × 105 mm at the bottom of its own page, receipt 62 mm + payment part 148 mm.</f:comment>
+<f:variable name="ll" value="LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:" />
+<f:format.raw><!DOCTYPE html></f:format.raw>
+<html lang="{htmlLang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title><f:translate key="{ll}invoice.title" languageKey="{languageKey}" /> {order.order_number}</title>
+<style>
+    @page { size: A4; margin: 0; }
+    * { box-sizing: border-box; }
+    html { background: #e9e9e9; }
+    body { margin: 0; font: 10pt/1.4 Arial, Helvetica, sans-serif; color: #000; }
+    .page { width: 210mm; min-height: 297mm; margin: 8mm auto; padding: 20mm 18mm 20mm 22mm; background: #fff; position: relative; }
+    .toolbar { width: 210mm; margin: 8mm auto 0; text-align: right; }
+    .toolbar button { font: inherit; padding: .5em 1.2em; border: 1px solid #0b5cad; background: #0b5cad; color: #fff; border-radius: 4px; cursor: pointer; }
+    .sender { font-size: 8pt; color: #333; border-bottom: .3pt solid #333; display: inline-block; margin-bottom: 2mm; }
+    .head { display: flex; justify-content: space-between; gap: 10mm; margin-bottom: 14mm; }
+    .recipient { margin-top: 18mm; min-height: 30mm; }
+    .meta { text-align: right; font-size: 9pt; }
+    .meta dt { color: #333; }
+    .meta dd { margin: 0 0 1.5mm; font-weight: bold; }
+    h1 { font-size: 16pt; margin: 0 0 6mm; }
+    table { width: 100%; border-collapse: collapse; }
+    th { text-align: left; font-size: 8.5pt; border-bottom: .6pt solid #000; padding: 1.5mm 1mm; }
+    td { padding: 1.5mm 1mm; border-bottom: .3pt solid #bbb; vertical-align: top; }
+    .num { text-align: right; white-space: nowrap; }
+    .details { font-size: 8.5pt; color: #333; }
+    .totals { width: 80mm; margin: 4mm 0 0 auto; }
+    .totals td { border: 0; padding: .8mm 1mm; }
+    .totals .grand td { border-top: .6pt solid #000; font-weight: bold; font-size: 11pt; padding-top: 2mm; }
+    .totals .tax td { font-size: 8.5pt; color: #333; }
+    .note { margin-top: 10mm; }
+    .footer { position: absolute; left: 22mm; right: 18mm; bottom: 10mm; font-size: 7.5pt; color: #333; border-top: .3pt solid #999; padding-top: 2mm; white-space: pre-line; }
+    /* QR bill: fixed sizes in mm, fonts and weights per the style guide */
+    .slip-page { padding: 0; }
+    .slip { position: absolute; left: 0; bottom: 0; width: 210mm; height: 105mm; border-top: .2mm dashed #000; display: flex; font-family: Arial, Helvetica, sans-serif; }
+    .slip h2 { font-size: 11pt; font-weight: bold; margin: 0 0 5mm; }
+    .slip .h { font-size: 8pt; font-weight: bold; margin: 0; }
+    .slip .v { font-size: 10pt; margin: 0 0 3.5mm; line-height: 1.25; }
+    .receipt { width: 62mm; padding: 5mm; border-right: .2mm dashed #000; position: relative; }
+    .receipt h2 { margin-bottom: 4mm; }
+    .receipt .h { font-size: 6pt; }
+    .receipt .v { font-size: 8pt; margin-bottom: 3mm; }
+    .receipt .amount { position: absolute; left: 5mm; top: 68mm; display: flex; gap: 6mm; }
+    .receipt .point { position: absolute; right: 5mm; top: 82mm; font-size: 6pt; font-weight: bold; }
+    .payment { width: 148mm; padding: 5mm; display: flex; }
+    .payment .left { width: 56mm; }
+    .payment .qr { width: 46mm; height: 46mm; margin: 0 0 5mm; }
+    .payment .qr svg { width: 46mm; height: 46mm; display: block; }
+    .payment .amount { display: flex; gap: 6mm; }
+    .payment .right { flex: 1; padding-left: 0; }
+    @media print {
+        html { background: none; }
+        .page { margin: 0; box-shadow: none; page-break-after: always; break-after: page; }
+        .page:last-child { page-break-after: auto; break-after: auto; }
+        .toolbar { display: none; }
+    }
+</style>
+</head>
+<body>
+<div class="toolbar"><button type="button" onclick="window.print()"><f:translate key="{ll}invoice.print" languageKey="{languageKey}" /></button></div>
+
+<div class="page">
+    <div class="head">
+        <div>
+            <div class="sender">{shopName}<f:if condition="{invoice.creditorStreet}">, {invoice.creditorStreet} {invoice.creditorBuildingNumber}</f:if><f:if condition="{invoice.creditorCity}">, {invoice.creditorZip} {invoice.creditorCity}</f:if></div>
+            <div class="recipient">
+                <f:if condition="{order.billing_company}">{order.billing_company}<br></f:if>
+                {order.billing_first_name} {order.billing_last_name}<br>
+                {order.billing_street}<br>
+                {order.billing_zip} {order.billing_city}<br>
+                <f:variable name="country" value="{order.billing_country}" />{f:if(condition: '{countries.{country}}', then: '{countries.{country}}', else: country)}
+            </div>
+        </div>
+        <dl class="meta">
+            <dt><f:translate key="{ll}invoice.number" languageKey="{languageKey}" /></dt><dd>{order.order_number}</dd>
+            <dt><f:translate key="{ll}invoice.date" languageKey="{languageKey}" /></dt><dd><f:format.date format="d.m.Y">{order.crdate}</f:format.date></dd>
+            <f:if condition="{order.payment_status} != 'paid' && {invoice.paymentTermDays}">
+                <dt><f:translate key="{ll}invoice.due" languageKey="{languageKey}" /></dt><dd><f:format.date format="d.m.Y">{dueDate}</f:format.date></dd>
+            </f:if>
+        </dl>
+    </div>
+
+    <h1><f:translate key="{ll}invoice.title" languageKey="{languageKey}" /> {order.order_number}</h1>
+
+    <table>
+        <thead><tr>
+            <th><f:translate key="{ll}detail.product" languageKey="{languageKey}" /></th>
+            <th class="num"><f:translate key="{ll}detail.quantity" languageKey="{languageKey}" /></th>
+            <th class="num"><f:translate key="{ll}cart.unitPrice" languageKey="{languageKey}" /></th>
+            <th class="num"><f:translate key="{ll}invoice.vat" languageKey="{languageKey}" /></th>
+            <th class="num"><f:translate key="{ll}cart.rowTotal" languageKey="{languageKey}" /></th>
+        </tr></thead>
+        <tbody>
+            <f:for each="{items}" as="item">
+                <tr>
+                    <td>{item.title}<f:if condition="{item.details}"><div class="details"><f:format.nl2br>{item.details}</f:format.nl2br></div></f:if><div class="details"><f:translate key="{ll}sku" languageKey="{languageKey}" /> {item.sku}</div></td>
+                    <td class="num">{item.quantity}</td>
+                    <td class="num"><commerce:price amount="{item.unit_price}" currency="{order.currency}" locale="{locale}" /></td>
+                    <td class="num"><commerce:number value="{item.tax_rate}" locale="{locale}" /> %</td>
+                    <td class="num"><commerce:price amount="{item.row_total}" currency="{order.currency}" locale="{locale}" /></td>
+                </tr>
+            </f:for>
+        </tbody>
+    </table>
+
+    <table class="totals">
+        <tr><td><f:translate key="{ll}cart.subtotal" languageKey="{languageKey}" /></td><td class="num"><commerce:price amount="{order.subtotal}" currency="{order.currency}" locale="{locale}" /></td></tr>
+        <f:for each="{order.discounts -> commerce:jsonDecode()}" as="discount">
+            <tr><td>{discount.title}<f:if condition="{discount.code}"> ({discount.code})</f:if></td><td class="num">−<commerce:price amount="{discount.amount}" currency="{order.currency}" locale="{locale}" /></td></tr>
+        </f:for>
+        <f:if condition="{order.shipping_title}">
+            <tr><td><f:translate key="{ll}checkout.shippingCost" languageKey="{languageKey}" /> ({order.shipping_title})</td><td class="num"><commerce:price amount="{order.shipping_total}" currency="{order.currency}" locale="{locale}" /></td></tr>
+        </f:if>
+        <f:if condition="{order.payment_fee} > 0">
+            <tr><td><f:translate key="{ll}checkout.paymentFee" languageKey="{languageKey}" /></td><td class="num"><commerce:price amount="{order.payment_fee}" currency="{order.currency}" locale="{locale}" /></td></tr>
+        </f:if>
+        <f:if condition="!{order.prices_include_tax}">
+            <f:for each="{taxLines}" as="tax">
+                <tr><td><f:translate key="{ll}checkout.taxExcl" languageKey="{languageKey}" arguments="{0: '{commerce:number(value: tax.rate, locale: locale)}'}" /></td><td class="num"><commerce:price amount="{tax.amount}" currency="{order.currency}" locale="{locale}" /></td></tr>
+            </f:for>
+        </f:if>
+        <tr class="grand"><td><f:translate key="{ll}checkout.grandTotal" languageKey="{languageKey}" /></td><td class="num"><commerce:price amount="{order.grand_total}" currency="{order.currency}" locale="{locale}" /></td></tr>
+        <f:if condition="{order.prices_include_tax}">
+            <f:for each="{taxLines}" as="tax">
+                <tr class="tax"><td><f:translate key="{ll}checkout.taxIncl" languageKey="{languageKey}" arguments="{0: '{commerce:number(value: tax.rate, locale: locale)}'}" /></td><td class="num"><commerce:price amount="{tax.amount}" currency="{order.currency}" locale="{locale}" /></td></tr>
+            </f:for>
+        </f:if>
+    </table>
+
+    <div class="note">
+        <f:if condition="{order.payment_status} == 'paid'">
+            <f:then><p><f:translate key="{ll}invoice.paid" languageKey="{languageKey}" /></p></f:then>
+            <f:else if="{qr}"><p><f:translate key="{ll}invoice.payWithQr" languageKey="{languageKey}" arguments="{0: '{f:format.date(format: \'d.m.Y\', date: dueDate)}'}" /></p></f:else>
+            <f:else if="{order.payment_provider} == 'invoice' || {order.payment_provider} == 'prepayment'">
+                <p><f:translate key="{ll}invoice.payBy" languageKey="{languageKey}" arguments="{0: '{f:format.date(format: \'d.m.Y\', date: dueDate)}', 1: order.order_number}" /></p>
+                <f:if condition="{checkout.bankDetails}"><p><f:format.nl2br>{checkout.bankDetails}</f:format.nl2br></p></f:if>
+            </f:else>
+        </f:if>
+        <p><f:translate key="{ll}checkout.methods" languageKey="{languageKey}" />: <f:if condition="{order.shipping_title}">{order.shipping_title}, </f:if>{order.payment_title}</p>
+    </div>
+    <f:if condition="{invoice.footer}"><div class="footer">{invoice.footer}</div></f:if>
+</div>
+
+<f:if condition="{qr}">
+    <div class="page slip-page">
+        <div class="slip" lang="{htmlLang}">
+            <section class="receipt" aria-label="{f:translate(key: '{ll}qr.receipt', languageKey: languageKey)}">
+                <h2><f:translate key="{ll}qr.receipt" languageKey="{languageKey}" /></h2>
+                <p class="h"><f:translate key="{ll}qr.account" languageKey="{languageKey}" /></p>
+                <p class="v">{qr.iban}<f:for each="{qr.creditor}" as="line"><br>{line}</f:for></p>
+                <p class="h"><f:translate key="{ll}qr.reference" languageKey="{languageKey}" /></p>
+                <p class="v">{qr.referenceFormatted}</p>
+                <p class="h"><f:translate key="{ll}qr.payableBy" languageKey="{languageKey}" /></p>
+                <p class="v"><f:for each="{qr.debtor}" as="line" iteration="i">{line}<f:if condition="!{i.isLast}"><br></f:if></f:for></p>
+                <div class="amount">
+                    <div><p class="h"><f:translate key="{ll}qr.currency" languageKey="{languageKey}" /></p><p class="v">{qr.currency}</p></div>
+                    <div><p class="h"><f:translate key="{ll}qr.amount" languageKey="{languageKey}" /></p><p class="v">{qr.amountFormatted}</p></div>
+                </div>
+                <p class="point"><f:translate key="{ll}qr.acceptancePoint" languageKey="{languageKey}" /></p>
+            </section>
+            <section class="payment" aria-label="{f:translate(key: '{ll}qr.paymentPart', languageKey: languageKey)}">
+                <div class="left">
+                    <h2><f:translate key="{ll}qr.paymentPart" languageKey="{languageKey}" /></h2>
+                    <div class="qr" role="img" aria-label="Swiss QR Code"><f:format.raw>{qrSvg}</f:format.raw></div>
+                    <div class="amount">
+                        <div><p class="h"><f:translate key="{ll}qr.currency" languageKey="{languageKey}" /></p><p class="v">{qr.currency}</p></div>
+                        <div><p class="h"><f:translate key="{ll}qr.amount" languageKey="{languageKey}" /></p><p class="v">{qr.amountFormatted}</p></div>
+                    </div>
+                </div>
+                <div class="right">
+                    <p class="h"><f:translate key="{ll}qr.account" languageKey="{languageKey}" /></p>
+                    <p class="v">{qr.iban}<f:for each="{qr.creditor}" as="line"><br>{line}</f:for></p>
+                    <p class="h"><f:translate key="{ll}qr.reference" languageKey="{languageKey}" /></p>
+                    <p class="v">{qr.referenceFormatted}</p>
+                    <p class="h"><f:translate key="{ll}qr.additionalInformation" languageKey="{languageKey}" /></p>
+                    <p class="v">{qr.message}</p>
+                    <p class="h"><f:translate key="{ll}qr.payableBy" languageKey="{languageKey}" /></p>
+                    <p class="v"><f:for each="{qr.debtor}" as="line" iteration="i">{line}<f:if condition="!{i.isLast}"><br></f:if></f:for></p>
+                </div>
+            </section>
+        </div>
+    </div>
+</f:if>
+</body>
+</html>
+</html>

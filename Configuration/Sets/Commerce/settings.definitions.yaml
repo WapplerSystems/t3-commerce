@@ -106,3 +106,63 @@ settings:
     category: commerce
     type: text
     default: ''
+  commerce.invoice.creditorName:
+    label: 'Invoice: sender / creditor name'
+    description: 'Shop or company name on the invoice and in the QR bill.'
+    category: commerce
+    type: string
+    default: ''
+  commerce.invoice.creditorStreet:
+    label: 'Invoice: street'
+    category: commerce
+    type: string
+    default: ''
+  commerce.invoice.creditorBuildingNumber:
+    label: 'Invoice: building number'
+    category: commerce
+    type: string
+    default: ''
+  commerce.invoice.creditorZip:
+    label: 'Invoice: postal code'
+    category: commerce
+    type: string
+    default: ''
+  commerce.invoice.creditorCity:
+    label: 'Invoice: town'
+    category: commerce
+    type: string
+    default: ''
+  commerce.invoice.creditorCountry:
+    label: 'Invoice: country (ISO code)'
+    category: commerce
+    type: string
+    default: 'CH'
+  commerce.invoice.qrBill:
+    label: 'Invoice: Swiss QR bill'
+    description: 'Adds a QR payment part to invoices of orders paid by invoice or prepayment (CHF/EUR, IBAN from CH/LI).'
+    category: commerce
+    type: bool
+    default: false
+  commerce.invoice.iban:
+    label: 'Invoice: IBAN or QR-IBAN'
+    description: 'QR-IBAN: QR reference from the order number; ordinary IBAN: creditor reference (RF…).'
+    category: commerce
+    type: string
+    default: ''
+  commerce.invoice.paymentTermDays:
+    label: 'Invoice: payment term (days)'
+    category: commerce
+    type: int
+    default: 30
+  commerce.invoice.footer:
+    label: 'Invoice: footer'
+    description: 'E.g. VAT number, bank, contact – shown at the bottom of the invoice.'
+    category: commerce
+    type: text
+    default: ''
+  commerce.invoice.templateRootPath:
+    label: 'Invoice: own template root path'
+    description: 'E.g. EXT:my_sitepackage/Resources/Private/Templates/ with Invoice/Show.html. Empty: the template of the extension.'
+    category: commerce
+    type: string
+    default: ''

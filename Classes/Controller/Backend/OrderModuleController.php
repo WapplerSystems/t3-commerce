@@ -58,6 +58,7 @@ final class OrderModuleController
         private readonly OrderMailer $mailer,
         private readonly OrderCsvExporter $exporter,
         private readonly SiteFinder $siteFinder,
+        private readonly \WapplerSystems\Commerce\Invoice\InvoiceRenderer $invoices,
     ) {}
 
     public function handleRequest(ServerRequestInterface $request): ResponseInterface
@@ -83,6 +84,7 @@ final class OrderModuleController
             'change' => $this->change($request, $id, $params),
             'renewDownloads' => $this->renewDownloads($request, $id, (int)($params['order'] ?? 0)),
             'resendConfirmation' => $this->resendConfirmation($request, $id, (int)($params['order'] ?? 0)),
+            'invoice' => $this->invoice($request, $id, (int)($params['order'] ?? 0)),
             'export', 'exportItems' => $this->export($request, $id, $params),
             default => $this->list($view, $id, $params),
         };
@@ -164,6 +166,7 @@ final class OrderModuleController
             'actions' => $actions,
             'canChange' => $this->workflow->canChange($order, $this->user()),
             'changeUrl' => $this->url(['id' => $id]),
+            'invoiceUrl' => $this->url(['id' => $id, 'action' => 'invoice', 'order' => $uid]),
             // prepayment not paid yet: shipping is possible, but worth a warning
             'warnUnpaid' => $order['payment_provider'] === 'prepayment' && $order['payment_status'] !== 'paid',
             'downloads' => $downloads = $this->downloads->findForOrder($uid),
@@ -240,6 +243,18 @@ final class OrderModuleController
             $id,
         );
         return new RedirectResponse($back);
+    }
+
+    /** The printable invoice (same page as for the customer), in a new window. */
+    private function invoice(ServerRequestInterface $request, int $id, int $uid): ResponseInterface
+    {
+        $order = $this->orders->findByUid($uid);
+        if ($order === null || (int)$order['pid'] !== $id) {
+            $this->flash($this->label('error.not_found'), ContextualFeedbackSeverity::ERROR);
+            return new RedirectResponse($this->url(['id' => $id]));
+        }
+        $html = $this->invoices->render($order, $this->siteFinder->getSiteByIdentifier((string)$order['site']), $request);
+        return (new \TYPO3\CMS\Core\Http\HtmlResponse($html))->withHeader('Cache-Control', 'no-store, private');
     }
 
     /** The confirmation mail once more to the customer. */

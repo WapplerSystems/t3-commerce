@@ -22,6 +22,9 @@
 <f:if condition="{order.payment_provider} == 'prepayment' && {bankDetails}"><f:translate key="confirmation.prepayment" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: '{commerce:price(amount: order.grand_total, currency: order.currency, locale: locale)}', 1: order.order_number}" />
 {bankDetails}
 
+</f:if><f:if condition="{invoiceUrl}"><f:translate key="mail.invoice" extensionName="WsCommerce" languageKey="{languageKey}" />
+{invoiceUrl}
+
 </f:if><f:translate key="checkout.billing" extensionName="WsCommerce" languageKey="{languageKey}" />:
 <f:if condition="{order.billing_company}">{order.billing_company}
 </f:if>{order.billing_first_name} {order.billing_last_name}

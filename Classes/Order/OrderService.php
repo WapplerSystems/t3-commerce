@@ -182,7 +182,7 @@ final class OrderService
         $order['payment_status'] = $payment->paymentStatus;
 
         try {
-            $this->mailer->sendConfirmation($order, $items, $settings, $site);
+            $this->mailer->sendConfirmation($order, $items, $settings, $site, \WapplerSystems\Commerce\Invoice\InvoiceMiddleware::url($site, $token));
         } catch (\Throwable $e) {
             // the order exists: a mail problem must not turn it into an error page
             $this->logger->error('Order {number}: confirmation mail failed: {message}', ['number' => $order['order_number'], 'message' => $e->getMessage()]);

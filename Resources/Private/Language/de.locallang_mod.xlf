@@ -415,6 +415,10 @@
 				<source>All orders</source>
 				<target>Alle Bestellungen</target>
 			</trans-unit>
+			<trans-unit id="invoice" approved="yes">
+				<source>Invoice (print)</source>
+				<target>Rechnung (drucken)</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

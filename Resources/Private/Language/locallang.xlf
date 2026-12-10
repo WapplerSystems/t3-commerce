@@ -600,6 +600,66 @@
 			<trans-unit id="checkout.error.cart.coupon_used_up">
 				<source>The coupon "%s" has been used up in the meantime. Please check your order.</source>
 			</trans-unit>
+			<trans-unit id="invoice.title">
+				<source>Invoice</source>
+			</trans-unit>
+			<trans-unit id="invoice.show">
+				<source>Show and print invoice</source>
+			</trans-unit>
+			<trans-unit id="invoice.print">
+				<source>Print / save as PDF</source>
+			</trans-unit>
+			<trans-unit id="invoice.number">
+				<source>Invoice number</source>
+			</trans-unit>
+			<trans-unit id="invoice.date">
+				<source>Invoice date</source>
+			</trans-unit>
+			<trans-unit id="invoice.due">
+				<source>Payable by</source>
+			</trans-unit>
+			<trans-unit id="invoice.vat">
+				<source>VAT</source>
+			</trans-unit>
+			<trans-unit id="invoice.paid">
+				<source>This invoice has been paid. Thank you.</source>
+			</trans-unit>
+			<trans-unit id="invoice.payWithQr">
+				<source>Please pay by %s with the payment part on the next page.</source>
+			</trans-unit>
+			<trans-unit id="invoice.payBy">
+				<source>Please pay by %1$s, stating the reference %2$s.</source>
+			</trans-unit>
+			<trans-unit id="mail.invoice">
+				<source>Show and print the invoice</source>
+			</trans-unit>
+			<trans-unit id="qr.receipt">
+				<source>Receipt</source>
+			</trans-unit>
+			<trans-unit id="qr.paymentPart">
+				<source>Payment part</source>
+			</trans-unit>
+			<trans-unit id="qr.account">
+				<source>Account / Payable to</source>
+			</trans-unit>
+			<trans-unit id="qr.reference">
+				<source>Reference</source>
+			</trans-unit>
+			<trans-unit id="qr.additionalInformation">
+				<source>Additional information</source>
+			</trans-unit>
+			<trans-unit id="qr.payableBy">
+				<source>Payable by</source>
+			</trans-unit>
+			<trans-unit id="qr.currency">
+				<source>Currency</source>
+			</trans-unit>
+			<trans-unit id="qr.amount">
+				<source>Amount</source>
+			</trans-unit>
+			<trans-unit id="qr.acceptancePoint">
+				<source>Acceptance point</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

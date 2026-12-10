@@ -166,6 +166,7 @@
                 <f:else><f:be.infobox state="-1"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:readOnly" /></f:be.infobox></f:else>
             </f:if>
 
+            <p class="mt-3"><a class="btn btn-default" href="{invoiceUrl}" target="_blank" rel="noopener"><core:icon identifier="actions-document-print" size="small" /> <f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:invoice" /></a></p>
             <f:if condition="{canChange}">
                 <form method="post" action="{changeUrl}" class="mt-3">
                     <input type="hidden" name="action" value="resendConfirmation" />

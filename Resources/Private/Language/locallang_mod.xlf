@@ -312,6 +312,9 @@
 			<trans-unit id="widget.openOrders.all">
 				<source>All orders</source>
 			</trans-unit>
+			<trans-unit id="invoice">
+				<source>Invoice (print)</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

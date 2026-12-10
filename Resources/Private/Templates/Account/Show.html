@@ -20,6 +20,7 @@
                 </f:if>
 
                 <f:render partial="Order/Overview" arguments="{order: order, items: items, taxLines: taxLines, countries: countries}" />
+                <p><a href="{invoiceUrl}" target="_blank" rel="noopener"><f:translate key="invoice.show" extensionName="WsCommerce" /></a></p>
 
                 <f:if condition="{downloads}">
                     <f:then>

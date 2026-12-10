@@ -799,6 +799,86 @@
 				<source>The coupon "%s" has been used up in the meantime. Please check your order.</source>
 				<target>Der Gutschein „%s“ wurde inzwischen eingelöst. Bitte prüfen Sie Ihre Bestellung.</target>
 			</trans-unit>
+			<trans-unit id="invoice.title" approved="yes">
+				<source>Invoice</source>
+				<target>Rechnung</target>
+			</trans-unit>
+			<trans-unit id="invoice.show" approved="yes">
+				<source>Show and print invoice</source>
+				<target>Rechnung anzeigen und drucken</target>
+			</trans-unit>
+			<trans-unit id="invoice.print" approved="yes">
+				<source>Print / save as PDF</source>
+				<target>Drucken / als PDF speichern</target>
+			</trans-unit>
+			<trans-unit id="invoice.number" approved="yes">
+				<source>Invoice number</source>
+				<target>Rechnungsnummer</target>
+			</trans-unit>
+			<trans-unit id="invoice.date" approved="yes">
+				<source>Invoice date</source>
+				<target>Rechnungsdatum</target>
+			</trans-unit>
+			<trans-unit id="invoice.due" approved="yes">
+				<source>Payable by</source>
+				<target>Zahlbar bis</target>
+			</trans-unit>
+			<trans-unit id="invoice.vat" approved="yes">
+				<source>VAT</source>
+				<target>MWST</target>
+			</trans-unit>
+			<trans-unit id="invoice.paid" approved="yes">
+				<source>This invoice has been paid. Thank you.</source>
+				<target>Diese Rechnung ist bezahlt. Vielen Dank.</target>
+			</trans-unit>
+			<trans-unit id="invoice.payWithQr" approved="yes">
+				<source>Please pay by %s with the payment part on the next page.</source>
+				<target>Bitte bezahlen Sie bis %s mit dem Zahlteil auf der folgenden Seite.</target>
+			</trans-unit>
+			<trans-unit id="invoice.payBy" approved="yes">
+				<source>Please pay by %1$s, stating the reference %2$s.</source>
+				<target>Bitte bezahlen Sie bis %1$s unter Angabe der Referenz %2$s.</target>
+			</trans-unit>
+			<trans-unit id="mail.invoice" approved="yes">
+				<source>Show and print the invoice</source>
+				<target>Rechnung anzeigen und drucken</target>
+			</trans-unit>
+			<trans-unit id="qr.receipt" approved="yes">
+				<source>Receipt</source>
+				<target>Empfangsschein</target>
+			</trans-unit>
+			<trans-unit id="qr.paymentPart" approved="yes">
+				<source>Payment part</source>
+				<target>Zahlteil</target>
+			</trans-unit>
+			<trans-unit id="qr.account" approved="yes">
+				<source>Account / Payable to</source>
+				<target>Konto / Zahlbar an</target>
+			</trans-unit>
+			<trans-unit id="qr.reference" approved="yes">
+				<source>Reference</source>
+				<target>Referenz</target>
+			</trans-unit>
+			<trans-unit id="qr.additionalInformation" approved="yes">
+				<source>Additional information</source>
+				<target>Zusätzliche Informationen</target>
+			</trans-unit>
+			<trans-unit id="qr.payableBy" approved="yes">
+				<source>Payable by</source>
+				<target>Zahlbar durch</target>
+			</trans-unit>
+			<trans-unit id="qr.currency" approved="yes">
+				<source>Currency</source>
+				<target>Währung</target>
+			</trans-unit>
+			<trans-unit id="qr.amount" approved="yes">
+				<source>Amount</source>
+				<target>Betrag</target>
+			</trans-unit>
+			<trans-unit id="qr.acceptancePoint" approved="yes">
+				<source>Acceptance point</source>
+				<target>Annahmestelle</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

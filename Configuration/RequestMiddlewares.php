@@ -14,5 +14,11 @@ return [
             'after' => ['typo3/cms-frontend/authentication', 'typo3/cms-frontend/site'],
             'before' => ['typo3/cms-frontend/page-resolver'],
         ],
+        // invoices: <site base>_commerce/invoice/<token> and …/invoice/account/<uid> (logged-in owner)
+        'wapplersystems/commerce/invoice' => [
+            'target' => \WapplerSystems\Commerce\Invoice\InvoiceMiddleware::class,
+            'after' => ['typo3/cms-frontend/authentication', 'typo3/cms-frontend/site'],
+            'before' => ['typo3/cms-frontend/page-resolver'],
+        ],
     ],
 ];

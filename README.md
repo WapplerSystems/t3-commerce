@@ -239,6 +239,22 @@ is a felogin element on the same page. Set the page as `commerce.accountPid` –
   order on the site; without an order the fe_users fields are used.
 - Pages are sent with `Cache-Control: no-store, private`.
 
+## Invoice and Swiss QR bill
+
+Every order has a printable invoice (A4 HTML with print CSS – "Print / save as PDF" in the browser; invoice number =
+order number): linked from the confirmation page and mail (`<site base>_commerce/invoice/<token>`, the confirmation
+token), from the customer account (`…/invoice/account/<uid>`, owner only) and from the order module.
+
+Site settings `commerce.invoice.*`: creditor name and address, payment term, footer (VAT number, bank, contact), own
+template root path. With `commerce.invoice.qrBill` and an IBAN from CH/LI, unpaid invoice/prepayment orders in CHF or
+EUR get a **QR bill payment part** on its own page (receipt + payment part, 210 × 105 mm, Swiss QR code with error
+correction M and Swiss cross, rendered as SVG with `bacon/bacon-qr-code`, which ships with the TYPO3 core):
+
+- QR-IBAN (institution id 30000–31999) → QR reference (27 digits from the order number, modulo 10 recursive),
+- ordinary IBAN → ISO 11649 creditor reference (`RF…`).
+
+No PDF library is needed. A PDF attachment for mails would need one (e.g. dompdf) and is not part of the extension.
+
 ## Payment
 
 Payment providers implement `PaymentProviderInterface` (DI tag `ws_commerce.payment_provider`): identifier,

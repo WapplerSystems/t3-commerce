@@ -32,9 +32,10 @@ final class OrderMailer
      * @param array<string, mixed> $order
      * @param list<array<string, mixed>> $items
      */
-    public function sendConfirmation(array $order, array $items, CheckoutSettings $settings, Site $site): void
+    public function sendConfirmation(array $order, array $items, CheckoutSettings $settings, Site $site, string $invoiceUrl = ''): void
     {
-        $this->send('OrderConfirmation', $order, $items, $settings, $site, false);
+        // the invoice link carries the customer's token: not in the shop copy
+        $this->send('OrderConfirmation', $order, $items, $settings, $site, false, '', ['invoiceUrl' => $invoiceUrl]);
         if ($settings->shopEmail !== '') {
             $this->send('OrderConfirmation', $order, $items, $settings, $site, true);
         }

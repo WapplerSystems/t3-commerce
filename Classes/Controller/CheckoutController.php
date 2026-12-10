@@ -142,6 +142,7 @@ final class CheckoutController extends ActionController
             'taxLines' => $row !== null ? (json_decode((string)$row['tax_breakdown'], true) ?: []) : [],
             'checkout' => $this->checkoutSettings(),
             'countries' => $this->countries($this->checkoutSettings()),
+            'invoiceUrl' => $row !== null ? \WapplerSystems\Commerce\Invoice\InvoiceMiddleware::url($this->site(), $order) : '',
         ]);
         // the token is in the URL: never send it to other sites as referrer, never cache the page
         return $this->htmlResponse()
