@@ -418,6 +418,11 @@ CREATE TABLE tx_wscommerce_order (
 	grand_total decimal(12,4) DEFAULT '0.0000' NOT NULL,
 	tax_breakdown text,
 	# cart rules: total of all discounts (positive amount, contained in grand_total), snapshot JSON [{rule, title, code, amount}]
+	# tax shares of shipping and payment fee (rate and amount) – e-invoices need net amounts per rate
+	shipping_tax_rate decimal(7,4) DEFAULT '0.0000' NOT NULL,
+	shipping_tax decimal(12,4) DEFAULT '0.0000' NOT NULL,
+	payment_fee_tax_rate decimal(7,4) DEFAULT '0.0000' NOT NULL,
+	payment_fee_tax decimal(12,4) DEFAULT '0.0000' NOT NULL,
 	discount_total decimal(12,4) DEFAULT '0.0000' NOT NULL,
 	discounts text,
 	coupon_code varchar(64) DEFAULT '' NOT NULL,
