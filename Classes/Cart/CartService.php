@@ -27,7 +27,7 @@ use WapplerSystems\Commerce\ProductType\ProductTypeRegistry;
  * - grouped: every part with a quantity > 0 becomes its own line, all or nothing
  * - bundle: not yet (stage 2)
  *
- * Quantities are whole pieces, 1–9999. Products with own stock cannot be added beyond it (no backorders yet);
+ * Quantities are whole pieces, 1–9999. Products with own stock cannot be added beyond it unless backorders are allowed;
  * several lines of the same product (other options) share the stock. Prices are calculated on every build():
  * tier prices with the line quantity, customer group, special price, plus custom option surcharges.
  *
@@ -337,11 +337,14 @@ final class CartService
         return $quantity;
     }
 
-    /** null = no stock limit (type without own stock, e.g. downloadable) */
+    /** null = no stock limit (type without own stock, e.g. downloadable, or backorders allowed) */
     private function stock(array $row): ?int
     {
         $type = (string)$row['product_type'];
-        return $this->types->has($type) && $this->types->get($type)->hasOwnStock() ? max(0, (int)$row['stock']) : null;
+        if (!$this->types->has($type) || !$this->types->get($type)->hasOwnStock() || (bool)($row['backorders'] ?? false)) {
+            return null;
+        }
+        return max(0, (int)$row['stock']);
     }
 
     /** @return array<int, int> product uid => pieces in the cart */

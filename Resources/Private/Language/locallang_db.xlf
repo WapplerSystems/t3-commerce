@@ -842,6 +842,12 @@
 			<trans-unit id="shippingmethod.weight_rates.description">
 				<source>One step per line: "up to kg = price", e.g. "2 = 9.00". The price of the first step the parcel weight does not exceed applies; heavier than the last step: the method is not offered. Empty: flat price. "Free from" still applies.</source>
 			</trans-unit>
+			<trans-unit id="product.backorders">
+				<source>Backorders</source>
+			</trans-unit>
+			<trans-unit id="product.backorders.description">
+				<source>Can be ordered when the stock is used up; the stock goes below 0 and the product shows "available with delivery time".</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

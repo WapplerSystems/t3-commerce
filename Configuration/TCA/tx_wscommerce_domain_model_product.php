@@ -89,6 +89,12 @@ return [
             'l10n_mode' => 'exclude',
             'config' => ['type' => 'number'],
         ],
+        'backorders' => [
+            'label' => $ll . '.backorders',
+            'description' => $ll . '.backorders.description',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'check', 'renderType' => 'checkboxToggle'],
+        ],
         'attribute_set' => [
             'label' => $ll . '.attribute_set',
             'l10n_mode' => 'exclude',
@@ -242,6 +248,6 @@ return [
     ],
     'palettes' => [
         'prices' => ['showitem' => 'price, special_price, tax_class'],
-        'stock' => ['showitem' => 'stock, weight'],
+        'stock' => ['showitem' => 'stock, backorders, weight'],
     ],
 ];

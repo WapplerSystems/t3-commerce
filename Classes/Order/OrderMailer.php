@@ -42,6 +42,19 @@ final class OrderMailer
     }
 
     /**
+     * To the shop address: products that fell to or below the low-stock threshold with an order.
+     *
+     * @param list<array{uid: int, title: string, sku: string, stock: int}> $products
+     */
+    public function sendLowStock(array $products, CheckoutSettings $settings, Site $site): void
+    {
+        if ($settings->shopEmail === '') {
+            return;
+        }
+        $this->send('LowStock', ['order_language' => 0, 'email' => $settings->shopEmail, 'billing_first_name' => '', 'billing_last_name' => ''], [], $settings, $site, true, '', ['products' => $products, 'threshold' => $settings->lowStockThreshold]);
+    }
+
+    /**
      * The confirmation once more, to the customer only (lost mail, typo in the spam filter) – from the order module.
      *
      * @param array<string, mixed> $order

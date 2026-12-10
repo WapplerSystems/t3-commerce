@@ -65,6 +65,7 @@ final class OrderService
         $now = (int)$this->context->getPropertyFromAspect('date', 'timestamp');
         $connection = $this->connectionPool->getConnectionForTable(OrderRepository::TABLE);
         $soldOut = [];
+        $lowStock = [];
 
         $connection->beginTransaction();
         try {
@@ -72,8 +73,9 @@ final class OrderService
                 if (!$this->types->has($line->productType) || !$this->types->get($line->productType)->hasOwnStock()) {
                     continue;
                 }
+                // with backorders the stock may go below 0
                 $booked = $connection->executeStatement(
-                    'UPDATE ' . ProductRowRepository::TABLE . ' SET stock = stock - ? WHERE uid = ? AND stock >= ?',
+                    'UPDATE ' . ProductRowRepository::TABLE . ' SET stock = stock - ? WHERE uid = ? AND (stock >= ? OR backorders = 1)',
                     [$line->quantity, $line->productUid, $line->quantity],
                     [Connection::PARAM_INT, Connection::PARAM_INT, Connection::PARAM_INT]
                 );
@@ -81,8 +83,12 @@ final class OrderService
                     throw new CartException('sold_out_meanwhile', [$line->title]);
                 }
                 $remaining = (int)$connection->executeQuery('SELECT stock FROM ' . ProductRowRepository::TABLE . ' WHERE uid = ?', [$line->productUid])->fetchOne();
-                if ($remaining === 0) {
+                if ($remaining <= 0) {
                     $soldOut[] = $line->productUid;
+                }
+                // crossed the low-stock threshold with this order: the shop is told once per crossing
+                if ($settings->lowStockThreshold > 0 && $remaining <= $settings->lowStockThreshold && $remaining + $line->quantity > $settings->lowStockThreshold) {
+                    $lowStock[] = ['uid' => $line->productUid, 'title' => $line->title, 'sku' => $line->sku, 'stock' => $remaining];
                 }
             }
 
@@ -180,6 +186,14 @@ final class OrderService
 
         $payment = $this->initiatePayment($order);
         $order['payment_status'] = $payment->paymentStatus;
+
+        if ($lowStock !== []) {
+            try {
+                $this->mailer->sendLowStock($lowStock, $settings, $site);
+            } catch (\Throwable $e) {
+                $this->logger->error('Low-stock mail failed: {message}', ['message' => $e->getMessage()]);
+            }
+        }
 
         try {
             $this->mailer->sendConfirmation($order, $items, $settings, $site, \WapplerSystems\Commerce\Invoice\InvoiceMiddleware::url($site, $token));

@@ -1,0 +1,14 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="ShopEmail" />
+<f:comment>To the shop: products at or below the low-stock threshold after an order. Variables: products (uid, title, sku, stock), threshold</f:comment>
+<f:section name="Subject"><f:format.raw><f:translate key="mail.lowStock.subject" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: siteTitle}" /></f:format.raw></f:section>
+<f:section name="Main">
+    <h1 style="font-size:22px;margin:0 0 16px;"><f:translate key="mail.lowStock.title" extensionName="WsCommerce" languageKey="{languageKey}" /></h1>
+    <p><f:translate key="mail.lowStock.text" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: threshold}" /></p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:16px 0;">
+        <f:for each="{products}" as="product">
+            <tr><td style="padding:6px 0;border-bottom:1px solid #dddddd;">{product.title} <span style="color:#555555;">({product.sku})</span></td><td style="padding:6px 0;border-bottom:1px solid #dddddd;text-align:right;white-space:nowrap;"><f:translate key="mail.lowStock.left" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: product.stock}" /></td></tr>
+        </f:for>
+    </table>
+</f:section>
+</html>

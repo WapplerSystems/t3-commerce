@@ -30,6 +30,8 @@ final readonly class CheckoutSettings
         public string $bankDetails,
         /** minimum value of the goods as decimal string, '' = none */
         public string $minimumOrderTotal = '',
+        /** stock at or below which the shop gets a mail; 0 = off */
+        public int $lowStockThreshold = 0,
     ) {}
 
     public static function fromSite(Site $site): self
@@ -56,6 +58,7 @@ final readonly class CheckoutSettings
             (string)$get('mail.shopEmail', ''),
             (string)$get('bankDetails', ''),
             self::decimal((string)$get('minimumOrderTotal', '')),
+            max(0, (int)$get('lowStockThreshold', 0)),
         );
     }
 

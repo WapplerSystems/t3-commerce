@@ -131,6 +131,16 @@ Magento's quote model: a cart (`tx_wscommerce_cart`) with lines (`tx_wscommerce_
 - `vendor/bin/typo3 wscommerce:cart:cleanup [--guest-days=30] [--customer-days=180]` deletes abandoned carts;
   run it daily. PSR-14: `CartChangedEvent` (add, update, remove, merge).
 
+### Stock
+
+- Products with own stock (simple, variants) cannot be put into the cart beyond it. **Backorders** (product field):
+  orderable without limit, the stock goes below 0, the product shows "available with delivery time".
+- Placing an order books the stock in the order transaction (no overselling); canceling gives it back.
+- **Low-stock mail** (`commerce.lowStockThreshold`, 0 = off): when an order brings a product to the threshold or below,
+  the shop e-mail gets a message – once per crossing, not for every further order.
+- **Hide sold out** (`commerce.hideSoldOut`): listings leave out products that cannot be bought for lack of stock
+  (configurable: no available variant); the detail page stays reachable.
+
 ## Checkout and orders
 
 Content element **Checkout** on its own page (site setting `commerce.checkoutPid`; the cart then shows "Proceed to

@@ -52,3 +52,6 @@ services:
     public: true
   WapplerSystems\Commerce\Promotion\CouponUsageService:
     public: true
+  # catalog queries: entry point for own listings in project code
+  WapplerSystems\Commerce\Catalog\CatalogRepository:
+    public: true

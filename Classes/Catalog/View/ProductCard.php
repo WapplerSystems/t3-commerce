@@ -26,5 +26,7 @@ final readonly class ProductCard
         public string $quantity = '1',
         /** has a stock of its own or through variants: only then "in stock / out of stock" is shown */
         public bool $tracksStock = true,
+        /** out of stock, but can be ordered (backorders): "available with delivery time" */
+        public bool $backorder = false,
     ) {}
 }

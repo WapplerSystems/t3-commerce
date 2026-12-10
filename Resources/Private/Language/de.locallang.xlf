@@ -879,6 +879,26 @@
 				<source>Acceptance point</source>
 				<target>Annahmestelle</target>
 			</trans-unit>
+			<trans-unit id="stock.backorder" approved="yes">
+				<source>Available with delivery time</source>
+				<target>Lieferbar mit Wartezeit</target>
+			</trans-unit>
+			<trans-unit id="mail.lowStock.subject" approved="yes">
+				<source>Low stock – %s</source>
+				<target>Mindestbestand erreicht – %s</target>
+			</trans-unit>
+			<trans-unit id="mail.lowStock.title" approved="yes">
+				<source>Low stock</source>
+				<target>Mindestbestand erreicht</target>
+			</trans-unit>
+			<trans-unit id="mail.lowStock.text" approved="yes">
+				<source>These products have reached the low-stock threshold (%s pieces) with the last order:</source>
+				<target>Diese Produkte haben mit der letzten Bestellung den Mindestbestand (%s Stück) erreicht:</target>
+			</trans-unit>
+			<trans-unit id="mail.lowStock.left" approved="yes">
+				<source>%s left</source>
+				<target>noch %s</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

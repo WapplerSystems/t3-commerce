@@ -18,5 +18,7 @@ final readonly class VariantView
         public bool $inStock,
         /** axis values as one text ("Rot, S") for the variant choice */
         public string $label = '',
+        /** out of stock, orderable with delivery time */
+        public bool $backorder = false,
     ) {}
 }

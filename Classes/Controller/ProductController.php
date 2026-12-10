@@ -47,6 +47,7 @@ final class ProductController extends ActionController
             GeneralUtility::intExplode(',', (string)($framework['persistence']['storagePid'] ?? ''), true),
             GeneralUtility::intExplode(',', (string)($this->settings['categories'] ?? ''), true),
             (string)($this->settings['orderBy'] ?? CatalogQuery::ORDER_MANUAL),
+            (bool)$this->request->getAttribute('site')->getSettings()->get('commerce.hideSoldOut', false),
         );
         $paginator = new CatalogPaginator($this->catalog, $query, max(1, $currentPage), max(1, (int)($this->settings['itemsPerPage'] ?? 12)));
         $this->addCacheTags([ProductRowRepository::TABLE, PriceRuleRepository::TABLE]);

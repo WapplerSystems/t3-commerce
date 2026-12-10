@@ -1,0 +1,8 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>Availability. Arguments: inStock (can be bought), backorder (out of stock, orderable with delivery time), inline (span instead of p)</f:comment>
+<f:variable name="state">{f:if(condition: backorder, then: 'backorder', else: '{f:if(condition: inStock, then: \'in\', else: \'out\')}')}</f:variable>
+<f:if condition="{inline}">
+    <f:then><span class="wsc-stock wsc-stock--{state}"><f:translate key="stock.{state}" extensionName="WsCommerce" /></span></f:then>
+    <f:else><p class="wsc-stock wsc-stock--{state}"><f:translate key="stock.{state}" extensionName="WsCommerce" /></p></f:else>
+</f:if>
+</html>

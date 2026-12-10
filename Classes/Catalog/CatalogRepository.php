@@ -31,6 +31,7 @@ final class CatalogRepository
     public function __construct(
         private readonly ConnectionPool $connectionPool,
         private readonly Context $context,
+        private readonly \WapplerSystems\Commerce\ProductType\ProductTypeRegistry $types,
     ) {}
 
     public function count(CatalogQuery $query): int
@@ -106,7 +107,38 @@ final class CatalogRepository
                 );
             $qb->andWhere($qb->expr()->in('p.uid', $sub->getSQL()));
         }
+        if ($query->hideSoldOut) {
+            $qb->andWhere($this->availableConstraint($qb));
+        }
         return $qb;
+    }
+
+    /**
+     * Can be bought as far as stock goes: types without own stock (grouped, bundle, downloadable, virtual) always;
+     * types with own stock if stock > 0 or backorders; configurable if a visible variant is available.
+     */
+    private function availableConstraint(QueryBuilder $qb): string
+    {
+        $ownStock = array_keys(array_filter($this->types->all(), static fn($type) => $type->hasOwnStock()));
+        $variants = $this->connectionPool->getQueryBuilderForTable(self::TABLE);
+        $variants->setRestrictions(GeneralUtility::makeInstance(FrontendRestrictionContainer::class, $this->context));
+        $variants->select('v.parent')->from(self::TABLE, 'v')->where(
+            $variants->expr()->gt('v.parent', 0),
+            $variants->expr()->or($variants->expr()->gt('v.stock', 0), $variants->expr()->eq('v.backorders', 1)),
+        );
+        return (string)$qb->expr()->or(
+            $qb->expr()->and(
+                $qb->expr()->notIn('p.product_type', $qb->createNamedParameter([...$ownStock, 'configurable'], ArrayParameterType::STRING)),
+            ),
+            $qb->expr()->and(
+                $qb->expr()->in('p.product_type', $qb->createNamedParameter($ownStock, ArrayParameterType::STRING)),
+                $qb->expr()->or($qb->expr()->gt('p.stock', 0), $qb->expr()->eq('p.backorders', 1)),
+            ),
+            $qb->expr()->and(
+                $qb->expr()->eq('p.product_type', $qb->createNamedParameter('configurable')),
+                $qb->expr()->in('p.uid', $variants->getSQL()),
+            ),
+        );
     }
 
     /** Default-language rows the visitor may see; $variants = false excludes variants. */

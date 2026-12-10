@@ -95,8 +95,9 @@ final class ProductViewFactory
                     (string)$variant['title'],
                     $axisValues,
                     $this->displayPrice($variant, $priceContext),
-                    (int)$variant['stock'] > 0,
+                    self::available($variant),
                     implode(', ', array_map(static fn($v) => $v->text, $axisValues)),
+                    (int)$variant['stock'] <= 0 && (bool)($variant['backorders'] ?? false),
                 );
             }
         }
@@ -174,15 +175,19 @@ final class ProductViewFactory
         $type = (string)$row['product_type'];
         $swatches = [];
         $variantCount = 0;
-        $inStock = (int)$row['stock'] > 0;
+        $inStock = self::available($row);
+        $backorder = $inStock && (int)$row['stock'] <= 0;
         if ($type === 'configurable') {
             $variants = $this->catalog->findVariants((int)$row['uid']);
             $variantCount = count($variants);
-            $inStock = array_filter($variants, static fn(array $v) => (int)$v['stock'] > 0) !== [];
+            $inStock = array_filter($variants, self::available(...)) !== [];
+            // only variants on backorder are left
+            $backorder = $inStock && array_filter($variants, static fn(array $v) => (int)$v['stock'] > 0) === [];
             $swatches = $this->swatches((int)$row['attribute_set'], $variants);
         } elseif (!$this->types->has($type) || !$this->types->get($type)->hasOwnStock()) {
             // grouped/bundle: availability is decided per part
             $inStock = true;
+            $backorder = false;
         }
         $images = $this->images($row);
         $tracksStock = $type === 'configurable' || ($this->types->has($type) && $this->types->get($type)->hasOwnStock());
@@ -198,6 +203,7 @@ final class ProductViewFactory
             $variantCount,
             isset($row['_link_qty']) ? rtrim(rtrim((string)$row['_link_qty'], '0'), '.') : '1',
             $tracksStock,
+            $backorder,
         );
     }
 
@@ -267,5 +273,11 @@ final class ProductViewFactory
     private function languageId(): int
     {
         return (int)$this->context->getPropertyFromAspect('language', 'contentId', 0);
+    }
+
+    /** In stock, or out of stock with backorders allowed: can be bought. */
+    private static function available(array $row): bool
+    {
+        return (int)$row['stock'] > 0 || (bool)($row['backorders'] ?? false);
     }
 }

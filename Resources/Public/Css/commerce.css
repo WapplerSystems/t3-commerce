@@ -101,6 +101,7 @@
 .wsc-stock { font-size: .9rem; margin: 0; }
 .wsc-stock--in { color: var(--wsc-ok); }
 .wsc-stock--out { color: var(--wsc-sale); }
+.wsc-stock--backorder { color: var(--wsc-warning); }
 
 /* swatches */
 .wsc-swatches { display: flex; flex-wrap: wrap; gap: .3rem; list-style: none; margin: 0; padding: 0; }

@@ -73,6 +73,18 @@ settings:
     category: commerce
     type: string
     default: ''
+  commerce.lowStockThreshold:
+    label: 'Low-stock threshold'
+    description: 'When an order brings a product to this stock or below, the shop e-mail gets a message. 0: off.'
+    category: commerce
+    type: int
+    default: 0
+  commerce.hideSoldOut:
+    label: 'Hide sold-out products in listings'
+    description: 'Products without stock (and without backorders) do not appear in product lists; the detail page stays reachable.'
+    category: commerce
+    type: bool
+    default: false
   commerce.orderNumberPrefix:
     label: 'Order number prefix'
     description: 'Prefix of the gapless order numbers, e.g. "W-" gives W-000001.'

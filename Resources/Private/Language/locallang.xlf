@@ -660,6 +660,21 @@
 			<trans-unit id="qr.acceptancePoint">
 				<source>Acceptance point</source>
 			</trans-unit>
+			<trans-unit id="stock.backorder">
+				<source>Available with delivery time</source>
+			</trans-unit>
+			<trans-unit id="mail.lowStock.subject">
+				<source>Low stock – %s</source>
+			</trans-unit>
+			<trans-unit id="mail.lowStock.title">
+				<source>Low stock</source>
+			</trans-unit>
+			<trans-unit id="mail.lowStock.text">
+				<source>These products have reached the low-stock threshold (%s pieces) with the last order:</source>
+			</trans-unit>
+			<trans-unit id="mail.lowStock.left">
+				<source>%s left</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

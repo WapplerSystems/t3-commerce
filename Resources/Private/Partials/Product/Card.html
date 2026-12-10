@@ -28,8 +28,8 @@
             <p class="wsc-card__meta"><f:translate key="variants.count" extensionName="WsCommerce" arguments="{0: product.variantCount}" /></p>
         </f:if>
         <f:render partial="Product/Price" arguments="{price: product.price, currency: currency}" />
-        <f:if condition="!{product.inStock}">
-            <p class="wsc-stock wsc-stock--out"><f:translate key="stock.out" extensionName="WsCommerce" /></p>
+        <f:if condition="!{product.inStock} || {product.backorder}">
+            <f:render partial="Product/Stock" arguments="{inStock: product.inStock, backorder: product.backorder}" />
         </f:if>
     </div>
 </article>

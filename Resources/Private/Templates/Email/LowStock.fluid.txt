@@ -1,0 +1,8 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="ShopEmail" />
+<f:section name="Subject"><f:format.raw><f:translate key="mail.lowStock.subject" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: siteTitle}" /></f:format.raw></f:section>
+<f:section name="Main"><f:format.raw><f:translate key="mail.lowStock.text" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: threshold}" />
+
+<f:for each="{products}" as="product">{product.title} ({product.sku}): <f:translate key="mail.lowStock.left" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: product.stock}" />
+</f:for></f:format.raw></f:section>
+</html>

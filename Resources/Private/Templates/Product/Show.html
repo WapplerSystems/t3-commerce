@@ -26,9 +26,7 @@
                 </f:if>
                 <f:render partial="Product/Price" arguments="{price: product.price, currency: currency}" />
                 <f:if condition="{product.tracksStock}">
-                    <p class="wsc-stock wsc-stock--{f:if(condition: product.inStock, then: 'in', else: 'out')}">
-                        <f:translate key="{f:if(condition: product.inStock, then: 'stock.in', else: 'stock.out')}" extensionName="WsCommerce" />
-                    </p>
+                    <f:render partial="Product/Stock" arguments="{inStock: product.inStock, backorder: product.backorder}" />
                 </f:if>
                 <f:render partial="Product/Swatches" arguments="{options: product.swatches}" />
                 <f:render partial="Product/AddToCart" arguments="{detail: detail, currency: currency, settings: settings}" />
@@ -62,7 +60,7 @@
                                     </f:for>
                                     <td>{variant.sku}</td>
                                     <td class="wsc-table__num"><f:render partial="Product/Price" arguments="{price: variant.price, currency: currency}" /></td>
-                                    <td><span class="wsc-stock wsc-stock--{f:if(condition: variant.inStock, then: 'in', else: 'out')}"><f:translate key="{f:if(condition: variant.inStock, then: 'stock.in', else: 'stock.out')}" extensionName="WsCommerce" /></span></td>
+                                    <td><f:render partial="Product/Stock" arguments="{inStock: variant.inStock, backorder: variant.backorder, inline: 1}" /></td>
                                 </tr>
                             </f:for>
                         </tbody>

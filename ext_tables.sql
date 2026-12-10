@@ -10,6 +10,8 @@ CREATE TABLE tx_wscommerce_domain_model_product (
 	price decimal(12,4) DEFAULT '0.0000' NOT NULL,
 	special_price decimal(12,4) DEFAULT NULL,
 	stock int(11) DEFAULT '0' NOT NULL,
+	# may be ordered when the stock is used up (stock goes below 0, "available with delivery time")
+	backorders smallint(5) unsigned DEFAULT '0' NOT NULL,
 	weight decimal(12,4) DEFAULT '0.0000' NOT NULL,
 	# bundle only: dynamic = sum of the chosen selections, fixed = own price plus selection surcharges
 	price_type varchar(16) DEFAULT 'dynamic' NOT NULL,
