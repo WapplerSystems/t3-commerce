@@ -25,6 +25,7 @@ final class CartRuleEngine
         private readonly PriceRuleRepository $rules,
         private readonly ProductFactsProvider $facts,
         private readonly ProductRowRepository $products,
+        private readonly \Psr\EventDispatcher\EventDispatcherInterface $eventDispatcher,
     ) {}
 
     /**
@@ -99,7 +100,10 @@ final class CartRuleEngine
                 break;
             }
         }
-        return new CartDiscountResult($discounts, $lineDiscounts, $total, $freeShipping, $couponRule !== null ? $couponCode : '', $couponError, $couponRule);
+        $result = new CartDiscountResult($discounts, $lineDiscounts, $total, $freeShipping, $couponRule !== null ? $couponCode : '', $couponError, $couponRule);
+        return $this->eventDispatcher->dispatch(
+            new Event\ModifyCartDiscountEvent($result, $lines, $subtotal, $couponCode, $customerGroups, $feUser, $email)
+        )->getResult();
     }
 
     public static function normalizeCode(string $code): string

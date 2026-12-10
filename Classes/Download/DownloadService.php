@@ -33,6 +33,7 @@ final class DownloadService
         private readonly SiteFinder $siteFinder,
         private readonly Context $context,
         private readonly LoggerInterface $logger,
+        private readonly \Psr\EventDispatcher\EventDispatcherInterface $eventDispatcher,
     ) {}
 
     /**
@@ -76,6 +77,10 @@ final class DownloadService
             }
         }
         if ($tokens !== []) {
+            $this->eventDispatcher->dispatch(new Event\DownloadsReleasedEvent(
+                $order,
+                array_values(array_filter($this->findForOrder((int)$order['uid']), static fn(array $p) => isset($tokens[(int)$p['uid']])))
+            ));
             $this->mail($order, $tokens);
         }
         return count($tokens);

@@ -16,7 +16,7 @@
     <f:if condition="{errors} && {errors.cart} != 'minimum'">
         <div class="wsc-notice wsc-notice--error" role="alert" tabindex="-1" data-wsc-focus="">
             <f:if condition="{errors.cart}">
-                <f:then><p class="wsc-notice__title"><f:translate key="checkout.error.cart.{errors.cart}" extensionName="WsCommerce" arguments="{errorArguments}" /></p></f:then>
+                <f:then><p class="wsc-notice__title"><f:translate key="checkout.error.cart.{errors.cart}" extensionName="WsCommerce" arguments="{errorArguments}" default="{errors.cart}" /></p></f:then>
                 <f:else><p class="wsc-notice__title"><f:translate key="checkout.error.summary" extensionName="WsCommerce" /></p></f:else>
             </f:if>
         </div>

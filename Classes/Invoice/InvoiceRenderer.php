@@ -29,6 +29,7 @@ final readonly class InvoiceRenderer
         private QrCodeRenderer $qrCodes,
         private CountryProvider $countryProvider,
         private LanguageServiceFactory $languageServiceFactory,
+        private \Psr\EventDispatcher\EventDispatcherInterface $eventDispatcher,
     ) {}
 
     /** @param array<string, mixed> $order */
@@ -48,7 +49,7 @@ final readonly class InvoiceRenderer
             layoutRootPaths: [$paths[0] . 'Layouts/'],
             request: $request,
         ));
-        $view->assignMultiple([
+        $view->assignMultiple($this->eventDispatcher->dispatch(new Event\ModifyInvoiceVariablesEvent([
             'order' => $order,
             'items' => $this->orders->findItems((int)$order['uid']),
             'taxLines' => json_decode((string)$order['tax_breakdown'], true) ?: [],
@@ -62,7 +63,7 @@ final readonly class InvoiceRenderer
             'languageKey' => $language->getTypo3Language(),
             'locale' => (string)$language->getLocale(),
             'htmlLang' => $language->getLocale()->getLanguageCode(),
-        ]);
+        ], $order, $site))->getVariables());
         return $view->render('Invoice/Show');
     }
 

@@ -294,13 +294,41 @@ availability and `initiate()` (pending for offline payment, paid, or a redirect 
 prepayment, cash on pickup. Return handling, webhooks on `/_commerce/payment/{provider}/webhook` and refunds are added
 with the first online provider package; until then the interface is marked `@internal`.
 
-PSR-14 events: `ModifyAvailablePaymentMethodsEvent`, `BeforePaymentInitiatedEvent`,
-`PaymentStatusChangedEvent`, `OrderPlacedEvent`.
+PSR-14 events around payment: `ModifyPaymentMethodsEvent`, `BeforeOrderPlacedEvent`, `OrderPlacedEvent`,
+`PaymentStatusChangedEvent` – see "Events" below.
 
 Tables: payment methods (TCA: provider, fee fixed/percent, min/max order total, currencies, billing countries,
 customer groups), payment transactions (one row per authorize/capture/sale/refund) and webhook events with
 `UNIQUE (provider, event_id)` so duplicate deliveries are processed once. API credentials belong in site
 settings or environment variables, never in records.
+
+## Events (PSR-14)
+
+Register listeners with `#[AsEventListener]`. Namespace prefix `WapplerSystems\Commerce\`.
+
+| Event | When | What a listener can do |
+|---|---|---|
+| `Pricing\Event\ModifyCalculatedPriceEvent` | every unit price (list, detail, cart, checkout) | replace the price result (ERP prices) |
+| `Catalog\Event\ModifyCatalogQueryEvent` | product listing query (count and page) | add conditions or joins (alias `p`) |
+| `Cart\Event\CartChangedEvent` | add, update, remove, merge on login | react (tracking, ERP reservation) |
+| `Promotion\Event\ModifyCartDiscountEvent` | result of the cart rules | add/remove discounts, free shipping |
+| `Checkout\Event\ModifyShippingMethodsEvent` | shipping methods with costs | remove, reprice, sort |
+| `Checkout\Event\ModifyPaymentMethodsEvent` | payment methods with fees | remove (e.g. invoice for new customers), change fees |
+| `Checkout\Event\AfterCheckoutCalculatedEvent` | finished calculation | read only (logging, tracking) |
+| `Order\Event\BeforeOrderPlacedEvent` | before the order transaction | `refuse()` with a reason, `addFields()` for own order columns |
+| `Order\Event\OrderPlacedEvent` | order committed, before payment and mails | ERP export, notifications |
+| `Order\Event\AfterStockBookedEvent` | after the commit | remaining stock, sold out, low stock |
+| `Order\Event\OrderStatusChangedEvent` | status change (module, API) | follow-up actions |
+| `Order\Event\PaymentStatusChangedEvent` | payment status change | follow-up actions (downloads use it) |
+| `Order\Event\BeforeOrderMailSentEvent` | before every shop mail | change recipients, BCC, attachments (`$event->email` is the FluidEmail), `skip()` |
+| `Invoice\Event\ModifyInvoiceVariablesEvent` | before the invoice is rendered | add/change template variables, remove the QR bill |
+| `Download\Event\DownloadsReleasedEvent` | new download purchases after payment | licence keys, ERP |
+| `Product\Event\ProductValuesChangedEvent` | attribute values saved | reindex |
+
+A refusal reason of `BeforeOrderPlacedEvent` is shown on the checkout page: translated if
+`checkout.error.cart.<reason>` exists in the extension's labels, otherwise as given. Public services for project code:
+`CheckoutCalculator`, `OrderService`, `OrderRepository`, `OrderWorkflow`, `DownloadService`, `PriceCalculator`,
+`CatalogRepository`, `PriceRuleRepository`, `CouponUsageService`, `InvoiceRenderer`.
 
 ## Meilisearch
 

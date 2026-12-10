@@ -55,3 +55,6 @@ services:
   # catalog queries: entry point for own listings in project code
   WapplerSystems\Commerce\Catalog\CatalogRepository:
     public: true
+  # invoice HTML: entry point for project code (e.g. a PDF attachment via BeforeOrderMailSentEvent)
+  WapplerSystems\Commerce\Invoice\InvoiceRenderer:
+    public: true

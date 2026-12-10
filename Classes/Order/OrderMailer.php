@@ -26,7 +26,10 @@ use WapplerSystems\Commerce\Checkout\CheckoutSettings;
  */
 final class OrderMailer
 {
-    public function __construct(private readonly MailerInterface $mailer) {}
+    public function __construct(
+        private readonly MailerInterface $mailer,
+        private readonly \Psr\EventDispatcher\EventDispatcherInterface $eventDispatcher,
+    ) {}
 
     /**
      * @param array<string, mixed> $order
@@ -117,6 +120,9 @@ final class OrderMailer
             if ($settings->shopEmail !== '') {
                 $email->replyTo(new Address($settings->shopEmail));
             }
+        }
+        if ($this->eventDispatcher->dispatch(new Event\BeforeOrderMailSentEvent($template, $email, $order, $forShop))->isSkipped()) {
+            return;
         }
         $this->mailer->send($email);
     }

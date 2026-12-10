@@ -32,6 +32,7 @@ final class CatalogRepository
         private readonly ConnectionPool $connectionPool,
         private readonly Context $context,
         private readonly \WapplerSystems\Commerce\ProductType\ProductTypeRegistry $types,
+        private readonly \Psr\EventDispatcher\EventDispatcherInterface $eventDispatcher,
     ) {}
 
     public function count(CatalogQuery $query): int
@@ -110,6 +111,7 @@ final class CatalogRepository
         if ($query->hideSoldOut) {
             $qb->andWhere($this->availableConstraint($qb));
         }
+        $this->eventDispatcher->dispatch(new Event\ModifyCatalogQueryEvent($qb, $query));
         return $qb;
     }
 

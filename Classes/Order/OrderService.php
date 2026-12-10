@@ -61,11 +61,16 @@ final class OrderService
         if ($summary->cart->lines === [] || $summary->paymentMethod === null || ($summary->needsShipping && $summary->shippingMethod === null)) {
             throw new CartException('cart_empty');
         }
+        $before = $this->eventDispatcher->dispatch(new Event\BeforeOrderPlacedEvent($data, $summary, $settings, $site->getIdentifier(), $feUser));
+        if ($before->getRefusal() !== null) {
+            throw new CartException($before->getRefusal(), $before->getRefusalArguments());
+        }
         $token = bin2hex(random_bytes(32));
         $now = (int)$this->context->getPropertyFromAspect('date', 'timestamp');
         $connection = $this->connectionPool->getConnectionForTable(OrderRepository::TABLE);
         $soldOut = [];
         $lowStock = [];
+        $remainingStock = [];
 
         $connection->beginTransaction();
         try {
@@ -83,6 +88,7 @@ final class OrderService
                     throw new CartException('sold_out_meanwhile', [$line->title]);
                 }
                 $remaining = (int)$connection->executeQuery('SELECT stock FROM ' . ProductRowRepository::TABLE . ' WHERE uid = ?', [$line->productUid])->fetchOne();
+                $remainingStock[$line->productUid] = $remaining;
                 if ($remaining <= 0) {
                     $soldOut[] = $line->productUid;
                 }
@@ -125,6 +131,8 @@ final class OrderService
                 'comment' => $data->comment,
                 'access_token_hash' => hash('sha256', $token),
             ];
+            // own columns from listeners; the extension's fields win
+            $order += $before->getAdditionalFields();
             foreach (CheckoutData::ADDRESS_FIELDS as $field) {
                 $order['billing_' . $field] = (string)($data->billing[$field] ?? '');
                 // no delivery (download, service) or pickup: no shipping address on the order
@@ -183,6 +191,9 @@ final class OrderService
 
         $this->flushProductCaches($summary, $soldOut);
         $this->eventDispatcher->dispatch(new OrderPlacedEvent($order, $items));
+        if ($remainingStock !== []) {
+            $this->eventDispatcher->dispatch(new Event\AfterStockBookedEvent($order, $remainingStock, $soldOut, $lowStock));
+        }
 
         $payment = $this->initiatePayment($order);
         $order['payment_status'] = $payment->paymentStatus;

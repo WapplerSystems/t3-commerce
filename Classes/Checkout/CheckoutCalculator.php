@@ -39,6 +39,7 @@ final class CheckoutCalculator
         private readonly TaxRateRepository $taxRates,
         private readonly TaxCalculator $tax,
         private readonly CartRuleEngine $cartRules,
+        private readonly \Psr\EventDispatcher\EventDispatcherInterface $eventDispatcher,
     ) {}
 
     public function calculate(CheckoutData $data, CheckoutSettings $settings, PriceContext $priceContext, SiteLanguage $language, bool $takeNotices = true, int $feUser = 0): CheckoutSummary
@@ -67,6 +68,9 @@ final class CheckoutCalculator
                 $method['cost'] = $discount->freeShipping ? '0.00' : ShippingMethodRepository::cost($method, $goods, $weight)->toDecimalString(2);
                 $shippingMethods[] = $method;
             }
+            $shippingMethods = $this->eventDispatcher->dispatch(
+                new Event\ModifyShippingMethodsEvent($shippingMethods, $cart, $data, $settings, $deliveryCountry, $weight)
+            )->getMethods();
             $shippingMethod = $this->choose($shippingMethods, $data->shippingMethod);
         }
         $pickup = $shippingMethod !== null && (bool)$shippingMethod['pickup'];
@@ -83,6 +87,9 @@ final class CheckoutCalculator
             $method['fee'] = PaymentMethodRepository::fee($method, $afterDiscount->add($shippingCost))->toDecimalString(2);
             $paymentMethods[] = $method;
         }
+        $paymentMethods = $this->eventDispatcher->dispatch(
+            new Event\ModifyPaymentMethodsEvent($paymentMethods, $cart, $data, $settings, $shippingMethod, $afterDiscount->add($shippingCost)->toDecimalString(2), $feUser)
+        )->getMethods();
         $paymentMethod = $this->choose($paymentMethods, $data->paymentMethod);
         $paymentFee = new Amount($paymentMethod['fee'] ?? '0');
 
@@ -109,7 +116,7 @@ final class CheckoutCalculator
         [$net, $grand] = $settings->pricesIncludeTax ? [$sum->subtract($taxTotal), $sum] : [$sum, $sum->add($taxTotal)];
         uksort($perRate, static fn($a, $b) => bccomp((string)$a, (string)$b, 4));
 
-        return new CheckoutSummary(
+        $summary = new CheckoutSummary(
             $cart,
             $needsShipping,
             $needsShippingAddress,
@@ -137,6 +144,8 @@ final class CheckoutCalculator
             $discount,
             $weight,
         );
+        $this->eventDispatcher->dispatch(new Event\AfterCheckoutCalculatedEvent($summary, $data, $settings, $feUser));
+        return $summary;
     }
 
     /** @param list<array<string, mixed>> $methods */
