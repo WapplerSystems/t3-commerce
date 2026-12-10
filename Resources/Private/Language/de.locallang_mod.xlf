@@ -367,6 +367,26 @@
 				<source>No active downloads.</source>
 				<target>Keine aktiven Downloads.</target>
 			</trans-unit>
+			<trans-unit id="export" approved="yes">
+				<source>Export</source>
+				<target>Export</target>
+			</trans-unit>
+			<trans-unit id="export.orders" approved="yes">
+				<source>Export orders (CSV)</source>
+				<target>Bestellungen exportieren (CSV)</target>
+			</trans-unit>
+			<trans-unit id="export.items" approved="yes">
+				<source>Export items (CSV)</source>
+				<target>Positionen exportieren (CSV)</target>
+			</trans-unit>
+			<trans-unit id="resendConfirmation" approved="yes">
+				<source>Send confirmation again</source>
+				<target>Bestätigung erneut senden</target>
+			</trans-unit>
+			<trans-unit id="resendConfirmation.hint" approved="yes">
+				<source>The order confirmation goes to %s once more (not to the shop address).</source>
+				<target>Die Bestellbestätigung geht noch einmal an %s (nicht an die Shop-Adresse).</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

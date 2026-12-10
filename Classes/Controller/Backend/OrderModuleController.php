@@ -17,6 +17,12 @@ use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Database\Query\QueryBuilder;
 use TYPO3\CMS\Core\Database\Query\Restriction\DeletedRestriction;
 use TYPO3\CMS\Core\Http\RedirectResponse;
+use TYPO3\CMS\Core\Http\Response;
+use TYPO3\CMS\Core\Http\StreamFactory;
+use TYPO3\CMS\Core\Site\SiteFinder;
+use WapplerSystems\Commerce\Checkout\CheckoutSettings;
+use WapplerSystems\Commerce\Order\OrderMailer;
+use WapplerSystems\Commerce\Order\OrderCsvExporter;
 use TYPO3\CMS\Core\Localization\LanguageService;
 use TYPO3\CMS\Core\Messaging\FlashMessage;
 use TYPO3\CMS\Core\Messaging\FlashMessageService;
@@ -49,6 +55,9 @@ final class OrderModuleController
         private readonly UriBuilder $uriBuilder,
         private readonly FlashMessageService $flashMessageService,
         private readonly DownloadService $downloads,
+        private readonly OrderMailer $mailer,
+        private readonly OrderCsvExporter $exporter,
+        private readonly SiteFinder $siteFinder,
     ) {}
 
     public function handleRequest(ServerRequestInterface $request): ResponseInterface
@@ -73,17 +82,25 @@ final class OrderModuleController
             'show' => $this->show($view, $id, (int)($params['order'] ?? 0)),
             'change' => $this->change($request, $id, $params),
             'renewDownloads' => $this->renewDownloads($request, $id, (int)($params['order'] ?? 0)),
+            'resendConfirmation' => $this->resendConfirmation($request, $id, (int)($params['order'] ?? 0)),
+            'export', 'exportItems' => $this->export($request, $id, $params),
             default => $this->list($view, $id, $params),
         };
     }
 
-    private function list(ModuleTemplate $view, int $id, array $params): ResponseInterface
+    /** @return array{status: string, payment: string, search: string} */
+    private function filter(array $params): array
     {
-        $filter = [
+        return [
             'status' => in_array($params['status'] ?? '', OrderStatus::STATUSES, true) ? $params['status'] : '',
             'payment' => in_array($params['payment'] ?? '', OrderStatus::PAYMENT_STATUSES, true) ? $params['payment'] : '',
             'search' => mb_substr(trim((string)($params['search'] ?? '')), 0, 100),
         ];
+    }
+
+    private function list(ModuleTemplate $view, int $id, array $params): ResponseInterface
+    {
+        $filter = $this->filter($params);
         $count = (int)$this->listQuery($id, $filter)->count('uid')->executeQuery()->fetchOne();
         $pages = max(1, (int)ceil($count / self::PER_PAGE));
         $current = min($pages, max(1, (int)($params['page'] ?? 1)));
@@ -223,6 +240,78 @@ final class OrderModuleController
             $id,
         );
         return new RedirectResponse($back);
+    }
+
+    /** The confirmation mail once more to the customer. */
+    private function resendConfirmation(ServerRequestInterface $request, int $id, int $uid): ResponseInterface
+    {
+        $back = $this->url(['id' => $id, 'action' => 'show', 'order' => $uid]);
+        $order = $this->orders->findByUid($uid);
+        if ($request->getMethod() !== 'POST' || $order === null || (int)$order['pid'] !== $id) {
+            return new RedirectResponse($back);
+        }
+        if (!$this->workflow->canChange($order, $this->user())) {
+            $this->flash($this->label('error.no_access'), ContextualFeedbackSeverity::ERROR);
+            return new RedirectResponse($back);
+        }
+        try {
+            $site = $this->siteFinder->getSiteByIdentifier((string)$order['site']);
+            $this->mailer->resendConfirmation($order, $this->orders->findItems($uid), CheckoutSettings::fromSite($site), $site);
+            $this->flash(sprintf($this->label('mailSent'), (string)$order['email']), ContextualFeedbackSeverity::OK);
+        } catch (\Throwable $e) {
+            $this->flash(sprintf($this->label('error.mail'), $e->getMessage()), ContextualFeedbackSeverity::ERROR);
+            return new RedirectResponse($back);
+        }
+        $this->user()->writelog(
+            \TYPO3\CMS\Core\SysLog\Type::DB,
+            \TYPO3\CMS\Core\SysLog\Action\Database::UPDATE,
+            \TYPO3\CMS\Core\SysLog\Error::MESSAGE,
+            null,
+            'Order {number}: confirmation sent again to {email}',
+            ['number' => $order['order_number'], 'email' => $order['email']],
+            OrderRepository::TABLE,
+            $uid,
+            null,
+            $id,
+        );
+        return new RedirectResponse($back);
+    }
+
+    /**
+     * The orders of the current filter as CSV (all pages), one row per order or per item. POST from the filter form.
+     * Personal data: only for users who may read the table, logged in sys_log.
+     */
+    private function export(ServerRequestInterface $request, int $id, array $params): ResponseInterface
+    {
+        $filter = $this->filter($params);
+        if ($request->getMethod() !== 'POST') {
+            return new RedirectResponse($this->url(['id' => $id]));
+        }
+        $rows = $this->listQuery($id, $filter)
+            ->select('*')
+            ->orderBy('crdate', 'ASC')->addOrderBy('uid', 'ASC')
+            ->executeQuery()
+            ->fetchAllAssociative();
+        $withItems = ($params['action'] ?? '') === 'exportItems';
+        $csv = $withItems ? $this->exporter->items($rows, fn(int $uid) => $this->orders->findItems($uid)) : $this->exporter->orders($rows);
+        $this->user()->writelog(
+            \TYPO3\CMS\Core\SysLog\Type::DB,
+            \TYPO3\CMS\Core\SysLog\Action\Database::UPDATE,
+            \TYPO3\CMS\Core\SysLog\Error::MESSAGE,
+            null,
+            'Orders exported as CSV ({count} orders, {kind})',
+            ['count' => count($rows), 'kind' => $withItems ? 'items' : 'orders'],
+            OrderRepository::TABLE,
+            0,
+            null,
+            $id,
+        );
+        $name = sprintf('%s-%d-%s.csv', $withItems ? 'order-items' : 'orders', $id, date('Ymd-His'));
+        return (new Response())
+            ->withHeader('Content-Type', 'text/csv; charset=utf-8')
+            ->withHeader('Content-Disposition', 'attachment; filename="' . $name . '"')
+            ->withHeader('Cache-Control', 'no-store, private')
+            ->withBody((new StreamFactory())->createStream($csv));
     }
 
     /** @param array{status: string, payment: string, search: string} $filter */

@@ -41,6 +41,17 @@ final class OrderMailer
     }
 
     /**
+     * The confirmation once more, to the customer only (lost mail, typo in the spam filter) – from the order module.
+     *
+     * @param array<string, mixed> $order
+     * @param list<array<string, mixed>> $items
+     */
+    public function resendConfirmation(array $order, array $items, CheckoutSettings $settings, Site $site): void
+    {
+        $this->send('OrderConfirmation', $order, $items, $settings, $site, false);
+    }
+
+    /**
      * @param 'OrderShipped'|'OrderCanceled'|'PaymentReceived' $template
      * @param array<string, mixed> $order
      * @param list<array<string, mixed>> $items

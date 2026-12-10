@@ -165,6 +165,11 @@ on "canceled", writes a history row and `sys_log`, dispatches `OrderStatusChange
 and – if ticked – mails the customer (shipped, canceled, payment received) in the language of the order.
 Permission: modify access to the order table and "edit content" on the order folder, live workspace.
 
+- **Send confirmation again:** button in the order detail, the confirmation goes to the customer only (logged in sys_log).
+- **CSV export:** two buttons below the filter export all orders matching the filter (not only the current page) –
+  one row per order or one row per item. UTF-8 with BOM, semicolon, amounts with a dot, dates `Y-m-d H:i`; cells
+  starting with `= + - @` get a leading apostrophe (no formulas from customer input). Each export is logged in sys_log.
+
 ## Downloads
 
 Downloadable products have download links (file, optional public sample, price, max. downloads, days valid).

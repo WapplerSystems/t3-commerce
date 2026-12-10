@@ -276,6 +276,21 @@
 			<trans-unit id="downloads.nothingToRenew">
 				<source>No active downloads.</source>
 			</trans-unit>
+			<trans-unit id="export">
+				<source>Export</source>
+			</trans-unit>
+			<trans-unit id="export.orders">
+				<source>Export orders (CSV)</source>
+			</trans-unit>
+			<trans-unit id="export.items">
+				<source>Export items (CSV)</source>
+			</trans-unit>
+			<trans-unit id="resendConfirmation">
+				<source>Send confirmation again</source>
+			</trans-unit>
+			<trans-unit id="resendConfirmation.hint">
+				<source>The order confirmation goes to %s once more (not to the shop address).</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

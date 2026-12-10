@@ -29,6 +29,15 @@
         <div class="col-md-2">
             <button type="submit" class="btn btn-default w-100"><core:icon identifier="actions-filter" size="small" /> <f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:filter.apply" /></button>
         </div>
+        <f:if condition="{count}">
+            <div class="col-12">
+                <f:comment>Export uses the values of the filter fields above (also unapplied changes)</f:comment>
+                <div class="btn-group" role="group" aria-label="{f:translate(key: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:export')}">
+                    <button type="submit" name="action" value="export" class="btn btn-default"><core:icon identifier="actions-download" size="small" /> <f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:export.orders" /></button>
+                    <button type="submit" name="action" value="exportItems" class="btn btn-default"><core:icon identifier="actions-download" size="small" /> <f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:export.items" /></button>
+                </div>
+            </div>
+        </f:if>
     </form>
 
     <f:if condition="{orders}">
