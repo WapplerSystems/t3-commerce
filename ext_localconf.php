@@ -33,3 +33,11 @@ $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['proc
     [\WapplerSystems\Commerce\Controller\CartController::class => 'show,add,update,remove'],
     \TYPO3\CMS\Extbase\Utility\ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT
 );
+// mini cart for the page header: cached, filled by cart-sync.js
+\TYPO3\CMS\Extbase\Utility\ExtensionUtility::configurePlugin(
+    'WsCommerce',
+    'MiniCart',
+    [\WapplerSystems\Commerce\Controller\CartController::class => 'mini'],
+    [],
+    \TYPO3\CMS\Extbase\Utility\ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT
+);

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WapplerSystems\Commerce\Cart;
 
 use Psr\EventDispatcher\EventDispatcherInterface;
+use TYPO3\CMS\Core\Crypto\HashService;
 use TYPO3\CMS\Core\Site\Entity\SiteLanguage;
 use WapplerSystems\Commerce\Cart\Event\CartChangedEvent;
 use WapplerSystems\Commerce\Cart\Exception\CartException;
@@ -45,6 +46,7 @@ final class CartService
         private readonly CustomOptionResolver $customOptions,
         private readonly ProductViewFactory $views,
         private readonly EventDispatcherInterface $eventDispatcher,
+        private readonly HashService $hashService,
     ) {}
 
     /**
@@ -136,7 +138,8 @@ final class CartService
         return $cart === null ? 0 : array_sum($this->quantitiesByProduct((int)$cart['uid']));
     }
 
-    public function build(PriceContext $priceContext, SiteLanguage $language): CartView
+    /** $takeNotices = false: background refresh of another window, the notices stay for the cart page */
+    public function build(PriceContext $priceContext, SiteLanguage $language, bool $takeNotices = true): CartView
     {
         $cart = $this->session->getCart();
         if ($cart === null) {
@@ -225,7 +228,28 @@ final class CartService
             );
         }
 
-        return new CartView($lines, $subtotal->toDecimalString(2), $count, [...$this->repository->takeNotices($cartUid), ...$notices]);
+        if (!$takeNotices && $notices !== []) {
+            // repairs found in the background are still shown on the next display of the cart page
+            foreach ($notices as $notice) {
+                $this->repository->addNotice($cartUid, $notice['type'], $notice['key'], $notice['arguments']);
+            }
+            $notices = [];
+        }
+        return new CartView(
+            $lines,
+            $subtotal->toDecimalString(2),
+            $count,
+            $takeNotices ? [...$this->repository->takeNotices($cartUid), ...$notices] : [],
+            // read again: the repairs above may have changed the revision
+            $this->version($cartUid),
+        );
+    }
+
+    /** Opaque id of cart + revision; no cart uid in the browser. */
+    private function version(int $cart): string
+    {
+        $revision = (int)($this->repository->findCart($cart)['revision'] ?? 0);
+        return substr($this->hashService->hmac($cart . ':' . $revision, 'ws_commerce_cart_version'), 0, 16);
     }
 
     /** @return array{0: array<string, mixed>, 1: int, 2: int, 3: array<string, string|list<int>>, 4: string} */

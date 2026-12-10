@@ -186,6 +186,18 @@
 			<trans-unit id="cart.notice.option_file_unsupported">
 				<source>"%s" needs a file upload, which is not possible online yet.</source>
 			</trans-unit>
+			<trans-unit id="cart.mini.text">
+				<source>Cart: %1$s items, %2$s</source>
+			</trans-unit>
+			<trans-unit id="cart.sync.updated">
+				<source>The cart was updated in another window.</source>
+			</trans-unit>
+			<trans-unit id="cart.sync.conflict">
+				<source>The cart was changed in another window. Your unsaved quantities here are kept.</source>
+			</trans-unit>
+			<trans-unit id="cart.sync.reload">
+				<source>Show current cart</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

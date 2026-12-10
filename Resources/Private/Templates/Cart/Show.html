@@ -1,6 +1,21 @@
 <html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
 <f:layout name="Default" />
 <f:section name="Main">
+    <f:asset.script identifier="ws-commerce-cart-sync" src="EXT:ws_commerce/Resources/Public/JavaScript/cart-sync.js" defer="1" />
+    <f:comment>
+        data-wsc-* : state of this rendering. cart-sync.js tells other open windows about it and replaces the content of
+        this element when another window changed the cart (unless the quantities here were edited and not saved yet).
+    </f:comment>
+    <div class="wsc-cart-page" data-wsc-cart-page=""
+         data-wsc-version="{cart.version}"
+         data-wsc-count="{cart.itemCount}"
+         data-wsc-subtotal="{commerce:price(amount: cart.subtotal, currency: currency)}"
+         data-wsc-summary-url="{summaryUrl}"
+         data-wsc-updated-text="{f:translate(key: 'cart.sync.updated', extensionName: 'WsCommerce')}">
+    <div class="wsc-notice wsc-notice--warning wsc-cart__conflict" data-wsc-cart-conflict="" hidden="hidden" role="alert">
+        <f:translate key="cart.sync.conflict" extensionName="WsCommerce" />
+        <button type="button" class="wsc-button wsc-button--link" data-wsc-cart-reload=""><f:translate key="cart.sync.reload" extensionName="WsCommerce" /></button>
+    </div>
     <f:render partial="Notices" arguments="{notices: cart.notices}" />
     <f:if condition="{cart.lines}">
         <f:then>
@@ -79,5 +94,7 @@
             <p class="wsc-empty"><f:translate key="cart.empty" extensionName="WsCommerce" /></p>
         </f:else>
     </f:if>
+    </div>
+    <p class="wsc-visually-hidden" data-wsc-cart-live="" aria-live="polite"></p>
 </f:section>
 </html>

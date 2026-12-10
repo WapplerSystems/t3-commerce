@@ -370,6 +370,10 @@ final class DemoDataCommand extends Command
         $cart = $this->create('pages', ['pid' => $shop, 'title' => $pages['cart']['title'], 'doktype' => 1, 'hidden' => 0]);
         $this->create('tt_content', ['pid' => $cart, 'CType' => 'wscommerce_cart', 'colPos' => 0, 'header' => $pages['cart']['title']]);
         $this->pageUids = ['detail' => $detail, 'cart' => $cart];
+        // mini cart on shop and detail page (a positive pid inserts at the top: above the list / detail element)
+        foreach ([$shop, $detail] as $page) {
+            $this->create('tt_content', ['pid' => $page, 'CType' => 'wscommerce_minicart', 'colPos' => 0]);
+        }
         foreach ($this->categories as $key => $category) {
             $title = $categoryTitles[$key];
             $page = $this->create('pages', ['pid' => $shop, 'title' => $title, 'doktype' => 1, 'hidden' => 0]);

@@ -19,3 +19,10 @@ config.pageTitleProviders.commerce {
     provider = WapplerSystems\Commerce\Seo\ProductPageTitleProvider
     before = record
 }
+
+# mini cart for the page header of a theme: lib.commerceMiniCart (<f:cObject typoscriptObjectPath="lib.commerceMiniCart" />)
+lib.commerceMiniCart = EXTBASEPLUGIN
+lib.commerceMiniCart {
+    extensionName = WsCommerce
+    pluginName = MiniCart
+}

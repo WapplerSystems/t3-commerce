@@ -33,6 +33,11 @@ final class CartRepository
         return $feUser > 0 ? $this->findCartBy(['fe_user' => $feUser, 'site' => $site]) : null;
     }
 
+    public function findCart(int $cart): ?array
+    {
+        return $this->findCartBy(['uid' => $cart]);
+    }
+
     public function create(string $tokenHash, int $feUser, string $site): int
     {
         $now = $this->now();
@@ -50,6 +55,7 @@ final class CartRepository
     public function assignToUser(int $cart, int $feUser): void
     {
         $this->connection(self::CART_TABLE)->update(self::CART_TABLE, ['fe_user' => $feUser, 'token_hash' => '', 'tstamp' => $this->now()], ['uid' => $cart]);
+        $this->bumpRevision($cart);
     }
 
     public function touch(int $cart): void
@@ -106,6 +112,7 @@ final class CartRepository
                     [$quantity, $this->now(), (int)$existing['uid']],
                     [Connection::PARAM_INT, Connection::PARAM_INT, Connection::PARAM_INT]
                 );
+                $this->bumpRevision($cart);
                 return (int)$existing['uid'];
             }
             try {
@@ -120,7 +127,9 @@ final class CartRepository
                     'options_hash' => $hash,
                     'title' => mb_substr($title, 0, 255),
                 ]);
-                return (int)$connection->lastInsertId();
+                $uid = (int)$connection->lastInsertId();
+                $this->bumpRevision($cart);
+                return $uid;
             } catch (UniqueConstraintViolationException) {
                 // a parallel request inserted the same line: increase it instead
             }
@@ -130,12 +139,16 @@ final class CartRepository
 
     public function setQuantity(int $cart, int $item, int $quantity): void
     {
-        $this->connection(self::ITEM_TABLE)->update(self::ITEM_TABLE, ['quantity' => $quantity, 'tstamp' => $this->now()], ['uid' => $item, 'cart' => $cart]);
+        if ($this->connection(self::ITEM_TABLE)->update(self::ITEM_TABLE, ['quantity' => $quantity, 'tstamp' => $this->now()], ['uid' => $item, 'cart' => $cart]) > 0) {
+            $this->bumpRevision($cart);
+        }
     }
 
     public function removeItem(int $cart, int $item): void
     {
-        $this->connection(self::ITEM_TABLE)->delete(self::ITEM_TABLE, ['uid' => $item, 'cart' => $cart]);
+        if ($this->connection(self::ITEM_TABLE)->delete(self::ITEM_TABLE, ['uid' => $item, 'cart' => $cart]) > 0) {
+            $this->bumpRevision($cart);
+        }
     }
 
     /** Moves all lines of $from into $into (identical lines are added up) and deletes $from. */
@@ -149,6 +162,13 @@ final class CartRepository
             $this->delete($from);
             $this->touch($into);
         });
+    }
+
+    private function bumpRevision(int $cart): void
+    {
+        $this->connection(self::CART_TABLE)->executeStatement(
+            'UPDATE ' . self::CART_TABLE . ' SET revision = revision + 1 WHERE uid = ?', [$cart], [Connection::PARAM_INT]
+        );
     }
 
     /** @param list<string|int> $arguments */

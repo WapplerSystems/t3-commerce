@@ -54,6 +54,12 @@
 			<trans-unit id="plugin.cart.description">
 				<source>Cart page. Set it as "Cart page" in the site settings (Commerce).</source>
 			</trans-unit>
+			<trans-unit id="plugin.minicart.title">
+				<source>Mini cart</source>
+			</trans-unit>
+			<trans-unit id="plugin.minicart.description">
+				<source>Cart link with item count for the page header; stays cached. Themes can use lib.commerceMiniCart.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

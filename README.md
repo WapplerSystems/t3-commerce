@@ -65,7 +65,8 @@ happens after payment. New types (subscription, rental, voucher) plug in without
 
 ## Frontend
 
-Three content elements (group "Commerce"): **Product list**, **Product detail** and **Cart**.
+Content elements (group "Commerce"): **Product list**, **Product detail**, **Cart** and **Mini cart** (also as
+`lib.commerceMiniCart` for the page header of a theme: `<f:cObject typoscriptObjectPath="lib.commerceMiniCart" />`).
 
 1. Add the site set `wapplersystems/commerce` to the site. Site settings: currency (`commerce.currency`),
    detail page (`commerce.detailPid`), cart page (`commerce.cartPid` – without it there is no "Add to cart"),
@@ -110,6 +111,11 @@ Magento's quote model: a cart (`tx_wscommerce_cart`) with lines (`tx_wscommerce_
   quantities above the stock reduced, and the customer is told once.
 - **Forms:** add, update and remove are POST-only with a redirect to the cart page (post/redirect/get); action and
   controller travel in the POST body, so no cHash is involved. The SameSite=Lax cookie keeps cross-site POSTs out.
+- **All open windows stay in sync:** a change in one tab updates the mini carts and cart pages of all other tabs
+  without reload (`cart-sync.js`, localStorage/`storage` event, BroadcastChannel as fallback). A cart page with
+  unsaved quantities only shows a hint. When a tab becomes visible again it asks
+  `<site base>_commerce/cart/summary` (not cached, own cart only), which also catches changes from another device.
+  The mini cart stays in the page cache and is filled from that endpoint.
 - `vendor/bin/typo3 wscommerce:cart:cleanup [--guest-days=30] [--customer-days=180]` deletes abandoned carts;
   run it daily. PSR-14: `CartChangedEvent` (add, update, remove, merge).
 

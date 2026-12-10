@@ -213,3 +213,17 @@
     .wsc-cart td[data-label]::before { content: attr(data-label); color: var(--wsc-muted); font-size: .9rem; }
     .wsc-cart__hint { text-align: left; }
 }
+
+/* mini cart */
+.wsc-minicart { display: inline-flex; align-items: center; gap: .4rem; min-height: 2.75rem; padding: 0 .25rem; color: inherit; text-decoration: none; }
+.wsc-minicart:hover .wsc-minicart__label { text-decoration: underline; }
+.wsc-minicart:focus-visible { outline: 2px solid var(--wsc-accent); outline-offset: 2px; border-radius: var(--wsc-radius); }
+.wsc-minicart__count {
+    min-width: 1.5rem; height: 1.5rem; padding: 0 .4rem; border-radius: .75rem;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: .85rem; font-weight: 700; line-height: 1;
+    color: var(--wsc-on-accent); background: var(--wsc-accent);
+}
+.wsc-minicart__count[hidden] { display: none; }
+.wsc-cart__conflict { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; margin-bottom: var(--wsc-gap); }
+.wsc-cart__conflict[hidden] { display: none; }

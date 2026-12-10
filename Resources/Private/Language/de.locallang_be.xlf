@@ -71,6 +71,14 @@
 				<source>Cart page. Set it as "Cart page" in the site settings (Commerce).</source>
 				<target>Warenkorbseite. In den Site-Einstellungen (Commerce) als „Cart page“ eintragen.</target>
 			</trans-unit>
+			<trans-unit id="plugin.minicart.title" approved="yes">
+				<source>Mini cart</source>
+				<target>Mini-Warenkorb</target>
+			</trans-unit>
+			<trans-unit id="plugin.minicart.description" approved="yes">
+				<source>Cart link with item count for the page header; stays cached. Themes can use lib.commerceMiniCart.</source>
+				<target>Warenkorb-Link mit Artikelanzahl für den Seitenkopf; bleibt im Cache. Themes können lib.commerceMiniCart nutzen.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

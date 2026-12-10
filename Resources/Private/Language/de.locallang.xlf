@@ -247,6 +247,22 @@
 				<source>"%s" needs a file upload, which is not possible online yet.</source>
 				<target>„%s“ erfordert einen Datei-Upload, der online noch nicht möglich ist.</target>
 			</trans-unit>
+			<trans-unit id="cart.mini.text" approved="yes">
+				<source>Cart: %1$s items, %2$s</source>
+				<target>Warenkorb: %1$s Artikel, %2$s</target>
+			</trans-unit>
+			<trans-unit id="cart.sync.updated" approved="yes">
+				<source>The cart was updated in another window.</source>
+				<target>Der Warenkorb wurde in einem anderen Fenster geändert und ist jetzt aktuell.</target>
+			</trans-unit>
+			<trans-unit id="cart.sync.conflict" approved="yes">
+				<source>The cart was changed in another window. Your unsaved quantities here are kept.</source>
+				<target>Der Warenkorb wurde in einem anderen Fenster geändert. Ihre noch nicht gespeicherten Mengen hier bleiben erhalten.</target>
+			</trans-unit>
+			<trans-unit id="cart.sync.reload" approved="yes">
+				<source>Show current cart</source>
+				<target>Aktuellen Warenkorb anzeigen</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

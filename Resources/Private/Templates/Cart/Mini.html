@@ -1,0 +1,22 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="Default" />
+<f:section name="Main">
+    <f:comment>
+        Cached for everybody: count and subtotal are filled in by cart-sync.js from the summary endpoint.
+        Without JavaScript it is a plain link to the cart page.
+    </f:comment>
+    <f:asset.script identifier="ws-commerce-cart-sync" src="EXT:ws_commerce/Resources/Public/JavaScript/cart-sync.js" defer="1" />
+    <f:if condition="{settings.cartPid}">
+        <a class="wsc-minicart" href="{f:uri.page(pageUid: settings.cartPid)}"
+           data-wsc-minicart=""
+           data-wsc-summary-url="{summaryUrl}"
+           data-wsc-text-template="{f:translate(key: 'cart.mini.text', extensionName: 'WsCommerce', arguments: '{0: \'__COUNT__\', 1: \'__SUBTOTAL__\'}')}"
+           data-wsc-empty-text="{f:translate(key: 'cart.empty', extensionName: 'WsCommerce')}">
+            <svg class="wsc-minicart__icon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 1-.8L20 8H6.2M9 20.5a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1Zm9 0a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1Z"/></svg>
+            <span class="wsc-minicart__label"><f:translate key="cart.title" extensionName="WsCommerce" /></span>
+            <span class="wsc-minicart__count" data-wsc-cart-count="" hidden="hidden" aria-hidden="true"></span>
+            <span class="wsc-visually-hidden" data-wsc-cart-text=""></span>
+        </a>
+    </f:if>
+</f:section>
+</html>

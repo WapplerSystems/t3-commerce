@@ -17,6 +17,8 @@ final readonly class CartView
         /** number of pieces */
         public int $itemCount,
         public array $notices,
+        /** opaque state id for open browser windows (changes with every change of the cart, "empty" without cart) */
+        public string $version = 'empty',
     ) {}
 
     public function isEmpty(): bool

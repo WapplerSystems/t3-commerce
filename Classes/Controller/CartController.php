@@ -10,6 +10,7 @@ use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
 use WapplerSystems\Commerce\Cart\CartRepository;
 use WapplerSystems\Commerce\Cart\CartService;
 use WapplerSystems\Commerce\Cart\CartSession;
+use WapplerSystems\Commerce\Cart\CartSummaryResponder;
 use WapplerSystems\Commerce\Cart\Exception\CartException;
 use WapplerSystems\Commerce\Pricing\PriceContext;
 
@@ -32,7 +33,18 @@ final class CartController extends ActionController
         $this->view->assignMultiple([
             'cart' => $this->cart->build(PriceContext::fromContext($this->context), $this->request->getAttribute('language')),
             'currency' => (string)($this->settings['currency'] ?? '') ?: 'EUR',
+            'summaryUrl' => $this->summaryUrl(),
         ]);
+        return $this->htmlResponse();
+    }
+
+    /**
+     * Mini cart for the page header (plugin "MiniCart", cached): only a link with empty placeholders, cart-sync.js
+     * fills in count and subtotal from the summary endpoint – the page stays in the cache for everybody.
+     */
+    public function miniAction(): ResponseInterface
+    {
+        $this->view->assign('summaryUrl', $this->summaryUrl());
         return $this->htmlResponse();
     }
 
@@ -67,6 +79,12 @@ final class CartController extends ActionController
             $this->cart->remove($item);
         }
         return $this->backToCart();
+    }
+
+    private function summaryUrl(): string
+    {
+        return CartSummaryResponder::path($this->request->getAttribute('site'))
+            . '?language=' . $this->request->getAttribute('language')->getLanguageId();
     }
 
     private function rememberError(CartException $e): void
