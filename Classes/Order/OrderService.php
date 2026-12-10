@@ -25,6 +25,7 @@ use WapplerSystems\Commerce\Payment\PaymentProviderRegistry;
 use WapplerSystems\Commerce\Payment\PaymentResult;
 use WapplerSystems\Commerce\Product\ProductRowRepository;
 use WapplerSystems\Commerce\ProductType\ProductTypeRegistry;
+use WapplerSystems\Commerce\Promotion\CouponUsageService;
 
 /**
  * Turns the checked checkout into an order. One transaction: stock is booked with a conditional UPDATE (two
@@ -47,6 +48,7 @@ final class OrderService
         private readonly Context $context,
         private readonly LoggerInterface $logger,
         private readonly LanguageServiceFactory $languageServiceFactory,
+        private readonly CouponUsageService $coupons,
     ) {}
 
     /**
@@ -111,6 +113,9 @@ final class OrderService
                 'tax_total' => $summary->taxTotal,
                 'grand_total' => $summary->grandTotal,
                 'tax_breakdown' => json_encode($summary->taxLines),
+                'discount_total' => $summary->discountTotal(),
+                'discounts' => json_encode($summary->discount->discounts, JSON_UNESCAPED_UNICODE),
+                'coupon_code' => $summary->discount->couponCode,
                 'comment' => $data->comment,
                 'access_token_hash' => hash('sha256', $token),
             ];
@@ -151,10 +156,15 @@ final class OrderService
                     'tax_class' => $line->taxClass,
                     'tax_rate' => $summary->lineTaxes[$line->uid]['rate'] ?? '0',
                     'tax_amount' => $summary->lineTaxes[$line->uid]['tax'] ?? '0',
+                    'discount_amount' => isset($summary->discount->lineDiscounts[$line->uid]) ? $summary->discount->lineDiscounts[$line->uid]->toDecimalString(2) : '0',
                 ];
                 $connection->insert(OrderRepository::ITEM_TABLE, $item);
                 $item['uid'] = (int)$connection->lastInsertId();
                 $items[] = $item;
+            }
+
+            if ($summary->discount->couponRule !== null) {
+                $this->coupons->book($connection, $summary->discount->couponRule, $order['uid'], $feUser, $data->email, $summary->discount->couponCode, $now);
             }
 
             $this->carts->delete((int)$cart['uid']);

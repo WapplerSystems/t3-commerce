@@ -33,6 +33,9 @@
                     </tbody>
                     <tfoot>
                         <tr><td colspan="3"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:subtotal" /></td><td class="text-end text-nowrap"><commerce:price amount="{order.subtotal}" currency="{order.currency}" locale="{locale}" /></td><td></td></tr>
+                        <f:for each="{order.discounts -> commerce:jsonDecode()}" as="discount">
+                            <tr><td colspan="3">{discount.title}<f:if condition="{discount.code}"> (<code>{discount.code}</code>)</f:if></td><td class="text-end text-nowrap">−<commerce:price amount="{discount.amount}" currency="{order.currency}" locale="{locale}" /></td><td></td></tr>
+                        </f:for>
                         <f:if condition="{order.shipping_title}"><tr><td colspan="3"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:shipping" /> ({order.shipping_title})</td><td class="text-end text-nowrap"><commerce:price amount="{order.shipping_total}" currency="{order.currency}" locale="{locale}" /></td><td></td></tr></f:if>
                         <f:if condition="{order.payment_fee} > 0"><tr><td colspan="3"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:paymentFee" /></td><td class="text-end text-nowrap"><commerce:price amount="{order.payment_fee}" currency="{order.currency}" locale="{locale}" /></td><td></td></tr></f:if>
                         <tr><th colspan="3"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:total" /></th><th class="text-end text-nowrap"><commerce:price amount="{order.grand_total}" currency="{order.currency}" locale="{locale}" /></th><td></td></tr>

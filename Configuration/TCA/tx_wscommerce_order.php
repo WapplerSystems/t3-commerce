@@ -82,6 +82,8 @@ return [
         'payment_provider' => $text('payment_provider', 15),
         'currency' => $text('currency', 5),
         'subtotal' => $amount('subtotal'),
+        'discount_total' => $amount('discount_total'),
+        'coupon_code' => $text('coupon_code', 15),
         'shipping_total' => $amount('shipping_total'),
         'payment_fee' => $amount('payment_fee'),
         'tax_total' => $amount('tax_total'),
@@ -110,7 +112,7 @@ return [
     ],
     'palettes' => [
         'head' => ['showitem' => 'order_number, crdate, --linebreak--, status, payment_status'],
-        'totals' => ['showitem' => 'subtotal, shipping_total, payment_fee, --linebreak--, tax_total, grand_total, currency'],
+        'totals' => ['showitem' => 'subtotal, discount_total, coupon_code, --linebreak--, shipping_total, payment_fee, --linebreak--, tax_total, grand_total, currency'],
         'billing' => ['showitem' => 'billing_company, --linebreak--, billing_first_name, billing_last_name, --linebreak--, billing_street, --linebreak--, billing_zip, billing_city, billing_country'],
         'shipping' => ['showitem' => 'shipping_company, --linebreak--, shipping_first_name, shipping_last_name, --linebreak--, shipping_street, --linebreak--, shipping_zip, shipping_city, shipping_country'],
         'payment' => ['showitem' => 'payment_title, payment_provider'],

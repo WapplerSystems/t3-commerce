@@ -16,12 +16,12 @@ final class OrderCsvExporter
         'billing_company', 'billing_first_name', 'billing_last_name', 'billing_street', 'billing_zip', 'billing_city', 'billing_country',
         'shipping_company', 'shipping_first_name', 'shipping_last_name', 'shipping_street', 'shipping_zip', 'shipping_city', 'shipping_country',
         'shipping_title', 'payment_title', 'currency', 'prices_include_tax',
-        'subtotal', 'shipping_total', 'payment_fee', 'tax_total', 'grand_total',
+        'subtotal', 'discount_total', 'coupon_code', 'shipping_total', 'payment_fee', 'tax_total', 'grand_total',
         'tracking_number', 'paid_at', 'shipped_at', 'completed_at', 'canceled_at', 'comment',
     ];
-    private const ITEM_COLUMNS = ['sku', 'title', 'details', 'quantity', 'unit_price', 'row_total', 'tax_rate', 'tax_amount'];
+    private const ITEM_COLUMNS = ['sku', 'title', 'details', 'quantity', 'unit_price', 'row_total', 'discount_amount', 'tax_rate', 'tax_amount'];
     private const DATES = ['crdate', 'paid_at', 'shipped_at', 'completed_at', 'canceled_at'];
-    private const AMOUNTS = ['subtotal', 'shipping_total', 'payment_fee', 'tax_total', 'grand_total', 'unit_price', 'row_total', 'tax_rate', 'tax_amount'];
+    private const AMOUNTS = ['subtotal', 'discount_total', 'discount_amount', 'shipping_total', 'payment_fee', 'tax_total', 'grand_total', 'unit_price', 'row_total', 'tax_rate', 'tax_amount'];
 
     /** @param list<array<string, mixed>> $orders */
     public function orders(array $orders): string

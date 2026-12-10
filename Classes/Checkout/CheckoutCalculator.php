@@ -10,6 +10,7 @@ use WapplerSystems\Commerce\Payment\PaymentMethodRepository;
 use WapplerSystems\Commerce\Payment\PaymentProviderRegistry;
 use WapplerSystems\Commerce\Pricing\Amount;
 use WapplerSystems\Commerce\Pricing\PriceContext;
+use WapplerSystems\Commerce\Promotion\CartRuleEngine;
 use WapplerSystems\Commerce\Shipping\ShippingMethodRepository;
 use WapplerSystems\Commerce\Tax\TaxCalculator;
 use WapplerSystems\Commerce\Tax\TaxClass;
@@ -20,7 +21,10 @@ use WapplerSystems\Commerce\Tax\TaxRateRepository;
  *
  * - Shipping only if a line is shippable (virtual/downloadable are not); a pickup method needs no shipping address.
  * - Tax country: delivery address, for pickup and goods without shipping the billing address.
- * - Free shipping is decided on the goods total as displayed; the payment fee (percent) on goods + shipping.
+ * - Cart rules / coupon (CartRuleEngine) reduce the goods; each line's tax base shrinks by its share of the discount.
+ *   "Free shipping" of a rule sets every shipping cost to 0.
+ * - Free shipping by method ("free from") is decided on the goods total as displayed (before cart discounts);
+ *   payment availability and the percent fee on goods − discount + shipping.
  * - Tax per rate on the total, the shares of lines, shipping and fee by delta rounding (TaxCalculator::share()):
  *   the tax lines are exact for the invoice, and the line taxes add up to them.
  * - An invalid or missing choice falls back to the first available method; the page shows what was chosen.
@@ -34,9 +38,10 @@ final class CheckoutCalculator
         private readonly PaymentProviderRegistry $providers,
         private readonly TaxRateRepository $taxRates,
         private readonly TaxCalculator $tax,
+        private readonly CartRuleEngine $cartRules,
     ) {}
 
-    public function calculate(CheckoutData $data, CheckoutSettings $settings, PriceContext $priceContext, SiteLanguage $language, bool $takeNotices = true): CheckoutSummary
+    public function calculate(CheckoutData $data, CheckoutSettings $settings, PriceContext $priceContext, SiteLanguage $language, bool $takeNotices = true, int $feUser = 0): CheckoutSummary
     {
         $cart = $this->cart->build($priceContext, $language, $takeNotices);
         $needsShipping = array_filter($cart->lines, static fn($line) => $line->shippable) !== [];
@@ -45,12 +50,14 @@ final class CheckoutCalculator
         $deliveryCountry = (($data->deliveryAddress()['country'] ?? '') ?: $billingCountry);
 
         $goods = new Amount($cart->subtotal);
+        $discount = $this->cartRules->apply($cart->lines, $goods, $data->coupon, $settings->storagePids, $priceContext->customerGroups, $feUser, $data->email);
+        $afterDiscount = $goods->subtract($discount->total);
 
         $shippingMethods = [];
         $shippingMethod = null;
         if ($needsShipping) {
             foreach ($this->shippingMethods->findAvailable($settings->storagePids, $deliveryCountry) as $method) {
-                $method['cost'] = ShippingMethodRepository::cost($method, $goods)->toDecimalString(2);
+                $method['cost'] = $discount->freeShipping ? '0.00' : ShippingMethodRepository::cost($method, $goods)->toDecimalString(2);
                 $shippingMethods[] = $method;
             }
             $shippingMethod = $this->choose($shippingMethods, $data->shippingMethod);
@@ -61,12 +68,12 @@ final class CheckoutCalculator
         $shippingCost = new Amount($shippingMethod['cost'] ?? '0');
 
         $paymentMethods = [];
-        foreach ($this->paymentMethods->findAvailable($settings->storagePids, $billingCountry, $settings->currency, $priceContext->customerGroups, $goods->add($shippingCost), (int)($shippingMethod['uid'] ?? 0)) as $method) {
+        foreach ($this->paymentMethods->findAvailable($settings->storagePids, $billingCountry, $settings->currency, $priceContext->customerGroups, $afterDiscount->add($shippingCost), (int)($shippingMethod['uid'] ?? 0)) as $method) {
             $provider = (string)$method['provider'];
             if (!$this->providers->has($provider) || !$this->providers->get($provider)->isAvailable($settings->currency)) {
                 continue;
             }
-            $method['fee'] = PaymentMethodRepository::fee($method, $goods->add($shippingCost))->toDecimalString(2);
+            $method['fee'] = PaymentMethodRepository::fee($method, $afterDiscount->add($shippingCost))->toDecimalString(2);
             $paymentMethods[] = $method;
         }
         $paymentMethod = $this->choose($paymentMethods, $data->paymentMethod);
@@ -86,12 +93,12 @@ final class CheckoutCalculator
             return ['rate' => $rate, 'tax' => $split['tax']->toDecimalString(2)];
         };
         foreach ($cart->lines as $line) {
-            $lineTaxes[$line->uid] = $add(new Amount($line->rowTotal), $line->taxClass);
+            $lineTaxes[$line->uid] = $add((new Amount($line->rowTotal))->subtract($discount->lineDiscounts[$line->uid] ?? Amount::zero()), $line->taxClass);
         }
         $shippingTax = $add($shippingCost, (string)($shippingMethod['tax_class'] ?? TaxClass::STANDARD));
         $paymentTax = $add($paymentFee, TaxClass::STANDARD);
 
-        $sum = $goods->add($shippingCost)->add($paymentFee);
+        $sum = $afterDiscount->add($shippingCost)->add($paymentFee);
         [$net, $grand] = $settings->pricesIncludeTax ? [$sum->subtract($taxTotal), $sum] : [$sum, $sum->add($taxTotal)];
         uksort($perRate, static fn($a, $b) => bccomp((string)$a, (string)$b, 4));
 
@@ -120,6 +127,7 @@ final class CheckoutCalculator
             $settings->currency,
             $settings->minimumOrderTotal,
             $settings->minimumOrderTotal !== '' && $goods->isLessThan(new Amount($settings->minimumOrderTotal)),
+            $discount,
         );
     }
 

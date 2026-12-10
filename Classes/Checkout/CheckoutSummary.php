@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WapplerSystems\Commerce\Checkout;
 
 use WapplerSystems\Commerce\Cart\View\CartView;
+use WapplerSystems\Commerce\Promotion\CartDiscountResult;
 
 /** Everything the checkout page shows and the order stores. Amounts as decimal strings with 2 places. */
 final readonly class CheckoutSummary
@@ -41,5 +42,17 @@ final readonly class CheckoutSummary
         /** minimum value of the goods (site setting), '' = none */
         public string $minimumOrderTotal = '',
         public bool $belowMinimum = false,
+        public CartDiscountResult $discount = new CartDiscountResult(),
     ) {}
+
+    /** Discount of all cart rules as decimal string ("0.00" = none). */
+    public function discountTotal(): string
+    {
+        return $this->discount->total->toDecimalString(2);
+    }
+
+    public function getDiscountTotal(): string
+    {
+        return $this->discountTotal();
+    }
 }

@@ -950,6 +950,170 @@
 				<source>Empty: with every shipping method. If set, the method is offered only together with one of these (e.g. cash only with pickup) – and not for orders without shipping (downloads).</source>
 				<target>Leer: mit jeder Versandart. Gesetzt: nur zusammen mit einer dieser Versandarten angeboten (z. B. bar nur bei Abholung) – und nicht bei Bestellungen ohne Versand (Downloads).</target>
 			</trans-unit>
+			<trans-unit id="pricerule" approved="yes">
+				<source>Price rule</source>
+				<target>Preisregel</target>
+			</trans-unit>
+			<trans-unit id="pricerule.title" approved="yes">
+				<source>Title</source>
+				<target>Titel</target>
+			</trans-unit>
+			<trans-unit id="pricerule.title.description" approved="yes">
+				<source>Shown to the customer in the cart and on the order (e.g. "10 % club discount").</source>
+				<target>Wird der Kundin im Warenkorb und auf der Bestellung angezeigt (z. B. „10 % Clubrabatt“).</target>
+			</trans-unit>
+			<trans-unit id="pricerule.rule_type" approved="yes">
+				<source>Rule type</source>
+				<target>Regelart</target>
+			</trans-unit>
+			<trans-unit id="pricerule.rule_type.catalog" approved="yes">
+				<source>Catalog rule – lowers the product price</source>
+				<target>Katalogregel – senkt den Produktpreis</target>
+			</trans-unit>
+			<trans-unit id="pricerule.rule_type.cart" approved="yes">
+				<source>Cart rule – discount on the cart, optionally with coupon code</source>
+				<target>Warenkorbregel – Rabatt auf den Warenkorb, optional mit Gutscheincode</target>
+			</trans-unit>
+			<trans-unit id="pricerule.stop_further" approved="yes">
+				<source>Stop further rules</source>
+				<target>Weitere Regeln stoppen</target>
+			</trans-unit>
+			<trans-unit id="pricerule.stop_further.description" approved="yes">
+				<source>Rules are checked in list order. If this rule applies, the following ones are not checked any more.</source>
+				<target>Regeln werden in der Reihenfolge der Liste geprüft. Greift diese Regel, werden die folgenden nicht mehr geprüft.</target>
+			</trans-unit>
+			<trans-unit id="pricerule.customer_groups" approved="yes">
+				<source>Customer groups</source>
+				<target>Kundengruppen</target>
+			</trans-unit>
+			<trans-unit id="pricerule.customer_groups.description" approved="yes">
+				<source>Empty: everybody. "Not logged in" stands for guests.</source>
+				<target>Leer: alle. „Nicht angemeldet“ steht für Gäste.</target>
+			</trans-unit>
+			<trans-unit id="pricerule.customer_groups.guest" approved="yes">
+				<source>Not logged in</source>
+				<target>Nicht angemeldet</target>
+			</trans-unit>
+			<trans-unit id="pricerule.categories" approved="yes">
+				<source>Categories</source>
+				<target>Kategorien</target>
+			</trans-unit>
+			<trans-unit id="pricerule.categories.description" approved="yes">
+				<source>Products in one of these categories (variants count with their parent product). Empty: all products.</source>
+				<target>Produkte in einer dieser Kategorien (Varianten zählen mit ihrem Hauptprodukt). Leer: alle Produkte.</target>
+			</trans-unit>
+			<trans-unit id="pricerule.categories.description_cart" approved="yes">
+				<source>The discount applies to the cart lines in these categories only. Empty: the whole cart.</source>
+				<target>Der Rabatt gilt nur für Warenkorbzeilen in diesen Kategorien. Leer: der ganze Warenkorb.</target>
+			</trans-unit>
+			<trans-unit id="pricerule.product_types" approved="yes">
+				<source>Product types</source>
+				<target>Produkttypen</target>
+			</trans-unit>
+			<trans-unit id="pricerule.empty_all" approved="yes">
+				<source>Empty: all.</source>
+				<target>Leer: alle.</target>
+			</trans-unit>
+			<trans-unit id="pricerule.skus" approved="yes">
+				<source>SKUs</source>
+				<target>Artikelnummern</target>
+			</trans-unit>
+			<trans-unit id="pricerule.skus.description" approved="yes">
+				<source>One per line (or comma separated). Empty: all.</source>
+				<target>Eine pro Zeile (oder mit Komma getrennt). Leer: alle.</target>
+			</trans-unit>
+			<trans-unit id="pricerule.min_subtotal" approved="yes">
+				<source>Minimum subtotal</source>
+				<target>Mindest-Warenwert</target>
+			</trans-unit>
+			<trans-unit id="pricerule.min_subtotal.description" approved="yes">
+				<source>Goods value of the cart (as shown) from which the rule applies.</source>
+				<target>Warenwert des Warenkorbs (wie angezeigt), ab dem die Regel greift.</target>
+			</trans-unit>
+			<trans-unit id="pricerule.action_type" approved="yes">
+				<source>Action</source>
+				<target>Aktion</target>
+			</trans-unit>
+			<trans-unit id="pricerule.action_type.percent" approved="yes">
+				<source>Percent off</source>
+				<target>Prozent Rabatt</target>
+			</trans-unit>
+			<trans-unit id="pricerule.action_type.fixed" approved="yes">
+				<source>Amount off the unit price</source>
+				<target>Betrag vom Stückpreis abziehen</target>
+			</trans-unit>
+			<trans-unit id="pricerule.action_type.fixed_cart" approved="yes">
+				<source>Amount off the (matching) cart lines</source>
+				<target>Betrag von den (passenden) Warenkorbzeilen abziehen</target>
+			</trans-unit>
+			<trans-unit id="pricerule.action_type.fixed_price" approved="yes">
+				<source>Fixed price</source>
+				<target>Festpreis</target>
+			</trans-unit>
+			<trans-unit id="pricerule.discount" approved="yes">
+				<source>Value</source>
+				<target>Wert</target>
+			</trans-unit>
+			<trans-unit id="pricerule.discount.description" approved="yes">
+				<source>Percent, amount or price, depending on the action.</source>
+				<target>Prozent, Betrag oder Preis, je nach Aktion.</target>
+			</trans-unit>
+			<trans-unit id="pricerule.max_discount" approved="yes">
+				<source>Maximum discount</source>
+				<target>Höchstrabatt</target>
+			</trans-unit>
+			<trans-unit id="pricerule.max_discount.description" approved="yes">
+				<source>Upper limit of the discount of this rule. Empty: none.</source>
+				<target>Obergrenze des Rabatts dieser Regel. Leer: keine.</target>
+			</trans-unit>
+			<trans-unit id="pricerule.free_shipping" approved="yes">
+				<source>Free shipping</source>
+				<target>Versandkostenfrei</target>
+			</trans-unit>
+			<trans-unit id="pricerule.coupon_code" approved="yes">
+				<source>Coupon code</source>
+				<target>Gutscheincode</target>
+			</trans-unit>
+			<trans-unit id="pricerule.coupon_code.description" approved="yes">
+				<source>Empty: the rule applies automatically. Otherwise only when the customer enters this code (case does not matter).</source>
+				<target>Leer: Die Regel greift automatisch. Sonst nur, wenn die Kundin diesen Code eingibt (Groß-/Kleinschreibung egal).</target>
+			</trans-unit>
+			<trans-unit id="pricerule.uses_total" approved="yes">
+				<source>Uses in total</source>
+				<target>Einlösungen gesamt</target>
+			</trans-unit>
+			<trans-unit id="pricerule.uses_per_customer" approved="yes">
+				<source>Uses per customer</source>
+				<target>Einlösungen pro Kundin</target>
+			</trans-unit>
+			<trans-unit id="pricerule.uses.description" approved="yes">
+				<source>0 = unlimited. A canceled order gives its use back.</source>
+				<target>0 = unbegrenzt. Eine stornierte Bestellung gibt ihre Einlösung zurück.</target>
+			</trans-unit>
+			<trans-unit id="pricerule.times_used" approved="yes">
+				<source>Used</source>
+				<target>Eingelöst</target>
+			</trans-unit>
+			<trans-unit id="pricerule.tab.conditions" approved="yes">
+				<source>Conditions</source>
+				<target>Bedingungen</target>
+			</trans-unit>
+			<trans-unit id="pricerule.tab.coupon" approved="yes">
+				<source>Coupon</source>
+				<target>Gutschein</target>
+			</trans-unit>
+			<trans-unit id="order.discount_total" approved="yes">
+				<source>Discount</source>
+				<target>Rabatt</target>
+			</trans-unit>
+			<trans-unit id="order.coupon_code" approved="yes">
+				<source>Coupon code</source>
+				<target>Gutscheincode</target>
+			</trans-unit>
+			<trans-unit id="order_item.discount_amount" approved="yes">
+				<source>Discount share</source>
+				<target>Rabattanteil</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

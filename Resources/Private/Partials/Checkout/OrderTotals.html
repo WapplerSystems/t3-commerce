@@ -2,6 +2,11 @@
 <f:comment>Totals of a stored order. Arguments: order, taxLines</f:comment>
 <dl class="wsc-summary__totals wsc-summary__totals--order">
     <div><dt><f:translate key="cart.subtotal" extensionName="WsCommerce" /></dt><dd><commerce:price amount="{order.subtotal}" currency="{order.currency}" /></dd></div>
+    <f:if condition="{order.discount_total} > 0">
+        <f:for each="{order.discounts -> commerce:jsonDecode()}" as="discount">
+            <div class="wsc-summary__discount"><dt>{discount.title}<f:if condition="{discount.code}"> ({discount.code})</f:if></dt><dd>−<commerce:price amount="{discount.amount}" currency="{order.currency}" /></dd></div>
+        </f:for>
+    </f:if>
     <f:if condition="{order.shipping_title}">
         <div><dt><f:translate key="checkout.shippingCost" extensionName="WsCommerce" /></dt><dd><commerce:price amount="{order.shipping_total}" currency="{order.currency}" /></dd></div>
     </f:if>

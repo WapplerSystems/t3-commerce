@@ -299,3 +299,8 @@ a.wsc-button { text-decoration: none; }
 
 /* a disabled button stays visible, greyed out; the reason is next to it (aria-describedby) */
 .wsc-button:disabled, .wsc-button[aria-disabled="true"] { opacity: .55; cursor: not-allowed; }
+
+/* coupon */
+.wsc-coupon { display: flex; flex-wrap: wrap; align-items: flex-end; gap: .5rem 1rem; }
+.wsc-coupon .wsc-field { flex: 1 1 12rem; margin: 0; }
+.wsc-summary__discount dd { color: var(--wsc-ok); }

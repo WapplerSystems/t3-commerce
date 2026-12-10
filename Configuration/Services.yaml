@@ -42,3 +42,10 @@ services:
   # download release/renewal: also for the customer account and payment provider packages
   WapplerSystems\Commerce\Download\DownloadService:
     public: true
+  # prices and promotions: entry points for project code (ERP prices, own rule types) and scripts
+  WapplerSystems\Commerce\Pricing\PriceCalculator:
+    public: true
+  WapplerSystems\Commerce\Promotion\PriceRuleRepository:
+    public: true
+  WapplerSystems\Commerce\Promotion\CouponUsageService:
+    public: true

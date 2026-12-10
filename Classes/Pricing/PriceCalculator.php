@@ -10,13 +10,14 @@ use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Database\Query\Restriction\DeletedRestriction;
 use WapplerSystems\Commerce\Pricing\Event\ModifyCalculatedPriceEvent;
+use WapplerSystems\Commerce\Promotion\CatalogRuleApplier;
 
 /**
  * Unit price of a product with its own price (simple, virtual, downloadable, variant of a configurable).
  *
  * Candidates: base price, special price, every tier price that matches the customer's groups (or "all", group 0)
  * and the quantity. The CHEAPEST wins – reductions do not stack (Magento behaviour). Tier "discount" is a
- * percentage off the base price. Catalog price rules will add further candidates here (concept 6a).
+ * percentage off the base price. Catalog price rules (CatalogRuleApplier) add one more candidate (source "rule").
  */
 final class PriceCalculator
 {
@@ -25,6 +26,7 @@ final class PriceCalculator
     public function __construct(
         private readonly ConnectionPool $connectionPool,
         private readonly EventDispatcherInterface $eventDispatcher,
+        private readonly CatalogRuleApplier $catalogRules,
     ) {}
 
     /** @param array<string, mixed> $product raw default-language product row */
@@ -48,6 +50,11 @@ final class PriceCalculator
             if ($price->isLessThan($result->unitPrice)) {
                 $result = $result->with($price, 'tier');
             }
+        }
+
+        $rule = $this->catalogRules->bestPrice($product, $context, $base);
+        if ($rule !== null && $rule['price']->isLessThan($result->unitPrice)) {
+            $result = $result->with($rule['price'], 'rule');
         }
 
         $event = $this->eventDispatcher->dispatch(new ModifyCalculatedPriceEvent($product, $context, $result));

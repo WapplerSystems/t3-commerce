@@ -111,6 +111,25 @@
             </fieldset>
 
             <fieldset class="wsc-checkout__section">
+                <legend class="wsc-section__title"><f:translate key="checkout.coupon" extensionName="WsCommerce" /></legend>
+                <div class="wsc-coupon">
+                    <div class="wsc-field">
+                        <label class="wsc-field__label" for="wsc-co-coupon"><f:translate key="checkout.coupon.label" extensionName="WsCommerce" /></label>
+                        <input class="wsc-input" type="text" id="wsc-co-coupon" name="tx_wscommerce_checkout[data][coupon]" value="{data.coupon}" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-invalid="{f:if(condition: '{data.coupon} && {summary.discount.couponError}', then: 'true', else: 'false')}" aria-describedby="wsc-co-coupon-state" />
+                    </div>
+                    <button type="submit" name="tx_wscommerce_checkout[action]" value="update" class="wsc-button wsc-button--secondary"><f:translate key="checkout.coupon.apply" extensionName="WsCommerce" /></button>
+                </div>
+                <p id="wsc-co-coupon-state" role="status">
+                    <f:if condition="{data.coupon}">
+                        <f:if condition="{summary.discount.couponError}">
+                            <f:then><span class="wsc-field__error"><f:translate key="checkout.coupon.error.{summary.discount.couponError}" extensionName="WsCommerce" arguments="{0: data.coupon}" /></span></f:then>
+                            <f:else><span class="wsc-field__hint"><f:translate key="checkout.coupon.applied" extensionName="WsCommerce" arguments="{0: data.coupon}" /></span></f:else>
+                        </f:if>
+                    </f:if>
+                </p>
+            </fieldset>
+
+            <fieldset class="wsc-checkout__section">
                 <legend class="wsc-section__title"><f:translate key="checkout.comment" extensionName="WsCommerce" /></legend>
                 <label class="wsc-visually-hidden" for="wsc-co-comment"><f:translate key="checkout.comment" extensionName="WsCommerce" /></label>
                 <textarea class="wsc-input" id="wsc-co-comment" name="tx_wscommerce_checkout[data][comment]" rows="3" maxlength="2000">{data.comment}</textarea>
@@ -133,6 +152,9 @@
             </ul>
             <dl class="wsc-summary__totals">
                 <div><dt><f:translate key="cart.subtotal" extensionName="WsCommerce" /></dt><dd><commerce:price amount="{summary.goodsTotal}" currency="{currency}" /></dd></div>
+                <f:for each="{summary.discount.discounts}" as="discount">
+                    <div class="wsc-summary__discount"><dt>{discount.title}<f:if condition="{discount.code}"> ({discount.code})</f:if></dt><dd>−<commerce:price amount="{discount.amount}" currency="{currency}" /></dd></div>
+                </f:for>
                 <f:if condition="{summary.needsShipping}">
                     <div><dt><f:translate key="checkout.shippingCost" extensionName="WsCommerce" /></dt><dd><commerce:price amount="{summary.shippingCost}" currency="{currency}" /></dd></div>
                 </f:if>

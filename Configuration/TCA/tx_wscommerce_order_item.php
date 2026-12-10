@@ -31,12 +31,13 @@ return [
         'row_total' => $ro('row_total', ['type' => 'number', 'format' => 'decimal']),
         'tax_rate' => $ro('tax_rate', ['type' => 'number', 'format' => 'decimal']),
         'tax_amount' => $ro('tax_amount', ['type' => 'number', 'format' => 'decimal']),
+        'discount_amount' => $ro('discount_amount', ['type' => 'number', 'format' => 'decimal']),
         'product' => $ro('product', ['type' => 'group', 'allowed' => 'tx_wscommerce_domain_model_product', 'size' => 1, 'maxitems' => 1, 'relationship' => 'manyToOne']),
     ],
     'types' => [
         '0' => ['showitem' => 'title, sku, product, details, --palette--;;amounts'],
     ],
     'palettes' => [
-        'amounts' => ['showitem' => 'quantity, unit_price, row_total, --linebreak--, tax_rate, tax_amount'],
+        'amounts' => ['showitem' => 'quantity, unit_price, row_total, discount_amount, --linebreak--, tax_rate, tax_amount'],
     ],
 ];

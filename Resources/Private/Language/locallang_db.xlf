@@ -713,6 +713,129 @@
 			<trans-unit id="paymentmethod.shipping_methods.description">
 				<source>Empty: with every shipping method. If set, the method is offered only together with one of these (e.g. cash only with pickup) – and not for orders without shipping (downloads).</source>
 			</trans-unit>
+			<trans-unit id="pricerule">
+				<source>Price rule</source>
+			</trans-unit>
+			<trans-unit id="pricerule.title">
+				<source>Title</source>
+			</trans-unit>
+			<trans-unit id="pricerule.title.description">
+				<source>Shown to the customer in the cart and on the order (e.g. "10 % club discount").</source>
+			</trans-unit>
+			<trans-unit id="pricerule.rule_type">
+				<source>Rule type</source>
+			</trans-unit>
+			<trans-unit id="pricerule.rule_type.catalog">
+				<source>Catalog rule – lowers the product price</source>
+			</trans-unit>
+			<trans-unit id="pricerule.rule_type.cart">
+				<source>Cart rule – discount on the cart, optionally with coupon code</source>
+			</trans-unit>
+			<trans-unit id="pricerule.stop_further">
+				<source>Stop further rules</source>
+			</trans-unit>
+			<trans-unit id="pricerule.stop_further.description">
+				<source>Rules are checked in list order. If this rule applies, the following ones are not checked any more.</source>
+			</trans-unit>
+			<trans-unit id="pricerule.customer_groups">
+				<source>Customer groups</source>
+			</trans-unit>
+			<trans-unit id="pricerule.customer_groups.description">
+				<source>Empty: everybody. "Not logged in" stands for guests.</source>
+			</trans-unit>
+			<trans-unit id="pricerule.customer_groups.guest">
+				<source>Not logged in</source>
+			</trans-unit>
+			<trans-unit id="pricerule.categories">
+				<source>Categories</source>
+			</trans-unit>
+			<trans-unit id="pricerule.categories.description">
+				<source>Products in one of these categories (variants count with their parent product). Empty: all products.</source>
+			</trans-unit>
+			<trans-unit id="pricerule.categories.description_cart">
+				<source>The discount applies to the cart lines in these categories only. Empty: the whole cart.</source>
+			</trans-unit>
+			<trans-unit id="pricerule.product_types">
+				<source>Product types</source>
+			</trans-unit>
+			<trans-unit id="pricerule.empty_all">
+				<source>Empty: all.</source>
+			</trans-unit>
+			<trans-unit id="pricerule.skus">
+				<source>SKUs</source>
+			</trans-unit>
+			<trans-unit id="pricerule.skus.description">
+				<source>One per line (or comma separated). Empty: all.</source>
+			</trans-unit>
+			<trans-unit id="pricerule.min_subtotal">
+				<source>Minimum subtotal</source>
+			</trans-unit>
+			<trans-unit id="pricerule.min_subtotal.description">
+				<source>Goods value of the cart (as shown) from which the rule applies.</source>
+			</trans-unit>
+			<trans-unit id="pricerule.action_type">
+				<source>Action</source>
+			</trans-unit>
+			<trans-unit id="pricerule.action_type.percent">
+				<source>Percent off</source>
+			</trans-unit>
+			<trans-unit id="pricerule.action_type.fixed">
+				<source>Amount off the unit price</source>
+			</trans-unit>
+			<trans-unit id="pricerule.action_type.fixed_cart">
+				<source>Amount off the (matching) cart lines</source>
+			</trans-unit>
+			<trans-unit id="pricerule.action_type.fixed_price">
+				<source>Fixed price</source>
+			</trans-unit>
+			<trans-unit id="pricerule.discount">
+				<source>Value</source>
+			</trans-unit>
+			<trans-unit id="pricerule.discount.description">
+				<source>Percent, amount or price, depending on the action.</source>
+			</trans-unit>
+			<trans-unit id="pricerule.max_discount">
+				<source>Maximum discount</source>
+			</trans-unit>
+			<trans-unit id="pricerule.max_discount.description">
+				<source>Upper limit of the discount of this rule. Empty: none.</source>
+			</trans-unit>
+			<trans-unit id="pricerule.free_shipping">
+				<source>Free shipping</source>
+			</trans-unit>
+			<trans-unit id="pricerule.coupon_code">
+				<source>Coupon code</source>
+			</trans-unit>
+			<trans-unit id="pricerule.coupon_code.description">
+				<source>Empty: the rule applies automatically. Otherwise only when the customer enters this code (case does not matter).</source>
+			</trans-unit>
+			<trans-unit id="pricerule.uses_total">
+				<source>Uses in total</source>
+			</trans-unit>
+			<trans-unit id="pricerule.uses_per_customer">
+				<source>Uses per customer</source>
+			</trans-unit>
+			<trans-unit id="pricerule.uses.description">
+				<source>0 = unlimited. A canceled order gives its use back.</source>
+			</trans-unit>
+			<trans-unit id="pricerule.times_used">
+				<source>Used</source>
+			</trans-unit>
+			<trans-unit id="pricerule.tab.conditions">
+				<source>Conditions</source>
+			</trans-unit>
+			<trans-unit id="pricerule.tab.coupon">
+				<source>Coupon</source>
+			</trans-unit>
+			<trans-unit id="order.discount_total">
+				<source>Discount</source>
+			</trans-unit>
+			<trans-unit id="order.coupon_code">
+				<source>Coupon code</source>
+			</trans-unit>
+			<trans-unit id="order_item.discount_amount">
+				<source>Discount share</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

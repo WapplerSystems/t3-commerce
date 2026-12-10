@@ -149,6 +149,27 @@ method and folds the shipping address away.
   (`commerce.orderStoragePid`). The tables are `readOnly`: FormEngine, list module and DataHandler cannot edit, hide or
   delete them (accounting data).
 
+## Price rules and coupons
+
+Records "Price rule" (`tx_wscommerce_domain_model_pricerule`); the order in the list is the priority, "stop further
+rules" ends the evaluation after a rule that applies. Conditions: customer groups (with "not logged in"), categories,
+product types, SKUs – a variant counts with type, SKU and categories of its parent.
+
+- **Catalog rules** lower the unit price: percent off, amount off or a fixed price, computed from the base price. They
+  are one more candidate next to special and tier price – the cheapest wins, reductions do not stack. Catalog rules apply
+  wherever a product is sold (any folder). Pages with prices carry the cache tag of the rule table, so saving a rule
+  refreshes them; a rule's start/end time limits the page cache lifetime.
+- **Cart rules** (from the configuration folder of the site) give a discount on the cart: percent or amount, on the lines
+  that match the product conditions, optionally with a minimum subtotal, a maximum discount and free shipping. With a
+  **coupon code** the rule applies only when the customer enters the code at checkout (case-insensitive). Limits: uses in
+  total and per customer (fe_user, guests by e-mail); they are checked when the code is entered and again under a row lock
+  when the order is placed. A canceled order gives its use back.
+- **Tax:** each discount is spread over its lines in proportion to their value (cents by largest remainder), so the tax
+  base of each line shrinks by its share – the tax per rate stays exact, with prices including or excluding tax.
+  "Free from" of a shipping method looks at the goods before cart discounts.
+- The order keeps a snapshot: `discount_total`, `discounts` (title, code, amount per rule), `coupon_code`, and per item
+  `discount_amount`. Shown on the confirmation, in the account, the mails, the order module and the CSV export.
+
 ## Order processing (backend)
 
 Module **Shop › Orders**: choose the order folder in the page tree. List with filters (status, payment, search for

@@ -27,6 +27,8 @@ final readonly class CheckoutData
         public int $paymentMethod = 0,
         public string $comment = '',
         public bool $termsAccepted = false,
+        /** entered coupon code (upper case), checked by the cart rules */
+        public string $coupon = '',
     ) {}
 
     public static function fromArray(array $input): self
@@ -51,6 +53,7 @@ final readonly class CheckoutData
             (int)($input['payment_method'] ?? 0),
             self::clean($input['comment'] ?? '', self::MAX['comment'], true),
             (bool)($input['terms'] ?? false),
+            \WapplerSystems\Commerce\Promotion\CartRuleEngine::normalizeCode(self::clean($input['coupon'] ?? '', 64)),
         );
     }
 
@@ -66,6 +69,7 @@ final readonly class CheckoutData
             'shipping_method' => $this->shippingMethod,
             'payment_method' => $this->paymentMethod,
             'comment' => $this->comment,
+            'coupon' => $this->coupon,
         ];
     }
 

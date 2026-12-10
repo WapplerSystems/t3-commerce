@@ -1,0 +1,164 @@
+<?php
+
+$ll = 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_db.xlf:pricerule';
+
+return [
+    'ctrl' => [
+        'title' => $ll,
+        'label' => 'title',
+        'label_alt' => 'coupon_code',
+        'label_alt_force' => true,
+        'tstamp' => 'tstamp',
+        'crdate' => 'crdate',
+        'delete' => 'deleted',
+        // order in the list = priority: the first matching rule with "stop further rules" ends the evaluation
+        'sortby' => 'sorting',
+        'type' => 'rule_type',
+        'languageField' => 'sys_language_uid',
+        'transOrigPointerField' => 'l10n_parent',
+        'transOrigDiffSourceField' => 'l10n_diffsource',
+        'enablecolumns' => ['disabled' => 'hidden', 'starttime' => 'starttime', 'endtime' => 'endtime'],
+        'typeicon_classes' => ['default' => 'actions-tag'],
+        'searchFields' => 'title,coupon_code',
+    ],
+    'columns' => [
+        'title' => [
+            'label' => $ll . '.title',
+            'description' => $ll . '.title.description',
+            'config' => ['type' => 'input', 'size' => 40, 'max' => 255, 'required' => true],
+        ],
+        'rule_type' => [
+            'label' => $ll . '.rule_type',
+            'l10n_mode' => 'exclude',
+            'config' => [
+                'type' => 'select',
+                'renderType' => 'selectSingle',
+                'items' => [
+                    ['label' => $ll . '.rule_type.catalog', 'value' => 'catalog'],
+                    ['label' => $ll . '.rule_type.cart', 'value' => 'cart'],
+                ],
+                'default' => 'catalog',
+            ],
+        ],
+        'stop_further' => [
+            'label' => $ll . '.stop_further',
+            'description' => $ll . '.stop_further.description',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'check', 'renderType' => 'checkboxToggle'],
+        ],
+        'customer_groups' => [
+            'label' => $ll . '.customer_groups',
+            'description' => $ll . '.customer_groups.description',
+            'l10n_mode' => 'exclude',
+            'config' => [
+                'type' => 'select',
+                'renderType' => 'selectMultipleSideBySide',
+                'items' => [['label' => $ll . '.customer_groups.guest', 'value' => -1]],
+                'foreign_table' => 'fe_groups',
+                'size' => 5,
+            ],
+        ],
+        'categories' => [
+            'label' => $ll . '.categories',
+            'description' => $ll . '.categories.description',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'category'],
+        ],
+        'product_types' => [
+            'label' => $ll . '.product_types',
+            'description' => $ll . '.empty_all',
+            'l10n_mode' => 'exclude',
+            'config' => [
+                'type' => 'select',
+                'renderType' => 'selectCheckBox',
+                'itemsProcFunc' => \WapplerSystems\Commerce\Tca\ProductTypeItems::class . '->addItems',
+            ],
+        ],
+        'skus' => [
+            'label' => $ll . '.skus',
+            'description' => $ll . '.skus.description',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'text', 'rows' => 3, 'cols' => 30],
+        ],
+        'min_subtotal' => [
+            'label' => $ll . '.min_subtotal',
+            'description' => $ll . '.min_subtotal.description',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'number', 'format' => 'decimal', 'nullable' => true, 'default' => null],
+        ],
+        'action_type' => [
+            'label' => $ll . '.action_type',
+            'l10n_mode' => 'exclude',
+            'config' => [
+                'type' => 'select',
+                'renderType' => 'selectSingle',
+                'items' => [
+                    ['label' => $ll . '.action_type.percent', 'value' => 'percent'],
+                    ['label' => $ll . '.action_type.fixed', 'value' => 'fixed'],
+                    ['label' => $ll . '.action_type.fixed_price', 'value' => 'fixed_price'],
+                ],
+                'default' => 'percent',
+            ],
+        ],
+        'discount' => [
+            'label' => $ll . '.discount',
+            'description' => $ll . '.discount.description',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'number', 'format' => 'decimal', 'range' => ['lower' => 0]],
+        ],
+        'max_discount' => [
+            'label' => $ll . '.max_discount',
+            'description' => $ll . '.max_discount.description',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'number', 'format' => 'decimal', 'nullable' => true, 'default' => null],
+        ],
+        'free_shipping' => [
+            'label' => $ll . '.free_shipping',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'check', 'renderType' => 'checkboxToggle'],
+        ],
+        'coupon_code' => [
+            'label' => $ll . '.coupon_code',
+            'description' => $ll . '.coupon_code.description',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'input', 'size' => 20, 'max' => 64, 'eval' => 'trim,upper,unique'],
+        ],
+        'uses_total' => [
+            'label' => $ll . '.uses_total',
+            'description' => $ll . '.uses.description',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'number', 'range' => ['lower' => 0]],
+        ],
+        'uses_per_customer' => [
+            'label' => $ll . '.uses_per_customer',
+            'description' => $ll . '.uses.description',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'number', 'range' => ['lower' => 0]],
+        ],
+        'times_used' => [
+            'label' => $ll . '.times_used',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'number', 'readOnly' => true],
+        ],
+    ],
+    'types' => [
+        'catalog' => ['showitem' => '--div--;core.form.tabs:general, rule_type, title, --palette--;;action_catalog, stop_further, --div--;' . $ll . '.tab.conditions, customer_groups, categories, product_types, skus, --div--;core.form.tabs:access, hidden, --palette--;;time, --div--;core.form.tabs:language, sys_language_uid, l10n_parent'],
+        'cart' => [
+            'showitem' => '--div--;core.form.tabs:general, rule_type, title, --palette--;;action_cart, free_shipping, stop_further, --div--;' . $ll . '.tab.coupon, coupon_code, --palette--;;uses, --div--;' . $ll . '.tab.conditions, customer_groups, min_subtotal, categories, product_types, skus, --div--;core.form.tabs:access, hidden, --palette--;;time, --div--;core.form.tabs:language, sys_language_uid, l10n_parent',
+            // a fixed price makes no sense for a whole cart
+            'columnsOverrides' => [
+                'action_type' => ['config' => ['items' => [
+                    ['label' => $ll . '.action_type.percent', 'value' => 'percent'],
+                    ['label' => $ll . '.action_type.fixed_cart', 'value' => 'fixed'],
+                ]]],
+                'categories' => ['description' => $ll . '.categories.description_cart'],
+            ],
+        ],
+    ],
+    'palettes' => [
+        'action_catalog' => ['showitem' => 'action_type, discount'],
+        'action_cart' => ['showitem' => 'action_type, discount, max_discount'],
+        'uses' => ['showitem' => 'uses_total, uses_per_customer, times_used'],
+        'time' => ['showitem' => 'starttime, endtime'],
+    ],
+];

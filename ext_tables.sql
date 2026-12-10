@@ -318,6 +318,48 @@ CREATE TABLE tx_wscommerce_domain_model_shippingmethod (
 );
 
 #
+# Price rules (TCA, concept 6a). rule_type catalog = lowers the unit price (a candidate next to special/tier price,
+# the cheapest wins); cart = discount on the cart, optionally with a coupon code. Conditions: customer groups (CSV,
+# -1 = not logged in), categories (sys_category mm), product types, SKUs (one per line), min. subtotal (cart).
+#
+CREATE TABLE tx_wscommerce_domain_model_pricerule (
+	rule_type varchar(16) DEFAULT 'catalog' NOT NULL,
+	stop_further smallint(5) unsigned DEFAULT '0' NOT NULL,
+	customer_groups varchar(255) DEFAULT '' NOT NULL,
+	product_types varchar(255) DEFAULT '' NOT NULL,
+	skus text,
+	min_subtotal decimal(12,4) DEFAULT NULL,
+	action_type varchar(16) DEFAULT 'percent' NOT NULL,
+	discount decimal(12,4) DEFAULT '0.0000' NOT NULL,
+	max_discount decimal(12,4) DEFAULT NULL,
+	free_shipping smallint(5) unsigned DEFAULT '0' NOT NULL,
+	coupon_code varchar(64) DEFAULT '' NOT NULL,
+	uses_total int(11) unsigned DEFAULT '0' NOT NULL,
+	uses_per_customer int(11) unsigned DEFAULT '0' NOT NULL,
+	times_used int(11) unsigned DEFAULT '0' NOT NULL,
+	KEY coupon_code (coupon_code),
+	KEY rule_type (rule_type)
+);
+
+#
+# Coupon usage, runtime table: one row per order that used a coupon rule. Booked in the order transaction (row lock
+# on the rule), released when the order is canceled. Per-customer limits count fe_user or, for guests, the e-mail.
+#
+CREATE TABLE tx_wscommerce_coupon_usage (
+	uid int(11) unsigned NOT NULL auto_increment,
+	crdate int(11) unsigned DEFAULT '0' NOT NULL,
+	rule int(11) unsigned DEFAULT '0' NOT NULL,
+	order_uid int(11) unsigned DEFAULT '0' NOT NULL,
+	fe_user int(11) unsigned DEFAULT '0' NOT NULL,
+	email varchar(255) DEFAULT '' NOT NULL,
+	coupon_code varchar(64) DEFAULT '' NOT NULL,
+	released smallint(5) unsigned DEFAULT '0' NOT NULL,
+	PRIMARY KEY (uid),
+	KEY rule (rule,released),
+	KEY order_uid (order_uid)
+);
+
+#
 # Tax rates (TCA): rate of a tax class in a country; country '' = every country without an own rate.
 #
 CREATE TABLE tx_wscommerce_domain_model_taxrate (
@@ -369,6 +411,10 @@ CREATE TABLE tx_wscommerce_order (
 	tax_total decimal(12,4) DEFAULT '0.0000' NOT NULL,
 	grand_total decimal(12,4) DEFAULT '0.0000' NOT NULL,
 	tax_breakdown text,
+	# cart rules: total of all discounts (positive amount, contained in grand_total), snapshot JSON [{rule, title, code, amount}]
+	discount_total decimal(12,4) DEFAULT '0.0000' NOT NULL,
+	discounts text,
+	coupon_code varchar(64) DEFAULT '' NOT NULL,
 	comment text,
 	access_token_hash char(64) DEFAULT '' NOT NULL,
 	tracking_number varchar(255) DEFAULT '' NOT NULL,
@@ -400,6 +446,8 @@ CREATE TABLE tx_wscommerce_order_item (
 	tax_class varchar(32) DEFAULT '' NOT NULL,
 	tax_rate decimal(7,4) DEFAULT '0.0000' NOT NULL,
 	tax_amount decimal(12,4) DEFAULT '0.0000' NOT NULL,
+	# share of the cart discounts in this line (row_total is before, tax_amount after the discount)
+	discount_amount decimal(12,4) DEFAULT '0.0000' NOT NULL,
 	KEY order_uid (order_uid),
 	KEY product (product)
 );

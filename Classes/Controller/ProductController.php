@@ -14,6 +14,7 @@ use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Extbase\Configuration\ConfigurationManagerInterface;
 use TYPO3\CMS\Extbase\Mvc\Controller\ActionController;
 use TYPO3\CMS\Frontend\Controller\ErrorController;
+use WapplerSystems\Commerce\Promotion\PriceRuleRepository;
 use WapplerSystems\Commerce\Catalog\CatalogPaginator;
 use WapplerSystems\Commerce\Catalog\CatalogQuery;
 use WapplerSystems\Commerce\Catalog\CatalogRepository;
@@ -46,7 +47,7 @@ final class ProductController extends ActionController
             (string)($this->settings['orderBy'] ?? CatalogQuery::ORDER_MANUAL),
         );
         $paginator = new CatalogPaginator($this->catalog, $query, max(1, $currentPage), max(1, (int)($this->settings['itemsPerPage'] ?? 12)));
-        $this->addCacheTags([ProductRowRepository::TABLE]);
+        $this->addCacheTags([ProductRowRepository::TABLE, PriceRuleRepository::TABLE]);
 
         $this->view->assignMultiple([
             'products' => $this->views->cards($paginator->getPaginatedItems(), PriceContext::fromContext($this->context)),
@@ -66,7 +67,7 @@ final class ProductController extends ActionController
                 1765300001
             );
         }
-        $this->addCacheTags([ProductRowRepository::TABLE . '_' . (int)$row['uid']]);
+        $this->addCacheTags([ProductRowRepository::TABLE . '_' . (int)$row['uid'], PriceRuleRepository::TABLE]);
         $this->titleProvider->setTitle((string)$row['title']);
 
         $this->view->assignMultiple([

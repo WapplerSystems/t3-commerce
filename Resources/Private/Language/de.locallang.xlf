@@ -767,6 +767,38 @@
 				<source>The minimum order value has not been reached.</source>
 				<target>Der Mindestbestellwert ist nicht erreicht.</target>
 			</trans-unit>
+			<trans-unit id="checkout.coupon" approved="yes">
+				<source>Coupon</source>
+				<target>Gutschein</target>
+			</trans-unit>
+			<trans-unit id="checkout.coupon.label" approved="yes">
+				<source>Coupon code</source>
+				<target>Gutscheincode</target>
+			</trans-unit>
+			<trans-unit id="checkout.coupon.apply" approved="yes">
+				<source>Redeem</source>
+				<target>Einlösen</target>
+			</trans-unit>
+			<trans-unit id="checkout.coupon.applied" approved="yes">
+				<source>Coupon "%s" is applied.</source>
+				<target>Gutschein „%s“ ist eingelöst.</target>
+			</trans-unit>
+			<trans-unit id="checkout.coupon.error.invalid" approved="yes">
+				<source>The coupon code "%s" is not valid.</source>
+				<target>Der Gutscheincode „%s“ ist nicht gültig.</target>
+			</trans-unit>
+			<trans-unit id="checkout.coupon.error.not_applicable" approved="yes">
+				<source>The coupon "%s" does not apply to this order.</source>
+				<target>Der Gutschein „%s“ gilt nicht für diese Bestellung.</target>
+			</trans-unit>
+			<trans-unit id="checkout.coupon.error.used_up" approved="yes">
+				<source>The coupon "%s" has already been used.</source>
+				<target>Der Gutschein „%s“ wurde bereits eingelöst.</target>
+			</trans-unit>
+			<trans-unit id="checkout.error.cart.coupon_used_up" approved="yes">
+				<source>The coupon "%s" has been used up in the meantime. Please check your order.</source>
+				<target>Der Gutschein „%s“ wurde inzwischen eingelöst. Bitte prüfen Sie Ihre Bestellung.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

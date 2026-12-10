@@ -54,7 +54,7 @@ final class CheckoutController extends ActionController
             // errors are shown once
             $this->carts->setCheckout((int)$cart['uid'], ['data' => $state['data'] ?? []]);
         }
-        $summary = $this->calculator->calculate($data, $settings, PriceContext::fromContext($this->context), $this->language());
+        $summary = $this->calculator->calculate($data, $settings, PriceContext::fromContext($this->context), $this->language(), true, $this->feUser());
         // "billing.zip" → errors.billing.zip for Fluid
         $errors = [];
         foreach ($state['errors'] ?? [] as $path => $code) {
@@ -93,7 +93,7 @@ final class CheckoutController extends ActionController
         $checkout = CheckoutData::fromArray($data);
         $state = ['data' => $checkout->toArray()];
         // notices of repairs stay on the cart for the next display
-        $summary = $this->calculator->calculate($checkout, $settings, PriceContext::fromContext($this->context), $this->language(), false);
+        $summary = $this->calculator->calculate($checkout, $settings, PriceContext::fromContext($this->context), $this->language(), false, $this->feUser());
 
         $errors = $checkout->validate($settings->countries, $summary->needsShippingAddress);
         if ($summary->cart->lines === []) {
@@ -107,6 +107,9 @@ final class CheckoutController extends ActionController
             $errors['shipping_method'] = 'unavailable';
         } elseif ($summary->needsShipping && (int)$summary->shippingMethod['uid'] !== $checkout->shippingMethod) {
             $errors['shipping_method'] = 'changed';
+        }
+        if ($checkout->coupon !== '' && $summary->discount->couponError !== '') {
+            $errors['coupon'] = $summary->discount->couponError;
         }
         if ($summary->paymentMethod === null) {
             $errors['payment_method'] = 'unavailable';

@@ -576,6 +576,30 @@
 			<trans-unit id="checkout.error.cart.minimum">
 				<source>The minimum order value has not been reached.</source>
 			</trans-unit>
+			<trans-unit id="checkout.coupon">
+				<source>Coupon</source>
+			</trans-unit>
+			<trans-unit id="checkout.coupon.label">
+				<source>Coupon code</source>
+			</trans-unit>
+			<trans-unit id="checkout.coupon.apply">
+				<source>Redeem</source>
+			</trans-unit>
+			<trans-unit id="checkout.coupon.applied">
+				<source>Coupon "%s" is applied.</source>
+			</trans-unit>
+			<trans-unit id="checkout.coupon.error.invalid">
+				<source>The coupon code "%s" is not valid.</source>
+			</trans-unit>
+			<trans-unit id="checkout.coupon.error.not_applicable">
+				<source>The coupon "%s" does not apply to this order.</source>
+			</trans-unit>
+			<trans-unit id="checkout.coupon.error.used_up">
+				<source>The coupon "%s" has already been used.</source>
+			</trans-unit>
+			<trans-unit id="checkout.error.cart.coupon_used_up">
+				<source>The coupon "%s" has been used up in the meantime. Please check your order.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

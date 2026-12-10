@@ -47,6 +47,7 @@ final class DemoDataCommand extends Command
         'tx_wscommerce_domain_model_tierprice', self::PRODUCT, self::GROUP, self::SET, self::OPTION, self::ATTRIBUTE,
         'sys_category', 'fe_groups',
         'tx_wscommerce_domain_model_taxrate', 'tx_wscommerce_domain_model_shippingmethod', 'tx_wscommerce_domain_model_paymentmethod',
+        'tx_wscommerce_domain_model_pricerule',
         // demo orders are placed into the demo folder (commerce.orderStoragePid)
         'tx_wscommerce_order_item', 'tx_wscommerce_order',
         // files of the download links (references only; the files go with --download-storage)
@@ -125,6 +126,7 @@ final class DemoDataCommand extends Command
         $count = $this->saveValues($data['products']);
         $shopPage = $this->createPages($data['pages'], $data['categories']);
         $this->createCheckoutConfiguration($data['checkout']);
+        $this->createPriceRules($data['price_rules'] ?? []);
         if ((int)$input->getOption('download-storage') > 0) {
             $output->writeln(sprintf('Demo files for download links: %d', $this->createDemoFiles((int)$input->getOption('download-storage'))));
         }
@@ -443,6 +445,25 @@ final class DemoDataCommand extends Command
         $this->process($datamap);
     }
 
+    /** Price rules; "group" and "categories" name keys of the data file. Reversed: a positive pid inserts on top. */
+    private function createPriceRules(array $rules): void
+    {
+        $datamap = [];
+        foreach (array_reverse($rules, true) as $i => $rule) {
+            if (isset($rule['group'])) {
+                $rule['customer_groups'] = (string)$this->groups[$rule['group']];
+                unset($rule['group']);
+            }
+            if (isset($rule['categories'])) {
+                $rule['categories'] = implode(',', array_map(fn(string $key) => $this->categories[$key], $rule['categories']));
+            }
+            $datamap['tx_wscommerce_domain_model_pricerule']['NEWrule' . $i] = ['pid' => $this->folder, 'hidden' => 0] + $rule;
+        }
+        if ($datamap !== []) {
+            $this->process($datamap);
+        }
+    }
+
     /**
      * A small PDF per download link of the demo, in the folder "commerce-demo" of the given storage, referenced as
      * the link's file. The storage should be non-public: the download endpoint is the only way to the file.
@@ -567,6 +588,11 @@ final class DemoDataCommand extends Command
             if ($groups !== []) {
                 $connection->executeStatement('DELETE FROM tx_wscommerce_attributegroup_attribute_mm WHERE uid_local IN (' . implode(',', array_map('intval', $groups)) . ')');
             }
+            $rules = $uids('tx_wscommerce_domain_model_pricerule');
+            if ($rules !== []) {
+                $connection->executeStatement('DELETE FROM sys_category_record_mm WHERE tablenames = \'tx_wscommerce_domain_model_pricerule\' AND uid_foreign IN (' . implode(',', array_map('intval', $rules)) . ')');
+                $connection->executeStatement('DELETE FROM tx_wscommerce_coupon_usage WHERE rule IN (' . implode(',', array_map('intval', $rules)) . ')');
+            }
             $categories = $uids('sys_category');
             if ($categories !== []) {
                 $connection->executeStatement('DELETE FROM sys_category_record_mm WHERE uid_local IN (' . implode(',', array_map('intval', $categories)) . ')');
@@ -575,6 +601,7 @@ final class DemoDataCommand extends Command
             foreach ($uids('tx_wscommerce_order') as $order) {
                 $connection->delete('tx_wscommerce_downloadable_purchase', ['order_uid' => (int)$order]);
                 $connection->delete('tx_wscommerce_order_history', ['order_uid' => (int)$order]);
+                $connection->delete('tx_wscommerce_coupon_usage', ['order_uid' => (int)$order]);
             }
             foreach (self::FOLDER_TABLES as $table) {
                 $deleted = $connection->delete($table, ['pid' => $folder]);
