@@ -1,0 +1,9 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:formvh="http://typo3.org/ns/TYPO3/CMS/Form/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>Add-to-cart block with custom options (not cached inside the detail page). Variables: productForm</f:comment>
+<f:flashMessages as="messages">
+    <div class="wsc-notices" role="alert"><f:for each="{messages}" as="message"><p class="wsc-notice wsc-notice--error">{message.message}</p></f:for></div>
+</f:flashMessages>
+<div class="wsc-buy wsc-buy--options wsc-form">
+    <formvh:render persistenceIdentifier="{productForm.persistenceIdentifier}" factoryClass="{productForm.factory}" overrideConfiguration="{productForm.override}" />
+</div>
+</html>

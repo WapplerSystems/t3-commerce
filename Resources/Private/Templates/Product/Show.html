@@ -29,7 +29,11 @@
                     <f:render partial="Product/Stock" arguments="{inStock: product.inStock, backorder: product.backorder}" />
                 </f:if>
                 <f:render partial="Product/Swatches" arguments="{options: product.swatches}" />
-                <f:render partial="Product/AddToCart" arguments="{detail: detail, currency: currency, settings: settings}" />
+                <f:if condition="{detail.customOptions}">
+                    <f:comment>custom options: an EXT:form form, rendered not cached (errors at the fields)</f:comment>
+                    <f:then><f:cObject typoscriptObjectPath="lib.commerceProductOptions" data="{product: detail.product.uid}" /></f:then>
+                    <f:else><f:render partial="Product/AddToCart" arguments="{detail: detail, currency: currency, settings: settings}" /></f:else>
+                </f:if>
             </div>
         </div>
 

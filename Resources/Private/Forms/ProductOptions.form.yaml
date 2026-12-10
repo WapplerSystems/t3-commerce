@@ -1,0 +1,38 @@
+# Add to cart with custom options (detail page of products with custom options). ProductOptionsFormFactory fills the
+# fieldset "choices" with the variant select, the optional download links and one field per custom option
+# ("option_<uid>"), each with its surcharge. Own copy: site setting commerce.forms.productOptions.
+identifier: commerceProductOptions
+type: Form
+prototypeName: standard
+label: ''
+renderingOptions:
+  submitButtonLabel: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:cart.form.add'
+  controllerAction: form
+  addQueryString: true
+finishers:
+  - identifier: CommerceAddToCart
+renderables:
+  - type: Page
+    identifier: page
+    label: ''
+    renderables:
+      - type: Fieldset
+        identifier: choices
+        label: ''
+      - type: Number
+        identifier: quantity
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:detail.quantity'
+        defaultValue: '1'
+        properties:
+          fluidAdditionalAttributes:
+            min: '1'
+            max: '9999'
+            step: '1'
+            inputmode: numeric
+        validators:
+          - identifier: NotEmpty
+          - identifier: Integer
+          - identifier: NumberRange
+            options:
+              minimum: 1
+              maximum: 9999

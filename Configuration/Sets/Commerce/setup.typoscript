@@ -22,6 +22,14 @@ config.pageTitleProviders.commerce {
     before = record
 }
 
+# add-to-cart block of products with custom options (EXT:form, not cached): used by the detail template with
+# data="{product: uid}"
+lib.commerceProductOptions = EXTBASEPLUGIN
+lib.commerceProductOptions {
+    extensionName = WsCommerce
+    pluginName = ProductOptions
+}
+
 # mini cart for the page header of a theme: lib.commerceMiniCart (<f:cObject typoscriptObjectPath="lib.commerceMiniCart" />)
 lib.commerceMiniCart = EXTBASEPLUGIN
 lib.commerceMiniCart {

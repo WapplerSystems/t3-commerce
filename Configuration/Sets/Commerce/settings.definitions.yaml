@@ -133,6 +133,12 @@ settings:
     category: commerce.forms
     type: string
     default: ''
+  commerce.forms.productOptions:
+    label: 'Form: product with custom options'
+    description: 'Form definition (EXT:form) of the add-to-cart block of products with custom options. Copy EXT:ws_commerce/Resources/Private/Forms/ProductOptions.form.yaml to adapt it.'
+    category: commerce.forms
+    type: string
+    default: 'EXT:ws_commerce/Resources/Private/Forms/ProductOptions.form.yaml'
   commerce.forms.return:
     label: 'Form: return request'
     description: 'Form definition (EXT:form) of the return request. Copy EXT:ws_commerce/Resources/Private/Forms/Return.form.yaml to adapt fields, texts and validators.'

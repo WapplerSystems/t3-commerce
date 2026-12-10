@@ -52,6 +52,15 @@ $GLOBALS['TYPO3_CONF_VARS']['FE']['cacheHash']['excludedParameters'][] = '^tx_ws
     \TYPO3\CMS\Extbase\Utility\ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT
 );
 // mini cart for the page header: cached, filled by cart-sync.js
+// add-to-cart with custom options (EXT:form): not cached inside the cached detail page, see lib.commerceProductOptions
+\TYPO3\CMS\Extbase\Utility\ExtensionUtility::configurePlugin(
+    'WsCommerce',
+    'ProductOptions',
+    [\WapplerSystems\Commerce\Controller\ProductOptionsController::class => 'form'],
+    [\WapplerSystems\Commerce\Controller\ProductOptionsController::class => 'form'],
+    \TYPO3\CMS\Extbase\Utility\ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT
+);
+
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::configurePlugin(
     'WsCommerce',
     'MiniCart',

@@ -58,6 +58,8 @@ prototypes:
         implementationClassName: WapplerSystems\Commerce\Form\Finisher\ReturnRequestFinisher
       CommercePlaceOrder:
         implementationClassName: WapplerSystems\Commerce\Form\Finisher\PlaceOrderFinisher
+      CommerceAddToCart:
+        implementationClassName: WapplerSystems\Commerce\Form\Finisher\AddToCartFinisher
     validatorsDefinition:
       CommerceAtLeastOneQuantity:
         implementationClassName: WapplerSystems\Commerce\Form\Validator\AtLeastOneQuantityValidator

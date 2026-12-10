@@ -190,20 +190,22 @@ the order prefix is empty; switching to number ranges continues the old counter.
 
 ## Shop forms (EXT:form)
 
-The forms with fields – checkout and return request – are EXT:form forms of **wapplersystems/form** (the EXT:form
+The forms with fields – checkout, return request and the add-to-cart block of products with custom options – are
+EXT:form forms of **wapplersystems/form** (the EXT:form
 fork, required): its validators, its spam protection and its Bootstrap markup, so a Bootstrap site styles them without
 extra CSS (`commerce.css` only carries a zero-specificity fallback). Each form is
 
-- a **YAML definition** in `Resources/Private/Forms/` (`Checkout.form.yaml`, `Return.form.yaml`). The site settings
-  `commerce.forms.checkout` / `commerce.forms.return` point to an own copy (an extension path or
+- a **YAML definition** in `Resources/Private/Forms/` (`Checkout.form.yaml`, `Return.form.yaml`,
+  `ProductOptions.form.yaml`). The site settings `commerce.forms.checkout` / `.return` / `.productOptions` point to an
+  own copy (an extension path or
   `1:/form_definitions/…`), which can also be edited in the form editor;
 - a **factory** (`Form\Factory\*FormFactory`) that adds the runtime parts (countries, shipping and payment methods
   with price and description, order lines, default values) and resolves `LLL:` labels;
-- a **finisher** that does the work (`CommercePlaceOrder`, `CommerceReturnRequest`) and form level validators
+- a **finisher** that does the work (`CommercePlaceOrder`, `CommerceReturnRequest`, `CommerceAddToCart`) and form level validators
   (`CommerceCheckout`: cart unchanged since it was shown, methods still available, coupon, countries).
 
 **Extending a form** – the event `Form\Event\ModifyCommerceFormEvent` is dispatched by every factory before the form is
-built (`formType` `checkout` / `return`, the definition as array, the runtime data, the request):
+built (`formType` `checkout` / `return` / `productOptions`, the definition as array, the runtime data, the request):
 
 ```php
 #[AsEventListener]
@@ -225,6 +227,13 @@ module and in the CSV export – no further code. Fields with `NotEmpty` get the
 Field rules without code (site settings, comma-separated identifiers): `commerce.checkout.requiredFields`,
 `commerce.checkout.optionalFields`, `commerce.checkout.hiddenFields` (e.g. `phone`, `comment`, `buyer_reference`;
 email, names, country, methods and terms cannot be hidden).
+
+**Products with custom options**: the detail page stays cached; its add-to-cart block is the plugin `ProductOptions`,
+rendered not cached through `lib.commerceProductOptions` (`<f:cObject typoscriptObjectPath="lib.commerceProductOptions"
+data="{product: uid}" />`), so EXT:form validates on the product page and shows errors at the fields. Option types map
+to elements (text → Text, area → Textarea, date → Date, dropdown → SingleSelect, radio → RadioButton,
+checkbox/multiple → MultiCheckbox), surcharges are part of the labels. Products without custom options keep the light
+add-to-cart form (cached, AJAX cart).
 
 Own element types for the shop forms (Form Set `wapplersystems/commerce-forms`): `CommerceMethod` (radio group with
 description and price), `CommerceDetails` (fieldset folded away), `CommerceFieldset` (fieldset that live conditions
