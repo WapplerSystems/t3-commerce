@@ -1,0 +1,21 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="ShopEmail" />
+<f:section name="Subject"><f:variable name="key">mail.withdrawal.<f:if condition="{forShop}"><f:then>shop</f:then><f:else>customer</f:else></f:if></f:variable><f:format.raw><f:translate key="{key}.subject" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: withdrawal.order_number, 1: siteTitle}" /></f:format.raw></f:section>
+<f:section name="Main"><f:variable name="key">mail.withdrawal.<f:if condition="{forShop}"><f:then>shop</f:then><f:else>customer</f:else></f:if></f:variable><f:format.raw><f:translate key="{key}.title" extensionName="WsCommerce" languageKey="{languageKey}" />
+<f:if condition="!{forShop}">
+<f:translate key="mail.greeting" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: withdrawal.name}" />
+</f:if>
+<f:translate key="{key}.text" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: '{withdrawal.received_at -> f:format.date(format: \'d.m.Y\')}', 1: '{withdrawal.received_at -> f:format.date(format: \'H:i:s T\')}'}" />
+<f:if condition="{forShop} && !{withdrawal.matched}">
+<f:translate key="mail.withdrawal.unmatched" extensionName="WsCommerce" languageKey="{languageKey}" />
+</f:if>
+<f:translate key="mail.withdrawal.content" extensionName="WsCommerce" languageKey="{languageKey}" />:
+<f:translate key="withdrawal.field.name" extensionName="WsCommerce" languageKey="{languageKey}" />: {withdrawal.name}
+<f:translate key="withdrawal.field.order_number" extensionName="WsCommerce" languageKey="{languageKey}" />: {withdrawal.order_number}
+<f:translate key="withdrawal.field.email" extensionName="WsCommerce" languageKey="{languageKey}" />: {withdrawal.email}
+<f:translate key="mail.withdrawal.declaration" extensionName="WsCommerce" languageKey="{languageKey}" />: <f:translate key="mail.withdrawal.declarationText" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: withdrawal.order_number}" />
+<f:if condition="{withdrawal.statement}"><f:translate key="withdrawal.field.statement" extensionName="WsCommerce" languageKey="{languageKey}" />: {withdrawal.statement}
+</f:if><f:translate key="mail.withdrawal.received" extensionName="WsCommerce" languageKey="{languageKey}" />: {withdrawal.received_at -> f:format.date(format: 'd.m.Y, H:i:s T')}
+<f:if condition="!{forShop}">
+<f:translate key="mail.withdrawal.customer.next" extensionName="WsCommerce" languageKey="{languageKey}" /></f:if></f:format.raw></f:section>
+</html>

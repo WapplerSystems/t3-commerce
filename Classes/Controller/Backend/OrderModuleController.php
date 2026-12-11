@@ -64,6 +64,7 @@ final class OrderModuleController
         private readonly \WapplerSystems\Commerce\Refund\CreditMemoRepository $memoRepository,
         private readonly \WapplerSystems\Commerce\Returns\ReturnService $returnService,
         private readonly \WapplerSystems\Commerce\Returns\ReturnRepository $returnRepository,
+        private readonly \WapplerSystems\Commerce\Withdrawal\WithdrawalService $withdrawals,
     ) {}
 
     public function handleRequest(ServerRequestInterface $request): ResponseInterface
@@ -92,6 +93,7 @@ final class OrderModuleController
             'invoice', 'invoicePdf', 'xrechnung', 'creditNote', 'creditNotePdf', 'creditNoteXml' => $this->invoice($request, $id, (int)($params['order'] ?? 0), (string)$params['action'], (int)($params['memo'] ?? 0)),
             'createCreditMemo' => $this->createCreditMemo($request, $id, $params),
             'returnStep' => $this->returnStep($request, $id, $params),
+            'withdrawalProcessed' => $this->withdrawalProcessed($request, $id, $params),
             'export', 'exportItems' => $this->export($request, $id, $params),
             default => $this->list($view, $id, $params),
         };
@@ -123,12 +125,23 @@ final class OrderModuleController
             ->executeQuery()
             ->fetchAllAssociative();
         $openReturns = $this->returnRepository->countOpen(array_map('intval', array_column($rows, 'uid')));
+        $openWithdrawals = $this->withdrawals->countOpen(array_map('intval', array_column($rows, 'uid')));
         foreach ($rows as &$row) {
             $row['url'] = $this->url(['id' => $id, 'action' => 'show', 'order' => $row['uid']]);
             $row['openReturns'] = $openReturns[(int)$row['uid']] ?? 0;
+            $row['openWithdrawals'] = $openWithdrawals[(int)$row['uid']] ?? 0;
+        }
+        unset($row);
+        // withdrawals without a matching order (wrong number or e-mail): to clarify, shown above the list
+        try {
+            $unmatched = $this->withdrawals->unmatched($this->siteFinder->getSiteByPageId($id)->getIdentifier());
+        } catch (\TYPO3\CMS\Core\Exception\SiteNotFoundException) {
+            $unmatched = [];
         }
         $view->assignMultiple([
             'id' => $id,
+            'unmatchedWithdrawals' => $unmatched,
+            'canProcessWithdrawals' => $this->user()->check('tables_modify', OrderRepository::TABLE),
             'orders' => $rows,
             'count' => $count,
             'filter' => $filter,
@@ -187,6 +200,7 @@ final class OrderModuleController
             ], $this->memoRepository->findForOrder($uid)),
             'refundable' => $refundable = $this->creditMemos->refundable($order),
             'returns' => $this->returnRepository->findForOrder($uid),
+            'withdrawals' => $this->withdrawals->forOrder($uid),
             'canRefund' => bccomp((string)$order['refunded_total'], (string)$order['grand_total'], 2) < 0
                 && (array_filter(array_column($refundable['items'], 'quantity')) !== [] || bccomp($refundable['shipping'], '0', 2) > 0 || bccomp($refundable['fee'], '0', 2) > 0),
             // prepayment not paid yet: shipping is possible, but worth a warning
@@ -233,6 +247,40 @@ final class OrderModuleController
             $this->flash($this->label('error.' . $e->reason), ContextualFeedbackSeverity::ERROR);
         }
         return new RedirectResponse($back);
+    }
+
+    /**
+     * A withdrawal is handled; for a declaration without a matching order, the order number entered in the module
+     * assigns it (an order of this folder).
+     */
+    private function withdrawalProcessed(ServerRequestInterface $request, int $id, array $params): ResponseInterface
+    {
+        $orderUid = (int)($params['order'] ?? 0);
+        $back = $orderUid > 0 ? $this->url(['id' => $id, 'action' => 'show', 'order' => $orderUid]) : $this->url(['id' => $id]);
+        if ($request->getMethod() !== 'POST' || !$this->user()->check('tables_modify', OrderRepository::TABLE)) {
+            return new RedirectResponse($back);
+        }
+        $assign = 0;
+        $number = trim((string)($params['assign'] ?? ''));
+        if ($number !== '') {
+            $qb = $this->connectionPool()->getQueryBuilderForTable(OrderRepository::TABLE);
+            $assign = (int)$qb->select('uid')->from(OrderRepository::TABLE)->where(
+                $qb->expr()->eq('order_number', $qb->createNamedParameter($number)),
+                $qb->expr()->eq('pid', $qb->createNamedParameter($id, \TYPO3\CMS\Core\Database\Connection::PARAM_INT)),
+            )->executeQuery()->fetchOne();
+            if ($assign === 0) {
+                $this->flash($this->label('withdrawal.error.orderNotFound'), ContextualFeedbackSeverity::ERROR);
+                return new RedirectResponse($back);
+            }
+        }
+        $done = $this->withdrawals->markProcessed((int)($params['withdrawal'] ?? 0), (int)($this->user()->user['uid'] ?? 0), $assign);
+        $this->flash($this->label($done ? 'withdrawal.processed' : 'error.not_found'), $done ? ContextualFeedbackSeverity::OK : ContextualFeedbackSeverity::ERROR);
+        return new RedirectResponse($back);
+    }
+
+    private function connectionPool(): \TYPO3\CMS\Core\Database\ConnectionPool
+    {
+        return \TYPO3\CMS\Core\Utility\GeneralUtility::makeInstance(\TYPO3\CMS\Core\Database\ConnectionPool::class);
     }
 
     /** New tokens for all active downloads of the order, mailed to the customer (lost mail, forwarded link). */

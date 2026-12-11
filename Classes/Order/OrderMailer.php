@@ -109,6 +109,17 @@ final class OrderMailer
         $this->send('ReturnStatus', $order, $return['lines'], $settings, $site, $forShop, $forShop ? (string)$return['comment'] : (string)$return['answer'], ['return' => $return]);
     }
 
+    /**
+     * Withdrawal: acknowledgement of receipt to the consumer (content, date and time – durable medium) or the declaration
+     * to the shop. $order is the order or, without a match, name/e-mail/number as entered.
+     *
+     * @param array<string, mixed> $withdrawal
+     */
+    public function sendWithdrawal(array $order, array $withdrawal, CheckoutSettings $settings, Site $site, bool $forShop): void
+    {
+        $this->send('Withdrawal', $order, [], $settings, $site, $forShop, (string)$withdrawal['statement'], ['withdrawal' => $withdrawal]);
+    }
+
     /** @param list<array{body: string, name: string}> $attachments PDF files */
     private function send(string $template, array $order, array $items, CheckoutSettings $settings, Site $site, bool $forShop, string $comment = '', array $variables = [], array $attachments = []): void
     {

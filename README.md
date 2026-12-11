@@ -437,6 +437,28 @@ Permission: modify access to the order table and "edit content" on the order fol
   one row per order or one row per item. UTF-8 with BOM, semicolon, amounts with a dot, dates `Y-m-d H:i`; cells
   starting with `= + - @` get a leading apostrophe (no formulas from customer input). Each export is logged in sys_log.
 
+## Withdrawal function (right of withdrawal)
+
+EU directive 2023/2673 (Art. 11a consumer rights directive; in Germany § 356a BGB) requires, from 19 June 2026, a
+withdrawal function for contracts concluded online with consumers: a button "Withdraw from contract", a form for name,
+contract and e-mail address, a button "Confirm withdrawal", and an acknowledgement of receipt with the content, date and
+time on a durable medium.
+
+- **Plugin "Withdrawal function"** on a page that is linked in the footer (reachable without login); site settings
+  `commerce.withdrawal.enabled` and `commerce.withdrawal.pid`. Form `Resources/Private/Forms/Withdrawal.form.yaml`
+  (own copy: `commerce.forms.withdrawal`), submit button "Widerruf bestätigen".
+- **Customer account:** orders get the button "Vertrag widerrufen" (form prefilled with order number, name, e-mail)
+  until shipping and for `commerce.withdrawal.days` after it; afterwards a note that the order was withdrawn.
+- **Never refused:** every declaration is stored (`tx_wscommerce_withdrawal`) and acknowledged – also with a wrong
+  order number or a period that seems over; the shop decides. An order only counts as matched when number and e-mail
+  address (or the logged-in customer) belong together, so the form tells nothing about other orders. No spam filter
+  that needs JavaScript or judges the wording – only the form's honeypot.
+- **Mails:** acknowledgement to the customer (declaration, entered data, remarks, received date and time incl. time
+  zone) in the language of the page; the declaration to the shop e-mail, flagged when no order matched.
+- **Order module:** open withdrawals as a badge in the list and a red box on the order ("mark as processed" after
+  refund/return); declarations without a matching order above the list, with a field to assign the order.
+- Event `Withdrawal\Event\WithdrawalReceivedEvent` (withdrawal, order or null) for ERP and ticket systems.
+
 ## Credit memos (refunds)
 
 In the order module, *Create credit memo* refunds chosen quantities of the order lines, part or all of the shipping

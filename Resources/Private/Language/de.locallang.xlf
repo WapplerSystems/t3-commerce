@@ -1531,6 +1531,114 @@
 				<source>%s star</source>
 				<target>%s Stern</target>
 			</trans-unit>
+			<trans-unit id="withdrawal.title" approved="yes">
+				<source>Withdraw from contract</source>
+				<target>Vertrag widerrufen</target>
+			</trans-unit>
+			<trans-unit id="withdrawal.button" approved="yes">
+				<source>Withdraw from contract</source>
+				<target>Vertrag widerrufen</target>
+			</trans-unit>
+			<trans-unit id="withdrawal.confirm" approved="yes">
+				<source>Confirm withdrawal</source>
+				<target>Widerruf bestätigen</target>
+			</trans-unit>
+			<trans-unit id="withdrawal.intro" approved="yes">
+				<source>With this form you withdraw from your contract (order). Please enter your name, the order number and the e-mail address to which we send the confirmation of receipt.</source>
+				<target>Mit diesem Formular widerrufen Sie Ihren Vertrag (Ihre Bestellung). Bitte geben Sie Ihren Namen, die Bestellnummer und die E-Mail-Adresse an, an die wir die Eingangsbestätigung senden.</target>
+			</trans-unit>
+			<trans-unit id="withdrawal.disabled" approved="yes">
+				<source>Please contact us to withdraw from a contract.</source>
+				<target>Bitte wenden Sie sich für einen Widerruf an uns.</target>
+			</trans-unit>
+			<trans-unit id="withdrawal.field.name" approved="yes">
+				<source>Name</source>
+				<target>Name</target>
+			</trans-unit>
+			<trans-unit id="withdrawal.field.order_number" approved="yes">
+				<source>Order number</source>
+				<target>Bestellnummer</target>
+			</trans-unit>
+			<trans-unit id="withdrawal.field.order_number.hint" approved="yes">
+				<source>You find it in the order confirmation.</source>
+				<target>Sie finden sie in der Bestellbestätigung.</target>
+			</trans-unit>
+			<trans-unit id="withdrawal.field.email" approved="yes">
+				<source>E-mail address</source>
+				<target>E-Mail-Adresse</target>
+			</trans-unit>
+			<trans-unit id="withdrawal.field.email.hint" approved="yes">
+				<source>The confirmation of receipt is sent to this address.</source>
+				<target>An diese Adresse senden wir die Eingangsbestätigung.</target>
+			</trans-unit>
+			<trans-unit id="withdrawal.field.statement" approved="yes">
+				<source>Remarks (optional)</source>
+				<target>Bemerkungen (optional)</target>
+			</trans-unit>
+			<trans-unit id="withdrawal.field.statement.hint" approved="yes">
+				<source>E.g. which items you withdraw from. No reason is required.</source>
+				<target>Z. B. für welche Artikel der Widerruf gilt. Eine Begründung ist nicht nötig.</target>
+			</trans-unit>
+			<trans-unit id="withdrawal.received" approved="yes">
+				<source>Your withdrawal from order %1$s was received on %2$s at %3$s. We have sent a confirmation to %4$s.</source>
+				<target>Ihr Widerruf zur Bestellung %1$s ist am %2$s um %3$s Uhr eingegangen. Eine Bestätigung haben wir an %4$s gesendet.</target>
+			</trans-unit>
+			<trans-unit id="withdrawal.inAccount" approved="yes">
+				<source>You withdrew from this order on %s.</source>
+				<target>Sie haben diese Bestellung am %s widerrufen.</target>
+			</trans-unit>
+			<trans-unit id="withdrawal.until" approved="yes">
+				<source>Possible until %s.</source>
+				<target>Möglich bis %s.</target>
+			</trans-unit>
+			<trans-unit id="mail.withdrawal.customer.subject" approved="yes">
+				<source>Confirmation of receipt of your withdrawal – order %1$s – %2$s</source>
+				<target>Eingangsbestätigung Ihres Widerrufs – Bestellung %1$s – %2$s</target>
+			</trans-unit>
+			<trans-unit id="mail.withdrawal.customer.title" approved="yes">
+				<source>We have received your withdrawal</source>
+				<target>Wir haben Ihren Widerruf erhalten</target>
+			</trans-unit>
+			<trans-unit id="mail.withdrawal.customer.text" approved="yes">
+				<source>Your withdrawal was received on %1$s at %2$s. This is its content:</source>
+				<target>Ihr Widerruf ist am %1$s um %2$s bei uns eingegangen. Er hat folgenden Inhalt:</target>
+			</trans-unit>
+			<trans-unit id="mail.withdrawal.customer.next" approved="yes">
+				<source>We will contact you about returning the goods and the refund.</source>
+				<target>Wegen der Rücksendung der Ware und der Erstattung melden wir uns bei Ihnen.</target>
+			</trans-unit>
+			<trans-unit id="mail.withdrawal.shop.subject" approved="yes">
+				<source>Withdrawal – order %1$s – %2$s</source>
+				<target>Widerruf – Bestellung %1$s – %2$s</target>
+			</trans-unit>
+			<trans-unit id="mail.withdrawal.shop.title" approved="yes">
+				<source>New withdrawal</source>
+				<target>Neuer Widerruf</target>
+			</trans-unit>
+			<trans-unit id="mail.withdrawal.shop.text" approved="yes">
+				<source>A withdrawal was submitted through the withdrawal function on %1$s at %2$s:</source>
+				<target>Über die Widerrufsfunktion ist am %1$s um %2$s ein Widerruf eingegangen:</target>
+			</trans-unit>
+			<trans-unit id="mail.withdrawal.unmatched" approved="yes">
+				<source>No order matches this order number and e-mail address. Please clarify the withdrawal with the customer – it is valid nonetheless.</source>
+				<target>Zu dieser Bestellnummer und E-Mail-Adresse passt keine Bestellung. Bitte klären Sie den Widerruf mit dem Kunden – er ist trotzdem eingegangen.</target>
+			</trans-unit>
+			<trans-unit id="mail.withdrawal.content" approved="yes">
+				<source>Content of the withdrawal</source>
+				<target>Inhalt des Widerrufs</target>
+			</trans-unit>
+			<trans-unit id="mail.withdrawal.declaration" approved="yes">
+				<source>Declaration</source>
+				<target>Erklärung</target>
+			</trans-unit>
+			<trans-unit id="mail.withdrawal.declarationText" approved="yes">
+				<source>I/we hereby withdraw from the contract (order %s).</source>
+				<target>Hiermit widerrufe(n) ich/wir den Vertrag (Bestellung %s).</target>
+			</trans-unit>
+			<trans-unit id="mail.withdrawal.received" approved="yes">
+				<source>Received</source>
+				<target>Eingegangen am</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

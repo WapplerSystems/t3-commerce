@@ -78,6 +78,12 @@
 			<trans-unit id="plugin.productsearch.description">
 				<source>Search with filters and sorting (Meilisearch index of the site, commerce.search.enabled). Without index: the product list of the folders.</source>
 			</trans-unit>
+			<trans-unit id="plugin.withdrawal.title">
+				<source>Withdrawal function</source>
+			</trans-unit>
+			<trans-unit id="plugin.withdrawal.description">
+				<source>Form "Withdraw from contract" (EU directive 2023/2673). Link the page in the footer and set it in the site settings.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

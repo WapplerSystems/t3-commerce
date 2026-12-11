@@ -103,6 +103,14 @@
 				<source>Search with filters and sorting (Meilisearch index of the site, commerce.search.enabled). Without index: the product list of the folders.</source>
 				<target>Suche mit Filtern und Sortierung (Meilisearch-Index der Site, commerce.search.enabled). Ohne Index: die Produktliste der Ordner.</target>
 			</trans-unit>
+			<trans-unit id="plugin.withdrawal.title" approved="yes">
+				<source>Withdrawal function</source>
+				<target>Widerrufsfunktion</target>
+			</trans-unit>
+			<trans-unit id="plugin.withdrawal.description" approved="yes">
+				<source>Form "Withdraw from contract" (EU directive 2023/2673). Link the page in the footer and set it in the site settings.</source>
+				<target>Formular „Vertrag widerrufen“ (EU-Richtlinie 2023/2673). Seite im Footer verlinken und in den Site-Einstellungen eintragen.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

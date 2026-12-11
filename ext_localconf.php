@@ -71,6 +71,14 @@ $GLOBALS['TYPO3_CONF_VARS']['FE']['cacheHash']['excludedParameters'][] = '^tx_ws
     \TYPO3\CMS\Extbase\Utility\ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT
 );
 // mini cart for the page header: cached, filled by cart-sync.js
+// withdrawal function (EU directive 2023/2673): never cached
+\TYPO3\CMS\Extbase\Utility\ExtensionUtility::configurePlugin(
+    'WsCommerce',
+    'Withdrawal',
+    [\WapplerSystems\Commerce\Controller\WithdrawalController::class => 'form'],
+    [\WapplerSystems\Commerce\Controller\WithdrawalController::class => 'form'],
+    \TYPO3\CMS\Extbase\Utility\ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT
+);
 // "write a review" (EXT:form): not cached inside the cached detail page, see lib.commerceReviewForm
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::configurePlugin(
     'WsCommerce',

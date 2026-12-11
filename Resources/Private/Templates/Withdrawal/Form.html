@@ -1,0 +1,19 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:formvh="http://typo3.org/ns/TYPO3/CMS/Form/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="Default" />
+<f:section name="Main">
+<f:comment>Withdrawal function. Variables: enabled, days, withdrawalForm.</f:comment>
+<section class="wsc-withdrawal" aria-labelledby="wsc-withdrawal-title">
+    <h2 id="wsc-withdrawal-title" class="wsc-section__title"><f:translate key="withdrawal.title" extensionName="WsCommerce" /></h2>
+    <f:flashMessages as="messages">
+        <div class="wsc-notices" role="status"><f:for each="{messages}" as="message"><p class="wsc-notice wsc-notice--{f:if(condition: '{message.severity.value} == 1', then: 'warning', else: 'ok')}">{message.message}</p></f:for></div>
+    </f:flashMessages>
+    <f:if condition="{withdrawalForm}">
+        <f:then>
+            <p><f:translate key="withdrawal.intro" extensionName="WsCommerce" /></p>
+            <div class="wsc-form"><formvh:render persistenceIdentifier="{withdrawalForm.persistenceIdentifier}" factoryClass="{withdrawalForm.factory}" overrideConfiguration="{withdrawalForm.override}" /></div>
+        </f:then>
+        <f:else><p><f:translate key="withdrawal.disabled" extensionName="WsCommerce" /></p></f:else>
+    </f:if>
+</section>
+</f:section>
+</html>

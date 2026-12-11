@@ -1,0 +1,63 @@
+# Withdrawal function (EU directive 2023/2673): name, contract (order number) and e-mail for the acknowledgement; the
+# submit button is the "confirm withdrawal" button. WithdrawalFormFactory prefills from the account link / the logged-in
+# customer and adds spam protection. Own copy: site setting commerce.forms.withdrawal.
+identifier: commerceWithdrawal
+type: Form
+prototypeName: standard
+label: ''
+renderingOptions:
+  submitButtonLabel: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:withdrawal.confirm'
+  controllerAction: form
+finishers:
+  - identifier: CommerceWithdrawal
+renderables:
+  - type: Page
+    identifier: page
+    label: ''
+    renderables:
+      - type: Text
+        identifier: name
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:withdrawal.field.name'
+        properties:
+          fluidAdditionalAttributes:
+            maxlength: '255'
+            autocomplete: name
+        validators:
+          - identifier: NotEmpty
+          - identifier: StringLength
+            options:
+              maximum: 255
+      - type: Text
+        identifier: order_number
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:withdrawal.field.order_number'
+        properties:
+          elementDescription: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:withdrawal.field.order_number.hint'
+          fluidAdditionalAttributes:
+            maxlength: '64'
+        validators:
+          - identifier: NotEmpty
+          - identifier: StringLength
+            options:
+              maximum: 64
+      - type: Email
+        identifier: email
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:withdrawal.field.email'
+        properties:
+          elementDescription: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:withdrawal.field.email.hint'
+          fluidAdditionalAttributes:
+            autocomplete: email
+        validators:
+          - identifier: NotEmpty
+          - identifier: EmailAddress
+      - type: Textarea
+        identifier: statement
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:withdrawal.field.statement'
+        properties:
+          elementDescription: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:withdrawal.field.statement.hint'
+          fluidAdditionalAttributes:
+            maxlength: '5000'
+            rows: '3'
+        validators:
+          - identifier: StringLength
+            options:
+              maximum: 5000

@@ -111,6 +111,30 @@
                 <p><f:if condition="{order.buyer_reference}"><strong><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:buyerReference" />:</strong> {order.buyer_reference}<br></f:if>
                 <f:if condition="{order.buyer_vat_id}"><strong><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:buyerVatId" />:</strong> {order.buyer_vat_id}</f:if></p>
             </f:if>
+            <f:if condition="{withdrawals}">
+                <h2 class="h4 mt-4" id="wsc-withdrawals"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:withdrawal.title" /></h2>
+                <f:for each="{withdrawals}" as="withdrawal">
+                    <div class="card mb-3 {f:if(condition: '{withdrawal.status} == \'received\'', then: 'border-danger')}">
+                        <div class="card-body">
+                            <p class="mb-1">
+                                <span class="badge badge-{f:if(condition: '{withdrawal.status} == \'received\'', then: 'danger', else: 'success')}"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:withdrawal.status.{withdrawal.status}" /></span>
+                                <f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:withdrawal.receivedAt" arguments="{0: '{withdrawal.received_at -> f:format.date(format: \'d.m.Y H:i:s\')}'}" />
+                                · {withdrawal.name} · {withdrawal.email}
+                            </p>
+                            <f:if condition="{withdrawal.statement}"><p class="mb-1"><f:format.nl2br>{withdrawal.statement}</f:format.nl2br></p></f:if>
+                            <f:if condition="{withdrawal.status} == 'received' && {canChange}">
+                                <form method="post" action="{changeUrl}" class="mt-2">
+                                    <input type="hidden" name="action" value="withdrawalProcessed" />
+                                    <input type="hidden" name="order" value="{order.uid}" />
+                                    <input type="hidden" name="withdrawal" value="{withdrawal.uid}" />
+                                    <p class="form-text"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:withdrawal.hint" /></p>
+                                    <button type="submit" class="btn btn-default btn-sm"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:withdrawal.markProcessed" /></button>
+                                </form>
+                            </f:if>
+                        </div>
+                    </div>
+                </f:for>
+            </f:if>
             <f:if condition="{returns}">
                 <f:variable name="returnBadges" value="{requested: 'warning', approved: 'info', rejected: 'danger', completed: 'success'}" />
                 <h2 class="h4 mt-4" id="wsc-returns"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:returns" /></h2>

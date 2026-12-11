@@ -41,6 +41,7 @@ final class AccountController extends ActionController
         private readonly \WapplerSystems\Commerce\Returns\ReturnService $returnService,
         private readonly \WapplerSystems\Commerce\Returns\ReturnRepository $returns,
         private readonly \WapplerSystems\Commerce\Customer\AddressBook $addressBook,
+        private readonly \WapplerSystems\Commerce\Withdrawal\WithdrawalService $withdrawals,
     ) {}
 
     public function listAction(int $page = 1): ResponseInterface
@@ -85,6 +86,9 @@ final class AccountController extends ActionController
             'eInvoice' => \WapplerSystems\Commerce\Invoice\EInvoiceBuilder::isEnabledFor($this->site()),
             'creditMemos' => $row !== null ? $this->memos->findForOrder((int)$row['uid']) : [],
             'returns' => $row !== null ? $this->returns->findForOrder((int)$row['uid']) : [],
+            'withdrawals' => $row !== null ? $this->withdrawals->forOrder((int)$row['uid']) : [],
+            'withdrawable' => $row !== null ? $this->withdrawals->withdrawable($row, $this->site()) : null,
+            'withdrawalPid' => \WapplerSystems\Commerce\Withdrawal\WithdrawalSettings::fromSite($this->site())->pid,
             'returnable' => $returnable = $row !== null ? $this->returnService->returnable($row, $this->site()) : null,
             'returnForm' => $row !== null && ($returnable['allowed'] ?? false) ? $this->returnForm($row, $returnable) : null,
             // a submitted form (with errors) stays open

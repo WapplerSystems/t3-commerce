@@ -987,6 +987,58 @@
 				<source>Saving failed.</source>
 				<target>Speichern fehlgeschlagen.</target>
 			</trans-unit>
+			<trans-unit id="withdrawal.title" approved="yes">
+				<source>Withdrawals</source>
+				<target>Widerrufe</target>
+			</trans-unit>
+			<trans-unit id="withdrawal.badge" approved="yes">
+				<source>Withdrawal</source>
+				<target>Widerruf</target>
+			</trans-unit>
+			<trans-unit id="withdrawal.status.received" approved="yes">
+				<source>received – open</source>
+				<target>eingegangen – offen</target>
+			</trans-unit>
+			<trans-unit id="withdrawal.status.processed" approved="yes">
+				<source>processed</source>
+				<target>bearbeitet</target>
+			</trans-unit>
+			<trans-unit id="withdrawal.receivedAt" approved="yes">
+				<source>received %s</source>
+				<target>eingegangen am %s</target>
+			</trans-unit>
+			<trans-unit id="withdrawal.hint" approved="yes">
+				<source>Handle the withdrawal (refund with a credit memo, return of the goods), then mark it as processed.</source>
+				<target>Bearbeiten Sie den Widerruf (Erstattung per Gutschrift, Rücksendung der Ware) und markieren Sie ihn danach als bearbeitet.</target>
+			</trans-unit>
+			<trans-unit id="withdrawal.markProcessed" approved="yes">
+				<source>Mark as processed</source>
+				<target>Als bearbeitet markieren</target>
+			</trans-unit>
+			<trans-unit id="withdrawal.processed" approved="yes">
+				<source>The withdrawal is marked as processed.</source>
+				<target>Der Widerruf ist als bearbeitet markiert.</target>
+			</trans-unit>
+			<trans-unit id="withdrawal.unmatched.title" approved="yes">
+				<source>%d withdrawals without a matching order</source>
+				<target>%d Widerrufe ohne passende Bestellung</target>
+			</trans-unit>
+			<trans-unit id="withdrawal.unmatched.text" approved="yes">
+				<source>Order number and e-mail address do not belong to one order. The withdrawals count nonetheless – clarify them with the customer and assign the order.</source>
+				<target>Bestellnummer und E-Mail-Adresse gehören zu keiner gemeinsamen Bestellung. Die Widerrufe gelten trotzdem – klären Sie sie mit dem Kunden und ordnen Sie die Bestellung zu.</target>
+			</trans-unit>
+			<trans-unit id="withdrawal.enteredNumber" approved="yes">
+				<source>entered order number</source>
+				<target>angegebene Bestellnummer</target>
+			</trans-unit>
+			<trans-unit id="withdrawal.assign" approved="yes">
+				<source>Order number (optional)</source>
+				<target>Bestellnummer (optional)</target>
+			</trans-unit>
+			<trans-unit id="withdrawal.error.orderNotFound" approved="yes">
+				<source>No order with this number in this folder.</source>
+				<target>In diesem Ordner gibt es keine Bestellung mit dieser Nummer.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

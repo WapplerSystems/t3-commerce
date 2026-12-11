@@ -1149,6 +1149,87 @@
 			<trans-unit id="review.starsShort.one">
 				<source>%s star</source>
 			</trans-unit>
+			<trans-unit id="withdrawal.title">
+				<source>Withdraw from contract</source>
+			</trans-unit>
+			<trans-unit id="withdrawal.button">
+				<source>Withdraw from contract</source>
+			</trans-unit>
+			<trans-unit id="withdrawal.confirm">
+				<source>Confirm withdrawal</source>
+			</trans-unit>
+			<trans-unit id="withdrawal.intro">
+				<source>With this form you withdraw from your contract (order). Please enter your name, the order number and the e-mail address to which we send the confirmation of receipt.</source>
+			</trans-unit>
+			<trans-unit id="withdrawal.disabled">
+				<source>Please contact us to withdraw from a contract.</source>
+			</trans-unit>
+			<trans-unit id="withdrawal.field.name">
+				<source>Name</source>
+			</trans-unit>
+			<trans-unit id="withdrawal.field.order_number">
+				<source>Order number</source>
+			</trans-unit>
+			<trans-unit id="withdrawal.field.order_number.hint">
+				<source>You find it in the order confirmation.</source>
+			</trans-unit>
+			<trans-unit id="withdrawal.field.email">
+				<source>E-mail address</source>
+			</trans-unit>
+			<trans-unit id="withdrawal.field.email.hint">
+				<source>The confirmation of receipt is sent to this address.</source>
+			</trans-unit>
+			<trans-unit id="withdrawal.field.statement">
+				<source>Remarks (optional)</source>
+			</trans-unit>
+			<trans-unit id="withdrawal.field.statement.hint">
+				<source>E.g. which items you withdraw from. No reason is required.</source>
+			</trans-unit>
+			<trans-unit id="withdrawal.received">
+				<source>Your withdrawal from order %1$s was received on %2$s at %3$s. We have sent a confirmation to %4$s.</source>
+			</trans-unit>
+			<trans-unit id="withdrawal.inAccount">
+				<source>You withdrew from this order on %s.</source>
+			</trans-unit>
+			<trans-unit id="withdrawal.until">
+				<source>Possible until %s.</source>
+			</trans-unit>
+			<trans-unit id="mail.withdrawal.customer.subject">
+				<source>Confirmation of receipt of your withdrawal – order %1$s – %2$s</source>
+			</trans-unit>
+			<trans-unit id="mail.withdrawal.customer.title">
+				<source>We have received your withdrawal</source>
+			</trans-unit>
+			<trans-unit id="mail.withdrawal.customer.text">
+				<source>Your withdrawal was received on %1$s at %2$s. This is its content:</source>
+			</trans-unit>
+			<trans-unit id="mail.withdrawal.customer.next">
+				<source>We will contact you about returning the goods and the refund.</source>
+			</trans-unit>
+			<trans-unit id="mail.withdrawal.shop.subject">
+				<source>Withdrawal – order %1$s – %2$s</source>
+			</trans-unit>
+			<trans-unit id="mail.withdrawal.shop.title">
+				<source>New withdrawal</source>
+			</trans-unit>
+			<trans-unit id="mail.withdrawal.shop.text">
+				<source>A withdrawal was submitted through the withdrawal function on %1$s at %2$s:</source>
+			</trans-unit>
+			<trans-unit id="mail.withdrawal.unmatched">
+				<source>No order matches this order number and e-mail address. Please clarify the withdrawal with the customer – it is valid nonetheless.</source>
+			</trans-unit>
+			<trans-unit id="mail.withdrawal.content">
+				<source>Content of the withdrawal</source>
+			</trans-unit>
+			<trans-unit id="mail.withdrawal.declaration">
+				<source>Declaration</source>
+			</trans-unit>
+			<trans-unit id="mail.withdrawal.declarationText">
+				<source>I/we hereby withdraw from the contract (order %s).</source>
+			</trans-unit>
+			<trans-unit id="mail.withdrawal.received">
+				<source>Received</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

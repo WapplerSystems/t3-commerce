@@ -10,6 +10,9 @@ categories:
   commerce.forms:
     label: 'Forms'
     parent: commerce
+  commerce.withdrawal:
+    label: 'Withdrawal'
+    parent: commerce
   commerce.cartReminder:
     label: 'Cart reminder'
     parent: commerce
@@ -190,6 +193,29 @@ settings:
     category: commerce.forms
     type: string
     default: 'EXT:ws_commerce/Resources/Private/Forms/Review.form.yaml'
+  commerce.forms.withdrawal:
+    label: 'Form: withdrawal'
+    description: 'Form definition (EXT:form) of the withdrawal function. Copy EXT:ws_commerce/Resources/Private/Forms/Withdrawal.form.yaml to adapt it.'
+    category: commerce.forms
+    type: string
+    default: 'EXT:ws_commerce/Resources/Private/Forms/Withdrawal.form.yaml'
+  commerce.withdrawal.enabled:
+    label: 'Withdrawal: withdrawal function (button "Withdraw from contract")'
+    description: 'Required for contracts with consumers in the EU (directive 2023/2673, from 19 June 2026). Place the plugin "Withdrawal" on a page, link it in the footer and set its page below; orders in the customer account then get the button too.'
+    category: commerce.withdrawal
+    type: bool
+    default: false
+  commerce.withdrawal.pid:
+    label: 'Withdrawal: page with the withdrawal form'
+    category: commerce.withdrawal
+    type: int
+    default: 0
+  commerce.withdrawal.days:
+    label: 'Withdrawal: period in days'
+    description: 'How long the account shows the button: from shipping, before shipping always. 0 = no limit. The form itself always accepts declarations – the shop decides about late ones.'
+    category: commerce.withdrawal
+    type: int
+    default: 14
   commerce.cartReminder.enabled:
     label: 'Cart reminder: on'
     description: 'Customers can ask for a reminder in the checkout (checkbox, not pre-checked). Run "wscommerce:cart:remind" every 15–60 minutes (scheduler/cron).'

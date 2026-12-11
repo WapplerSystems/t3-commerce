@@ -45,6 +45,15 @@ $searchType = \TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
 
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
     'WsCommerce',
+    'Withdrawal',
+    $ll . 'plugin.withdrawal.title',
+    'actions-undo',
+    'commerce',
+    $ll . 'plugin.withdrawal.description',
+);
+
+\TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
+    'WsCommerce',
     'Cart',
     $ll . 'plugin.cart.title',
     'content-store',

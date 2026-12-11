@@ -32,6 +32,16 @@
                     <p class="wsc-invoice-links"><a href="{invoiceUrl}/credit-note/{memo.sequence}" target="_blank" rel="noopener"><f:translate key="creditNote.show" extensionName="WsCommerce" /> {memo.number}</a> (<commerce:price amount="{memo.grand_total}" currency="{order.currency}" />)<f:if condition="{eInvoice}"> · <a href="{invoiceUrl}/credit-note/{memo.sequence}.pdf" target="_blank" rel="noopener" type="application/pdf"><f:translate key="creditNote.pdf" extensionName="WsCommerce" /></a></f:if></p>
                 </f:for>
 
+                <f:if condition="{withdrawals}">
+                    <p class="wsc-notice wsc-notice--ok" role="status"><f:for each="{withdrawals}" as="withdrawal"><f:translate key="withdrawal.inAccount" extensionName="WsCommerce" arguments="{0: '{withdrawal.received_at -> f:format.date(format: \'d.m.Y H:i\')}'}" /><br></f:for></p>
+                </f:if>
+                <f:if condition="{withdrawable.allowed}">
+                    <p class="wsc-account__withdrawal">
+                        <f:link.page pageUid="{withdrawalPid}" additionalParams="{tx_wscommerce_withdrawal: {order: order.order_number}}" class="wsc-button wsc-button--secondary"><f:translate key="withdrawal.button" extensionName="WsCommerce" /></f:link.page>
+                        <f:if condition="{withdrawable.until}"><span class="wsc-field__hint"><f:translate key="withdrawal.until" extensionName="WsCommerce" arguments="{0: '{withdrawable.until -> f:format.date(format: \'d.m.Y\')}'}" /></span></f:if>
+                    </p>
+                </f:if>
+
                 <f:if condition="{returns}">
                     <section class="wsc-account__returns" aria-labelledby="wsc-returns-title">
                         <h3 id="wsc-returns-title" class="wsc-section__title"><f:translate key="return.title" extensionName="WsCommerce" /></h3>

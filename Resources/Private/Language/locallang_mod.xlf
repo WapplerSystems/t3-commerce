@@ -741,6 +741,45 @@
 			<trans-unit id="attributesets.error.unknown">
 				<source>Saving failed.</source>
 			</trans-unit>
+			<trans-unit id="withdrawal.title">
+				<source>Withdrawals</source>
+			</trans-unit>
+			<trans-unit id="withdrawal.badge">
+				<source>Withdrawal</source>
+			</trans-unit>
+			<trans-unit id="withdrawal.status.received">
+				<source>received – open</source>
+			</trans-unit>
+			<trans-unit id="withdrawal.status.processed">
+				<source>processed</source>
+			</trans-unit>
+			<trans-unit id="withdrawal.receivedAt">
+				<source>received %s</source>
+			</trans-unit>
+			<trans-unit id="withdrawal.hint">
+				<source>Handle the withdrawal (refund with a credit memo, return of the goods), then mark it as processed.</source>
+			</trans-unit>
+			<trans-unit id="withdrawal.markProcessed">
+				<source>Mark as processed</source>
+			</trans-unit>
+			<trans-unit id="withdrawal.processed">
+				<source>The withdrawal is marked as processed.</source>
+			</trans-unit>
+			<trans-unit id="withdrawal.unmatched.title">
+				<source>%d withdrawals without a matching order</source>
+			</trans-unit>
+			<trans-unit id="withdrawal.unmatched.text">
+				<source>Order number and e-mail address do not belong to one order. The withdrawals count nonetheless – clarify them with the customer and assign the order.</source>
+			</trans-unit>
+			<trans-unit id="withdrawal.enteredNumber">
+				<source>entered order number</source>
+			</trans-unit>
+			<trans-unit id="withdrawal.assign">
+				<source>Order number (optional)</source>
+			</trans-unit>
+			<trans-unit id="withdrawal.error.orderNotFound">
+				<source>No order with this number in this folder.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

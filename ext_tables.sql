@@ -658,3 +658,27 @@ CREATE TABLE tx_wscommerce_order_history (
 	PRIMARY KEY (uid),
 	KEY order_uid (order_uid)
 );
+
+#
+# Withdrawals (right of withdrawal, EU directive 2023/2673 "withdrawal function"): every statement submitted through
+# the withdrawal form, also when no order matches – the consumer's declaration counts, not our lookup. received_at is
+# what the acknowledgement mail confirms. Runtime table without TCA.
+#
+CREATE TABLE tx_wscommerce_withdrawal (
+	uid int(11) unsigned NOT NULL auto_increment,
+	received_at int(11) unsigned DEFAULT '0' NOT NULL,
+	site varchar(255) DEFAULT '' NOT NULL,
+	language int(11) DEFAULT '0' NOT NULL,
+	order_uid int(11) unsigned DEFAULT '0' NOT NULL,
+	order_number varchar(64) DEFAULT '' NOT NULL,
+	name varchar(255) DEFAULT '' NOT NULL,
+	email varchar(255) DEFAULT '' NOT NULL,
+	statement text,
+	fe_user int(11) unsigned DEFAULT '0' NOT NULL,
+	status varchar(16) DEFAULT 'received' NOT NULL,
+	processed_at int(11) unsigned DEFAULT '0' NOT NULL,
+	processed_by int(11) unsigned DEFAULT '0' NOT NULL,
+	PRIMARY KEY (uid),
+	KEY order_uid (order_uid),
+	KEY site_status (site,status)
+);
