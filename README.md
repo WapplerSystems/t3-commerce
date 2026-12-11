@@ -23,6 +23,16 @@ history and the reference index work out of the box. An attribute defines its in
 integer, decimal, yes/no, date, select, multiselect), a unit and flags: required, value per language,
 filterable, searchable, sortable, comparable, variant axis. Groups become tabs when editing a product.
 
+**Editing values in the backend:** the product form shows every group of the product's attribute set as a tab
+(after "General") with one field per attribute, typed after its input type – text, textarea, number, decimal, yes/no,
+date, select, multiselect; units in the label, required attributes marked. Changing the attribute set reloads the
+form; configurable products leave out their variant axes. In a translation record only translatable attributes
+appear, each with "use the default-language value". Attributes with "Value per store" get one tab per store with
+"use the general value" (Magento "Use Default Value"). The fields are virtual (`Backend\Form\ProductAttributeFields`,
+a FormEngine data provider); `Hooks\ProductAttributeDataHandlerHook` saves them through `ProductValueService` –
+access check, validation (an invalid value leaves that save untouched and shows a message), history, cache and
+reindex. Values cannot be edited in a workspace.
+
 **Attribute values** live in six fixed tables, one per backend type:
 
 | Table | Value column |

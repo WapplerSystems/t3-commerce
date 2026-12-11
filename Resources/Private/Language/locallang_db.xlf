@@ -995,6 +995,75 @@
 			<trans-unit id="product.stock_items.new">
 				<source>Add stock quantity</source>
 			</trans-unit>
+			<trans-unit id="attributes.useDefaultLanguage">
+				<source>Use the default-language value</source>
+			</trans-unit>
+			<trans-unit id="attributes.useGeneral">
+				<source>Use the general value</source>
+			</trans-unit>
+			<trans-unit id="attributes.storeTab">
+				<source>Store:</source>
+			</trans-unit>
+			<trans-unit id="attributes.yes">
+				<source>Yes</source>
+			</trans-unit>
+			<trans-unit id="attributes.no">
+				<source>No</source>
+			</trans-unit>
+			<trans-unit id="attributes.multiselectFallback">
+				<source>Nothing ticked = the general selection</source>
+			</trans-unit>
+			<trans-unit id="attributes.error">
+				<source>Attribute "%1$s" was not saved: %2$s</source>
+			</trans-unit>
+			<trans-unit id="attributes.error.workspace">
+				<source>Attribute values cannot be edited in a workspace; they were not saved.</source>
+			</trans-unit>
+			<trans-unit id="attributes.error.required">
+				<source>a value is required</source>
+			</trans-unit>
+			<trans-unit id="attributes.error.too_long">
+				<source>at most 255 characters</source>
+			</trans-unit>
+			<trans-unit id="attributes.error.not_integer">
+				<source>a whole number is expected</source>
+			</trans-unit>
+			<trans-unit id="attributes.error.out_of_range">
+				<source>the number is out of range</source>
+			</trans-unit>
+			<trans-unit id="attributes.error.not_numeric">
+				<source>a number is expected (decimal point, at most 6 decimals)</source>
+			</trans-unit>
+			<trans-unit id="attributes.error.invalid_date">
+				<source>a date is expected</source>
+			</trans-unit>
+			<trans-unit id="attributes.error.not_in_set">
+				<source>not part of the attribute set</source>
+			</trans-unit>
+			<trans-unit id="attributes.error.not_translatable">
+				<source>not translatable</source>
+			</trans-unit>
+			<trans-unit id="attributes.error.not_site_scoped">
+				<source>no value per store</source>
+			</trans-unit>
+			<trans-unit id="attributes.error.invalid_option">
+				<source>the chosen option does not exist</source>
+			</trans-unit>
+			<trans-unit id="attributes.error.not_boolean">
+				<source>yes or no is expected</source>
+			</trans-unit>
+			<trans-unit id="attributes.error.single_option">
+				<source>only one option may be chosen</source>
+			</trans-unit>
+			<trans-unit id="attributes.error.not_string">
+				<source>text is expected</source>
+			</trans-unit>
+			<trans-unit id="attributes.error.multiple_not_allowed">
+				<source>only one option may be chosen</source>
+			</trans-unit>
+			<trans-unit id="attributes.error.unknown_option">
+				<source>the chosen option does not belong to this attribute</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

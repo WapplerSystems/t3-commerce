@@ -4,20 +4,17 @@ declare(strict_types=1);
 
 namespace WapplerSystems\Commerce\Tca;
 
-use TYPO3\CMS\Core\Site\SiteFinder;
+use WapplerSystems\Commerce\Store\StoreSites;
 
-/** itemsProcFunc: all sites (stores) as options of a "sites" field (identifier as value, website title or base as label). */
+/** itemsProcFunc: the stores (sites with a shop, StoreSites) as options of a "sites" field. */
 final readonly class SiteItems
 {
-    public function __construct(private SiteFinder $siteFinder) {}
+    public function __construct(private StoreSites $stores) {}
 
     public function addItems(array &$params): void
     {
-        foreach ($this->siteFinder->getAllSites() as $site) {
-            $title = trim((string)($site->getConfiguration()['websiteTitle'] ?? '')) ?: $site->getDefaultLanguage()->getWebsiteTitle();
-            if ($title === '') {
-                $title = $site->getBase()->getHost() . rtrim($site->getBase()->getPath(), '/');
-            }
+        foreach ($this->stores->all() as $site) {
+            $title = StoreSites::title($site);
             $params['items'][] = [
                 'label' => ($title !== '' ? $title . ' ' : '') . '[' . $site->getIdentifier() . ']',
                 'value' => $site->getIdentifier(),

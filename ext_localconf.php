@@ -22,6 +22,17 @@ $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['proc
     = \WapplerSystems\Commerce\Hooks\ReviewDataHandlerHook::class;
 $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processCmdmapClass']['ws_commerce_review']
     = \WapplerSystems\Commerce\Hooks\ReviewDataHandlerHook::class;
+// attribute values in the product form: virtual fields (FormDataProvider) saved through ProductValueService
+$GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processDatamapClass']['ws_commerce_attributes']
+    = \WapplerSystems\Commerce\Hooks\ProductAttributeDataHandlerHook::class;
+$GLOBALS['TYPO3_CONF_VARS']['SYS']['formEngine']['formDataGroup']['tcaDatabaseRecord'][\WapplerSystems\Commerce\Backend\Form\ProductAttributeFields::class] = [
+    'depends' => [
+        \TYPO3\CMS\Backend\Form\FormDataProvider\DatabaseLanguageRows::class,
+        \TYPO3\CMS\Backend\Form\FormDataProvider\TcaColumnsOverrides::class,
+        \TYPO3\CMS\Backend\Form\FormDataProvider\TcaTypesCtrlOverrides::class,
+    ],
+    'before' => [\TYPO3\CMS\Backend\Form\FormDataProvider\DatabaseRowDateTimeFields::class],
+];
 // deleting a frontend user deletes their address book
 $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processCmdmapClass']['ws_commerce_customer']
     = \WapplerSystems\Commerce\Hooks\CustomerDataHandlerHook::class;

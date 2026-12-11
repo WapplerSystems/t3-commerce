@@ -21,6 +21,11 @@ services:
     resource: '../Classes/Tca/*'
     public: true
 
+  # FormEngine data providers are created via GeneralUtility::makeInstance: must be public for DI
+  WapplerSystems\Commerce\Backend\:
+    resource: '../Classes/Backend/*'
+    public: true
+
   # DataHandler hooks are created via GeneralUtility::makeInstance: must be public for DI
   WapplerSystems\Commerce\Hooks\:
     resource: '../Classes/Hooks/*'

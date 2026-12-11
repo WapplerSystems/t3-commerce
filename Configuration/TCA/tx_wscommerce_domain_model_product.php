@@ -110,6 +110,8 @@ return [
         'attribute_set' => [
             'label' => $ll . '.attribute_set',
             'l10n_mode' => 'exclude',
+            // the attribute tabs depend on the set
+            'onChange' => 'reload',
             'config' => [
                 'type' => 'select',
                 'renderType' => 'selectSingle',

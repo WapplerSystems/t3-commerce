@@ -69,6 +69,51 @@ final class ValueRepository
     }
 
     /**
+     * Values stored for exactly this language and store, without any fallback (editing forms: what is overridden
+     * here). Option attributes only have language 0.
+     *
+     * @return array<int, mixed> attribute uid => read form
+     */
+    public function findExact(int $product, int $language = 0, string $site = ''): array
+    {
+        $definitions = $this->attributes->findAll();
+        $result = [];
+        foreach (BackendType::cases() as $type) {
+            if ($type === BackendType::Option && $language !== 0) {
+                continue;
+            }
+            $qb = $this->queryBuilder($type->table());
+            $qb->from($type->table())->where(
+                $qb->expr()->eq('product', $qb->createNamedParameter($product, Connection::PARAM_INT)),
+                $qb->expr()->eq('site', $qb->createNamedParameter($site)),
+            );
+            if ($type === BackendType::Option) {
+                $stored = [];
+                foreach ($qb->select('attribute', 'option_uid')->orderBy('sorting')->addOrderBy('value_id')->executeQuery()->fetchAllAssociative() as $row) {
+                    $stored[(int)$row['attribute']][] = (int)$row['option_uid'];
+                }
+                foreach ($stored as $attributeUid => $options) {
+                    if (isset($definitions[$attributeUid]) && $definitions[$attributeUid]->backendType === $type) {
+                        $result[$attributeUid] = $this->normalizer->hydrate($definitions[$attributeUid], $options);
+                    }
+                }
+                continue;
+            }
+            $qb->andWhere($qb->expr()->eq('language', $qb->createNamedParameter($language, Connection::PARAM_INT)));
+            foreach ($qb->select('attribute', 'value')->executeQuery()->fetchAllAssociative() as $row) {
+                $attribute = $definitions[(int)$row['attribute']] ?? null;
+                if ($attribute?->backendType === $type) {
+                    $value = $this->normalizer->fromDatabase($attribute, $row['value']);
+                    if ($value !== null) {
+                        $result[$attribute->uid] = $this->normalizer->hydrate($attribute, $value);
+                    }
+                }
+            }
+        }
+        return $result;
+    }
+
+    /**
      * Patch semantics: only the given attributes are touched. null / '' / [] removes a value; in a language > 0
      * this removes the translation, and reading falls back to language 0 again. With $site, the values of that store
      * are written (only attributes with "value per store"); removing one falls back to the general value.

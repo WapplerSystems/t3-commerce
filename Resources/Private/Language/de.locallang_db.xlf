@@ -1326,6 +1326,98 @@
 				<source>Add stock quantity</source>
 				<target>Lagerbestand hinzufügen</target>
 			</trans-unit>
+			<trans-unit id="attributes.useDefaultLanguage" approved="yes">
+				<source>Use the default-language value</source>
+				<target>Wert der Standardsprache verwenden</target>
+			</trans-unit>
+			<trans-unit id="attributes.useGeneral" approved="yes">
+				<source>Use the general value</source>
+				<target>Allgemeinen Wert verwenden</target>
+			</trans-unit>
+			<trans-unit id="attributes.storeTab" approved="yes">
+				<source>Store:</source>
+				<target>Store:</target>
+			</trans-unit>
+			<trans-unit id="attributes.yes" approved="yes">
+				<source>Yes</source>
+				<target>Ja</target>
+			</trans-unit>
+			<trans-unit id="attributes.no" approved="yes">
+				<source>No</source>
+				<target>Nein</target>
+			</trans-unit>
+			<trans-unit id="attributes.multiselectFallback" approved="yes">
+				<source>Nothing ticked = the general selection</source>
+				<target>Nichts angehakt = allgemeine Auswahl</target>
+			</trans-unit>
+			<trans-unit id="attributes.error" approved="yes">
+				<source>Attribute "%1$s" was not saved: %2$s</source>
+				<target>Attribut „%1$s“ wurde nicht gespeichert: %2$s</target>
+			</trans-unit>
+			<trans-unit id="attributes.error.workspace" approved="yes">
+				<source>Attribute values cannot be edited in a workspace; they were not saved.</source>
+				<target>Attributwerte können nicht in einem Workspace bearbeitet werden; sie wurden nicht gespeichert.</target>
+			</trans-unit>
+			<trans-unit id="attributes.error.required" approved="yes">
+				<source>a value is required</source>
+				<target>ein Wert ist erforderlich</target>
+			</trans-unit>
+			<trans-unit id="attributes.error.too_long" approved="yes">
+				<source>at most 255 characters</source>
+				<target>höchstens 255 Zeichen</target>
+			</trans-unit>
+			<trans-unit id="attributes.error.not_integer" approved="yes">
+				<source>a whole number is expected</source>
+				<target>eine ganze Zahl wird erwartet</target>
+			</trans-unit>
+			<trans-unit id="attributes.error.out_of_range" approved="yes">
+				<source>the number is out of range</source>
+				<target>die Zahl ist zu gross</target>
+			</trans-unit>
+			<trans-unit id="attributes.error.not_numeric" approved="yes">
+				<source>a number is expected (decimal point, at most 6 decimals)</source>
+				<target>eine Zahl wird erwartet (Dezimalpunkt, höchstens 6 Nachkommastellen)</target>
+			</trans-unit>
+			<trans-unit id="attributes.error.invalid_date" approved="yes">
+				<source>a date is expected</source>
+				<target>ein Datum wird erwartet</target>
+			</trans-unit>
+			<trans-unit id="attributes.error.not_in_set" approved="yes">
+				<source>not part of the attribute set</source>
+				<target>nicht Teil des Attributsets</target>
+			</trans-unit>
+			<trans-unit id="attributes.error.not_translatable" approved="yes">
+				<source>not translatable</source>
+				<target>nicht übersetzbar</target>
+			</trans-unit>
+			<trans-unit id="attributes.error.not_site_scoped" approved="yes">
+				<source>no value per store</source>
+				<target>kein Wert pro Store</target>
+			</trans-unit>
+			<trans-unit id="attributes.error.invalid_option" approved="yes">
+				<source>the chosen option does not exist</source>
+				<target>die gewählte Option existiert nicht</target>
+			</trans-unit>
+			<trans-unit id="attributes.error.not_boolean" approved="yes">
+				<source>yes or no is expected</source>
+				<target>Ja oder Nein wird erwartet</target>
+			</trans-unit>
+			<trans-unit id="attributes.error.single_option" approved="yes">
+				<source>only one option may be chosen</source>
+				<target>nur eine Option darf gewählt werden</target>
+			</trans-unit>
+			<trans-unit id="attributes.error.not_string" approved="yes">
+				<source>text is expected</source>
+				<target>Text wird erwartet</target>
+			</trans-unit>
+			<trans-unit id="attributes.error.multiple_not_allowed" approved="yes">
+				<source>only one option may be chosen</source>
+				<target>nur eine Option darf gewählt werden</target>
+			</trans-unit>
+			<trans-unit id="attributes.error.unknown_option" approved="yes">
+				<source>the chosen option does not belong to this attribute</source>
+				<target>die gewählte Option gehört nicht zu diesem Attribut</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>
