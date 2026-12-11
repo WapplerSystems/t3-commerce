@@ -962,6 +962,12 @@
 			<trans-unit id="site_language.commerceSettings.description">
 				<source>Overrides commerce site settings for this language (store view), one per line: "mail.from = shop-en@example.com". "\n" is a line break. Currency, prices incl. tax, minimum order, folders, number ranges, search, cart reminder and downloads stay site-wide.</source>
 			</trans-unit>
+			<trans-unit id="attribute.is_site_scoped">
+				<source>Value per store</source>
+			</trans-unit>
+			<trans-unit id="attribute.is_site_scoped.description">
+				<source>A product can have its own value in a site (store), e.g. a different description or warranty; sites without one use the general value. Not for variant axes.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

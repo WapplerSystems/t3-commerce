@@ -26,7 +26,7 @@ final class ValueHistoryRepository
     ) {}
 
     /** @param array<int, array{old: mixed, new: mixed}> $changes */
-    public function add(int $product, int $language, array $changes, ?BackendUserAuthentication $user): void
+    public function add(int $product, int $language, array $changes, ?BackendUserAuthentication $user, string $site = ''): void
     {
         $definitions = $this->attributes->findAll();
         $connection = $this->connectionPool->getConnectionForTable(self::TABLE);
@@ -36,6 +36,7 @@ final class ValueHistoryRepository
                 'tstamp' => $now,
                 'product' => $product,
                 'language' => $language,
+                'site' => $site,
                 'attribute' => $attributeUid,
                 'attribute_code' => $definitions[$attributeUid]->code ?? '',
                 'old_value' => $this->encode($change['old']),

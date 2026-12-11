@@ -34,8 +34,8 @@ filterable, searchable, sortable, comparable, variant axis. Groups become tabs w
 | `tx_wscommerce_product_value_datetime` | `datetime` |
 | `tx_wscommerce_product_value_option` | one row per chosen option (instead of comma-separated IDs) |
 
-Each row is `(product, attribute, language, value)` with `UNIQUE (product, attribute, language)`;
-language `0` is the fallback for all languages.
+Each row is `(product, attribute, site, language, value)` with `UNIQUE (product, attribute, site, language)`;
+language `0` is the fallback for all languages, site `''` the value for all stores (see "Multi-store").
 
 ### Why the schema is fixed
 
@@ -279,6 +279,18 @@ there; a missing special price means none in that store, not the general one. Si
 price. Tier prices have a "Store" column ('' = all stores); a fixed tier for all stores is a number in no particular
 currency, so shops with different currencies give their tiers a store (percent tiers fit everywhere). Without a store
 (backend, CLI) the general prices apply. Custom option and download link surcharges stay global.
+
+**Attribute values per store**: an attribute with "Value per store" can have its own value in a site (e.g. another
+description or warranty), stored as rows with `site = <identifier>` next to the general rows (`site = ''`). Reading in
+store S and language L takes the first of (S, L), ('', L), (S, 0), ('', 0) – the language comes first, so a
+translation beats a store value in another language; for select/multiselect the store's selection replaces the
+general one as a whole. `ValueRepository::save($product, $values, $language, $site)` and
+`ProductValueService::save(…, $site)` write store values (attributes without the flag refuse them with
+`not_site_scoped`); reading uses the current store unless a site is passed. Not meant for variant axes.
+
+*Upgrading an existing installation:* the unique keys of the value tables now include `site`; let the database
+analyzer drop the old `product_attribute_language` / `product_attribute_option` keys, otherwise a store value for an
+attribute that already has a general value cannot be stored.
 
 **Settings per store view** (site language): in the Sites module every language has a field "Shop settings for this
 language" (`commerceSettings` in `config.yaml`) that overrides site settings, one per line:

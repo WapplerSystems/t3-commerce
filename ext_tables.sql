@@ -35,15 +35,17 @@ CREATE TABLE tx_wscommerce_domain_model_product (
 # column or table. Anything created at runtime in the default connection is proposed for
 # removal (zzz_deleted_) by the TYPO3 database analyzer. No foreign keys either; cleanup on
 # delete happens in code. language = sys_language_uid, 0 is the fallback for all languages.
+# site = store (site identifier) of a store value, '' = all stores (attributes with "value per store").
 #
 CREATE TABLE tx_wscommerce_product_value_varchar (
 	value_id int(11) unsigned NOT NULL auto_increment,
 	product int(11) unsigned DEFAULT '0' NOT NULL,
 	attribute int(11) unsigned DEFAULT '0' NOT NULL,
 	language int(11) DEFAULT '0' NOT NULL,
+	site varchar(64) DEFAULT '' NOT NULL,
 	value varchar(255) DEFAULT NULL,
 	PRIMARY KEY (value_id),
-	UNIQUE KEY product_attribute_language (product,attribute,language),
+	UNIQUE KEY product_attribute_site_language (product,attribute,site,language),
 	KEY attribute_value (attribute,value(64))
 );
 
@@ -52,9 +54,10 @@ CREATE TABLE tx_wscommerce_product_value_int (
 	product int(11) unsigned DEFAULT '0' NOT NULL,
 	attribute int(11) unsigned DEFAULT '0' NOT NULL,
 	language int(11) DEFAULT '0' NOT NULL,
+	site varchar(64) DEFAULT '' NOT NULL,
 	value int(11) DEFAULT NULL,
 	PRIMARY KEY (value_id),
-	UNIQUE KEY product_attribute_language (product,attribute,language),
+	UNIQUE KEY product_attribute_site_language (product,attribute,site,language),
 	KEY attribute_value (attribute,value)
 );
 
@@ -63,9 +66,10 @@ CREATE TABLE tx_wscommerce_product_value_decimal (
 	product int(11) unsigned DEFAULT '0' NOT NULL,
 	attribute int(11) unsigned DEFAULT '0' NOT NULL,
 	language int(11) DEFAULT '0' NOT NULL,
+	site varchar(64) DEFAULT '' NOT NULL,
 	value decimal(20,6) DEFAULT NULL,
 	PRIMARY KEY (value_id),
-	UNIQUE KEY product_attribute_language (product,attribute,language),
+	UNIQUE KEY product_attribute_site_language (product,attribute,site,language),
 	KEY attribute_value (attribute,value)
 );
 
@@ -74,9 +78,10 @@ CREATE TABLE tx_wscommerce_product_value_text (
 	product int(11) unsigned DEFAULT '0' NOT NULL,
 	attribute int(11) unsigned DEFAULT '0' NOT NULL,
 	language int(11) DEFAULT '0' NOT NULL,
+	site varchar(64) DEFAULT '' NOT NULL,
 	value mediumtext,
 	PRIMARY KEY (value_id),
-	UNIQUE KEY product_attribute_language (product,attribute,language)
+	UNIQUE KEY product_attribute_site_language (product,attribute,site,language)
 );
 
 CREATE TABLE tx_wscommerce_product_value_datetime (
@@ -84,9 +89,10 @@ CREATE TABLE tx_wscommerce_product_value_datetime (
 	product int(11) unsigned DEFAULT '0' NOT NULL,
 	attribute int(11) unsigned DEFAULT '0' NOT NULL,
 	language int(11) DEFAULT '0' NOT NULL,
+	site varchar(64) DEFAULT '' NOT NULL,
 	value datetime DEFAULT NULL,
 	PRIMARY KEY (value_id),
-	UNIQUE KEY product_attribute_language (product,attribute,language),
+	UNIQUE KEY product_attribute_site_language (product,attribute,site,language),
 	KEY attribute_value (attribute,value)
 );
 
@@ -99,9 +105,10 @@ CREATE TABLE tx_wscommerce_product_value_option (
 	product int(11) unsigned DEFAULT '0' NOT NULL,
 	attribute int(11) unsigned DEFAULT '0' NOT NULL,
 	option_uid int(11) unsigned DEFAULT '0' NOT NULL,
+	site varchar(64) DEFAULT '' NOT NULL,
 	sorting int(11) DEFAULT '0' NOT NULL,
 	PRIMARY KEY (value_id),
-	UNIQUE KEY product_attribute_option (product,attribute,option_uid),
+	UNIQUE KEY product_attribute_site_option (product,attribute,site,option_uid),
 	KEY attribute_option (attribute,option_uid)
 );
 
@@ -279,6 +286,7 @@ CREATE TABLE tx_wscommerce_value_history (
 	tstamp int(11) unsigned DEFAULT '0' NOT NULL,
 	product int(11) unsigned DEFAULT '0' NOT NULL,
 	language int(11) DEFAULT '0' NOT NULL,
+	site varchar(64) DEFAULT '' NOT NULL,
 	attribute int(11) unsigned DEFAULT '0' NOT NULL,
 	attribute_code varchar(64) DEFAULT '' NOT NULL,
 	old_value mediumtext,

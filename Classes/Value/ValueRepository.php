@@ -23,6 +23,10 @@ use WapplerSystems\Commerce\Value\Exception\ValueValidationFailedException;
  * - $product is always the uid of the DEFAULT-language product record. Translations do not get own
  *   value rows keyed by their uid; per-language values are rows with language > 0 instead.
  * - Reading language L returns, per attribute, the row of L if the attribute is translatable, else language 0.
+ * - Store values (attributes with "value per store"): rows with site = <site identifier>. Reading in store S and
+ *   language L takes the first of (S, L), ('', L), (S, 0), ('', 0) – the language first, so a translation beats a
+ *   store value in another language; options: the store's selection if it has one, else the general one. Without a
+ *   store argument, the current store of the context is used (frontend, indexer); backend and CLI have none.
  * - The value tables bypass the DataHandler: no workspaces, no sys_history, no permission check.
  *   Callers (backend module, importer) check access on the product record and log the returned changes.
  * - Every save() runs in one transaction. Inside an outer transaction (e.g. DataHandler + values together)
@@ -36,12 +40,13 @@ final class ValueRepository
         private readonly ConnectionPool $connectionPool,
         private readonly AttributeDefinitionRepository $attributes,
         private readonly ValueNormalizer $normalizer,
+        private readonly ?\TYPO3\CMS\Core\Context\Context $context = null,
     ) {}
 
     /** @return array<int, mixed> attribute uid => value in read form (see ValueNormalizer); only attributes with a value */
-    public function findForProduct(int $product, int $language = 0): array
+    public function findForProduct(int $product, int $language = 0, ?string $site = null): array
     {
-        return $this->findForProducts([$product], $language)[$product] ?? [];
+        return $this->findForProducts([$product], $language, $site)[$product] ?? [];
     }
 
     /**
@@ -50,9 +55,9 @@ final class ValueRepository
      * @param list<int> $products
      * @return array<int, array<int, mixed>> product uid => attribute uid => value; products without values are missing
      */
-    public function findForProducts(array $products, int $language = 0): array
+    public function findForProducts(array $products, int $language = 0, ?string $site = null): array
     {
-        $stored = $this->loadStored($products, $language);
+        $stored = $this->loadStored($products, $language, $site ?? \WapplerSystems\Commerce\Store\StoreScope::site($this->context ?? \TYPO3\CMS\Core\Utility\GeneralUtility::makeInstance(\TYPO3\CMS\Core\Context\Context::class)));
         $definitions = $this->attributes->findAll();
         $result = [];
         foreach ($stored as $product => $values) {
@@ -65,19 +70,20 @@ final class ValueRepository
 
     /**
      * Patch semantics: only the given attributes are touched. null / '' / [] removes a value; in a language > 0
-     * this removes the translation, and reading falls back to language 0 again.
+     * this removes the translation, and reading falls back to language 0 again. With $site, the values of that store
+     * are written (only attributes with "value per store"); removing one falls back to the general value.
      *
      * @param array<int|string, mixed> $values attribute uid or code => value
      * @return array<int, array{old: mixed, new: mixed}> changed attributes (uid => read-form values), for log and reindex
      * @throws ValueValidationFailedException nothing is written if any value is invalid
      */
-    public function save(int $product, array $values, int $language = 0): array
+    public function save(int $product, array $values, int $language = 0, string $site = ''): array
     {
         if ($product <= 0 || $language < 0) {
             throw new \InvalidArgumentException('Product uid must be > 0 and language >= 0', 1765100005);
         }
 
-        $normalized = $this->normalize($values, $language);
+        $normalized = $this->normalize($values, $language, $site);
         if ($normalized->errors !== []) {
             throw new ValueValidationFailedException($normalized->errors);
         }
@@ -91,13 +97,13 @@ final class ValueRepository
             $byType[$this->attributes->get($attributeUid)->backendType->value][$attributeUid] = $value;
         }
 
-        return $this->connection()->transactional(function (Connection $connection) use ($product, $language, $byType): array {
+        return $this->connection()->transactional(function (Connection $connection) use ($product, $language, $site, $byType): array {
             $changes = [];
             foreach ($byType as $type => $typeValues) {
                 $type = BackendType::from($type);
                 $changes += $type === BackendType::Option
-                    ? $this->writeOptions($connection, $product, $typeValues)
-                    : $this->writeScalars($connection, $type, $product, $language, $typeValues);
+                    ? $this->writeOptions($connection, $product, $site, $typeValues)
+                    : $this->writeScalars($connection, $type, $product, $language, $site, $typeValues);
             }
             return $changes;
         });
@@ -109,7 +115,7 @@ final class ValueRepository
      *
      * @param array<int|string, mixed> $values attribute uid or code => value
      */
-    public function normalize(array $values, int $language = 0): NormalizedValues
+    public function normalize(array $values, int $language = 0, string $site = ''): NormalizedValues
     {
         $normalized = [];
         $errors = [];
@@ -118,6 +124,9 @@ final class ValueRepository
                 $attribute = $this->attributes->get($key);
                 if (!$attribute->acceptsLanguage($language)) {
                     throw InvalidValueException::create($attribute, 'not_translatable', sprintf('attribute is not translatable, language %d not allowed', $language));
+                }
+                if (!$attribute->acceptsSite($site)) {
+                    throw InvalidValueException::create($attribute, 'not_site_scoped', sprintf('attribute has no value per store, store "%s" not allowed', $site));
                 }
                 $normalized[$attribute->uid] = $this->normalizer->normalize($attribute, $value);
             } catch (InvalidValueException $e) {
@@ -147,7 +156,7 @@ final class ValueRepository
         return $this->connection()->delete(BackendType::Option->table(), ['option_uid' => $option], [Connection::PARAM_INT]);
     }
 
-    /** Replaces the values of $target with a copy of all values of $source (all languages). */
+    /** Replaces the values of $target with a copy of all values of $source (all languages and stores). */
     public function copyProduct(int $source, int $target): void
     {
         if ($source <= 0 || $target <= 0 || $source === $target) {
@@ -157,7 +166,7 @@ final class ValueRepository
             foreach (BackendType::cases() as $type) {
                 $table = $type->table();
                 $connection->delete($table, ['product' => $target], [Connection::PARAM_INT]);
-                $columns = $type === BackendType::Option ? ['attribute', 'option_uid', 'sorting'] : ['attribute', 'language', 'value'];
+                $columns = $type === BackendType::Option ? ['attribute', 'site', 'option_uid', 'sorting'] : ['attribute', 'site', 'language', 'value'];
                 $qb = $this->queryBuilder($table);
                 $rows = $qb->select(...$columns)
                     ->from($table)
@@ -206,7 +215,7 @@ final class ValueRepository
      * @param array<int, string|int|null> $values attribute uid => storage form
      * @return array<int, array{old: mixed, new: mixed}>
      */
-    private function writeScalars(Connection $connection, BackendType $type, int $product, int $language, array $values): array
+    private function writeScalars(Connection $connection, BackendType $type, int $product, int $language, string $site, array $values): array
     {
         $table = $type->table();
         $qb = $this->queryBuilder($table);
@@ -215,6 +224,7 @@ final class ValueRepository
             ->where(
                 $qb->expr()->eq('product', $qb->createNamedParameter($product, Connection::PARAM_INT)),
                 $qb->expr()->eq('language', $qb->createNamedParameter($language, Connection::PARAM_INT)),
+                $qb->expr()->eq('site', $qb->createNamedParameter($site)),
                 $qb->expr()->in('attribute', $qb->createNamedParameter(array_keys($values), ArrayParameterType::INTEGER)),
             );
         $this->lockRows($qb);
@@ -237,8 +247,8 @@ final class ValueRepository
             } elseif ($row === null) {
                 $connection->insert(
                     $table,
-                    ['product' => $product, 'attribute' => $attributeUid, 'language' => $language, 'value' => $new],
-                    [Connection::PARAM_INT, Connection::PARAM_INT, Connection::PARAM_INT, $parameterType]
+                    ['product' => $product, 'attribute' => $attributeUid, 'language' => $language, 'site' => $site, 'value' => $new],
+                    [Connection::PARAM_INT, Connection::PARAM_INT, Connection::PARAM_INT, Connection::PARAM_STR, $parameterType]
                 );
             } else {
                 $connection->update($table, ['value' => $new], ['value_id' => (int)$row['value_id']], [$parameterType, Connection::PARAM_INT]);
@@ -252,7 +262,7 @@ final class ValueRepository
      * @param array<int, list<int>> $values attribute uid => chosen option uids in order
      * @return array<int, array{old: mixed, new: mixed}>
      */
-    private function writeOptions(Connection $connection, int $product, array $values): array
+    private function writeOptions(Connection $connection, int $product, string $site, array $values): array
     {
         $table = BackendType::Option->table();
         $qb = $this->queryBuilder($table);
@@ -260,6 +270,7 @@ final class ValueRepository
             ->from($table)
             ->where(
                 $qb->expr()->eq('product', $qb->createNamedParameter($product, Connection::PARAM_INT)),
+                $qb->expr()->eq('site', $qb->createNamedParameter($site)),
                 $qb->expr()->in('attribute', $qb->createNamedParameter(array_keys($values), ArrayParameterType::INTEGER)),
             )
             ->orderBy('sorting')
@@ -288,8 +299,8 @@ final class ValueRepository
                 if (!isset($rows[$optionUid])) {
                     $connection->insert(
                         $table,
-                        ['product' => $product, 'attribute' => $attributeUid, 'option_uid' => $optionUid, 'sorting' => $sorting],
-                        array_fill(0, 4, Connection::PARAM_INT)
+                        ['product' => $product, 'attribute' => $attributeUid, 'option_uid' => $optionUid, 'sorting' => $sorting, 'site' => $site],
+                        [...array_fill(0, 4, Connection::PARAM_INT), Connection::PARAM_STR]
                     );
                 } elseif ((int)$rows[$optionUid]['sorting'] !== $sorting) {
                     $connection->update($table, ['sorting' => $sorting], ['value_id' => (int)$rows[$optionUid]['value_id']], [Connection::PARAM_INT, Connection::PARAM_INT]);
@@ -307,8 +318,9 @@ final class ValueRepository
      * @param list<int> $products
      * @return array<int, array<int, string|int|list<int>>>
      */
-    private function loadStored(array $products, int $language): array
+    private function loadStored(array $products, int $language, string $site = ''): array
     {
+        $sites = array_values(array_unique(['', $site]));
         $products = array_values(array_unique(array_filter(array_map(intval(...), $products), static fn(int $uid) => $uid > 0)));
         if ($products === []) {
             return [];
@@ -320,35 +332,53 @@ final class ValueRepository
                 $table = $type->table();
                 $qb = $this->queryBuilder($table);
                 $qb->from($table)
-                    ->where($qb->expr()->in('product', $qb->createNamedParameter($chunk, ArrayParameterType::INTEGER)));
+                    ->where(
+                        $qb->expr()->in('product', $qb->createNamedParameter($chunk, ArrayParameterType::INTEGER)),
+                        $qb->expr()->in('site', $qb->createNamedParameter($sites, ArrayParameterType::STRING)),
+                    );
 
                 if ($type === BackendType::Option) {
-                    $rows = $qb->select('product', 'attribute', 'option_uid')
+                    $rows = $qb->select('product', 'attribute', 'site', 'option_uid')
                         ->orderBy('sorting')->addOrderBy('value_id')
                         ->executeQuery()->fetchAllAssociative();
+                    // the store's own selection replaces the general one as a whole
+                    $chosen = [];
                     foreach ($rows as $row) {
                         $attribute = $definitions[(int)$row['attribute']] ?? null;
-                        if ($attribute?->backendType === $type && in_array((int)$row['option_uid'], $attribute->optionUids, true)) {
-                            $result[(int)$row['product']][$attribute->uid][] = (int)$row['option_uid'];
+                        if ($attribute?->backendType === $type && $attribute->acceptsSite((string)$row['site'])
+                            && in_array((int)$row['option_uid'], $attribute->optionUids, true)) {
+                            $chosen[(int)$row['product']][$attribute->uid][(string)$row['site']][] = (int)$row['option_uid'];
+                        }
+                    }
+                    foreach ($chosen as $product => $attributes) {
+                        foreach ($attributes as $attributeUid => $bySite) {
+                            $result[$product][$attributeUid] = $bySite[$site] ?? $bySite[''] ?? [];
                         }
                     }
                     continue;
                 }
 
-                $rows = $qb->select('product', 'attribute', 'language', 'value')
+                $rows = $qb->select('product', 'attribute', 'language', 'site', 'value')
                     ->andWhere($qb->expr()->in('language', $qb->createNamedParameter(array_unique([0, $language]), ArrayParameterType::INTEGER)))
-                    // language 0 first, so a translation row overwrites the fallback below
-                    ->orderBy('language')
                     ->executeQuery()->fetchAllAssociative();
+                $rank = [];
                 foreach ($rows as $row) {
                     $attribute = $definitions[(int)$row['attribute']] ?? null;
                     $rowLanguage = (int)$row['language'];
-                    if ($attribute?->backendType !== $type || !$attribute->acceptsLanguage($rowLanguage)) {
+                    $rowSite = (string)$row['site'];
+                    if ($attribute?->backendType !== $type || !$attribute->acceptsLanguage($rowLanguage) || !$attribute->acceptsSite($rowSite)) {
                         continue;
                     }
                     $value = $this->normalizer->fromDatabase($attribute, $row['value']);
-                    if ($value !== null) {
-                        $result[(int)$row['product']][$attribute->uid] = $value;
+                    if ($value === null) {
+                        continue;
+                    }
+                    // (S, L) 4 > ('', L) 3 > (S, 0) 2 > ('', 0) 1; with L = 0 a store value beats the general one
+                    $score = ($rowLanguage === $language ? 2 : 0) + ($rowSite !== '' ? 2 : 1);
+                    $product = (int)$row['product'];
+                    if ($score > ($rank[$product][$attribute->uid] ?? 0)) {
+                        $rank[$product][$attribute->uid] = $score;
+                        $result[$product][$attribute->uid] = $value;
                     }
                 }
             }

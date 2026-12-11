@@ -55,7 +55,7 @@ final class AttributeDefinitionRepository
 
         $qb = $this->connectionPool->getQueryBuilderForTable(self::TABLE);
         $qb->getRestrictions()->removeAll()->add(new DeletedRestriction());
-        $rows = $qb->select('uid', 'code', 'frontend_input', 'is_translatable', 'is_required')
+        $rows = $qb->select('uid', 'code', 'frontend_input', 'is_translatable', 'is_required', 'is_site_scoped')
             ->from(self::TABLE)
             // values always reference the default-language attribute record
             ->where($qb->expr()->in('sys_language_uid', [0, -1]))
@@ -75,6 +75,7 @@ final class AttributeDefinitionRepository
                     (bool)$row['is_translatable'],
                     (bool)$row['is_required'],
                     $optionUids[$uid] ?? [],
+                    (bool)$row['is_site_scoped'],
                 );
             } catch (\UnexpectedValueException) {
                 // unknown input type (e.g. from a removed extension): not usable, values are ignored

@@ -67,6 +67,12 @@ return [
         ],
         'is_required' => ['label' => $ll . '.is_required', 'l10n_mode' => 'exclude', 'config' => ['type' => 'check', 'renderType' => 'checkboxToggle']],
         'is_translatable' => ['label' => $ll . '.is_translatable', 'l10n_mode' => 'exclude', 'config' => ['type' => 'check', 'renderType' => 'checkboxToggle']],
+        'is_site_scoped' => [
+            'label' => $ll . '.is_site_scoped',
+            'description' => $ll . '.is_site_scoped.description',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'check', 'renderType' => 'checkboxToggle'],
+        ],
         'is_filterable' => ['label' => $ll . '.is_filterable', 'l10n_mode' => 'exclude', 'config' => ['type' => 'check', 'renderType' => 'checkboxToggle']],
         'is_searchable' => ['label' => $ll . '.is_searchable', 'l10n_mode' => 'exclude', 'config' => ['type' => 'check', 'renderType' => 'checkboxToggle']],
         'is_sortable' => ['label' => $ll . '.is_sortable', 'l10n_mode' => 'exclude', 'config' => ['type' => 'check', 'renderType' => 'checkboxToggle']],
@@ -79,6 +85,6 @@ return [
         ],
     ],
     'types' => [
-        '0' => ['showitem' => '--div--;core.form.tabs:general, code, label, frontend_input, unit, options, --div--;' . $ll . '.tab.behaviour, is_required, is_translatable, is_variant_axis, --div--;' . $ll . '.tab.search, is_filterable, is_searchable, is_sortable, is_comparable, --div--;core.form.tabs:language, sys_language_uid, l10n_parent'],
+        '0' => ['showitem' => '--div--;core.form.tabs:general, code, label, frontend_input, unit, options, --div--;' . $ll . '.tab.behaviour, is_required, is_translatable, is_site_scoped, is_variant_axis, --div--;' . $ll . '.tab.search, is_filterable, is_searchable, is_sortable, is_comparable, --div--;core.form.tabs:language, sys_language_uid, l10n_parent'],
     ],
 ];

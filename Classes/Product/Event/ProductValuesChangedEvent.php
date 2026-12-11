@@ -15,5 +15,7 @@ final readonly class ProductValuesChangedEvent
         public int $product,
         public int $language,
         public array $changes,
+        /** store (site identifier) of store values, '' = general values */
+        public string $site = '',
     ) {}
 }

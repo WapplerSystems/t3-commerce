@@ -19,6 +19,7 @@ final readonly class AttributeDefinition
         public bool $isTranslatable,
         public bool $isRequired,
         public array $optionUids = [],
+        public bool $isSiteScoped = false,
     ) {
         $this->backendType = BackendType::fromFrontendInput($frontendInput);
     }
@@ -36,6 +37,12 @@ final readonly class AttributeDefinition
     public function isDateOnly(): bool
     {
         return $this->frontendInput === 'date';
+    }
+
+    /** Whether values may be stored for one store (site); '' (all stores) always. */
+    public function acceptsSite(string $site): bool
+    {
+        return $site === '' || $this->isSiteScoped;
     }
 
     /** Whether values may be stored per language. Option attributes never are. */

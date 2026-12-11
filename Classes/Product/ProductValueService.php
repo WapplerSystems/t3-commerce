@@ -57,15 +57,16 @@ final class ProductValueService
 
     /**
      * @param array<int|string, mixed> $values attribute uid or code => value (see ValueRepository::save)
+     * @param string $site store (site identifier) for store values, '' = general values
      * @return array<int, array{old: mixed, new: mixed}> changed attributes
      * @throws ProductNotFoundException|ProductAccessDeniedException|ValueValidationFailedException
      */
-    public function save(int $product, array $values, int $language = 0): array
+    public function save(int $product, array $values, int $language = 0, string $site = ''): array
     {
         $row = $this->loadProduct($product);
         $this->assertEditAccess($row, $language);
 
-        $normalized = $this->values->normalize($values, $language);
+        $normalized = $this->values->normalize($values, $language, $site);
         $errors = $normalized->errors;
         $setAttributes = $this->sets->getAttributeUids((int)$row['attribute_set']);
         foreach ($normalized->values as $attributeUid => $value) {
@@ -73,7 +74,7 @@ final class ProductValueService
             $empty = $value === null || $value === [];
             if (!$empty && !in_array($attributeUid, $setAttributes, true)) {
                 $errors[$attribute->code] = InvalidValueException::create($attribute, 'not_in_set', 'attribute is not part of the product\'s attribute set');
-            } elseif ($empty && $language === 0 && $attribute->isRequired && in_array($attributeUid, $setAttributes, true)) {
+            } elseif ($empty && $language === 0 && $site === '' && $attribute->isRequired && in_array($attributeUid, $setAttributes, true)) {
                 $errors[$attribute->code] = InvalidValueException::create($attribute, 'required', 'value is required');
             }
         }
@@ -82,11 +83,11 @@ final class ProductValueService
         }
 
         $connection = $this->connectionPool->getConnectionForTable(self::PRODUCT_TABLE);
-        $changes = $connection->transactional(function (Connection $connection) use ($product, $values, $language): array {
-            $changes = $this->values->save($product, $values, $language);
+        $changes = $connection->transactional(function (Connection $connection) use ($product, $values, $language, $site): array {
+            $changes = $this->values->save($product, $values, $language, $site);
             if ($changes !== []) {
                 $connection->update(self::PRODUCT_TABLE, ['tstamp' => $this->now()], ['uid' => $product], [Connection::PARAM_INT, Connection::PARAM_INT]);
-                $this->history->add($product, $language, $changes, $this->backendUser());
+                $this->history->add($product, $language, $changes, $this->backendUser(), $site);
             }
             return $changes;
         });
@@ -94,7 +95,7 @@ final class ProductValueService
         if ($changes !== []) {
             $this->cacheManager->flushCachesInGroupByTags('pages', [self::PRODUCT_TABLE . '_' . $product]);
             $this->writeLog($row, $language, $changes);
-            $this->eventDispatcher->dispatch(new ProductValuesChangedEvent($product, $language, $changes));
+            $this->eventDispatcher->dispatch(new ProductValuesChangedEvent($product, $language, $changes, $site));
         }
         return $changes;
     }

@@ -1282,6 +1282,14 @@
 				<source>Overrides commerce site settings for this language (store view), one per line: "mail.from = shop-en@example.com". "\n" is a line break. Currency, prices incl. tax, minimum order, folders, number ranges, search, cart reminder and downloads stay site-wide.</source>
 				<target>Überschreibt Shop-Einstellungen der Site für diese Sprache (Store View), eine pro Zeile: "mail.from = shop-en@example.com". "\n" ist ein Zeilenumbruch. Währung, Preise inkl. Steuer, Mindestbestellwert, Ordner, Nummernkreise, Suche, Warenkorb-Erinnerung und Downloads gelten für die ganze Site.</target>
 			</trans-unit>
+			<trans-unit id="attribute.is_site_scoped" approved="yes">
+				<source>Value per store</source>
+				<target>Wert pro Store</target>
+			</trans-unit>
+			<trans-unit id="attribute.is_site_scoped.description" approved="yes">
+				<source>A product can have its own value in a site (store), e.g. a different description or warranty; sites without one use the general value. Not for variant axes.</source>
+				<target>Ein Produkt kann in einer Site (Store) einen eigenen Wert haben, z. B. eine andere Beschreibung oder Garantie; Sites ohne eigenen Wert verwenden den allgemeinen. Nicht für Varianten-Achsen.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>
