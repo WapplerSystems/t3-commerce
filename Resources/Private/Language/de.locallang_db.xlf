@@ -1494,6 +1494,14 @@
 				<source>One step per line "up to m³ = price" (freight, pallets). Bigger than the last step: not offered. With weight rates too, the higher price applies.</source>
 				<target>Eine Stufe pro Zeile „bis m³ = Preis“ (Spedition, Paletten). Größer als die letzte Stufe: nicht angeboten. Mit Gewichtsstaffel gilt der höhere Preis.</target>
 			</trans-unit>
+			<trans-unit id="product.request_only" approved="yes">
+				<source>Price on request</source>
+				<target>Preis auf Anfrage</target>
+			</trans-unit>
+			<trans-unit id="product.request_only.description" approved="yes">
+				<source>No price is shown; the product can be put into the cart but not ordered – the cart is sent as a quote request instead. Applies to the variants of a configurable product too.</source>
+				<target>Es wird kein Preis angezeigt; das Produkt kann in den Warenkorb gelegt, aber nicht bestellt werden – der Warenkorb wird stattdessen als Angebotsanfrage gesendet. Gilt auch für die Varianten eines konfigurierbaren Produkts.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

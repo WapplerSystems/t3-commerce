@@ -25,4 +25,10 @@ final readonly class CartView
     {
         return $this->lines === [];
     }
+
+    /** Lines with "price on request": such a cart cannot be ordered, only sent as a quote request. */
+    public function hasLinesOnRequest(): bool
+    {
+        return array_filter($this->lines, static fn(CartLineView $line) => $line->onRequest) !== [];
+    }
 }

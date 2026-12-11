@@ -64,7 +64,9 @@ final class CheckoutController extends ActionController
             'settings' => $this->settings,
             'checkout' => $settings,
             'currency' => $settings->currency,
-            'checkoutForm' => $summary->cart->lines !== [] ? $this->checkoutForm($data, (array)($state['extra'] ?? []), $summary, $settings) : null,
+            'checkoutForm' => $summary->cart->lines !== [] && !$summary->cart->hasLinesOnRequest() ? $this->checkoutForm($data, (array)($state['extra'] ?? []), $summary, $settings) : null,
+            'onRequest' => $summary->cart->hasLinesOnRequest(),
+            'quotePid' => \WapplerSystems\Commerce\Quote\QuoteSettings::fromSite($this->site())->pid,
         ]);
         // rendering runs the form: validation, and on success the order (the finisher redirects)
         $html = $this->view->render();

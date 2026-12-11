@@ -1245,6 +1245,78 @@
 			<trans-unit id="guarantee.alt">
 				<source>Harmonised EU notice: at least two years legal guarantee of conformity for goods sold in the European Union. If goods are not in conformity, sellers must offer free repair or replacement, and in certain cases a price reduction or refund. Report the problem to the seller as soon as possible and provide proof of purchase.</source>
 			</trans-unit>
+			<trans-unit id="quote.title">
+				<source>Request a quote</source>
+			</trans-unit>
+			<trans-unit id="quote.request">
+				<source>Request a quote</source>
+			</trans-unit>
+			<trans-unit id="quote.submit">
+				<source>Send request</source>
+			</trans-unit>
+			<trans-unit id="quote.intro">
+				<source>We prepare an offer for these items and send it to you. Your request is not binding.</source>
+			</trans-unit>
+			<trans-unit id="quote.emptyCart">
+				<source>Your cart is empty. Add the products you want an offer for to the cart first.</source>
+			</trans-unit>
+			<trans-unit id="quote.notAllowed">
+				<source>Quote requests are not available for this cart.</source>
+			</trans-unit>
+			<trans-unit id="quote.sent">
+				<source>Thank you – your request %1$s has been sent. We have sent a confirmation to %2$s.</source>
+			</trans-unit>
+			<trans-unit id="quote.cartOnRequest">
+				<source>Your cart contains items with price on request. Please request a quote – these items cannot be ordered directly.</source>
+			</trans-unit>
+			<trans-unit id="quote.checkoutBlocked">
+				<source>Your cart contains items with price on request and cannot be ordered directly. Please request a quote.</source>
+			</trans-unit>
+			<trans-unit id="quote.field.company">
+				<source>Company</source>
+			</trans-unit>
+			<trans-unit id="quote.field.name">
+				<source>Name</source>
+			</trans-unit>
+			<trans-unit id="quote.field.email">
+				<source>E-mail address</source>
+			</trans-unit>
+			<trans-unit id="quote.field.phone">
+				<source>Phone</source>
+			</trans-unit>
+			<trans-unit id="quote.field.comment">
+				<source>Your message</source>
+			</trans-unit>
+			<trans-unit id="quote.field.comment.hint">
+				<source>E.g. delivery address, desired date, project details.</source>
+			</trans-unit>
+			<trans-unit id="checkout.error.cart.on_request">
+				<source>Your cart contains items with price on request – please request a quote.</source>
+			</trans-unit>
+			<trans-unit id="mail.quote.customer.subject">
+				<source>Your quote request %1$s – %2$s</source>
+			</trans-unit>
+			<trans-unit id="mail.quote.customer.title">
+				<source>Thank you for your request %s</source>
+			</trans-unit>
+			<trans-unit id="mail.quote.customer.text">
+				<source>We have received your quote request %s with these items:</source>
+			</trans-unit>
+			<trans-unit id="mail.quote.customer.next">
+				<source>We will send you our offer as soon as possible.</source>
+			</trans-unit>
+			<trans-unit id="mail.quote.shop.subject">
+				<source>Quote request %1$s – %2$s</source>
+			</trans-unit>
+			<trans-unit id="mail.quote.shop.title">
+				<source>New quote request %s</source>
+			</trans-unit>
+			<trans-unit id="mail.quote.shop.text">
+				<source>A customer requests an offer (%s):</source>
+			</trans-unit>
+			<trans-unit id="price.requestOnly">
+				<source>Price on request</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

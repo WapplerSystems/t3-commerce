@@ -97,7 +97,7 @@ final class ProductViewFactory
                     (string)$variant['sku'],
                     (string)$variant['title'],
                     $axisValues,
-                    $this->displayPrice($variant, $priceContext),
+                    $this->displayPrice($variant, $priceContext, (bool)($row['request_only'] ?? false)),
                     self::available($variant),
                     implode(', ', array_map(static fn($v) => $v->text, $axisValues)),
                     (int)$variant['stock'] <= 0 && (bool)($variant['backorders'] ?? false),
@@ -222,11 +222,16 @@ final class ProductViewFactory
             $backorder,
             (float)($row['rating_average'] ?? 0),
             (int)($row['rating_count'] ?? 0),
+            (bool)($row['request_only'] ?? false),
         );
     }
 
-    private function displayPrice(array $row, PriceContext $priceContext): ?DisplayPrice
+    /** null = "price on request": no price (request-only product or variant of one) or not priceable */
+    private function displayPrice(array $row, PriceContext $priceContext, bool $onRequest = false): ?DisplayPrice
     {
+        if ($onRequest || (bool)($row['request_only'] ?? false)) {
+            return null;
+        }
         $type = (string)$row['product_type'];
         if (!$this->types->has($type)) {
             $this->logger->warning('Unknown product type "{type}" on product {uid}', ['type' => $type, 'uid' => $row['uid']]);

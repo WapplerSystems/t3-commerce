@@ -60,6 +60,10 @@ final class OrderService
         if ($summary->cart->lines === [] || $summary->paymentMethod === null || ($summary->needsShipping && $summary->shippingMethod === null)) {
             throw new CartException('cart_empty');
         }
+        if ($summary->cart->hasLinesOnRequest()) {
+            // price on request: only a quote request, never an order
+            throw new CartException('on_request');
+        }
         $before = $this->eventDispatcher->dispatch(new Event\BeforeOrderPlacedEvent($data, $summary, $settings, $site->getIdentifier(), $feUser));
         if ($before->getRefusal() !== null) {
             throw new CartException($before->getRefusal(), $before->getRefusalArguments());

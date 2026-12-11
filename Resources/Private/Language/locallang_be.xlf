@@ -84,6 +84,12 @@
 			<trans-unit id="plugin.withdrawal.description">
 				<source>Form "Withdraw from contract" (EU directive 2023/2673). Link the page in the footer and set it in the site settings.</source>
 			</trans-unit>
+			<trans-unit id="plugin.quote.title">
+				<source>Quote request</source>
+			</trans-unit>
+			<trans-unit id="plugin.quote.description">
+				<source>The cart is sent as a quote request (price on request, B2B). Set the page in the site settings.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

@@ -17,6 +17,8 @@ CREATE TABLE tx_wscommerce_domain_model_product (
 	# may be ordered when the stock is used up (stock goes below 0, "available with delivery time")
 	backorders smallint(5) unsigned DEFAULT '0' NOT NULL,
 	weight decimal(12,4) DEFAULT '0.0000' NOT NULL,
+	# price on request: no price shown, cannot be ordered directly – only through a quote request
+	request_only smallint(5) unsigned DEFAULT '0' NOT NULL,
 	# dimensions of one piece as shipped (packaging) in cm; 0 = unknown, see Shipping\Shipment
 	length decimal(10,2) DEFAULT '0.00' NOT NULL,
 	width decimal(10,2) DEFAULT '0.00' NOT NULL,
@@ -694,5 +696,35 @@ CREATE TABLE tx_wscommerce_withdrawal (
 	processed_by int(11) unsigned DEFAULT '0' NOT NULL,
 	PRIMARY KEY (uid),
 	KEY order_uid (order_uid),
+	KEY site_status (site,status)
+);
+
+#
+# Quote requests: the cart sent as a request instead of an order (products with "price on request", or B2B buyers who
+# want an offer). Items are a snapshot (sku, title, quantity, variant, options, unit price or null for "on request").
+# Runtime table without TCA.
+#
+CREATE TABLE tx_wscommerce_quote (
+	uid int(11) unsigned NOT NULL auto_increment,
+	crdate int(11) unsigned DEFAULT '0' NOT NULL,
+	tstamp int(11) unsigned DEFAULT '0' NOT NULL,
+	number varchar(64) DEFAULT '' NOT NULL,
+	site varchar(255) DEFAULT '' NOT NULL,
+	language int(11) DEFAULT '0' NOT NULL,
+	fe_user int(11) unsigned DEFAULT '0' NOT NULL,
+	status varchar(16) DEFAULT 'new' NOT NULL,
+	company varchar(255) DEFAULT '' NOT NULL,
+	name varchar(255) DEFAULT '' NOT NULL,
+	email varchar(255) DEFAULT '' NOT NULL,
+	phone varchar(64) DEFAULT '' NOT NULL,
+	country char(2) DEFAULT '' NOT NULL,
+	comment text,
+	items mediumtext,
+	currency char(3) DEFAULT '' NOT NULL,
+	subtotal decimal(12,2) DEFAULT '0.00' NOT NULL,
+	answered_at int(11) unsigned DEFAULT '0' NOT NULL,
+	answered_by int(11) unsigned DEFAULT '0' NOT NULL,
+	PRIMARY KEY (uid),
+	UNIQUE KEY number (number),
 	KEY site_status (site,status)
 );

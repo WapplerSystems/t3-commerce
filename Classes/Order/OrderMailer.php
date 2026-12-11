@@ -120,6 +120,16 @@ final class OrderMailer
         $this->send('Withdrawal', $order, [], $settings, $site, $forShop, (string)$withdrawal['statement'], ['withdrawal' => $withdrawal]);
     }
 
+    /**
+     * Quote request: confirmation to the customer or the request to the shop.
+     *
+     * @param array<string, mixed> $quote with "items"
+     */
+    public function sendQuote(array $order, array $quote, CheckoutSettings $settings, Site $site, bool $forShop): void
+    {
+        $this->send('QuoteRequest', $order, $quote['items'], $settings, $site, $forShop, (string)$quote['comment'], ['quote' => $quote]);
+    }
+
     /** @param list<array{body: string, name: string}> $attachments PDF files */
     private function send(string $template, array $order, array $items, CheckoutSettings $settings, Site $site, bool $forShop, string $comment = '', array $variables = [], array $attachments = []): void
     {

@@ -1039,6 +1039,50 @@
 				<source>No order with this number in this folder.</source>
 				<target>In diesem Ordner gibt es keine Bestellung mit dieser Nummer.</target>
 			</trans-unit>
+			<trans-unit id="quotes.title" approved="yes">
+				<source>Quote requests</source>
+				<target>Angebotsanfragen</target>
+			</trans-unit>
+			<trans-unit id="quotes.status.new" approved="yes">
+				<source>New</source>
+				<target>Neu</target>
+			</trans-unit>
+			<trans-unit id="quotes.status.answered" approved="yes">
+				<source>Answered</source>
+				<target>Beantwortet</target>
+			</trans-unit>
+			<trans-unit id="quotes.col.item" approved="yes">
+				<source>Item</source>
+				<target>Artikel</target>
+			</trans-unit>
+			<trans-unit id="quotes.col.quantity" approved="yes">
+				<source>Quantity</source>
+				<target>Menge</target>
+			</trans-unit>
+			<trans-unit id="quotes.col.total" approved="yes">
+				<source>Total</source>
+				<target>Summe</target>
+			</trans-unit>
+			<trans-unit id="quotes.onRequest" approved="yes">
+				<source>on request</source>
+				<target>auf Anfrage</target>
+			</trans-unit>
+			<trans-unit id="quotes.markAnswered" approved="yes">
+				<source>Mark as answered</source>
+				<target>Als beantwortet markieren</target>
+			</trans-unit>
+			<trans-unit id="quotes.answeredAt" approved="yes">
+				<source>Answered %s</source>
+				<target>Beantwortet am %s</target>
+			</trans-unit>
+			<trans-unit id="quotes.none" approved="yes">
+				<source>No quote requests.</source>
+				<target>Keine Angebotsanfragen.</target>
+			</trans-unit>
+			<trans-unit id="quote.answered" approved="yes">
+				<source>The quote request is marked as answered.</source>
+				<target>Die Angebotsanfrage ist als beantwortet markiert.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

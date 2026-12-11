@@ -65,6 +65,7 @@ final class OrderModuleController
         private readonly \WapplerSystems\Commerce\Returns\ReturnService $returnService,
         private readonly \WapplerSystems\Commerce\Returns\ReturnRepository $returnRepository,
         private readonly \WapplerSystems\Commerce\Withdrawal\WithdrawalService $withdrawals,
+        private readonly \WapplerSystems\Commerce\Quote\QuoteService $quotes,
     ) {}
 
     public function handleRequest(ServerRequestInterface $request): ResponseInterface
@@ -94,6 +95,8 @@ final class OrderModuleController
             'createCreditMemo' => $this->createCreditMemo($request, $id, $params),
             'returnStep' => $this->returnStep($request, $id, $params),
             'withdrawalProcessed' => $this->withdrawalProcessed($request, $id, $params),
+            'quotes' => $this->quotesList($view, $id, $params),
+            'quoteAnswered' => $this->quoteAnswered($request, $id, $params),
             'export', 'exportItems' => $this->export($request, $id, $params),
             default => $this->list($view, $id, $params),
         };
@@ -134,13 +137,17 @@ final class OrderModuleController
         unset($row);
         // withdrawals without a matching order (wrong number or e-mail): to clarify, shown above the list
         try {
-            $unmatched = $this->withdrawals->unmatched($this->siteFinder->getSiteByPageId($id)->getIdentifier());
+            $folderSite = $this->siteFinder->getSiteByPageId($id)->getIdentifier();
         } catch (\TYPO3\CMS\Core\Exception\SiteNotFoundException) {
-            $unmatched = [];
+            $folderSite = '';
         }
+        $unmatched = $folderSite !== '' ? $this->withdrawals->unmatched($folderSite) : [];
+        $newQuotes = $folderSite !== '' ? count($this->quotes->find([$folderSite], 'new')) : 0;
         $view->assignMultiple([
             'id' => $id,
             'unmatchedWithdrawals' => $unmatched,
+            'newQuotes' => $newQuotes,
+            'quotesUrl' => $this->url(['id' => $id, 'action' => 'quotes']),
             'canProcessWithdrawals' => $this->user()->check('tables_modify', OrderRepository::TABLE),
             'orders' => $rows,
             'count' => $count,
@@ -275,6 +282,43 @@ final class OrderModuleController
         }
         $done = $this->withdrawals->markProcessed((int)($params['withdrawal'] ?? 0), (int)($this->user()->user['uid'] ?? 0), $assign);
         $this->flash($this->label($done ? 'withdrawal.processed' : 'error.not_found'), $done ? ContextualFeedbackSeverity::OK : ContextualFeedbackSeverity::ERROR);
+        return new RedirectResponse($back);
+    }
+
+    /** Quote requests of the folder's site; "new" first, then answered. */
+    private function quotesList(ModuleTemplate $view, int $id, array $params): ResponseInterface
+    {
+        try {
+            $site = $this->siteFinder->getSiteByPageId($id)->getIdentifier();
+        } catch (\TYPO3\CMS\Core\Exception\SiteNotFoundException) {
+            $site = '';
+        }
+        $status = in_array($params['status'] ?? '', \WapplerSystems\Commerce\Quote\QuoteService::STATUSES, true) ? (string)$params['status'] : 'new';
+        $backButton = $view->getDocHeaderComponent()->getButtonBar()->makeLinkButton()
+            ->setHref($this->url(['id' => $id]))
+            ->setTitle($this->label('back'))
+            ->setShowLabelText(true)
+            ->setIcon($this->iconFactory()->getIcon('actions-view-go-back', \TYPO3\CMS\Core\Imaging\IconSize::SMALL));
+        $view->getDocHeaderComponent()->getButtonBar()->addButton($backButton);
+        $view->assignMultiple([
+            'id' => $id,
+            'status' => $status,
+            'quotes' => $site !== '' ? $this->quotes->find([$site], $status) : [],
+            'formUrl' => $this->url(['id' => $id]),
+            'newUrl' => $this->url(['id' => $id, 'action' => 'quotes', 'status' => 'new']),
+            'answeredUrl' => $this->url(['id' => $id, 'action' => 'quotes', 'status' => 'answered']),
+            'canAnswer' => $this->user()->check('tables_modify', OrderRepository::TABLE),
+        ]);
+        return $view->renderResponse('Backend/Order/Quotes');
+    }
+
+    private function quoteAnswered(ServerRequestInterface $request, int $id, array $params): ResponseInterface
+    {
+        $back = $this->url(['id' => $id, 'action' => 'quotes']);
+        if ($request->getMethod() === 'POST' && $this->user()->check('tables_modify', OrderRepository::TABLE)) {
+            $done = $this->quotes->markAnswered((int)($params['quote'] ?? 0), (int)($this->user()->user['uid'] ?? 0));
+            $this->flash($this->label($done ? 'quote.answered' : 'error.not_found'), $done ? ContextualFeedbackSeverity::OK : ContextualFeedbackSeverity::ERROR);
+        }
         return new RedirectResponse($back);
     }
 

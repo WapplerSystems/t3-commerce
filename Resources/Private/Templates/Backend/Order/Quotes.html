@@ -1,0 +1,48 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="Module" />
+<f:section name="Content">
+    <f:variable name="ll" value="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:" />
+    <h1><f:translate key="{ll}quotes.title" /></h1>
+    <div class="btn-group mb-3" role="group">
+        <a class="btn btn-default {f:if(condition: '{status} == \'new\'', then: 'active')}" href="{newUrl}" {f:if(condition: '{status} == \'new\'', then: 'aria-current="page"')}><f:translate key="{ll}quotes.status.new" /></a>
+        <a class="btn btn-default {f:if(condition: '{status} == \'answered\'', then: 'active')}" href="{answeredUrl}" {f:if(condition: '{status} == \'answered\'', then: 'aria-current="page"')}><f:translate key="{ll}quotes.status.answered" /></a>
+    </div>
+    <f:if condition="{quotes}">
+        <f:then>
+            <f:for each="{quotes}" as="quote">
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h2 class="h4">{quote.number} <small class="text-body-secondary">{quote.crdate -> f:format.date(format: 'd.m.Y H:i')}</small></h2>
+                        <p class="mb-2"><strong>{quote.name}</strong><f:if condition="{quote.company}">, {quote.company}</f:if> · <a href="mailto:{quote.email}">{quote.email}</a><f:if condition="{quote.phone}"> · {quote.phone}</f:if></p>
+                        <div class="table-fit">
+                            <table class="table table-sm mb-2">
+                                <thead><tr><th scope="col"><f:translate key="{ll}quotes.col.item" /></th><th scope="col">SKU</th><th scope="col" class="text-end"><f:translate key="{ll}quotes.col.quantity" /></th><th scope="col" class="text-end"><f:translate key="{ll}quotes.col.total" /></th></tr></thead>
+                                <tbody>
+                                    <f:for each="{quote.items}" as="item">
+                                        <tr>
+                                            <td>{item.title}<f:for each="{item.variant}" as="v"><br><small>{v.label}: {v.value}</small></f:for><f:for each="{item.options}" as="o"><br><small>{o.title}: {o.value}</small></f:for></td>
+                                            <td><code>{item.sku}</code></td>
+                                            <td class="text-end">{item.quantity}</td>
+                                            <td class="text-end"><f:if condition="{item.onRequest}"><f:then><span class="badge badge-info"><f:translate key="{ll}quotes.onRequest" /></span></f:then><f:else><commerce:price amount="{item.rowTotal}" currency="{quote.currency}" /></f:else></f:if></td>
+                                        </tr>
+                                    </f:for>
+                                </tbody>
+                            </table>
+                        </div>
+                        <f:if condition="{quote.comment}"><p class="mb-2"><f:format.nl2br>{quote.comment}</f:format.nl2br></p></f:if>
+                        <f:if condition="{quote.status} == 'new' && {canAnswer}">
+                            <form method="post" action="{formUrl}">
+                                <input type="hidden" name="action" value="quoteAnswered" />
+                                <input type="hidden" name="quote" value="{quote.uid}" />
+                                <button type="submit" class="btn btn-default btn-sm"><f:translate key="{ll}quotes.markAnswered" /></button>
+                            </form>
+                        </f:if>
+                        <f:if condition="{quote.status} == 'answered'"><p class="text-body-secondary mb-0"><f:translate key="{ll}quotes.answeredAt" arguments="{0: '{quote.answered_at -> f:format.date(format: \'d.m.Y H:i\')}'}" /></p></f:if>
+                    </div>
+                </div>
+            </f:for>
+        </f:then>
+        <f:else><f:be.infobox state="-1"><f:translate key="{ll}quotes.none" /></f:be.infobox></f:else>
+    </f:if>
+</f:section>
+</html>

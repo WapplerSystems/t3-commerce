@@ -1,0 +1,71 @@
+# Quote request: contact data for the offer; the cart lines come from the cart (QuoteController shows them above the
+# form). QuoteFormFactory prefills from the logged-in customer. Own copy: site setting commerce.forms.quote.
+identifier: commerceQuote
+type: Form
+prototypeName: standard
+label: ''
+renderingOptions:
+  submitButtonLabel: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:quote.submit'
+  controllerAction: form
+finishers:
+  - identifier: CommerceQuoteRequest
+renderables:
+  - type: Page
+    identifier: page
+    label: ''
+    renderables:
+      - type: Text
+        identifier: company
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:quote.field.company'
+        properties:
+          fluidAdditionalAttributes:
+            maxlength: '255'
+            autocomplete: organization
+        validators:
+          - identifier: StringLength
+            options:
+              maximum: 255
+      - type: Text
+        identifier: name
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:quote.field.name'
+        properties:
+          fluidAdditionalAttributes:
+            maxlength: '255'
+            autocomplete: name
+        validators:
+          - identifier: NotEmpty
+          - identifier: StringLength
+            options:
+              maximum: 255
+      - type: Email
+        identifier: email
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:quote.field.email'
+        properties:
+          fluidAdditionalAttributes:
+            autocomplete: email
+        validators:
+          - identifier: NotEmpty
+          - identifier: EmailAddress
+      - type: Telephone
+        identifier: phone
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:quote.field.phone'
+        properties:
+          fluidAdditionalAttributes:
+            autocomplete: tel
+            maxlength: '64'
+        validators:
+          - identifier: StringLength
+            options:
+              maximum: 64
+      - type: Textarea
+        identifier: comment
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:quote.field.comment'
+        properties:
+          elementDescription: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:quote.field.comment.hint'
+          fluidAdditionalAttributes:
+            maxlength: '5000'
+            rows: '4'
+        validators:
+          - identifier: StringLength
+            options:
+              maximum: 5000

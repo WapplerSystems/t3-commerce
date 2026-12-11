@@ -20,7 +20,15 @@
     </f:flashMessages>
     <div class="wsc-checkout" id="wsc-checkout">
         <div class="wsc-checkout__main wsc-form">
-            <formvh:render persistenceIdentifier="{checkoutForm.persistenceIdentifier}" factoryClass="{checkoutForm.factory}" overrideConfiguration="{checkoutForm.override}" />
+            <f:if condition="{onRequest}">
+                <f:then>
+                    <p class="wsc-notice wsc-notice--warning" role="status"><f:translate key="quote.checkoutBlocked" extensionName="WsCommerce" /></p>
+                    <f:if condition="{quotePid}"><p><f:link.page pageUid="{quotePid}" class="wsc-button"><f:translate key="quote.request" extensionName="WsCommerce" /></f:link.page></p></f:if>
+                </f:then>
+                <f:else>
+                    <formvh:render persistenceIdentifier="{checkoutForm.persistenceIdentifier}" factoryClass="{checkoutForm.factory}" overrideConfiguration="{checkoutForm.override}" />
+                </f:else>
+            </f:if>
         </div>
         <aside class="wsc-checkout__summary" aria-labelledby="wsc-co-summary-title">
             <h2 class="wsc-section__title" id="wsc-co-summary-title"><f:translate key="checkout.summary" extensionName="WsCommerce" /></h2>

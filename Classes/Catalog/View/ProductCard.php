@@ -31,6 +31,8 @@ final readonly class ProductCard
         /** approved reviews: average 1–5 and number (0 = no reviews) */
         public float $ratingAverage = 0.0,
         public int $ratingCount = 0,
+        /** "price on request": no price, only a quote request (product field request_only) */
+        public bool $onRequest = false,
     ) {}
 
     /** Width of the filled stars in percent (for the star display). */

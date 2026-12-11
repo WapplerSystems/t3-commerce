@@ -1,0 +1,29 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" xmlns:formvh="http://typo3.org/ns/TYPO3/CMS/Form/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="Default" />
+<f:section name="Main">
+<f:comment>Quote request. Variables: cart (CartView), currency, allowed, quoteForm</f:comment>
+<section class="wsc-quote" aria-labelledby="wsc-quote-title">
+    <h2 id="wsc-quote-title" class="wsc-section__title"><f:translate key="quote.title" extensionName="WsCommerce" /></h2>
+    <f:flashMessages as="messages">
+        <div class="wsc-notices" role="status"><f:for each="{messages}" as="message"><p class="wsc-notice wsc-notice--{f:if(condition: '{message.severity.value} == 1', then: 'warning', else: 'ok')}">{message.message}</p></f:for></div>
+    </f:flashMessages>
+    <f:if condition="{allowed}">
+        <f:then>
+            <p><f:translate key="quote.intro" extensionName="WsCommerce" /></p>
+            <ul class="wsc-summary__lines">
+                <f:for each="{cart.lines}" as="line">
+                    <li class="wsc-summary__line">
+                        <span>{line.quantity} × {line.title}<f:for each="{line.variant}" as="v">, {v.text}</f:for></span>
+                        <span class="wsc-summary__amount"><f:if condition="{line.onRequest}"><f:then><f:translate key="price.requestOnly" extensionName="WsCommerce" /></f:then><f:else><commerce:price amount="{line.rowTotal}" currency="{currency}" /></f:else></f:if></span>
+                    </li>
+                </f:for>
+            </ul>
+            <div class="wsc-form"><formvh:render persistenceIdentifier="{quoteForm.persistenceIdentifier}" factoryClass="{quoteForm.factory}" overrideConfiguration="{quoteForm.override}" /></div>
+        </f:then>
+        <f:else>
+            <p><f:if condition="{cart.lines}"><f:then><f:translate key="quote.notAllowed" extensionName="WsCommerce" /></f:then><f:else><f:translate key="quote.emptyCart" extensionName="WsCommerce" /></f:else></f:if></p>
+        </f:else>
+    </f:if>
+</section>
+</f:section>
+</html>

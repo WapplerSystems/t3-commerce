@@ -111,6 +111,14 @@
 				<source>Form "Withdraw from contract" (EU directive 2023/2673). Link the page in the footer and set it in the site settings.</source>
 				<target>Formular „Vertrag widerrufen“ (EU-Richtlinie 2023/2673). Seite im Footer verlinken und in den Site-Einstellungen eintragen.</target>
 			</trans-unit>
+			<trans-unit id="plugin.quote.title" approved="yes">
+				<source>Quote request</source>
+				<target>Angebotsanfrage</target>
+			</trans-unit>
+			<trans-unit id="plugin.quote.description" approved="yes">
+				<source>The cart is sent as a quote request (price on request, B2B). Set the page in the site settings.</source>
+				<target>Der Warenkorb wird als Angebotsanfrage gesendet (Preis auf Anfrage, B2B). Seite in den Site-Einstellungen eintragen.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

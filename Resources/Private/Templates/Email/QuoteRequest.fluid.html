@@ -1,0 +1,22 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="ShopEmail" />
+<f:comment>Quote request: confirmation to the customer or the request to the shop (forShop). Variables: quote (number, company, name, email, phone, country, comment, currency, subtotal), items (sku, title, quantity, variant, options, onRequest, unitPrice, rowTotal), forShop, languageKey, siteTitle</f:comment>
+<f:section name="Subject"><f:variable name="key">mail.quote.<f:if condition="{forShop}"><f:then>shop</f:then><f:else>customer</f:else></f:if></f:variable><f:format.raw><f:translate key="{key}.subject" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: quote.number, 1: siteTitle}" /></f:format.raw></f:section>
+<f:section name="Main"><f:variable name="key">mail.quote.<f:if condition="{forShop}"><f:then>shop</f:then><f:else>customer</f:else></f:if></f:variable>
+    <h1 style="font-size:22px;margin:0 0 16px;"><f:translate key="{key}.title" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: quote.number}" /></h1>
+    <f:if condition="!{forShop}"><p><f:translate key="mail.greeting" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: quote.name}" /></p></f:if>
+    <p><f:translate key="{key}.text" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: quote.number}" /></p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:16px 0;">
+        <f:for each="{items}" as="item">
+            <tr>
+                <td style="padding:6px 0;border-bottom:1px solid #dddddd;">{item.quantity} × {item.title} <span style="color:#555555;">({item.sku})</span><f:for each="{item.variant}" as="v"><br><small>{v.label}: {v.value}</small></f:for><f:for each="{item.options}" as="o"><br><small>{o.title}: {o.value}</small></f:for></td>
+                <td style="padding:6px 0;border-bottom:1px solid #dddddd;text-align:right;white-space:nowrap;"><f:if condition="{item.onRequest}"><f:then><f:translate key="price.requestOnly" extensionName="WsCommerce" languageKey="{languageKey}" /></f:then><f:else><commerce:price amount="{item.rowTotal}" currency="{quote.currency}" /></f:else></f:if></td>
+            </tr>
+        </f:for>
+    </table>
+    <p><strong><f:translate key="quote.field.name" extensionName="WsCommerce" languageKey="{languageKey}" />:</strong> {quote.name}<f:if condition="{quote.company}">, {quote.company}</f:if><br>
+    <strong><f:translate key="quote.field.email" extensionName="WsCommerce" languageKey="{languageKey}" />:</strong> {quote.email}<f:if condition="{quote.phone}"><br><strong><f:translate key="quote.field.phone" extensionName="WsCommerce" languageKey="{languageKey}" />:</strong> {quote.phone}</f:if></p>
+    <f:if condition="{comment}"><p style="background:#f4f4f4;padding:12px;border-radius:4px;"><f:format.nl2br>{comment}</f:format.nl2br></p></f:if>
+    <f:if condition="!{forShop}"><p><f:translate key="mail.quote.customer.next" extensionName="WsCommerce" languageKey="{languageKey}" /></p></f:if>
+</f:section>
+</html>

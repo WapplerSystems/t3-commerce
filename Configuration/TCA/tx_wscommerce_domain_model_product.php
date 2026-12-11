@@ -2,7 +2,7 @@
 
 $ll = 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_db.xlf:product';
 
-$general = '--div--;core.form.tabs:general, product_type, title, slug, sku, attribute_set';
+$general = '--div--;core.form.tabs:general, product_type, title, slug, sku, attribute_set, request_only';
 $media = '--div--;' . $ll . '.tab.media, images';
 $links = '--div--;' . $ll . '.tab.links, links_related, links_upsell, links_crosssell';
 $options = '--div--;' . $ll . '.tab.custom_options, custom_options';
@@ -129,6 +129,13 @@ return [
                 'maxitems' => 1,
                 'relationship' => 'manyToOne',
             ],
+        ],
+        'request_only' => [
+            'label' => $ll . '.request_only',
+            'description' => $ll . '.request_only.description',
+            'l10n_mode' => 'exclude',
+            'displayCond' => 'FIELD:parent:REQ:false',
+            'config' => ['type' => 'check', 'renderType' => 'checkboxToggle'],
         ],
         'length' => [
             'label' => $ll . '.length',

@@ -60,14 +60,16 @@
                                     </div>
                                 </td>
                                 <td class="wsc-table__num" data-label="{f:translate(key: 'cart.unitPrice', extensionName: 'WsCommerce')}">
+                                    <f:if condition="{line.onRequest}"><f:then><span class="wsc-price__request"><f:translate key="price.requestOnly" extensionName="WsCommerce" /></span></f:then><f:else>
                                     <span class="{f:if(condition: line.isReduced, then: 'wsc-price__current--reduced')}"><commerce:price amount="{line.unitPrice}" currency="{currency}" /></span>
+                                    </f:else></f:if>
                                     <f:if condition="{line.isReduced}"><br><s class="wsc-price__regular"><span class="wsc-visually-hidden"><f:translate key="price.regular" extensionName="WsCommerce" />: </span><commerce:price amount="{line.regularUnitPrice}" currency="{currency}" /></s></f:if>
                                 </td>
                                 <td class="wsc-table__num" data-label="{f:translate(key: 'detail.quantity', extensionName: 'WsCommerce')}">
                                     <label class="wsc-visually-hidden" for="wsc-line-{line.uid}"><f:translate key="detail.quantity" extensionName="WsCommerce" />: {line.title}</label>
                                     <input class="wsc-input wsc-input--qty" type="number" id="wsc-line-{line.uid}" form="wsc-cart-update" name="tx_wscommerce_cart[quantities][{line.uid}]" value="{line.quantity}" min="0" max="{line.maxQuantity}" step="1" inputmode="numeric" />
                                 </td>
-                                <td class="wsc-table__num" data-label="{f:translate(key: 'cart.rowTotal', extensionName: 'WsCommerce')}"><strong><commerce:price amount="{line.rowTotal}" currency="{currency}" /></strong></td>
+                                <td class="wsc-table__num" data-label="{f:translate(key: 'cart.rowTotal', extensionName: 'WsCommerce')}"><strong><f:if condition="{line.onRequest}"><f:then>–</f:then><f:else><commerce:price amount="{line.rowTotal}" currency="{currency}" /></f:else></f:if></strong></td>
                                 <td>
                                     <form method="post" action="{f:uri.page()}">
                                         <input type="hidden" name="tx_wscommerce_cart[action]" value="remove" />
@@ -94,9 +96,13 @@
                 </f:if>
                 <f:variable name="guarantee" value="{commerce:legalGuarantee()}" />
                 <f:if condition="{guarantee}"><f:render partial="Product/LegalGuarantee" arguments="{guarantee: guarantee, compact: 1}" /></f:if>
-                <f:if condition="{settings.checkoutPid}">
-                    <p class="wsc-cart__checkout"><f:link.page pageUid="{settings.checkoutPid}" class="wsc-button"><f:translate key="checkout.toCheckout" extensionName="WsCommerce" /></f:link.page></p>
+                <f:if condition="{onRequest}">
+                    <p class="wsc-notice wsc-notice--warning" role="status"><f:translate key="quote.cartOnRequest" extensionName="WsCommerce" /></p>
                 </f:if>
+                <p class="wsc-cart__checkout">
+                    <f:if condition="{quotePid}"><f:link.page pageUid="{quotePid}" class="wsc-button {f:if(condition: onRequest, else: 'wsc-button--secondary')}"><f:translate key="quote.request" extensionName="WsCommerce" /></f:link.page></f:if>
+                    <f:if condition="{settings.checkoutPid} && !{onRequest}"><f:link.page pageUid="{settings.checkoutPid}" class="wsc-button"><f:translate key="checkout.toCheckout" extensionName="WsCommerce" /></f:link.page></f:if>
+                </p>
             </div>
         </f:then>
         <f:else>

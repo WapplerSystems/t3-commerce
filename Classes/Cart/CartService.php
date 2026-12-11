@@ -226,6 +226,12 @@ final class CartService
                 ->add($this->downloadLinks->surcharge((int)$bought['uid'], $links));
             $unit = $price->unitPrice->add($surcharge);
             $regular = $price->regularPrice->add($surcharge);
+            // price on request: shown without a price, not part of the subtotal
+            $onRequest = (bool)($bought['request_only'] ?? false) || (bool)($parent['request_only'] ?? false);
+            if ($onRequest) {
+                $unit = Amount::zero();
+                $regular = Amount::zero();
+            }
             // the row total is rounded per line, the subtotal is the sum of what the customer sees
             $rowTotal = new Amount($unit->multiply($quantity)->toDecimalString(2));
             $subtotal = $subtotal->add($rowTotal);
@@ -257,6 +263,7 @@ final class CartService
                 (string)($bought['length'] ?? '0'),
                 (string)($bought['width'] ?? '0'),
                 (string)($bought['height'] ?? '0'),
+                $onRequest,
             );
         }
 

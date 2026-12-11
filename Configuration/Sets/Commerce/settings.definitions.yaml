@@ -10,6 +10,9 @@ categories:
   commerce.forms:
     label: 'Forms'
     parent: commerce
+  commerce.quotes:
+    label: 'Quote requests'
+    parent: commerce
   commerce.withdrawal:
     label: 'Consumer rights'
     parent: commerce
@@ -199,6 +202,29 @@ settings:
     category: commerce.forms
     type: string
     default: 'EXT:ws_commerce/Resources/Private/Forms/Withdrawal.form.yaml'
+  commerce.quotes.enabled:
+    label: 'Quote requests: every cart can be sent as a request'
+    description: 'Shows "Request a quote" in the cart (B2B). Off: only carts with "price on request" products can be sent – they cannot be ordered. Place the plugin "Quote request" on a page and set it below.'
+    category: commerce.quotes
+    type: bool
+    default: false
+  commerce.quotes.pid:
+    label: 'Quote requests: page with the request form'
+    category: commerce.quotes
+    type: int
+    default: 0
+  commerce.forms.quote:
+    label: 'Form: quote request'
+    description: 'Form definition (EXT:form) of the quote request. Copy EXT:ws_commerce/Resources/Private/Forms/Quote.form.yaml to adapt it.'
+    category: commerce.forms
+    type: string
+    default: 'EXT:ws_commerce/Resources/Private/Forms/Quote.form.yaml'
+  commerce.numbers.quote.prefix:
+    label: 'Quote request numbers: prefix'
+    description: 'Text in front of the counter (placeholders as for orders). Counter settings: commerce.numbers.quote.suffix/start/step/padLength/reset.'
+    category: commerce.numbers
+    type: string
+    default: 'Q-'
   commerce.legalGuarantee.enabled:
     label: 'Legal guarantee: show the harmonised EU notice'
     description: 'Implementing Regulation (EU) 2025/1960, from 27 September 2026, for goods sold to consumers: the official notice on the product page, a short hint with the notice in cart and checkout.'

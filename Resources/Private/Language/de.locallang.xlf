@@ -1659,6 +1659,102 @@
 				<source>Harmonised EU notice: at least two years legal guarantee of conformity for goods sold in the European Union. If goods are not in conformity, sellers must offer free repair or replacement, and in certain cases a price reduction or refund. Report the problem to the seller as soon as possible and provide proof of purchase.</source>
 				<target>Harmonisierte EU-Mitteilung: Mindestens zwei Jahre gesetzliche Gewährleistung der Vertragsmäßigkeit für Waren, die in der Europäischen Union verkauft werden. Bei vertragswidrigen Waren müssen Verkäufer kostenlose Nachbesserung oder Ersatzlieferung, in bestimmten Fällen eine Preisminderung oder Erstattung anbieten. Melden Sie das Problem so bald wie möglich und legen Sie einen Kaufnachweis vor.</target>
 			</trans-unit>
+			<trans-unit id="quote.title" approved="yes">
+				<source>Request a quote</source>
+				<target>Angebot anfragen</target>
+			</trans-unit>
+			<trans-unit id="quote.request" approved="yes">
+				<source>Request a quote</source>
+				<target>Angebot anfragen</target>
+			</trans-unit>
+			<trans-unit id="quote.submit" approved="yes">
+				<source>Send request</source>
+				<target>Anfrage senden</target>
+			</trans-unit>
+			<trans-unit id="quote.intro" approved="yes">
+				<source>We prepare an offer for these items and send it to you. Your request is not binding.</source>
+				<target>Für diese Artikel erstellen wir Ihnen ein Angebot und senden es Ihnen zu. Ihre Anfrage ist unverbindlich.</target>
+			</trans-unit>
+			<trans-unit id="quote.emptyCart" approved="yes">
+				<source>Your cart is empty. Add the products you want an offer for to the cart first.</source>
+				<target>Ihr Warenkorb ist leer. Legen Sie die Produkte, für die Sie ein Angebot möchten, zuerst in den Warenkorb.</target>
+			</trans-unit>
+			<trans-unit id="quote.notAllowed" approved="yes">
+				<source>Quote requests are not available for this cart.</source>
+				<target>Für diesen Warenkorb ist keine Angebotsanfrage möglich.</target>
+			</trans-unit>
+			<trans-unit id="quote.sent" approved="yes">
+				<source>Thank you – your request %1$s has been sent. We have sent a confirmation to %2$s.</source>
+				<target>Vielen Dank – Ihre Anfrage %1$s wurde gesendet. Eine Bestätigung haben wir an %2$s geschickt.</target>
+			</trans-unit>
+			<trans-unit id="quote.cartOnRequest" approved="yes">
+				<source>Your cart contains items with price on request. Please request a quote – these items cannot be ordered directly.</source>
+				<target>Ihr Warenkorb enthält Artikel mit Preis auf Anfrage. Bitte fordern Sie ein Angebot an – diese Artikel können nicht direkt bestellt werden.</target>
+			</trans-unit>
+			<trans-unit id="quote.checkoutBlocked" approved="yes">
+				<source>Your cart contains items with price on request and cannot be ordered directly. Please request a quote.</source>
+				<target>Ihr Warenkorb enthält Artikel mit Preis auf Anfrage und kann nicht direkt bestellt werden. Bitte fordern Sie ein Angebot an.</target>
+			</trans-unit>
+			<trans-unit id="quote.field.company" approved="yes">
+				<source>Company</source>
+				<target>Firma</target>
+			</trans-unit>
+			<trans-unit id="quote.field.name" approved="yes">
+				<source>Name</source>
+				<target>Name</target>
+			</trans-unit>
+			<trans-unit id="quote.field.email" approved="yes">
+				<source>E-mail address</source>
+				<target>E-Mail-Adresse</target>
+			</trans-unit>
+			<trans-unit id="quote.field.phone" approved="yes">
+				<source>Phone</source>
+				<target>Telefon</target>
+			</trans-unit>
+			<trans-unit id="quote.field.comment" approved="yes">
+				<source>Your message</source>
+				<target>Ihre Nachricht</target>
+			</trans-unit>
+			<trans-unit id="quote.field.comment.hint" approved="yes">
+				<source>E.g. delivery address, desired date, project details.</source>
+				<target>Z. B. Lieferadresse, Wunschtermin, Angaben zum Projekt.</target>
+			</trans-unit>
+			<trans-unit id="checkout.error.cart.on_request" approved="yes">
+				<source>Your cart contains items with price on request – please request a quote.</source>
+				<target>Ihr Warenkorb enthält Artikel mit Preis auf Anfrage – bitte fordern Sie ein Angebot an.</target>
+			</trans-unit>
+			<trans-unit id="mail.quote.customer.subject" approved="yes">
+				<source>Your quote request %1$s – %2$s</source>
+				<target>Ihre Angebotsanfrage %1$s – %2$s</target>
+			</trans-unit>
+			<trans-unit id="mail.quote.customer.title" approved="yes">
+				<source>Thank you for your request %s</source>
+				<target>Vielen Dank für Ihre Anfrage %s</target>
+			</trans-unit>
+			<trans-unit id="mail.quote.customer.text" approved="yes">
+				<source>We have received your quote request %s with these items:</source>
+				<target>Wir haben Ihre Angebotsanfrage %s mit diesen Artikeln erhalten:</target>
+			</trans-unit>
+			<trans-unit id="mail.quote.customer.next" approved="yes">
+				<source>We will send you our offer as soon as possible.</source>
+				<target>Wir senden Ihnen unser Angebot so bald wie möglich.</target>
+			</trans-unit>
+			<trans-unit id="mail.quote.shop.subject" approved="yes">
+				<source>Quote request %1$s – %2$s</source>
+				<target>Angebotsanfrage %1$s – %2$s</target>
+			</trans-unit>
+			<trans-unit id="mail.quote.shop.title" approved="yes">
+				<source>New quote request %s</source>
+				<target>Neue Angebotsanfrage %s</target>
+			</trans-unit>
+			<trans-unit id="mail.quote.shop.text" approved="yes">
+				<source>A customer requests an offer (%s):</source>
+				<target>Ein Kunde bittet um ein Angebot (%s):</target>
+			</trans-unit>
+			<trans-unit id="price.requestOnly" approved="yes">
+				<source>Price on request</source>
+				<target>Preis auf Anfrage</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

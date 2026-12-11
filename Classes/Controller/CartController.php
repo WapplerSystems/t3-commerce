@@ -28,6 +28,7 @@ final class CartController extends ActionController
         private readonly CartSession $session,
         private readonly CartRepository $repository,
         private readonly Context $context,
+        private readonly \WapplerSystems\Commerce\Quote\QuoteService $quotes,
     ) {}
 
     public function showAction(): ResponseInterface
@@ -40,6 +41,8 @@ final class CartController extends ActionController
             'summaryUrl' => $this->summaryUrl(),
             'minimumOrderTotal' => $minimum,
             'belowMinimum' => $minimum !== '' && $cart->lines !== [] && (new Amount($cart->subtotal))->isLessThan(new Amount($minimum)),
+            'onRequest' => $cart->hasLinesOnRequest(),
+            'quotePid' => $this->quotes->allowed($cart, $this->request->getAttribute('site')) ? \WapplerSystems\Commerce\Quote\QuoteSettings::fromSite($this->request->getAttribute('site'))->pid : 0,
         ]);
         return $this->htmlResponse();
     }

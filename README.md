@@ -444,6 +444,22 @@ Permission: modify access to the order table and "edit content" on the order fol
   one row per order or one row per item. UTF-8 with BOM, semicolon, amounts with a dot, dates `Y-m-d H:i`; cells
   starting with `= + - @` get a leading apostrophe (no formulas from customer input). Each export is logged in sys_log.
 
+## Price on request and quote requests
+
+- **Price on request** (product field `request_only`): no price is shown ("Preis auf Anfrage", also for the variants
+  of a configurable product, no price in the structured data). The product can be put into the cart, but a cart with
+  such a line cannot be ordered – the cart says so, the checkout shows a hint instead of the form, and placing an order
+  is refused on the server (`on_request`). The cart is sent as a quote request instead.
+- **Quote requests** (Magento B2B "request a quote"): plugin "Quote request" on a page (`commerce.quotes.pid`) shows
+  the cart lines and a form (company, name, e-mail, phone, message; `Resources/Private/Forms/Quote.form.yaml`, own
+  copy `commerce.forms.quote`). With `commerce.quotes.enabled` every cart gets "Request a quote" next to "Proceed to
+  checkout" (B2B); without it only carts with price-on-request lines. Sending stores the request
+  (`tx_wscommerce_quote`, number from the quote number range `commerce.numbers.quote.*`, default `Q-`, a snapshot of
+  the lines), mails the shop and the customer and empties the cart.
+- **Order module:** button "Quote requests" (badge with the new ones) above the order list; the list shows lines,
+  contact and message, "mark as answered". The offer itself is made where offers live (ERP, mail):
+  `Quote\Event\QuoteRequestedEvent` hands the request over.
+
 ## Withdrawal function (right of withdrawal)
 
 EU directive 2023/2673 (Art. 11a consumer rights directive; in Germany § 356a BGB) requires, from 19 June 2026, a

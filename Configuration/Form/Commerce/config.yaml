@@ -64,6 +64,8 @@ prototypes:
         implementationClassName: WapplerSystems\Commerce\Form\Finisher\SaveReviewFinisher
       CommerceAddToCart:
         implementationClassName: WapplerSystems\Commerce\Form\Finisher\AddToCartFinisher
+      CommerceQuoteRequest:
+        implementationClassName: WapplerSystems\Commerce\Form\Finisher\QuoteRequestFinisher
       CommerceWithdrawal:
         implementationClassName: WapplerSystems\Commerce\Form\Finisher\WithdrawalFinisher
     validatorsDefinition:

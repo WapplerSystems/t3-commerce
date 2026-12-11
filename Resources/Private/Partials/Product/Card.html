@@ -34,7 +34,7 @@
         <f:if condition="{product.variantCount} > 0">
             <p class="wsc-card__meta"><f:translate key="variants.count" extensionName="WsCommerce" arguments="{0: product.variantCount}" /></p>
         </f:if>
-        <f:render partial="Product/Price" arguments="{price: product.price, currency: currency}" />
+        <f:render partial="Product/Price" arguments="{price: product.price, currency: currency, onRequest: product.onRequest}" />
         <f:if condition="!{product.inStock} || {product.backorder}">
             <f:render partial="Product/Stock" arguments="{inStock: product.inStock, backorder: product.backorder}" />
         </f:if>

@@ -780,6 +780,39 @@
 			<trans-unit id="withdrawal.error.orderNotFound">
 				<source>No order with this number in this folder.</source>
 			</trans-unit>
+			<trans-unit id="quotes.title">
+				<source>Quote requests</source>
+			</trans-unit>
+			<trans-unit id="quotes.status.new">
+				<source>New</source>
+			</trans-unit>
+			<trans-unit id="quotes.status.answered">
+				<source>Answered</source>
+			</trans-unit>
+			<trans-unit id="quotes.col.item">
+				<source>Item</source>
+			</trans-unit>
+			<trans-unit id="quotes.col.quantity">
+				<source>Quantity</source>
+			</trans-unit>
+			<trans-unit id="quotes.col.total">
+				<source>Total</source>
+			</trans-unit>
+			<trans-unit id="quotes.onRequest">
+				<source>on request</source>
+			</trans-unit>
+			<trans-unit id="quotes.markAnswered">
+				<source>Mark as answered</source>
+			</trans-unit>
+			<trans-unit id="quotes.answeredAt">
+				<source>Answered %s</source>
+			</trans-unit>
+			<trans-unit id="quotes.none">
+				<source>No quote requests.</source>
+			</trans-unit>
+			<trans-unit id="quote.answered">
+				<source>The quote request is marked as answered.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

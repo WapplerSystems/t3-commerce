@@ -71,6 +71,14 @@ $GLOBALS['TYPO3_CONF_VARS']['FE']['cacheHash']['excludedParameters'][] = '^tx_ws
     \TYPO3\CMS\Extbase\Utility\ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT
 );
 // mini cart for the page header: cached, filled by cart-sync.js
+// quote request (cart sent as a request): never cached
+\TYPO3\CMS\Extbase\Utility\ExtensionUtility::configurePlugin(
+    'WsCommerce',
+    'Quote',
+    [\WapplerSystems\Commerce\Controller\QuoteController::class => 'form'],
+    [\WapplerSystems\Commerce\Controller\QuoteController::class => 'form'],
+    \TYPO3\CMS\Extbase\Utility\ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT
+);
 // withdrawal function (EU directive 2023/2673): never cached
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::configurePlugin(
     'WsCommerce',

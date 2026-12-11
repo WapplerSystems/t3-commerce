@@ -45,5 +45,7 @@ final readonly class CartLineView
         public string $length = '0',
         public string $width = '0',
         public string $height = '0',
+        /** price on request: no price, the cart can only be sent as a quote request */
+        public bool $onRequest = false,
     ) {}
 }

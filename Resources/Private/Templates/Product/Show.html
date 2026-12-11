@@ -31,7 +31,7 @@
                 <f:if condition="{product.sku}">
                     <p class="wsc-card__sku"><f:translate key="sku" extensionName="WsCommerce" /> {product.sku}</p>
                 </f:if>
-                <f:render partial="Product/Price" arguments="{price: product.price, currency: currency}" />
+                <f:render partial="Product/Price" arguments="{price: product.price, currency: currency, onRequest: product.onRequest}" />
                 <f:if condition="{product.tracksStock}">
                     <f:render partial="Product/Stock" arguments="{inStock: product.inStock, backorder: product.backorder}" />
                 </f:if>
@@ -70,7 +70,7 @@
                                         </td>
                                     </f:for>
                                     <td>{variant.sku}</td>
-                                    <td class="wsc-table__num"><f:render partial="Product/Price" arguments="{price: variant.price, currency: currency}" /></td>
+                                    <td class="wsc-table__num"><f:render partial="Product/Price" arguments="{price: variant.price, currency: currency, onRequest: product.onRequest}" /></td>
                                     <td><f:render partial="Product/Stock" arguments="{inStock: variant.inStock, backorder: variant.backorder, inline: 1}" /></td>
                                 </tr>
                             </f:for>
@@ -111,7 +111,7 @@
                                             <f:else>{part.quantity}</f:else>
                                         </f:if>
                                     </td>
-                                    <td class="wsc-table__num"><f:render partial="Product/Price" arguments="{price: part.price, currency: currency}" /></td>
+                                    <td class="wsc-table__num"><f:render partial="Product/Price" arguments="{price: part.price, currency: currency, onRequest: part.onRequest}" /></td>
                                 </tr>
                             </f:for>
                         </tbody>

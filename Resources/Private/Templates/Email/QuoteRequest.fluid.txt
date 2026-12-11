@@ -1,0 +1,19 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="ShopEmail" />
+<f:section name="Subject"><f:variable name="key">mail.quote.<f:if condition="{forShop}"><f:then>shop</f:then><f:else>customer</f:else></f:if></f:variable><f:format.raw><f:translate key="{key}.subject" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: quote.number, 1: siteTitle}" /></f:format.raw></f:section>
+<f:section name="Main"><f:variable name="key">mail.quote.<f:if condition="{forShop}"><f:then>shop</f:then><f:else>customer</f:else></f:if></f:variable><f:format.raw><f:translate key="{key}.title" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: quote.number}" />
+<f:if condition="!{forShop}">
+<f:translate key="mail.greeting" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: quote.name}" />
+</f:if>
+<f:translate key="{key}.text" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: quote.number}" />
+
+<f:for each="{items}" as="item">{item.quantity} x {item.title} ({item.sku})<f:for each="{item.variant}" as="v">, {v.label}: {v.value}</f:for><f:for each="{item.options}" as="o">, {o.title}: {o.value}</f:for> – <f:if condition="{item.onRequest}"><f:then><f:translate key="price.requestOnly" extensionName="WsCommerce" languageKey="{languageKey}" /></f:then><f:else><commerce:price amount="{item.rowTotal}" currency="{quote.currency}" /></f:else></f:if>
+</f:for>
+<f:translate key="quote.field.name" extensionName="WsCommerce" languageKey="{languageKey}" />: {quote.name}<f:if condition="{quote.company}">, {quote.company}</f:if>
+<f:translate key="quote.field.email" extensionName="WsCommerce" languageKey="{languageKey}" />: {quote.email}<f:if condition="{quote.phone}">
+<f:translate key="quote.field.phone" extensionName="WsCommerce" languageKey="{languageKey}" />: {quote.phone}</f:if>
+<f:if condition="{comment}">
+{comment}
+</f:if><f:if condition="!{forShop}">
+<f:translate key="mail.quote.customer.next" extensionName="WsCommerce" languageKey="{languageKey}" /></f:if></f:format.raw></f:section>
+</html>
