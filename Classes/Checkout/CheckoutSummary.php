@@ -45,6 +45,8 @@ final readonly class CheckoutSummary
         public CartDiscountResult $discount = new CartDiscountResult(),
         /** parcel weight in kg (shippable lines) */
         public string $weight = '0',
+        /** weight, dimensions and volume of the shippable lines */
+        public ?\WapplerSystems\Commerce\Shipping\Shipment $shipment = null,
     ) {}
 
     /** Discount of all cart rules as decimal string ("0.00" = none). */

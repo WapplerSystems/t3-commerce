@@ -23,6 +23,8 @@ final class ModifyShippingMethodsEvent
         public readonly CheckoutSettings $settings,
         public readonly string $deliveryCountry,
         public readonly string $weight,
+        /** weight, dimensions and volume of what has to be shipped */
+        public readonly ?\WapplerSystems\Commerce\Shipping\Shipment $shipment = null,
     ) {}
 
     /** @return list<array<string, mixed>> */

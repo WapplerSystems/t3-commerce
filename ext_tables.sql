@@ -17,6 +17,10 @@ CREATE TABLE tx_wscommerce_domain_model_product (
 	# may be ordered when the stock is used up (stock goes below 0, "available with delivery time")
 	backorders smallint(5) unsigned DEFAULT '0' NOT NULL,
 	weight decimal(12,4) DEFAULT '0.0000' NOT NULL,
+	# dimensions of one piece as shipped (packaging) in cm; 0 = unknown, see Shipping\Shipment
+	length decimal(10,2) DEFAULT '0.00' NOT NULL,
+	width decimal(10,2) DEFAULT '0.00' NOT NULL,
+	height decimal(10,2) DEFAULT '0.00' NOT NULL,
 	# bundle only: dynamic = sum of the chosen selections, fixed = own price plus selection surcharges
 	price_type varchar(16) DEFAULT 'dynamic' NOT NULL,
 	# rate per country in tx_wscommerce_domain_model_taxrate
@@ -392,7 +396,17 @@ CREATE TABLE tx_wscommerce_domain_model_shippingmethod (
 	free_from decimal(12,4) DEFAULT NULL,
 	tax_class varchar(32) DEFAULT 'standard' NOT NULL,
 	# weight steps "up to kg = price", one per line; empty = flat price. Heavier than the last step: not offered.
-	weight_rates text
+	weight_rates text,
+	# volume steps "up to m³ = price" (freight, pallets); with weight rates too, the higher price applies
+	volume_rates text,
+	# volumetric weight = length × width × height (cm) / divisor, used for the weight rates; 0 = real weight
+	volumetric_divisor int(11) unsigned DEFAULT '0' NOT NULL,
+	# limits of what the method carries; 0 = none. Exceeded: the method is not offered
+	max_weight decimal(12,4) DEFAULT '0.0000' NOT NULL,
+	max_piece_weight decimal(12,4) DEFAULT '0.0000' NOT NULL,
+	max_length decimal(10,2) DEFAULT '0.00' NOT NULL,
+	max_girth decimal(10,2) DEFAULT '0.00' NOT NULL,
+	max_volume decimal(12,6) DEFAULT '0.000000' NOT NULL
 );
 
 #

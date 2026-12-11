@@ -1064,6 +1064,63 @@
 			<trans-unit id="attributes.error.unknown_option">
 				<source>the chosen option does not belong to this attribute</source>
 			</trans-unit>
+			<trans-unit id="product.dimensions">
+				<source>Dimensions as shipped (cm)</source>
+			</trans-unit>
+			<trans-unit id="product.dimensions.description">
+				<source>Packaged piece in cm. Used for shipping limits (length, girth, volume) and volumetric weight; 0 = unknown.</source>
+			</trans-unit>
+			<trans-unit id="product.length">
+				<source>Length</source>
+			</trans-unit>
+			<trans-unit id="product.width">
+				<source>Width</source>
+			</trans-unit>
+			<trans-unit id="product.height">
+				<source>Height</source>
+			</trans-unit>
+			<trans-unit id="shippingmethod.tab.limits">
+				<source>Limits &amp; volume</source>
+			</trans-unit>
+			<trans-unit id="shippingmethod.limits">
+				<source>Limits (0 = none) – exceeded: method not offered</source>
+			</trans-unit>
+			<trans-unit id="shippingmethod.limit.description">
+				<source>All pieces together, kg.</source>
+			</trans-unit>
+			<trans-unit id="shippingmethod.max_weight">
+				<source>Max. total weight (kg)</source>
+			</trans-unit>
+			<trans-unit id="shippingmethod.max_piece_weight">
+				<source>Max. weight per piece (kg)</source>
+			</trans-unit>
+			<trans-unit id="shippingmethod.max_length">
+				<source>Max. length of a piece (cm)</source>
+			</trans-unit>
+			<trans-unit id="shippingmethod.max_girth">
+				<source>Max. girth (cm)</source>
+			</trans-unit>
+			<trans-unit id="shippingmethod.max_girth.description">
+				<source>Longest edge + 2 × the other two edges, per piece (parcel carriers).</source>
+			</trans-unit>
+			<trans-unit id="shippingmethod.max_volume">
+				<source>Max. total volume (m³)</source>
+			</trans-unit>
+			<trans-unit id="shippingmethod.volume">
+				<source>Volume</source>
+			</trans-unit>
+			<trans-unit id="shippingmethod.volumetric_divisor">
+				<source>Volumetric divisor (cm³/kg)</source>
+			</trans-unit>
+			<trans-unit id="shippingmethod.volumetric_divisor.description">
+				<source>Weight rates use per piece the higher of real weight and length × width × height / divisor (e.g. 5000). 0 = real weight.</source>
+			</trans-unit>
+			<trans-unit id="shippingmethod.volume_rates">
+				<source>Volume rates</source>
+			</trans-unit>
+			<trans-unit id="shippingmethod.volume_rates.description">
+				<source>One step per line "up to m³ = price" (freight, pallets). Bigger than the last step: not offered. With weight rates too, the higher price applies.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

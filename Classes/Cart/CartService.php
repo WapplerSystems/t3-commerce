@@ -252,8 +252,11 @@ final class CartService
                 $this->types->get((string)$bought['product_type'])->isShippable(),
                 $links,
                 $this->downloadLinks->titles((int)$bought['uid'], $links),
-                // weight of one piece in kg (the variant's own)
+                // weight of one piece in kg and its dimensions in cm (the variant's own)
                 (string)($bought['weight'] ?? '0'),
+                (string)($bought['length'] ?? '0'),
+                (string)($bought['width'] ?? '0'),
+                (string)($bought['height'] ?? '0'),
             );
         }
 

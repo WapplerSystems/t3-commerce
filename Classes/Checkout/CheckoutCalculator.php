@@ -51,25 +51,21 @@ final class CheckoutCalculator
         $deliveryCountry = (($data->deliveryAddress()['country'] ?? '') ?: $billingCountry);
 
         $goods = new Amount($cart->subtotal);
-        // parcel weight in kg: shippable lines only
-        $weight = '0';
-        foreach ($cart->lines as $line) {
-            if ($line->shippable) {
-                $weight = bcadd($weight, bcmul(is_numeric($line->weight) ? $line->weight : '0', (string)$line->quantity, 4), 4);
-            }
-        }
+        // what has to be shipped: weight, dimensions, volume of the shippable lines
+        $shipment = \WapplerSystems\Commerce\Shipping\Shipment::fromLines($cart->lines);
+        $weight = $shipment->weight();
         $discount = $this->cartRules->apply($cart->lines, $goods, $data->coupon, $settings->storagePids, $priceContext->customerGroups, $feUser, $data->email, $priceContext->site);
         $afterDiscount = $goods->subtract($discount->total);
 
         $shippingMethods = [];
         $shippingMethod = null;
         if ($needsShipping) {
-            foreach ($this->shippingMethods->findAvailableForWeight($settings->storagePids, $deliveryCountry, $weight) as $method) {
-                $method['cost'] = $discount->freeShipping ? '0.00' : ShippingMethodRepository::cost($method, $goods, $weight)->toDecimalString(2);
+            foreach ($this->shippingMethods->findAvailableForShipment($settings->storagePids, $deliveryCountry, $shipment) as $method) {
+                $method['cost'] = $discount->freeShipping ? '0.00' : ShippingMethodRepository::cost($method, $goods, $shipment)->toDecimalString(2);
                 $shippingMethods[] = $method;
             }
             $shippingMethods = $this->eventDispatcher->dispatch(
-                new Event\ModifyShippingMethodsEvent($shippingMethods, $cart, $data, $settings, $deliveryCountry, $weight)
+                new Event\ModifyShippingMethodsEvent($shippingMethods, $cart, $data, $settings, $deliveryCountry, $weight, $shipment)
             )->getMethods();
             $shippingMethod = $this->choose($shippingMethods, $data->shippingMethod);
         }
@@ -143,6 +139,7 @@ final class CheckoutCalculator
             $settings->minimumOrderTotal !== '' && $goods->isLessThan(new Amount($settings->minimumOrderTotal)),
             $discount,
             $weight,
+            $shipment,
         );
         $this->eventDispatcher->dispatch(new Event\AfterCheckoutCalculatedEvent($summary, $data, $settings, $feUser));
         return $summary;

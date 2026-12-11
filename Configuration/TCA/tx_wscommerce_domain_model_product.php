@@ -130,6 +130,22 @@ return [
                 'relationship' => 'manyToOne',
             ],
         ],
+        'length' => [
+            'label' => $ll . '.length',
+            'description' => $ll . '.dimensions.description',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'number', 'format' => 'decimal', 'range' => ['lower' => 0]],
+        ],
+        'width' => [
+            'label' => $ll . '.width',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'number', 'format' => 'decimal', 'range' => ['lower' => 0]],
+        ],
+        'height' => [
+            'label' => $ll . '.height',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'number', 'format' => 'decimal', 'range' => ['lower' => 0]],
+        ],
         'weight' => [
             'label' => $ll . '.weight',
             'l10n_mode' => 'exclude',
@@ -300,7 +316,7 @@ return [
     ],
     'types' => [
         // own price, stock and weight; may be a variant of a configurable product
-        'simple' => ['showitem' => implode(', ', [$general, '--palette--;;prices, --palette--;;stock, stock_items, parent', $sitePrices, $media, $options, $tier, $links, $rest])],
+        'simple' => ['showitem' => implode(', ', [$general, '--palette--;;prices, --palette--;;stock, --palette--;;dimensions, stock_items, parent', $sitePrices, $media, $options, $tier, $links, $rest])],
         // price, stock and SKU live on the child products (parent field)
         'configurable' => ['showitem' => implode(', ', [$general, $media, $options, $links, $rest])],
         // no shipping, no weight
@@ -314,5 +330,6 @@ return [
         'prices' => ['showitem' => 'price, special_price, tax_class'],
         'rating' => ['showitem' => 'rating_average, rating_count'],
         'stock' => ['showitem' => 'stock, backorders, weight'],
+        'dimensions' => ['label' => $ll . '.dimensions', 'showitem' => 'length, width, height'],
     ],
 ];

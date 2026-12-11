@@ -193,6 +193,13 @@ address away.
   fee fixed or percent, min/max total, currencies, countries, customer groups, "only with shipping methods" – e.g. cash
   only with pickup; a method restricted this way is not offered for orders without shipping) and tax rates (tax class + country,
   "all countries" as fallback). Products have a tax class (standard, reduced, special, exempt).
+- **Shipping by size:** products have dimensions as shipped (length, width, height in cm, packaging included). The
+  shippable lines form a shipment (`Shipping\Shipment`: weight, volume, longest edge, girth = longest edge + 2 × the
+  others, heaviest piece). A shipping method can set limits – max. total weight, weight per piece, length, girth,
+  volume – and is not offered when the shipment exceeds one, so bulky or heavy goods end up with freight. Rates: weight
+  steps (with a volumetric divisor, e.g. 5000, per piece the higher of real and volumetric weight) and/or volume steps
+  "up to m³ = price" (freight, pallets); with both, the higher price applies. Pieces without dimensions count with
+  their weight only. `ModifyShippingMethodsEvent` carries the shipment for own rules (pallet count, carrier APIs).
 - **Tax:** prices including tax by default (`commerce.pricesIncludeTax`). The tax country is the delivery address
   (billing address for pickup and goods without shipping). Tax per rate is calculated on the total and shared out to
   lines, shipping and fee by delta rounding, so the shares always add up to the invoice total.

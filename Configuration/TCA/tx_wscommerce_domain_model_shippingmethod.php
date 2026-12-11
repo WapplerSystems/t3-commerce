@@ -42,6 +42,45 @@ return [
             'l10n_mode' => 'exclude',
             'config' => ['type' => 'text', 'rows' => 5, 'cols' => 20, 'placeholder' => "2 = 9.00\n10 = 14.50\n30 = 24.00"],
         ],
+        'volume_rates' => [
+            'label' => $ll . '.volume_rates',
+            'description' => $ll . '.volume_rates.description',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'text', 'rows' => 5, 'cols' => 20, 'placeholder' => "0.5 = 89.00\n1.2 = 129.00\n2.4 = 189.00"],
+        ],
+        'volumetric_divisor' => [
+            'label' => $ll . '.volumetric_divisor',
+            'description' => $ll . '.volumetric_divisor.description',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'number', 'range' => ['lower' => 0]],
+        ],
+        'max_weight' => [
+            'label' => $ll . '.max_weight',
+            'description' => $ll . '.limit.description',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'number', 'format' => 'decimal', 'range' => ['lower' => 0]],
+        ],
+        'max_piece_weight' => [
+            'label' => $ll . '.max_piece_weight',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'number', 'format' => 'decimal', 'range' => ['lower' => 0]],
+        ],
+        'max_length' => [
+            'label' => $ll . '.max_length',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'number', 'format' => 'decimal', 'range' => ['lower' => 0]],
+        ],
+        'max_girth' => [
+            'label' => $ll . '.max_girth',
+            'description' => $ll . '.max_girth.description',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'number', 'format' => 'decimal', 'range' => ['lower' => 0]],
+        ],
+        'max_volume' => [
+            'label' => $ll . '.max_volume',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'number', 'format' => 'decimal', 'range' => ['lower' => 0]],
+        ],
         'free_from' => [
             'label' => $ll . '.free_from',
             'description' => $ll . '.free_from.description',
@@ -67,9 +106,11 @@ return [
         ],
     ],
     'types' => [
-        '0' => ['showitem' => '--div--;core.form.tabs:general, title, description, pickup, --palette--;;price, weight_rates, tax_class, countries, --div--;core.form.tabs:access, hidden, --div--;core.form.tabs:language, sys_language_uid, l10n_parent'],
+        '0' => ['showitem' => '--div--;core.form.tabs:general, title, description, pickup, --palette--;;price, weight_rates, tax_class, countries, --div--;' . $ll . '.tab.limits, --palette--;;limits, --palette--;;volume, --div--;core.form.tabs:access, hidden, --div--;core.form.tabs:language, sys_language_uid, l10n_parent'],
     ],
     'palettes' => [
         'price' => ['showitem' => 'price, free_from'],
+        'limits' => ['label' => $ll . '.limits', 'showitem' => 'max_weight, max_piece_weight, --linebreak--, max_length, max_girth, max_volume'],
+        'volume' => ['label' => $ll . '.volume', 'showitem' => 'volumetric_divisor, --linebreak--, volume_rates'],
     ],
 ];

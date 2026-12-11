@@ -1418,6 +1418,82 @@
 				<source>the chosen option does not belong to this attribute</source>
 				<target>die gewählte Option gehört nicht zu diesem Attribut</target>
 			</trans-unit>
+			<trans-unit id="product.dimensions" approved="yes">
+				<source>Dimensions as shipped (cm)</source>
+				<target>Versandmaße (cm)</target>
+			</trans-unit>
+			<trans-unit id="product.dimensions.description" approved="yes">
+				<source>Packaged piece in cm. Used for shipping limits (length, girth, volume) and volumetric weight; 0 = unknown.</source>
+				<target>Verpacktes Stück in cm. Für Versandgrenzen (Länge, Gurtmaß, Volumen) und Volumengewicht; 0 = unbekannt.</target>
+			</trans-unit>
+			<trans-unit id="product.length" approved="yes">
+				<source>Length</source>
+				<target>Länge</target>
+			</trans-unit>
+			<trans-unit id="product.width" approved="yes">
+				<source>Width</source>
+				<target>Breite</target>
+			</trans-unit>
+			<trans-unit id="product.height" approved="yes">
+				<source>Height</source>
+				<target>Höhe</target>
+			</trans-unit>
+			<trans-unit id="shippingmethod.tab.limits" approved="yes">
+				<source>Limits &amp; volume</source>
+				<target>Grenzen &amp; Volumen</target>
+			</trans-unit>
+			<trans-unit id="shippingmethod.limits" approved="yes">
+				<source>Limits (0 = none) – exceeded: method not offered</source>
+				<target>Grenzen (0 = keine) – überschritten: Versandart wird nicht angeboten</target>
+			</trans-unit>
+			<trans-unit id="shippingmethod.limit.description" approved="yes">
+				<source>All pieces together, kg.</source>
+				<target>Alle Stücke zusammen, kg.</target>
+			</trans-unit>
+			<trans-unit id="shippingmethod.max_weight" approved="yes">
+				<source>Max. total weight (kg)</source>
+				<target>Max. Gesamtgewicht (kg)</target>
+			</trans-unit>
+			<trans-unit id="shippingmethod.max_piece_weight" approved="yes">
+				<source>Max. weight per piece (kg)</source>
+				<target>Max. Gewicht je Stück (kg)</target>
+			</trans-unit>
+			<trans-unit id="shippingmethod.max_length" approved="yes">
+				<source>Max. length of a piece (cm)</source>
+				<target>Max. Länge eines Stücks (cm)</target>
+			</trans-unit>
+			<trans-unit id="shippingmethod.max_girth" approved="yes">
+				<source>Max. girth (cm)</source>
+				<target>Max. Gurtmaß (cm)</target>
+			</trans-unit>
+			<trans-unit id="shippingmethod.max_girth.description" approved="yes">
+				<source>Longest edge + 2 × the other two edges, per piece (parcel carriers).</source>
+				<target>Längste Kante + 2 × die beiden anderen, je Stück (Paketdienste).</target>
+			</trans-unit>
+			<trans-unit id="shippingmethod.max_volume" approved="yes">
+				<source>Max. total volume (m³)</source>
+				<target>Max. Gesamtvolumen (m³)</target>
+			</trans-unit>
+			<trans-unit id="shippingmethod.volume" approved="yes">
+				<source>Volume</source>
+				<target>Volumen</target>
+			</trans-unit>
+			<trans-unit id="shippingmethod.volumetric_divisor" approved="yes">
+				<source>Volumetric divisor (cm³/kg)</source>
+				<target>Volumengewicht-Divisor (cm³/kg)</target>
+			</trans-unit>
+			<trans-unit id="shippingmethod.volumetric_divisor.description" approved="yes">
+				<source>Weight rates use per piece the higher of real weight and length × width × height / divisor (e.g. 5000). 0 = real weight.</source>
+				<target>Die Gewichtsstaffel rechnet je Stück mit dem höheren Wert aus echtem Gewicht und Länge × Breite × Höhe / Divisor (z. B. 5000). 0 = echtes Gewicht.</target>
+			</trans-unit>
+			<trans-unit id="shippingmethod.volume_rates" approved="yes">
+				<source>Volume rates</source>
+				<target>Volumenstaffel</target>
+			</trans-unit>
+			<trans-unit id="shippingmethod.volume_rates.description" approved="yes">
+				<source>One step per line "up to m³ = price" (freight, pallets). Bigger than the last step: not offered. With weight rates too, the higher price applies.</source>
+				<target>Eine Stufe pro Zeile „bis m³ = Preis“ (Spedition, Paletten). Größer als die letzte Stufe: nicht angeboten. Mit Gewichtsstaffel gilt der höhere Preis.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

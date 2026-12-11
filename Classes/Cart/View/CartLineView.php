@@ -41,5 +41,9 @@ final readonly class CartLineView
         public array $linkTitles = [],
         /** weight of one piece in kg, decimal string */
         public string $weight = '0',
+        /** dimensions of one piece in cm, decimal strings ('0' = unknown) */
+        public string $length = '0',
+        public string $width = '0',
+        public string $height = '0',
     ) {}
 }
