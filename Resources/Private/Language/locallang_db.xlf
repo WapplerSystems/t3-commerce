@@ -1127,6 +1127,9 @@
 			<trans-unit id="product.request_only.description">
 				<source>No price is shown; the product can be put into the cart but not ordered – the cart is sent as a quote request instead. Applies to the variants of a configurable product too.</source>
 			</trans-unit>
+			<trans-unit id="paymentmethod.provider.paypal">
+				<source>PayPal</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

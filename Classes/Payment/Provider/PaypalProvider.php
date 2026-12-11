@@ -1,0 +1,281 @@
+<?php
+
+declare(strict_types=1);
+
+namespace WapplerSystems\Commerce\Payment\Provider;
+
+use Psr\Http\Message\ServerRequestInterface;
+use Psr\Log\LoggerInterface;
+use TYPO3\CMS\Core\Http\RequestFactory;
+use TYPO3\CMS\Core\Site\Entity\Site;
+use TYPO3\CMS\Core\Site\SiteFinder;
+use WapplerSystems\Commerce\Payment\OnlinePaymentProviderInterface;
+use WapplerSystems\Commerce\Payment\PaymentRequest;
+use WapplerSystems\Commerce\Payment\PaymentResult;
+use WapplerSystems\Commerce\Payment\WebhookNotification;
+
+/**
+ * PayPal Checkout (Orders API v2, intent CAPTURE) with PayPal's hosted approval page.
+ *
+ * - start(): creates a PayPal order (amount, order number as invoice id, return/cancel URL) and redirects to the
+ *   "payer-action" link. The PayPal order id is the transaction reference.
+ * - verify() on return: captures an approved order (idempotent request id) and checks the captured amount and
+ *   currency against the transaction – only then "paid".
+ * - parseWebhook(): signature checked by PayPal (verify-webhook-signature with commerce.paypal.webhookId);
+ *   PAYMENT.CAPTURE.COMPLETED / DENIED / PENDING, and CHECKOUT.ORDER.APPROVED is captured (customer closed the
+ *   browser before coming back).
+ *
+ * Configuration per site: commerce.paypal.clientId, .secret (better "%env(PAYPAL_SECRET)%"), .sandbox, .webhookId,
+ * .brandName. Webhook URL to register at PayPal: <site base>_commerce/payment/webhook/paypal
+ */
+final class PaypalProvider implements OnlinePaymentProviderInterface
+{
+    public const IDENTIFIER = 'paypal';
+    private const ZERO_DECIMAL = ['HUF', 'JPY', 'TWD'];
+    private const CURRENCIES = ['AUD', 'BRL', 'CAD', 'CNY', 'CZK', 'DKK', 'EUR', 'HKD', 'HUF', 'ILS', 'JPY', 'MYR', 'MXN', 'TWD', 'NZD', 'NOK', 'PHP', 'PLN', 'GBP', 'SGD', 'SEK', 'CHF', 'THB', 'USD'];
+
+    /** @var array<string, array{token: string, expires: int}> */
+    private array $tokens = [];
+
+    public function __construct(
+        private readonly RequestFactory $http,
+        private readonly SiteFinder $siteFinder,
+        private readonly LoggerInterface $logger,
+    ) {}
+
+    public function getIdentifier(): string
+    {
+        return self::IDENTIFIER;
+    }
+
+    public function getLabel(): string
+    {
+        return 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_db.xlf:paymentmethod.provider.paypal';
+    }
+
+    public function isAvailable(string $currency): bool
+    {
+        if (!in_array(strtoupper($currency), self::CURRENCIES, true)) {
+            return false;
+        }
+        $site = ($GLOBALS['TYPO3_REQUEST'] ?? null)?->getAttribute('site');
+        return !$site instanceof Site || $this->config($site) !== null;
+    }
+
+    public function initiate(array $order): PaymentResult
+    {
+        return PaymentResult::failed('online provider');
+    }
+
+    public function start(PaymentRequest $request): PaymentResult
+    {
+        $config = $this->config($this->siteFinder->getSiteByIdentifier((string)$request->order['site']));
+        if ($config === null) {
+            return PaymentResult::failed('PayPal is not configured (commerce.paypal.clientId / secret)');
+        }
+        $body = [
+            'intent' => 'CAPTURE',
+            'purchase_units' => [[
+                'reference_id' => $request->orderNumber,
+                'invoice_id' => $request->orderNumber . '-' . $request->transactionUid,
+                'custom_id' => (string)$request->transactionUid,
+                'amount' => ['currency_code' => strtoupper($request->currency), 'value' => self::amount($request->amount, $request->currency)],
+            ]],
+            'payment_source' => ['paypal' => ['experience_context' => array_filter([
+                'return_url' => $request->returnUrl,
+                'cancel_url' => $request->cancelUrl,
+                'user_action' => 'PAY_NOW',
+                'shipping_preference' => 'NO_SHIPPING',
+                'locale' => self::locale($request->language),
+                'brand_name' => $config['brandName'] !== '' ? mb_substr($config['brandName'], 0, 127) : null,
+            ])]],
+        ];
+        $response = $this->api($config, 'POST', '/v2/checkout/orders', $body, 'wsc-order-' . $request->transactionUid);
+        $approve = '';
+        foreach ($response['links'] ?? [] as $link) {
+            if (in_array($link['rel'] ?? '', ['payer-action', 'approve'], true)) {
+                $approve = (string)$link['href'];
+            }
+        }
+        if (($response['id'] ?? '') === '' || $approve === '') {
+            return PaymentResult::failed('PayPal: no approval link (' . ($response['_error'] ?? 'unexpected answer') . ')');
+        }
+        return PaymentResult::redirect($approve, (string)$response['id']);
+    }
+
+    public function verify(array $transaction, ServerRequestInterface $request): string
+    {
+        $site = $request->getAttribute('site');
+        $config = $site instanceof Site ? $this->config($site) : null;
+        if ($config === null) {
+            return 'pending';
+        }
+        return $this->settle($config, (string)$transaction['reference'], (string)$transaction['amount'], (string)$transaction['currency']);
+    }
+
+    public function parseWebhook(ServerRequestInterface $request): ?WebhookNotification
+    {
+        $site = $request->getAttribute('site');
+        $config = $site instanceof Site ? $this->config($site) : null;
+        if ($config === null || $config['webhookId'] === '') {
+            throw new \RuntimeException('PayPal webhook without commerce.paypal.webhookId – cannot verify the signature');
+        }
+        $body = (string)$request->getBody();
+        $event = json_decode($body, true, 64, JSON_THROW_ON_ERROR);
+        $check = $this->api($config, 'POST', '/v1/notifications/verify-webhook-signature', [
+            'auth_algo' => $request->getHeaderLine('PAYPAL-AUTH-ALGO'),
+            'cert_url' => $request->getHeaderLine('PAYPAL-CERT-URL'),
+            'transmission_id' => $request->getHeaderLine('PAYPAL-TRANSMISSION-ID'),
+            'transmission_sig' => $request->getHeaderLine('PAYPAL-TRANSMISSION-SIG'),
+            'transmission_time' => $request->getHeaderLine('PAYPAL-TRANSMISSION-TIME'),
+            'webhook_id' => $config['webhookId'],
+            'webhook_event' => $event,
+        ]);
+        if (($check['verification_status'] ?? '') !== 'SUCCESS') {
+            throw new \RuntimeException('PayPal webhook signature not verified');
+        }
+        $type = (string)($event['event_type'] ?? '');
+        $resource = (array)($event['resource'] ?? []);
+        $orderId = (string)($resource['supplementary_data']['related_ids']['order_id'] ?? '');
+        [$reference, $status] = match ($type) {
+            'PAYMENT.CAPTURE.COMPLETED' => [$orderId, 'paid'],
+            'PAYMENT.CAPTURE.DENIED', 'PAYMENT.CAPTURE.DECLINED' => [$orderId, 'failed'],
+            'PAYMENT.CAPTURE.PENDING' => [$orderId, 'pending'],
+            // approved but the customer never came back: capture here (the amount check needs the transaction, so
+            // the capture result is only "paid" when PayPal reports a completed capture)
+            'CHECKOUT.ORDER.APPROVED' => [(string)($resource['id'] ?? ''), $this->settle($config, (string)($resource['id'] ?? ''), '', '')],
+            default => ['', ''],
+        };
+        if ($reference === '' || $status === '') {
+            return null;
+        }
+        return new WebhookNotification((string)($event['id'] ?? ''), $type, $reference, $status, $body);
+    }
+
+    /**
+     * Status of a PayPal order, capturing it when it is approved. $amount/$currency '' = no amount check (webhook,
+     * the capture belongs to the order we created).
+     *
+     * @return 'paid'|'pending'|'failed'
+     */
+    private function settle(array $config, string $orderId, string $amount, string $currency): string
+    {
+        if ($orderId === '') {
+            return 'pending';
+        }
+        $order = $this->api($config, 'GET', '/v2/checkout/orders/' . rawurlencode($orderId));
+        if (($order['status'] ?? '') === 'APPROVED') {
+            $order = $this->api($config, 'POST', '/v2/checkout/orders/' . rawurlencode($orderId) . '/capture', new \stdClass(), 'wsc-capture-' . $orderId);
+            if (isset($order['_error'])) {
+                // e.g. ORDER_ALREADY_CAPTURED from a parallel webhook: read the current state
+                $order = $this->api($config, 'GET', '/v2/checkout/orders/' . rawurlencode($orderId));
+            }
+        }
+        $status = (string)($order['status'] ?? '');
+        if ($status === 'VOIDED') {
+            return 'failed';
+        }
+        if ($status !== 'COMPLETED') {
+            return 'pending';
+        }
+        $capture = $order['purchase_units'][0]['payments']['captures'][0] ?? [];
+        $captureStatus = (string)($capture['status'] ?? '');
+        if (in_array($captureStatus, ['DECLINED', 'FAILED'], true)) {
+            return 'failed';
+        }
+        if ($captureStatus !== 'COMPLETED') {
+            return 'pending';
+        }
+        if ($amount !== '') {
+            $paid = (string)($capture['amount']['value'] ?? '');
+            $paidCurrency = strtoupper((string)($capture['amount']['currency_code'] ?? ''));
+            if ($paidCurrency !== strtoupper($currency) || bccomp($paid, self::amount($amount, $currency), 2) !== 0) {
+                $this->logger->error('PayPal order {id}: captured {paid} {pc}, expected {amount} {currency}', ['id' => $orderId, 'paid' => $paid, 'pc' => $paidCurrency, 'amount' => $amount, 'currency' => $currency]);
+                return 'failed';
+            }
+        }
+        return 'paid';
+    }
+
+    /** @return array{clientId: string, secret: string, sandbox: bool, webhookId: string, brandName: string}|null */
+    private function config(Site $site): ?array
+    {
+        $settings = $site->getSettings();
+        $clientId = trim((string)$settings->get('commerce.paypal.clientId', ''));
+        $secret = trim((string)$settings->get('commerce.paypal.secret', ''));
+        if ($clientId === '' || $secret === '') {
+            return null;
+        }
+        return [
+            'clientId' => $clientId,
+            'secret' => $secret,
+            'sandbox' => (bool)$settings->get('commerce.paypal.sandbox', true),
+            'webhookId' => trim((string)$settings->get('commerce.paypal.webhookId', '')),
+            'brandName' => trim((string)$settings->get('commerce.paypal.brandName', '')),
+        ];
+    }
+
+    /**
+     * Call the REST API. Errors are returned as "_error" (status and PayPal's issue), not thrown – except
+     * authentication, which means misconfiguration.
+     *
+     * @return array<string, mixed>
+     */
+    private function api(array $config, string $method, string $path, array|\stdClass|null $body = null, string $requestId = ''): array
+    {
+        $headers = ['Authorization' => 'Bearer ' . $this->token($config), 'Content-Type' => 'application/json', 'Prefer' => 'return=representation'];
+        if ($requestId !== '') {
+            $headers['PayPal-Request-Id'] = $requestId;
+        }
+        $options = ['headers' => $headers, 'http_errors' => false, 'timeout' => 20];
+        if ($body !== null) {
+            $options['body'] = json_encode($body, JSON_UNESCAPED_SLASHES);
+        }
+        $response = $this->http->request(self::base($config) . $path, $method, $options);
+        $data = json_decode((string)$response->getBody(), true) ?: [];
+        if ($response->getStatusCode() >= 400) {
+            $issue = (string)($data['details'][0]['issue'] ?? $data['name'] ?? '');
+            $this->logger->warning('PayPal {method} {path}: HTTP {status} {issue}', ['method' => $method, 'path' => $path, 'status' => $response->getStatusCode(), 'issue' => $issue, 'debugId' => $data['debug_id'] ?? '']);
+            $data['_error'] = $response->getStatusCode() . ' ' . $issue;
+        }
+        return $data;
+    }
+
+    private function token(array $config): string
+    {
+        $key = $config['clientId'] . '|' . (int)$config['sandbox'];
+        if (($this->tokens[$key]['expires'] ?? 0) > time() + 60) {
+            return $this->tokens[$key]['token'];
+        }
+        $response = $this->http->request(self::base($config) . '/v1/oauth2/token', 'POST', [
+            'auth' => [$config['clientId'], $config['secret']],
+            'form_params' => ['grant_type' => 'client_credentials'],
+            'http_errors' => false,
+            'timeout' => 20,
+        ]);
+        $data = json_decode((string)$response->getBody(), true) ?: [];
+        if ($response->getStatusCode() !== 200 || ($data['access_token'] ?? '') === '') {
+            throw new \RuntimeException('PayPal authentication failed (HTTP ' . $response->getStatusCode() . ') – check commerce.paypal.clientId / secret / sandbox');
+        }
+        $this->tokens[$key] = ['token' => (string)$data['access_token'], 'expires' => time() + (int)($data['expires_in'] ?? 300)];
+        return $this->tokens[$key]['token'];
+    }
+
+    private static function base(array $config): string
+    {
+        return $config['sandbox'] ? 'https://api-m.sandbox.paypal.com' : 'https://api-m.paypal.com';
+    }
+
+    private static function amount(string $amount, string $currency): string
+    {
+        return in_array(strtoupper($currency), self::ZERO_DECIMAL, true) ? bcadd($amount, '0', 0) : bcadd($amount, '0', 2);
+    }
+
+    private static function locale(string $language): ?string
+    {
+        return match (strtolower(substr($language, 0, 2))) {
+            'de' => 'de-DE', 'fr' => 'fr-FR', 'it' => 'it-IT', 'nl' => 'nl-NL', 'es' => 'es-ES', 'en' => 'en-US',
+            default => null,
+        };
+    }
+}

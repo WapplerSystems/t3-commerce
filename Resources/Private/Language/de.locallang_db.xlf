@@ -1502,6 +1502,10 @@
 				<source>No price is shown; the product can be put into the cart but not ordered – the cart is sent as a quote request instead. Applies to the variants of a configurable product too.</source>
 				<target>Es wird kein Preis angezeigt; das Produkt kann in den Warenkorb gelegt, aber nicht bestellt werden – der Warenkorb wird stattdessen als Angebotsanfrage gesendet. Gilt auch für die Varianten eines konfigurierbaren Produkts.</target>
 			</trans-unit>
+			<trans-unit id="paymentmethod.provider.paypal" approved="yes">
+				<source>PayPal</source>
+				<target>PayPal</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

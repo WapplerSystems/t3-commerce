@@ -636,6 +636,16 @@ Payment providers implement `PaymentProviderInterface` (DI tag `ws_commerce.paym
 availability). Built in: invoice, prepayment, cash on pickup (offline) and a simulated test provider. Every
 registered provider appears in the payment method record's provider select.
 
+**PayPal** (built in, provider `paypal`): PayPal Checkout through the Orders API v2. Create a REST app at
+developer.paypal.com (*Apps & Credentials*; sandbox for tests with the generated sandbox buyer account) and set
+`commerce.paypal.clientId`, `commerce.paypal.secret` (better `%env(PAYPAL_SECRET)%`) and `commerce.paypal.sandbox`
+per site, then a payment method with provider "PayPal". Flow: the order is created at PayPal (amount, order number,
+`PayPal-Request-Id` for idempotency), the customer approves on PayPal's page, on return the shop captures and checks
+amount and currency of the capture before the order counts as paid. Webhooks (`<site base>_commerce/payment/webhook/paypal`,
+events `PAYMENT.CAPTURE.*` and `CHECKOUT.ORDER.APPROVED`) need `commerce.paypal.webhookId`; PayPal verifies the
+signature, unverifiable calls are refused. Without a webhook the return alone settles the payment. Refunds are made
+in the PayPal account for now (credit memos record them).
+
 **Online providers** implement `OnlinePaymentProviderInterface` – usually in a package of their own:
 
 1. `start(PaymentRequest)`: create the payment at the provider and answer with `PaymentResult::redirect($url,

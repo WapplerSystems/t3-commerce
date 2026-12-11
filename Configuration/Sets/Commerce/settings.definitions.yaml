@@ -13,6 +13,9 @@ categories:
   commerce.quotes:
     label: 'Quote requests'
     parent: commerce
+  commerce.paypal:
+    label: 'PayPal'
+    parent: commerce
   commerce.withdrawal:
     label: 'Consumer rights'
     parent: commerce
@@ -202,6 +205,35 @@ settings:
     category: commerce.forms
     type: string
     default: 'EXT:ws_commerce/Resources/Private/Forms/Withdrawal.form.yaml'
+  commerce.paypal.clientId:
+    label: 'PayPal: client ID'
+    description: 'Of the REST app at developer.paypal.com (Apps & Credentials). Then create a payment method with provider "PayPal".'
+    category: commerce.paypal
+    type: string
+    default: ''
+  commerce.paypal.secret:
+    label: 'PayPal: secret'
+    description: 'Better as environment variable: %env(PAYPAL_SECRET)% – the site configuration is often under version control.'
+    category: commerce.paypal
+    type: string
+    default: ''
+  commerce.paypal.sandbox:
+    label: 'PayPal: sandbox (test mode)'
+    description: 'On: api-m.sandbox.paypal.com with sandbox accounts, no real money. Off: live.'
+    category: commerce.paypal
+    type: bool
+    default: true
+  commerce.paypal.webhookId:
+    label: 'PayPal: webhook ID'
+    description: 'Of the webhook registered for <site base>_commerce/payment/webhook/paypal (events PAYMENT.CAPTURE.*, CHECKOUT.ORDER.APPROVED). Needed to verify webhook signatures; without it webhooks are refused and payments are confirmed when the customer returns.'
+    category: commerce.paypal
+    type: string
+    default: ''
+  commerce.paypal.brandName:
+    label: 'PayPal: shop name on the PayPal page'
+    category: commerce.paypal
+    type: string
+    default: ''
   commerce.quotes.enabled:
     label: 'Quote requests: every cart can be sent as a request'
     description: 'Shows "Request a quote" in the cart (B2B). Off: only carts with "price on request" products can be sent – they cannot be ordered. Place the plugin "Quote request" on a page and set it below.'
