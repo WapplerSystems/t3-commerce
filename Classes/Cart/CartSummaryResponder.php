@@ -49,7 +49,7 @@ final readonly class CartSummaryResponder
         $this->context->setAspect('language', LanguageAspectFactory::createFromSiteLanguage($language));
 
         $view = $this->cart->build(PriceContext::fromContext($this->context), $language, false);
-        $currency = (string)$site->getSettings()->get('commerce.currency', 'EUR') ?: 'EUR';
+        $currency = (string)\WapplerSystems\Commerce\Store\StoreSettings::of($site)->get('commerce.currency', 'EUR') ?: 'EUR';
         $formatter = new \NumberFormatter((string)$language->getLocale(), \NumberFormatter::CURRENCY);
         $formatted = $formatter->formatCurrency((float)$view->subtotal, $currency);
 

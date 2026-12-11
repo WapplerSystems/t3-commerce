@@ -57,7 +57,7 @@ final readonly class SuggestResponder implements MiddlewareInterface
         $payload = ['query' => $text, 'products' => [], 'categories' => []];
         if (mb_strlen($text) >= 2 && $this->search->isEnabled($site)) {
             try {
-                $found = $this->search->suggest($site, $language, $text, (bool)$site->getSettings()->get('commerce.hideSoldOut', false));
+                $found = $this->search->suggest($site, $language, $text, (bool)\WapplerSystems\Commerce\Store\StoreSettings::of($site)->get('commerce.hideSoldOut', false));
                 $payload['products'] = $this->products($site, $language, $found['uids']);
                 $payload['categories'] = $found['categories'];
             } catch (\Throwable $e) {
@@ -76,8 +76,8 @@ final readonly class SuggestResponder implements MiddlewareInterface
         if ($uids === []) {
             return [];
         }
-        $detailPid = (int)$site->getSettings()->get('commerce.detailPid', 0);
-        $currency = (string)$site->getSettings()->get('commerce.currency', 'EUR') ?: 'EUR';
+        $detailPid = (int)\WapplerSystems\Commerce\Store\StoreSettings::of($site)->get('commerce.detailPid', 0);
+        $currency = (string)\WapplerSystems\Commerce\Store\StoreSettings::of($site)->get('commerce.currency', 'EUR') ?: 'EUR';
         $formatter = new \NumberFormatter((string)$language->getLocale(), \NumberFormatter::CURRENCY);
         $rows = $this->catalog->findByUids($uids);
         $result = [];

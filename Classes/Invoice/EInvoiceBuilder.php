@@ -67,8 +67,8 @@ final readonly class EInvoiceBuilder
         if ($memo !== null) {
             ['order' => $order, 'items' => $items] = $this->memos->asDocument($order, $memo);
         }
-        $invoice = InvoiceSettings::fromSite($site);
-        $checkout = CheckoutSettings::fromSite($site);
+        $invoice = InvoiceSettings::fromSite($site, (int)($order['order_language'] ?? 0));
+        $checkout = CheckoutSettings::fromSite($site, (int)($order['order_language'] ?? 0));
         $currency = (string)$order['currency'];
         $inclTax = (bool)$order['prices_include_tax'];
         $date = (new \DateTimeImmutable())->setTimestamp((int)$order['crdate']);

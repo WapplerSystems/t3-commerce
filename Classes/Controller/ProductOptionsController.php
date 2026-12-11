@@ -60,7 +60,7 @@ final class ProductOptionsController extends ActionController
         $site = $this->request->getAttribute('site');
         $this->view->assignMultiple([
             'productForm' => [
-                'persistenceIdentifier' => (string)$site->getSettings()->get('commerce.forms.productOptions', 'EXT:ws_commerce/Resources/Private/Forms/ProductOptions.form.yaml'),
+                'persistenceIdentifier' => (string)\WapplerSystems\Commerce\Store\StoreSettings::of($site)->get('commerce.forms.productOptions', 'EXT:ws_commerce/Resources/Private/Forms/ProductOptions.form.yaml'),
                 'factory' => ProductOptionsFormFactory::class,
                 'override' => [
                     AbstractCommerceFormFactory::CONTEXT => [

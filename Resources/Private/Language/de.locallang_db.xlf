@@ -1274,6 +1274,14 @@
 				<source>All stores</source>
 				<target>Alle Stores</target>
 			</trans-unit>
+			<trans-unit id="site_language.commerceSettings" approved="yes">
+				<source>Shop settings for this language</source>
+				<target>Shop-Einstellungen für diese Sprache</target>
+			</trans-unit>
+			<trans-unit id="site_language.commerceSettings.description" approved="yes">
+				<source>Overrides commerce site settings for this language (store view), one per line: "mail.from = shop-en@example.com". "\n" is a line break. Currency, prices incl. tax, minimum order, folders, number ranges, search, cart reminder and downloads stay site-wide.</source>
+				<target>Überschreibt Shop-Einstellungen der Site für diese Sprache (Store View), eine pro Zeile: "mail.from = shop-en@example.com". "\n" ist ein Zeilenumbruch. Währung, Preise inkl. Steuer, Mindestbestellwert, Ordner, Nummernkreise, Suche, Warenkorb-Erinnerung und Downloads gelten für die ganze Site.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

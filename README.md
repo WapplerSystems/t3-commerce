@@ -280,6 +280,23 @@ price. Tier prices have a "Store" column ('' = all stores); a fixed tier for all
 currency, so shops with different currencies give their tiers a store (percent tiers fit everywhere). Without a store
 (backend, CLI) the general prices apply. Custom option and download link surcharges stay global.
 
+**Settings per store view** (site language): in the Sites module every language has a field "Shop settings for this
+language" (`commerceSettings` in `config.yaml`) that overrides site settings, one per line:
+
+```
+mail.from = shop-en@example.com
+mail.fromName = Example Shop
+bankDetails = Example Ltd\nIBAN GB00 …
+termsPid = 42
+```
+
+The prefix `commerce.` is optional, `\n` is a line break, `true`/`false` are booleans; only settings defined in a set
+are taken. Currency, prices incl. tax, minimum order total, folders, order number prefix, low-stock threshold, number
+ranges, search, cart reminder and downloads stay site-wide (`StoreSettings::SITE_ONLY`). Code reads settings with
+`StoreSettings::of($site, $languageId)` – without a language id, the language of the current store. Order mails,
+invoices and e-invoices take the order language, the cart reminder the language of the cart, also from the backend
+and the CLI.
+
 Store-scoped records still live in folders: the folder decides *which records* a site's plugins and configuration
 read (`commerce.storagePid`), the "Stores" field decides *where* a shared record applies – a product folder used by
 several sites does not need to be copied.

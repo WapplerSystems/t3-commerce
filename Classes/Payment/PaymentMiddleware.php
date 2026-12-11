@@ -66,7 +66,7 @@ final readonly class PaymentMiddleware implements MiddlewareInterface
     /** Confirmation page of the checkout plugin (the link the customer also has from the mail). */
     private function toConfirmation(Site $site, string $token, bool $found): ResponseInterface
     {
-        $checkoutPid = (int)$site->getSettings()->get('commerce.checkoutPid', 0);
+        $checkoutPid = (int)\WapplerSystems\Commerce\Store\StoreSettings::of($site)->get('commerce.checkoutPid', 0);
         if (!$found || $checkoutPid <= 0) {
             return (new HtmlResponse('Not found', 404))->withHeader('Cache-Control', 'no-store');
         }

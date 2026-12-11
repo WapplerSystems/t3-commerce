@@ -50,7 +50,7 @@ final class ProductController extends ActionController
             GeneralUtility::intExplode(',', (string)($framework['persistence']['storagePid'] ?? ''), true),
             GeneralUtility::intExplode(',', (string)($this->settings['categories'] ?? ''), true),
             (string)($this->settings['orderBy'] ?? CatalogQuery::ORDER_MANUAL),
-            (bool)$this->request->getAttribute('site')->getSettings()->get('commerce.hideSoldOut', false),
+            (bool)\WapplerSystems\Commerce\Store\StoreSettings::of($this->request->getAttribute('site'))->get('commerce.hideSoldOut', false),
         );
         $paginator = new CatalogPaginator($this->catalog, $query, max(1, $currentPage), max(1, (int)($this->settings['itemsPerPage'] ?? 12)));
         $this->addCacheTags([ProductRowRepository::TABLE, PriceRuleRepository::TABLE]);
@@ -120,7 +120,7 @@ final class ProductController extends ActionController
         $site = $this->request->getAttribute('site');
         $query = \WapplerSystems\Commerce\Search\SearchQuery::fromArguments(
             $q, $f, $sort, $page, $storage, $categories,
-            (bool)$site->getSettings()->get('commerce.hideSoldOut', false),
+            (bool)\WapplerSystems\Commerce\Store\StoreSettings::of($site)->get('commerce.hideSoldOut', false),
             max(1, (int)($this->settings['itemsPerPage'] ?? 12)),
             $c,
             $pmin,

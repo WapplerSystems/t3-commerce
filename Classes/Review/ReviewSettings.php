@@ -21,9 +21,10 @@ final readonly class ReviewSettings
         public bool $notify,
     ) {}
 
-    public static function fromSite(Site $site): self
+    /** @param int|null $languageId language (store view) whose overrides apply; null = of the current store */
+    public static function fromSite(Site $site, ?int $languageId = null): self
     {
-        $settings = $site->getSettings();
+        $settings = \WapplerSystems\Commerce\Store\StoreSettings::of($site, $languageId);
         $who = (string)$settings->get('commerce.reviews.who', 'buyers');
         return new self(
             (bool)$settings->get('commerce.reviews.enabled', false),

@@ -52,7 +52,7 @@ final class ReviewFormController extends ActionController
             'state' => $state,
             'accountPid' => (int)($this->settings['accountPid'] ?? 0),
             'reviewForm' => $state !== 'form' ? null : [
-                'persistenceIdentifier' => (string)$site->getSettings()->get('commerce.forms.review', 'EXT:ws_commerce/Resources/Private/Forms/Review.form.yaml'),
+                'persistenceIdentifier' => (string)\WapplerSystems\Commerce\Store\StoreSettings::of($site)->get('commerce.forms.review', 'EXT:ws_commerce/Resources/Private/Forms/Review.form.yaml'),
                 'factory' => ReviewFormFactory::class,
                 'override' => [
                     AbstractCommerceFormFactory::CONTEXT => [

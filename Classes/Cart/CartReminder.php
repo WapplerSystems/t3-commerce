@@ -168,8 +168,8 @@ final readonly class CartReminder
     /** @param list<array<string, mixed>> $items */
     private function mail(Site $site, array $cart, array $items, string $token): void
     {
-        $settings = CheckoutSettings::fromSite($site);
         $language = $this->language($site, (int)$cart['reminder_language']);
+        $settings = CheckoutSettings::fromSite($site, $language->getLanguageId());
         $stopUrl = self::url($site, self::PATH_STOP, $token);
         $email = (new FluidEmail())
             ->format(FluidEmail::FORMAT_BOTH)

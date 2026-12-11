@@ -34,9 +34,10 @@ final readonly class CheckoutSettings
         public int $lowStockThreshold = 0,
     ) {}
 
-    public static function fromSite(Site $site): self
+    /** @param int|null $languageId language (store view) whose overrides apply; null = of the current store */
+    public static function fromSite(Site $site, ?int $languageId = null): self
     {
-        $settings = $site->getSettings();
+        $settings = \WapplerSystems\Commerce\Store\StoreSettings::of($site, $languageId);
         $get = static fn(string $key, mixed $default) => $settings->get('commerce.' . $key, $default);
         $storage = GeneralUtility::intExplode(',', (string)$get('storagePid', ''), true);
         $countries = array_values(array_unique(array_filter(array_map(

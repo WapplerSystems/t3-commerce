@@ -48,13 +48,14 @@ final readonly class InvoiceRenderer
             ['order' => $order, 'items' => $items] = $this->memos->asDocument($order, $memo);
         }
         $language = $this->language($site, (int)$order['order_language']);
-        $invoice = InvoiceSettings::fromSite($site);
-        $checkout = CheckoutSettings::fromSite($site);
+        // settings of the order language (store view): bank details, sender, invoice texts
+        $invoice = InvoiceSettings::fromSite($site, $language->getLanguageId());
+        $checkout = CheckoutSettings::fromSite($site, $language->getLanguageId());
         $qr = !$creditNote && in_array((string)$order['payment_provider'], ['invoice', 'prepayment'], true) && $order['payment_status'] !== 'paid' && $order['status'] !== 'canceled'
             ? SwissQrBill::forOrder($order, $invoice)
             : null;
         $paths = ['EXT:ws_commerce/Resources/Private/'];
-        $custom = trim((string)$site->getSettings()->get('commerce.invoice.templateRootPath', ''));
+        $custom = trim((string)\WapplerSystems\Commerce\Store\StoreSettings::of($site, $language->getLanguageId())->get('commerce.invoice.templateRootPath', ''));
         $view = $this->viewFactory->create(new ViewFactoryData(
             templateRootPaths: array_filter([$paths[0] . 'Templates/', $custom]),
             partialRootPaths: [$paths[0] . 'Partials/'],

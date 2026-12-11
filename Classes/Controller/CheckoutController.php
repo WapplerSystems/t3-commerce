@@ -98,7 +98,7 @@ final class CheckoutController extends ActionController
      */
     private function checkoutForm(CheckoutData $data, array $extra, \WapplerSystems\Commerce\Checkout\CheckoutSummary $summary, CheckoutSettings $settings): array
     {
-        $siteSettings = $this->site()->getSettings();
+        $siteSettings = \WapplerSystems\Commerce\Store\StoreSettings::of($this->site());
         $list = static fn(string $key): array => array_values(array_filter(array_map('trim', explode(',', (string)$siteSettings->get($key, '')))));
         $values = $extra + CheckoutFormValues::fromData($data);
         $cart = $this->session->getCart();

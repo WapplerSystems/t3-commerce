@@ -49,7 +49,7 @@ final readonly class CartReminderResponder
             return new HtmlResponse($this->page($site, 'reminder.invalid'), 404, $headers);
         }
         $this->session->adoptReminderCart($cart);
-        $cartPid = (int)$site->getSettings()->get('commerce.cartPid', 0);
+        $cartPid = (int)\WapplerSystems\Commerce\Store\StoreSettings::of($site)->get('commerce.cartPid', 0);
         $target = $cartPid > 0 ? (string)$site->getRouter()->generateUri($cartPid) : (string)$site->getBase();
         return new RedirectResponse($target, 303, $headers);
     }

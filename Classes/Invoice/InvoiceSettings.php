@@ -31,9 +31,10 @@ final readonly class InvoiceSettings
         public bool $attachToConfirmation = false,
     ) {}
 
-    public static function fromSite(Site $site): self
+    /** @param int|null $languageId language (store view) whose overrides apply; null = of the current store */
+    public static function fromSite(Site $site, ?int $languageId = null): self
     {
-        $settings = $site->getSettings();
+        $settings = \WapplerSystems\Commerce\Store\StoreSettings::of($site, $languageId);
         $get = static fn(string $key, mixed $default) => $settings->get('commerce.invoice.' . $key, $default);
         return new self(
             trim((string)$get('creditorName', '')),

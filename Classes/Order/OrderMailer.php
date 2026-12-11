@@ -113,6 +113,8 @@ final class OrderMailer
     private function send(string $template, array $order, array $items, CheckoutSettings $settings, Site $site, bool $forShop, string $comment = '', array $variables = [], array $attachments = []): void
     {
         $language = $this->language($site, (int)($order['order_language'] ?? 0));
+        // sender, reply-to and bank details of the order language (store view), also when sent from the backend
+        $settings = CheckoutSettings::fromSite($site, $language->getLanguageId());
         $from = $settings->mailFrom !== ''
             ? new Address($settings->mailFrom, $settings->mailFromName)
             : new Address(MailUtility::getSystemFromAddress(), MailUtility::getSystemFromName() ?? '');

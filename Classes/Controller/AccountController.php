@@ -162,7 +162,7 @@ final class AccountController extends ActionController
             'loggedIn' => true,
             'address' => $row,
             'addressForm' => [
-                'persistenceIdentifier' => (string)$this->site()->getSettings()->get('commerce.forms.address', 'EXT:ws_commerce/Resources/Private/Forms/Address.form.yaml'),
+                'persistenceIdentifier' => (string)\WapplerSystems\Commerce\Store\StoreSettings::of($this->site())->get('commerce.forms.address', 'EXT:ws_commerce/Resources/Private/Forms/Address.form.yaml'),
                 'factory' => \WapplerSystems\Commerce\Form\Factory\AddressFormFactory::class,
                 'override' => [
                     'renderingOptions' => [
@@ -220,7 +220,7 @@ final class AccountController extends ActionController
             $reasons[$reason] = $label('return.reason.' . $reason) ?: $reason;
         }
         return [
-            'persistenceIdentifier' => (string)$this->site()->getSettings()->get('commerce.forms.return', 'EXT:ws_commerce/Resources/Private/Forms/Return.form.yaml'),
+            'persistenceIdentifier' => (string)\WapplerSystems\Commerce\Store\StoreSettings::of($this->site())->get('commerce.forms.return', 'EXT:ws_commerce/Resources/Private/Forms/Return.form.yaml'),
             'factory' => \WapplerSystems\Commerce\Form\Factory\ReturnFormFactory::class,
             'override' => [
                 'renderingOptions' => [

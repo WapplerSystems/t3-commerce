@@ -956,6 +956,12 @@
 			<trans-unit id="tierprice.site.all">
 				<source>All stores</source>
 			</trans-unit>
+			<trans-unit id="site_language.commerceSettings">
+				<source>Shop settings for this language</source>
+			</trans-unit>
+			<trans-unit id="site_language.commerceSettings.description">
+				<source>Overrides commerce site settings for this language (store view), one per line: "mail.from = shop-en@example.com". "\n" is a line break. Currency, prices incl. tax, minimum order, folders, number ranges, search, cart reminder and downloads stay site-wide.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

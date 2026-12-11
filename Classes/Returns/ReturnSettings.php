@@ -16,9 +16,10 @@ final readonly class ReturnSettings
         public array $reasons,
     ) {}
 
-    public static function fromSite(Site $site): self
+    /** @param int|null $languageId language (store view) whose overrides apply; null = of the current store */
+    public static function fromSite(Site $site, ?int $languageId = null): self
     {
-        $settings = $site->getSettings();
+        $settings = \WapplerSystems\Commerce\Store\StoreSettings::of($site, $languageId);
         $reasons = array_values(array_filter(array_map('trim', explode(',', (string)$settings->get('commerce.returns.reasons', 'damaged,wrong_item,not_as_described,no_longer_needed,other')))));
         return new self(
             (bool)$settings->get('commerce.returns.enabled', false),
