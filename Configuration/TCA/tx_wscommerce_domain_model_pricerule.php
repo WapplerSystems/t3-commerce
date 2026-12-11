@@ -46,6 +46,16 @@ return [
             'l10n_mode' => 'exclude',
             'config' => ['type' => 'check', 'renderType' => 'checkboxToggle'],
         ],
+        'sites' => [
+            'label' => 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_db.xlf:sites',
+            'description' => 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_db.xlf:sites.description',
+            'l10n_mode' => 'exclude',
+            'config' => [
+                'type' => 'select',
+                'renderType' => 'selectCheckBox',
+                'itemsProcFunc' => \WapplerSystems\Commerce\Tca\SiteItems::class . '->addItems',
+            ],
+        ],
         'customer_groups' => [
             'label' => $ll . '.customer_groups',
             'description' => $ll . '.customer_groups.description',
@@ -142,9 +152,9 @@ return [
         ],
     ],
     'types' => [
-        'catalog' => ['showitem' => '--div--;core.form.tabs:general, rule_type, title, --palette--;;action_catalog, stop_further, --div--;' . $ll . '.tab.conditions, customer_groups, categories, product_types, skus, --div--;core.form.tabs:access, hidden, --palette--;;time, --div--;core.form.tabs:language, sys_language_uid, l10n_parent'],
+        'catalog' => ['showitem' => '--div--;core.form.tabs:general, rule_type, title, --palette--;;action_catalog, stop_further, --div--;' . $ll . '.tab.conditions, sites, customer_groups, categories, product_types, skus, --div--;core.form.tabs:access, hidden, --palette--;;time, --div--;core.form.tabs:language, sys_language_uid, l10n_parent'],
         'cart' => [
-            'showitem' => '--div--;core.form.tabs:general, rule_type, title, --palette--;;action_cart, free_shipping, stop_further, --div--;' . $ll . '.tab.coupon, coupon_code, --palette--;;uses, --div--;' . $ll . '.tab.conditions, customer_groups, min_subtotal, categories, product_types, skus, --div--;core.form.tabs:access, hidden, --palette--;;time, --div--;core.form.tabs:language, sys_language_uid, l10n_parent',
+            'showitem' => '--div--;core.form.tabs:general, rule_type, title, --palette--;;action_cart, free_shipping, stop_further, --div--;' . $ll . '.tab.coupon, coupon_code, --palette--;;uses, --div--;' . $ll . '.tab.conditions, sites, customer_groups, min_subtotal, categories, product_types, skus, --div--;core.form.tabs:access, hidden, --palette--;;time, --div--;core.form.tabs:language, sys_language_uid, l10n_parent',
             // a fixed price makes no sense for a whole cart
             'columnsOverrides' => [
                 'action_type' => ['config' => ['items' => [

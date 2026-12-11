@@ -33,7 +33,7 @@ final class CartRuleEngine
      * @param list<int> $storagePids
      * @param list<int> $customerGroups
      */
-    public function apply(array $lines, Amount $subtotal, string $couponCode, array $storagePids, array $customerGroups, int $feUser = 0, string $email = ''): CartDiscountResult
+    public function apply(array $lines, Amount $subtotal, string $couponCode, array $storagePids, array $customerGroups, int $feUser = 0, string $email = '', string $site = ''): CartDiscountResult
     {
         $couponCode = self::normalizeCode($couponCode);
         $remaining = [];
@@ -48,6 +48,9 @@ final class CartRuleEngine
         $couponError = $couponCode !== '' ? 'invalid' : '';
 
         foreach ($this->rules->findActive(PriceRule::TYPE_CART, $storagePids) as $rule) {
+            if (!$rule->appliesToSite($site)) {
+                continue; // a coupon of another store is "invalid" here, not "not applicable"
+            }
             if ($rule->couponCode !== '') {
                 if ($rule->couponCode !== $couponCode) {
                     continue;

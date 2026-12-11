@@ -28,7 +28,7 @@ final class CatalogRuleApplier
         $best = null;
         $facts = null;
         foreach ($this->rules->findActive(PriceRule::TYPE_CATALOG) as $rule) {
-            if (!$rule->appliesToCustomer($context->customerGroups)) {
+            if (!$rule->appliesToSite($context->site) || !$rule->appliesToCustomer($context->customerGroups)) {
                 continue;
             }
             if ($rule->hasProductConditions() && !$rule->appliesToProduct($facts ??= $this->facts->forProduct($product))) {

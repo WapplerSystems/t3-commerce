@@ -14,6 +14,7 @@ use TYPO3\CMS\Core\Database\Query\Restriction\FrontendRestrictionContainer;
 use TYPO3\CMS\Core\Domain\Repository\PageRepository;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use WapplerSystems\Commerce\Product\ProductRowRepository;
+use WapplerSystems\Commerce\Store\StoreScope;
 
 /**
  * Frontend reads of products: visibility from the context (hidden/start/end, preview for backend users) and the
@@ -22,6 +23,7 @@ use WapplerSystems\Commerce\Product\ProductRowRepository;
  * translation. In strict language mode untranslated products are left out, also in the count.
  *
  * Variants (simple products with a parent) are never listed on their own; they show up on their parent.
+ * Store scope: only products sold in the current site ("sites" empty or containing it).
  */
 final class CatalogRepository
 {
@@ -171,6 +173,11 @@ final class CatalogRepository
         $qb->from(self::TABLE, 'p')->where($qb->expr()->in('p.sys_language_uid', [0, -1]));
         if (!$variants) {
             $qb->andWhere($qb->expr()->eq('p.parent', 0));
+        }
+        $site = StoreScope::site($this->context);
+        if ($site !== '') {
+            // not sold in this store: neither listed nor shown nor sold (variants follow their parent)
+            $qb->andWhere(StoreScope::constraint($qb, $site, 'p', true));
         }
         $language = $this->languageAspect();
         if ($language->getContentId() > 0 && in_array($language->getOverlayType(), [LanguageAspect::OVERLAYS_ON, LanguageAspect::OVERLAYS_ON_WITH_FLOATING], true)) {

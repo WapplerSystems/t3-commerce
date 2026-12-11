@@ -58,7 +58,7 @@ final class CheckoutCalculator
                 $weight = bcadd($weight, bcmul(is_numeric($line->weight) ? $line->weight : '0', (string)$line->quantity, 4), 4);
             }
         }
-        $discount = $this->cartRules->apply($cart->lines, $goods, $data->coupon, $settings->storagePids, $priceContext->customerGroups, $feUser, $data->email);
+        $discount = $this->cartRules->apply($cart->lines, $goods, $data->coupon, $settings->storagePids, $priceContext->customerGroups, $feUser, $data->email, $priceContext->site);
         $afterDiscount = $goods->subtract($discount->total);
 
         $shippingMethods = [];

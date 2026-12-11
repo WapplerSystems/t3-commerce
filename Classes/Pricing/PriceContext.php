@@ -5,8 +5,9 @@ declare(strict_types=1);
 namespace WapplerSystems\Commerce\Pricing;
 
 use TYPO3\CMS\Core\Context\Context;
+use WapplerSystems\Commerce\Store\StoreScope;
 
-/** Who buys how many when: everything a price depends on besides the product. */
+/** Who buys how many when and where (store = site identifier, '' = global): everything a price depends on besides the product. */
 final readonly class PriceContext
 {
     /** @var list<int> */
@@ -19,6 +20,7 @@ final readonly class PriceContext
         array $customerGroups = [],
         string|int $quantity = '1',
         public ?\DateTimeImmutable $date = null,
+        public string $site = '',
     ) {
         $this->customerGroups = array_values(array_unique(array_filter(array_map(intval(...), $customerGroups), static fn(int $g) => $g > 0)));
         $quantity = (string)$quantity;
@@ -34,11 +36,11 @@ final readonly class PriceContext
         $groups = $context->getPropertyFromAspect('frontend.user', 'isLoggedIn', false)
             ? (array)$context->getPropertyFromAspect('frontend.user', 'groupIds', [])
             : [];
-        return new self($groups, $quantity, $context->getPropertyFromAspect('date', 'full'));
+        return new self($groups, $quantity, $context->getPropertyFromAspect('date', 'full'), StoreScope::site($context));
     }
 
     public function withQuantity(string|int $quantity): self
     {
-        return new self($this->customerGroups, $quantity, $this->date);
+        return new self($this->customerGroups, $quantity, $this->date, $this->site);
     }
 }

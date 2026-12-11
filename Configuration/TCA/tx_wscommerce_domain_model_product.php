@@ -7,7 +7,7 @@ $media = '--div--;' . $ll . '.tab.media, images';
 $links = '--div--;' . $ll . '.tab.links, links_related, links_upsell, links_crosssell';
 $options = '--div--;' . $ll . '.tab.custom_options, custom_options';
 $tier = '--div--;' . $ll . '.tab.tier_prices, tier_prices';
-$rest = '--div--;' . $ll . '.tab.reviews, --palette--;;rating, reviews, --div--;core.form.tabs:categories, categories, --div--;core.form.tabs:access, hidden, starttime, endtime, --div--;core.form.tabs:language, sys_language_uid, l10n_parent';
+$rest = '--div--;' . $ll . '.tab.reviews, --palette--;;rating, reviews, --div--;core.form.tabs:categories, categories, --div--;' . $ll . '.tab.sites, sites, --div--;core.form.tabs:access, hidden, starttime, endtime, --div--;core.form.tabs:language, sys_language_uid, l10n_parent';
 
 return [
     'ctrl' => [
@@ -44,6 +44,17 @@ return [
                 // types of other extensions (ProductTypeRegistry)
                 'itemsProcFunc' => \WapplerSystems\Commerce\Tca\ProductTypeItems::class . '->addItems',
                 'default' => 'simple',
+            ],
+        ],
+        'sites' => [
+            'label' => 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_db.xlf:sites',
+            'description' => $ll . '.sites.description',
+            'l10n_mode' => 'exclude',
+            'displayCond' => 'FIELD:parent:REQ:false',
+            'config' => [
+                'type' => 'select',
+                'renderType' => 'selectCheckBox',
+                'itemsProcFunc' => \WapplerSystems\Commerce\Tca\SiteItems::class . '->addItems',
             ],
         ],
         'title' => [

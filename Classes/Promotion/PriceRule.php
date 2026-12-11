@@ -18,6 +18,7 @@ final readonly class PriceRule
      * @param list<int> $categories empty = all products
      * @param list<string> $productTypes
      * @param list<string> $skus upper case
+     * @param list<string> $sites site identifiers, empty = all
      */
     public function __construct(
         public int $uid,
@@ -37,6 +38,7 @@ final readonly class PriceRule
         public int $usesTotal,
         public int $usesPerCustomer,
         public int $timesUsed,
+        public array $sites = [],
     ) {}
 
     /** @param list<int> $categories */
@@ -61,7 +63,14 @@ final readonly class PriceRule
             (int)$row['uses_total'],
             (int)$row['uses_per_customer'],
             (int)$row['times_used'],
+            \WapplerSystems\Commerce\Store\StoreScope::parse($row['sites'] ?? ''),
         );
+    }
+
+    /** Store condition: no sites = all; no current store ('' – backend, CLI) = applies. */
+    public function appliesToSite(string $site): bool
+    {
+        return \WapplerSystems\Commerce\Store\StoreScope::applies($this->sites, $site);
     }
 
     /** @param list<int> $groups groups of the customer, empty = not logged in */

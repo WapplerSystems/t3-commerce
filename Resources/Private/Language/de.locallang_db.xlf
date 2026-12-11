@@ -1210,6 +1210,22 @@
 				<source>Number of reviews</source>
 				<target>Anzahl Bewertungen</target>
 			</trans-unit>
+			<trans-unit id="sites" approved="yes">
+				<source>Stores (sites)</source>
+				<target>Stores (Sites)</target>
+			</trans-unit>
+			<trans-unit id="sites.description" approved="yes">
+				<source>Only in these sites. None ticked = all sites.</source>
+				<target>Nur in diesen Sites. Keine angehakt = alle Sites.</target>
+			</trans-unit>
+			<trans-unit id="product.tab.sites" approved="yes">
+				<source>Stores</source>
+				<target>Stores</target>
+			</trans-unit>
+			<trans-unit id="product.sites.description" approved="yes">
+				<source>The product is listed, found and sold only in the ticked sites; none ticked = all sites. Variants follow their configurable product.</source>
+				<target>Das Produkt wird nur in den angehakten Sites gelistet, gefunden und verkauft; keine angehakt = alle Sites. Varianten folgen ihrem konfigurierbaren Produkt.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

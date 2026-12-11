@@ -23,6 +23,9 @@ CREATE TABLE tx_wscommerce_domain_model_product (
 	tax_class varchar(32) DEFAULT 'standard' NOT NULL,
 	# explicit: TCA type=group would generate longtext, which cannot be indexed without a permanent diff
 	parent int(11) unsigned DEFAULT '0' NOT NULL,
+	# stores (site identifiers, CSV) the product is sold in, empty = all (Magento "product in websites");
+	# variants follow their parent
+	sites varchar(255) DEFAULT '' NOT NULL,
 	KEY sku (sku),
 	KEY parent_product (parent)
 );
@@ -376,6 +379,8 @@ CREATE TABLE tx_wscommerce_domain_model_pricerule (
 	uses_total int(11) unsigned DEFAULT '0' NOT NULL,
 	uses_per_customer int(11) unsigned DEFAULT '0' NOT NULL,
 	times_used int(11) unsigned DEFAULT '0' NOT NULL,
+	# stores (site identifiers, CSV) the rule applies in, empty = all
+	sites varchar(255) DEFAULT '' NOT NULL,
 	KEY coupon_code (coupon_code),
 	KEY rule_type (rule_type)
 );

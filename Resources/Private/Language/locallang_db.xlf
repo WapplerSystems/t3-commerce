@@ -908,6 +908,18 @@
 			<trans-unit id="product.rating_count">
 				<source>Number of reviews</source>
 			</trans-unit>
+			<trans-unit id="sites">
+				<source>Stores (sites)</source>
+			</trans-unit>
+			<trans-unit id="sites.description">
+				<source>Only in these sites. None ticked = all sites.</source>
+			</trans-unit>
+			<trans-unit id="product.tab.sites">
+				<source>Stores</source>
+			</trans-unit>
+			<trans-unit id="product.sites.description">
+				<source>The product is listed, found and sold only in the ticked sites; none ticked = all sites. Variants follow their configurable product.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

@@ -50,6 +50,11 @@ final class ProductXmlSitemapDataProvider extends AbstractXmlSitemapDataProvider
         if ($pids !== []) {
             $qb->andWhere($qb->expr()->in('pid', $pids));
         }
+        $site = $this->request->getAttribute('site');
+        if ($site instanceof \TYPO3\CMS\Core\Site\Entity\Site) {
+            // only products sold in this site
+            $qb->andWhere(\WapplerSystems\Commerce\Store\StoreScope::constraint($qb, $site->getIdentifier()));
+        }
         $rows = $qb->executeQuery()->fetchAllAssociative();
 
         if ($languageId > 0 && $rows !== []) {

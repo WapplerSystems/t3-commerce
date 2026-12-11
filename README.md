@@ -253,11 +253,36 @@ Own element types for the shop forms (Form Set `wapplersystems/commerce-forms`):
 description and price), `CommerceDetails` (fieldset folded away), `CommerceFieldset` (fieldset that live conditions
 can hide) and `CommerceRecalculate` (the "recalculate" button).
 
+## Multi-store (sites)
+
+Magento's scopes map onto TYPO3 like this:
+
+| Magento | ws_commerce |
+|---|---|
+| Global | the installation: products, attributes, customer groups |
+| Website / store | **site** – site settings `commerce.*`, store-scoped records (field "Stores") |
+| Store view | **site language** – translations, mails and documents in the order language, one search index each |
+
+The current store is the site of the request: the middleware `wapplersystems/commerce/store` sets the context aspect
+`commerce.store` (`StoreScope::site($context)`), the search indexer switches it per site. Backend and CLI have no
+store, so there every record applies.
+
+Records with a **"Stores"** field (empty = all sites):
+
+- **Products** – listed, shown, found, sold and in the XML sitemap only in the ticked sites (Magento "product in
+  websites"). Variants follow their configurable product.
+- **Price rules** – catalog and cart rules.
+
+Store-scoped records still live in folders: the folder decides *which records* a site's plugins and configuration
+read (`commerce.storagePid`), the "Stores" field decides *where* a shared record applies – a product folder used by
+several sites does not need to be copied.
+
 ## Price rules and coupons
 
 Records "Price rule" (`tx_wscommerce_domain_model_pricerule`); the order in the list is the priority, "stop further
 rules" ends the evaluation after a rule that applies. Conditions: customer groups (with "not logged in"), categories,
-product types, SKUs – a variant counts with type, SKU and categories of its parent.
+product types, SKUs – a variant counts with type, SKU and categories of its parent. Every rule can be limited to
+**stores** (sites, Magento "websites"); a coupon of another store is "invalid" there.
 
 - **Catalog rules** lower the unit price: percent off, amount off or a fixed price, computed from the base price. They
   are one more candidate next to special and tier price – the cheapest wins, reductions do not stack. Catalog rules apply

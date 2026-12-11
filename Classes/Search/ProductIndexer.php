@@ -21,6 +21,7 @@ use TYPO3\CMS\Core\Site\SiteFinder;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use WapplerSystems\Commerce\Product\ProductRowRepository;
 use WapplerSystems\Commerce\Promotion\PriceRuleRepository;
+use WapplerSystems\Commerce\Store\StoreScope;
 
 /**
  * Keeps the product indexes (one per site with commerce.search.enabled and language) in sync.
@@ -65,9 +66,9 @@ final class ProductIndexer
                 $this->dropIndex($client, $next);
                 $client->waitForTask($client->createIndex($next, ['primaryKey' => 'id'])['taskUid'], self::WAIT_MS);
                 $this->wait($client, $client->index($next)->updateSettings($this->indexSettings()));
-                $count += $this->withLanguage($language, function () use ($client, $next, $language, $settings) {
+                $count += $this->inStore($site, $language, function () use ($client, $next, $language, $settings, $site) {
                     $written = 0;
-                    foreach (array_chunk($this->loadRows($settings, null), self::BATCH) as $rows) {
+                    foreach (array_chunk($this->loadRows($settings, null, $site), self::BATCH) as $rows) {
                         $documents = $this->documents->build($rows, $language->getLanguageId(), $this->priceGroups());
                         if ($documents !== []) {
                             $this->wait($client, $client->index($next)->addDocuments($documents, 'id'));
@@ -105,8 +106,8 @@ final class ProductIndexer
                 if (!$this->exists($client, $index)) {
                     continue; // never built: the next rebuild takes everything
                 }
-                $count += $this->withLanguage($language, function () use ($client, $index, $language, $settings, $uids) {
-                    $rows = $this->loadRows($settings, $uids);
+                $count += $this->inStore($site, $language, function () use ($client, $index, $language, $settings, $uids, $site) {
+                    $rows = $this->loadRows($settings, $uids, $site);
                     $documents = $this->documents->build($rows, $language->getLanguageId(), $this->priceGroups());
                     if ($documents !== []) {
                         $this->wait($client, $client->index($index)->addDocuments($documents, 'id'));
@@ -190,7 +191,7 @@ final class ProductIndexer
      * @param list<int>|null $uids
      * @return list<array<string, mixed>>
      */
-    private function loadRows(SearchSettings $settings, ?array $uids): array
+    private function loadRows(SearchSettings $settings, ?array $uids, Site $site): array
     {
         $qb = $this->connectionPool->getQueryBuilderForTable(ProductRowRepository::TABLE);
         $qb->getRestrictions()->removeAll()->add(new DeletedRestriction())->add(new HiddenRestriction());
@@ -200,6 +201,7 @@ final class ProductIndexer
         if ($uids !== null) {
             $qb->andWhere($qb->expr()->in('uid', $qb->createNamedParameter($uids, ArrayParameterType::INTEGER)));
         }
+        $qb->andWhere(StoreScope::constraint($qb, $site->getIdentifier()));
         if ($settings->productPids !== []) {
             $pids = GeneralUtility::makeInstance(PageRepository::class)->getPageIdsRecursive($settings->productPids, 9);
             $qb->andWhere($qb->expr()->in('pid', $qb->createNamedParameter($pids, ArrayParameterType::INTEGER)));
@@ -241,13 +243,18 @@ final class ProductIndexer
         return array_values(array_unique([...$result, ...array_diff($uids, array_map(static fn(array $r) => (int)$r['uid'], $rows))]));
     }
 
-    /** @template T @param callable(): T $callback @return T */
-    private function withLanguage(SiteLanguage $language, callable $callback): mixed
+    /**
+     * Runs $callback in the language and store of a site: overlays, prices (site prices, site rules) and stock
+     * of that store.
+     *
+     * @template T @param callable(): T $callback @return T
+     */
+    private function inStore(Site $site, SiteLanguage $language, callable $callback): mixed
     {
         $previous = $this->context->getAspect('language');
         $this->context->setAspect('language', LanguageAspectFactory::createFromSiteLanguage($language));
         try {
-            return $callback();
+            return StoreScope::with($this->context, $site->getIdentifier(), $language->getLanguageId(), $callback);
         } finally {
             $this->context->setAspect('language', $previous);
         }
