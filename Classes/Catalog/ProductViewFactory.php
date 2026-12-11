@@ -42,6 +42,7 @@ final class ProductViewFactory
         private readonly LoggerInterface $logger,
         private readonly CustomOptionRepository $customOptions,
         private readonly DownloadableLinkRepository $downloadLinks,
+        private readonly \WapplerSystems\Commerce\Pricing\SitePriceRepository $sitePrices,
     ) {}
 
     /**
@@ -50,6 +51,8 @@ final class ProductViewFactory
      */
     public function cards(array $rows, PriceContext $priceContext): array
     {
+        // store prices of the whole listing in one query
+        $this->sitePrices->prime(array_map(static fn(array $row) => (int)$row['uid'], $rows), $priceContext->site);
         return array_map(fn(array $row) => $this->card($row, $priceContext), $rows);
     }
 

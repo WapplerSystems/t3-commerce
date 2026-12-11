@@ -1226,6 +1226,54 @@
 				<source>The product is listed, found and sold only in the ticked sites; none ticked = all sites. Variants follow their configurable product.</source>
 				<target>Das Produkt wird nur in den angehakten Sites gelistet, gefunden und verkauft; keine angehakt = alle Sites. Varianten folgen ihrem konfigurierbaren Produkt.</target>
 			</trans-unit>
+			<trans-unit id="siteprice" approved="yes">
+				<source>Store price</source>
+				<target>Store-Preis</target>
+			</trans-unit>
+			<trans-unit id="siteprice.site" approved="yes">
+				<source>Store (site)</source>
+				<target>Store (Site)</target>
+			</trans-unit>
+			<trans-unit id="siteprice.price" approved="yes">
+				<source>Price</source>
+				<target>Preis</target>
+			</trans-unit>
+			<trans-unit id="siteprice.special_price" approved="yes">
+				<source>Special price</source>
+				<target>Sonderpreis</target>
+			</trans-unit>
+			<trans-unit id="siteprice.special_price.description" approved="yes">
+				<source>Empty = no special price in this store (the general special price does not apply here).</source>
+				<target>Leer = kein Sonderpreis in diesem Store (der allgemeine Sonderpreis gilt hier nicht).</target>
+			</trans-unit>
+			<trans-unit id="product.tab.site_prices" approved="yes">
+				<source>Store prices</source>
+				<target>Store-Preise</target>
+			</trans-unit>
+			<trans-unit id="product.site_prices" approved="yes">
+				<source>Prices per store</source>
+				<target>Preise pro Store</target>
+			</trans-unit>
+			<trans-unit id="product.site_prices.description" approved="yes">
+				<source>Own price for a site, in that site's currency (commerce.currency). Replaces price and special price there; sites without an entry use the general price.</source>
+				<target>Eigener Preis für eine Site, in deren Währung (commerce.currency). Ersetzt dort Preis und Sonderpreis; Sites ohne Eintrag verwenden den allgemeinen Preis.</target>
+			</trans-unit>
+			<trans-unit id="product.site_prices.new" approved="yes">
+				<source>Add store price</source>
+				<target>Store-Preis hinzufügen</target>
+			</trans-unit>
+			<trans-unit id="tierprice.site" approved="yes">
+				<source>Store</source>
+				<target>Store</target>
+			</trans-unit>
+			<trans-unit id="tierprice.site.description" approved="yes">
+				<source>A tier price for one store is in that site's currency.</source>
+				<target>Ein Staffelpreis für einen Store ist in der Währung dieser Site.</target>
+			</trans-unit>
+			<trans-unit id="tierprice.site.all" approved="yes">
+				<source>All stores</source>
+				<target>Alle Stores</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

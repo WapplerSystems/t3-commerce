@@ -18,6 +18,10 @@ use WapplerSystems\Commerce\Promotion\CatalogRuleApplier;
  * Candidates: base price, special price, every tier price that matches the customer's groups (or "all", group 0)
  * and the quantity. The CHEAPEST wins – reductions do not stack (Magento behaviour). Tier "discount" is a
  * percentage off the base price. Catalog price rules (CatalogRuleApplier) add one more candidate (source "rule").
+ *
+ * Store scope (Magento price scope "website"): a store price of the current site replaces base AND special price –
+ * it is the complete price set in that site's currency, a missing special price there means none. Tier prices of
+ * that site and those for all sites ('') apply; without a store (backend, CLI) only the global ones.
  */
 final class PriceCalculator
 {
@@ -27,15 +31,17 @@ final class PriceCalculator
         private readonly ConnectionPool $connectionPool,
         private readonly EventDispatcherInterface $eventDispatcher,
         private readonly CatalogRuleApplier $catalogRules,
+        private readonly SitePriceRepository $sitePrices,
     ) {}
 
     /** @param array<string, mixed> $product raw default-language product row */
     public function calculate(array $product, PriceContext $context): PriceResult
     {
-        $base = new Amount((string)($product['price'] ?? '0'));
+        $own = $this->sitePrices->find((int)$product['uid'], $context->site) ?? $product;
+        $base = new Amount((string)($own['price'] ?? '0'));
         $result = new PriceResult($base, $base, 'base', $context->quantity, (int)$product['uid']);
 
-        $special = $product['special_price'] ?? null;
+        $special = $own['special_price'] ?? null;
         if ($special !== null && $special !== '') {
             $special = new Amount((string)$special);
             if ($special->isLessThan($result->unitPrice)) {
@@ -69,6 +75,7 @@ final class PriceCalculator
         return $qb->select('value', 'value_type')
             ->from(self::TIER_TABLE)
             ->where(
+                $qb->expr()->in('site', $qb->createNamedParameter(array_values(array_unique(['', $context->site])), ArrayParameterType::STRING)),
                 $qb->expr()->eq('product', $qb->createNamedParameter($product, Connection::PARAM_INT)),
                 $qb->expr()->in('customer_group', $qb->createNamedParameter([0, ...$context->customerGroups], ArrayParameterType::INTEGER)),
                 // decimal comparison in SQL: min_qty is decimal(12,4), the quantity is bound as a string

@@ -6,7 +6,7 @@ namespace WapplerSystems\Commerce\Tca;
 
 use TYPO3\CMS\Core\Site\SiteFinder;
 
-/** itemsProcFunc: all sites (stores) as options of a "sites" field (identifier as value, website title as label). */
+/** itemsProcFunc: all sites (stores) as options of a "sites" field (identifier as value, website title or base as label). */
 final readonly class SiteItems
 {
     public function __construct(private SiteFinder $siteFinder) {}
@@ -15,6 +15,9 @@ final readonly class SiteItems
     {
         foreach ($this->siteFinder->getAllSites() as $site) {
             $title = trim((string)($site->getConfiguration()['websiteTitle'] ?? '')) ?: $site->getDefaultLanguage()->getWebsiteTitle();
+            if ($title === '') {
+                $title = $site->getBase()->getHost() . rtrim($site->getBase()->getPath(), '/');
+            }
             $params['items'][] = [
                 'label' => ($title !== '' ? $title . ' ' : '') . '[' . $site->getIdentifier() . ']',
                 'value' => $site->getIdentifier(),

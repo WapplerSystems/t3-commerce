@@ -11,7 +11,7 @@ return [
         'tstamp' => 'tstamp',
         'crdate' => 'crdate',
         'delete' => 'deleted',
-        'default_sortby' => 'customer_group, min_qty',
+        'default_sortby' => 'site, customer_group, min_qty',
         'hideTable' => true,
         'typeicon_classes' => ['default' => 'actions-credit-card'],
     ],
@@ -25,6 +25,17 @@ return [
                 'foreign_table' => 'fe_groups',
                 'items' => [['label' => $ll . '.customer_group.all', 'value' => 0]],
                 'default' => 0,
+            ],
+        ],
+        'site' => [
+            'label' => $ll . '.site',
+            'description' => $ll . '.site.description',
+            'config' => [
+                'type' => 'select',
+                'renderType' => 'selectSingle',
+                'items' => [['label' => $ll . '.site.all', 'value' => '']],
+                'itemsProcFunc' => \WapplerSystems\Commerce\Tca\SiteItems::class . '->addItems',
+                'default' => '',
             ],
         ],
         'min_qty' => ['label' => $ll . '.min_qty', 'config' => ['type' => 'number', 'format' => 'decimal', 'default' => 1]],
@@ -43,6 +54,6 @@ return [
         ],
     ],
     'types' => [
-        '0' => ['showitem' => 'customer_group, min_qty, value, value_type'],
+        '0' => ['showitem' => 'site, customer_group, min_qty, value, value_type'],
     ],
 ];

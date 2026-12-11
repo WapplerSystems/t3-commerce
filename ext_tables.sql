@@ -190,11 +190,24 @@ CREATE TABLE tx_wscommerce_domain_model_customoptionvalue (
 );
 
 #
+# Price of a product in one store (site): replaces base and special price there (Magento price scope "website").
+#
+CREATE TABLE tx_wscommerce_domain_model_siteprice (
+	product int(11) unsigned DEFAULT '0' NOT NULL,
+	site varchar(255) DEFAULT '' NOT NULL,
+	price decimal(12,4) DEFAULT '0.0000' NOT NULL,
+	special_price decimal(12,4) DEFAULT NULL,
+	KEY product_site (product,site)
+);
+
+#
 # Tier prices and customer group prices. customer_group 0 = all customers.
 #
 CREATE TABLE tx_wscommerce_domain_model_tierprice (
 	product int(11) unsigned DEFAULT '0' NOT NULL,
 	customer_group int(11) unsigned DEFAULT '0' NOT NULL,
+	# store (site identifier) the tier applies in, '' = all stores
+	site varchar(255) DEFAULT '' NOT NULL,
 	min_qty decimal(12,4) DEFAULT '1.0000' NOT NULL,
 	value decimal(12,4) DEFAULT '0.0000' NOT NULL,
 	KEY product_group_qty (product,customer_group,min_qty)

@@ -920,6 +920,42 @@
 			<trans-unit id="product.sites.description">
 				<source>The product is listed, found and sold only in the ticked sites; none ticked = all sites. Variants follow their configurable product.</source>
 			</trans-unit>
+			<trans-unit id="siteprice">
+				<source>Store price</source>
+			</trans-unit>
+			<trans-unit id="siteprice.site">
+				<source>Store (site)</source>
+			</trans-unit>
+			<trans-unit id="siteprice.price">
+				<source>Price</source>
+			</trans-unit>
+			<trans-unit id="siteprice.special_price">
+				<source>Special price</source>
+			</trans-unit>
+			<trans-unit id="siteprice.special_price.description">
+				<source>Empty = no special price in this store (the general special price does not apply here).</source>
+			</trans-unit>
+			<trans-unit id="product.tab.site_prices">
+				<source>Store prices</source>
+			</trans-unit>
+			<trans-unit id="product.site_prices">
+				<source>Prices per store</source>
+			</trans-unit>
+			<trans-unit id="product.site_prices.description">
+				<source>Own price for a site, in that site's currency (commerce.currency). Replaces price and special price there; sites without an entry use the general price.</source>
+			</trans-unit>
+			<trans-unit id="product.site_prices.new">
+				<source>Add store price</source>
+			</trans-unit>
+			<trans-unit id="tierprice.site">
+				<source>Store</source>
+			</trans-unit>
+			<trans-unit id="tierprice.site.description">
+				<source>A tier price for one store is in that site's currency.</source>
+			</trans-unit>
+			<trans-unit id="tierprice.site.all">
+				<source>All stores</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

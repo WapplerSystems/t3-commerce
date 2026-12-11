@@ -273,6 +273,13 @@ Records with a **"Stores"** field (empty = all sites):
   websites"). Variants follow their configurable product.
 - **Price rules** – catalog and cart rules.
 
+**Prices per store** (Magento price scope "website"): tab "Store prices" of a product with an own price – one entry per
+site with price and special price, in that site's currency (`commerce.currency`). It replaces base *and* special price
+there; a missing special price means none in that store, not the general one. Sites without an entry use the general
+price. Tier prices have a "Store" column ('' = all stores); a fixed tier for all stores is a number in no particular
+currency, so shops with different currencies give their tiers a store (percent tiers fit everywhere). Without a store
+(backend, CLI) the general prices apply. Custom option and download link surcharges stay global.
+
 Store-scoped records still live in folders: the folder decides *which records* a site's plugins and configuration
 read (`commerce.storagePid`), the "Stores" field decides *where* a shared record applies – a product folder used by
 several sites does not need to be copied.

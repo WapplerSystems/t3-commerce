@@ -7,6 +7,7 @@ $media = '--div--;' . $ll . '.tab.media, images';
 $links = '--div--;' . $ll . '.tab.links, links_related, links_upsell, links_crosssell';
 $options = '--div--;' . $ll . '.tab.custom_options, custom_options';
 $tier = '--div--;' . $ll . '.tab.tier_prices, tier_prices';
+$sitePrices = '--div--;' . $ll . '.tab.site_prices, site_prices';
 $rest = '--div--;' . $ll . '.tab.reviews, --palette--;;rating, reviews, --div--;core.form.tabs:categories, categories, --div--;' . $ll . '.tab.sites, sites, --div--;core.form.tabs:access, hidden, starttime, endtime, --div--;core.form.tabs:language, sys_language_uid, l10n_parent';
 
 return [
@@ -225,6 +226,20 @@ return [
                 'appearance' => ['useSortable' => true, 'collapseAll' => true],
             ],
         ],
+        // prices per store (site), Magento price scope "website"; one per site – of two, the older one counts
+        // (foreign_unique needs a foreign_table, sites are no records)
+        'site_prices' => [
+            'label' => $ll . '.site_prices',
+            'description' => $ll . '.site_prices.description',
+            'l10n_mode' => 'exclude',
+            'config' => [
+                'type' => 'inline',
+                'foreign_table' => 'tx_wscommerce_domain_model_siteprice',
+                'foreign_field' => 'product',
+                'foreign_default_sortby' => 'site',
+                'appearance' => ['collapseAll' => false, 'newRecordLinkTitle' => $ll . '.site_prices.new'],
+            ],
+        ],
         'tier_prices' => [
             'label' => $ll . '.tier_prices',
             'l10n_mode' => 'exclude',
@@ -270,15 +285,15 @@ return [
     ],
     'types' => [
         // own price, stock and weight; may be a variant of a configurable product
-        'simple' => ['showitem' => implode(', ', [$general, '--palette--;;prices, --palette--;;stock, parent', $media, $options, $tier, $links, $rest])],
+        'simple' => ['showitem' => implode(', ', [$general, '--palette--;;prices, --palette--;;stock, parent', $sitePrices, $media, $options, $tier, $links, $rest])],
         // price, stock and SKU live on the child products (parent field)
         'configurable' => ['showitem' => implode(', ', [$general, $media, $options, $links, $rest])],
         // no shipping, no weight
-        'virtual' => ['showitem' => implode(', ', [$general, '--palette--;;prices, stock', $media, $options, $tier, $links, $rest])],
-        'downloadable' => ['showitem' => implode(', ', [$general, '--palette--;;prices', '--div--;' . $ll . '.tab.downloads, downloadable_links', $media, $tier, $links, $rest])],
+        'virtual' => ['showitem' => implode(', ', [$general, '--palette--;;prices, stock', $sitePrices, $media, $options, $tier, $links, $rest])],
+        'downloadable' => ['showitem' => implode(', ', [$general, '--palette--;;prices', $sitePrices, '--div--;' . $ll . '.tab.downloads, downloadable_links', $media, $tier, $links, $rest])],
         // container for independent products, each one becomes its own cart line
         'grouped' => ['showitem' => implode(', ', [$general, '--div--;' . $ll . '.tab.grouped, links_grouped', $media, $links, $rest])],
-        'bundle' => ['showitem' => implode(', ', [$general, 'price_type, --palette--;;prices', '--div--;' . $ll . '.tab.bundle, bundle_options', $media, $options, $links, $rest])],
+        'bundle' => ['showitem' => implode(', ', [$general, 'price_type, --palette--;;prices', $sitePrices, '--div--;' . $ll . '.tab.bundle, bundle_options', $media, $options, $links, $rest])],
     ],
     'palettes' => [
         'prices' => ['showitem' => 'price, special_price, tax_class'],
