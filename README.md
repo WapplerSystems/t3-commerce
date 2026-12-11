@@ -266,6 +266,56 @@ Field rules without code (site settings, comma-separated identifiers): `commerce
 `commerce.checkout.optionalFields`, `commerce.checkout.hiddenFields` (e.g. `phone`, `comment`, `buyer_reference`;
 email, names, country, methods and terms cannot be hidden).
 
+### Newsletter sign-up at checkout
+
+The shop has no newsletter of its own on purpose: sending, double opt-in, unsubscribe and statistics belong to the
+newsletter service and its extension (CleverReach, Mailchimp, Brevo, …). What the shop contributes is the consent at
+checkout, and that needs no change in the extension – a checkbox in the checkout form plus a listener:
+
+```php
+// 1. the checkbox (site package) – an own copy of Checkout.form.yaml (commerce.forms.checkout) works as well
+#[AsEventListener]
+public function addNewsletterCheckbox(ModifyCommerceFormEvent $event): void
+{
+    if ($event->formType !== 'checkout') {
+        return;
+    }
+    foreach ($event->configuration['renderables'][0]['renderables'] as &$section) {
+        if (($section['identifier'] ?? '') === 'contact') {
+            $section['renderables'][] = [
+                'type' => 'Checkbox',
+                'identifier' => 'newsletter',
+                'label' => 'LLL:EXT:my_site/Resources/Private/Language/locallang.xlf:checkout.newsletter',
+            ];
+        }
+    }
+}
+
+// 2. hand the address to the newsletter extension once the order is placed
+#[AsEventListener]
+public function subscribe(OrderPlacedEvent $event): void
+{
+    $fields = json_decode((string)($event->order['additional_fields'] ?? ''), true) ?: [];
+    foreach ($fields as $field) {
+        if ($field['identifier'] === 'newsletter' && $field['value'] === '1') {
+            // the provider's extension sends its double opt-in mail
+            $this->newsletter->subscribe(
+                (string)$event->order['email'],
+                trim($event->order['billing_first_name'] . ' ' . $event->order['billing_last_name']),
+                (string)$event->order['site'],
+                (int)$event->order['order_language'],
+            );
+        }
+    }
+}
+```
+
+The checkbox is stored with the order as an additional field (`newsletter`, value `1` when ticked, with its label) –
+proof of when and with which order the customer agreed – and appears on the confirmation, in the order mail and in the
+order module like every additional field. For slow or unreliable provider APIs handle the asynchronous
+`OrderPlacedMessage` (Symfony Messenger, carries `orderUid`; load the order with `OrderRepository::findByUid()`)
+instead of the event, so a provider outage never delays the checkout. Segments such as "bought product X" come from the same event/message or from the order export.
+
 **Products with custom options**: the detail page stays cached; its add-to-cart block is the plugin `ProductOptions`,
 rendered not cached through `lib.commerceProductOptions` (`<f:cObject typoscriptObjectPath="lib.commerceProductOptions"
 data="{product: uid}" />`), so EXT:form validates on the product page and shows errors at the fields. Option types map
