@@ -588,6 +588,159 @@
 			<trans-unit id="return.error.nothing_refundable">
 				<source>The returned pieces are already refunded.</source>
 			</trans-unit>
+			<trans-unit id="mlang_attributesets.title">
+				<source>Attribute sets</source>
+			</trans-unit>
+			<trans-unit id="mlang_attributesets.description">
+				<source>Groups and attributes of the attribute sets: which fields a product has and in which tabs.</source>
+			</trans-unit>
+			<trans-unit id="mlang_attributesets.shortDescription">
+				<source>Attribute sets</source>
+			</trans-unit>
+			<trans-unit id="attributesets.chooseFolder">
+				<source>Choose the folder with the attribute sets in the page tree.</source>
+			</trans-unit>
+			<trans-unit id="attributesets.intro">
+				<source>An attribute set decides which attributes a product has; its groups become the tabs of the product form.</source>
+			</trans-unit>
+			<trans-unit id="attributesets.col.title">
+				<source>Name</source>
+			</trans-unit>
+			<trans-unit id="attributesets.col.groups">
+				<source>Groups</source>
+			</trans-unit>
+			<trans-unit id="attributesets.col.attributes">
+				<source>Attributes</source>
+			</trans-unit>
+			<trans-unit id="attributesets.col.products">
+				<source>Products</source>
+			</trans-unit>
+			<trans-unit id="attributesets.col.actions">
+				<source>Actions</source>
+			</trans-unit>
+			<trans-unit id="attributesets.edit">
+				<source>Edit</source>
+			</trans-unit>
+			<trans-unit id="attributesets.delete">
+				<source>Delete</source>
+			</trans-unit>
+			<trans-unit id="attributesets.confirmDelete">
+				<source>Delete the attribute set "%s"?</source>
+			</trans-unit>
+			<trans-unit id="attributesets.none">
+				<source>There are no attribute sets in this folder yet.</source>
+			</trans-unit>
+			<trans-unit id="attributesets.new">
+				<source>New attribute set</source>
+			</trans-unit>
+			<trans-unit id="attributesets.basedOn">
+				<source>Based on</source>
+			</trans-unit>
+			<trans-unit id="attributesets.basedOn.none">
+				<source>– empty (one group) –</source>
+			</trans-unit>
+			<trans-unit id="attributesets.create">
+				<source>Create</source>
+			</trans-unit>
+			<trans-unit id="attributesets.defaultGroup">
+				<source>General</source>
+			</trans-unit>
+			<trans-unit id="attributesets.back">
+				<source>All attribute sets</source>
+			</trans-unit>
+			<trans-unit id="attributesets.usedBy">
+				<source>Used by %d products.</source>
+			</trans-unit>
+			<trans-unit id="attributesets.save">
+				<source>Save</source>
+			</trans-unit>
+			<trans-unit id="attributesets.cancel">
+				<source>Cancel</source>
+			</trans-unit>
+			<trans-unit id="attributesets.addGroup">
+				<source>Add group</source>
+			</trans-unit>
+			<trans-unit id="attributesets.help">
+				<source>Drag attributes between the groups and the list of unassigned attributes, or use the arrow buttons and "Move to". The order of the groups is the order of the tabs.</source>
+			</trans-unit>
+			<trans-unit id="attributesets.pool">
+				<source>Unassigned attributes</source>
+			</trans-unit>
+			<trans-unit id="attributesets.poolHelp">
+				<source>Not part of this set.</source>
+			</trans-unit>
+			<trans-unit id="attributesets.filter">
+				<source>Filter attributes</source>
+			</trans-unit>
+			<trans-unit id="attributesets.groupTitle">
+				<source>Group name</source>
+			</trans-unit>
+			<trans-unit id="attributesets.groupUp">
+				<source>Move group up</source>
+			</trans-unit>
+			<trans-unit id="attributesets.groupDown">
+				<source>Move group down</source>
+			</trans-unit>
+			<trans-unit id="attributesets.groupRemove">
+				<source>Remove group (its attributes become unassigned)</source>
+			</trans-unit>
+			<trans-unit id="attributesets.emptyGroup">
+				<source>Empty – drag attributes here.</source>
+			</trans-unit>
+			<trans-unit id="attributesets.newGroup">
+				<source>New group</source>
+			</trans-unit>
+			<trans-unit id="attributesets.up">
+				<source>Move up</source>
+			</trans-unit>
+			<trans-unit id="attributesets.down">
+				<source>Move down</source>
+			</trans-unit>
+			<trans-unit id="attributesets.moveTo">
+				<source>Move to</source>
+			</trans-unit>
+			<trans-unit id="attributesets.moved">
+				<source>%s moved to %s.</source>
+			</trans-unit>
+			<trans-unit id="attributesets.required">
+				<source>required</source>
+			</trans-unit>
+			<trans-unit id="attributesets.variantAxis">
+				<source>variant axis</source>
+			</trans-unit>
+			<trans-unit id="attributesets.withValues">
+				<source>%d with values</source>
+			</trans-unit>
+			<trans-unit id="attributesets.confirmRemove.title">
+				<source>Remove attributes with values?</source>
+			</trans-unit>
+			<trans-unit id="attributesets.confirmRemove.text">
+				<source>Products of this set have values for these attributes. The values are kept but no longer shown or editable until the attribute is in the set again:</source>
+			</trans-unit>
+			<trans-unit id="attributesets.unsaved">
+				<source>There are unsaved changes.</source>
+			</trans-unit>
+			<trans-unit id="attributesets.created">
+				<source>The attribute set was created.</source>
+			</trans-unit>
+			<trans-unit id="attributesets.saved">
+				<source>The attribute set was saved.</source>
+			</trans-unit>
+			<trans-unit id="attributesets.deleted">
+				<source>The attribute set was deleted.</source>
+			</trans-unit>
+			<trans-unit id="attributesets.error.not_found">
+				<source>The attribute set was not found in this folder.</source>
+			</trans-unit>
+			<trans-unit id="attributesets.error.in_use">
+				<source>The attribute set is used by products and cannot be deleted.</source>
+			</trans-unit>
+			<trans-unit id="attributesets.error.structure">
+				<source>The structure could not be read; nothing was saved.</source>
+			</trans-unit>
+			<trans-unit id="attributesets.error.unknown">
+				<source>Saving failed.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

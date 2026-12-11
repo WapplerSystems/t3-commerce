@@ -23,6 +23,14 @@ history and the reference index work out of the box. An attribute defines its in
 integer, decimal, yes/no, date, select, multiselect), a unit and flags: required, value per language,
 filterable, searchable, sortable, comparable, variant axis. Groups become tabs when editing a product.
 
+**Attribute sets** are edited in the module **Shop > Attribute sets** (folder chosen in the page tree), like
+Magento's attribute set editor: the list shows groups, attributes and the products using each set; a new set can be
+based on an existing one (groups and attributes copied); a set in use cannot be deleted. The editor shows the groups
+with their attributes in order and the unassigned attributes beside them – drag and drop, or without a mouse the
+arrow buttons and "Move to"; groups are renamed, moved, added and removed (their attributes become unassigned).
+Removing attributes that products of the set have values for asks first – the values stay stored and come back when
+the attribute is added again. Everything is written through the DataHandler (`Attribute\AttributeSetEditor`).
+
 **Editing values in the backend:** the product form shows every group of the product's attribute set as a tab
 (after "General") with one field per attribute, typed after its input type – text, textarea, number, decimal, yes/no,
 date, select, multiselect; units in the label, required attributes marked. Changing the attribute set reloads the

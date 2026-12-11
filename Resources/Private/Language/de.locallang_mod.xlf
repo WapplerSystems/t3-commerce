@@ -783,6 +783,210 @@
 				<source>The returned pieces are already refunded.</source>
 				<target>Die zurückgesendeten Stücke sind bereits erstattet.</target>
 			</trans-unit>
+			<trans-unit id="mlang_attributesets.title" approved="yes">
+				<source>Attribute sets</source>
+				<target>Attributsets</target>
+			</trans-unit>
+			<trans-unit id="mlang_attributesets.description" approved="yes">
+				<source>Groups and attributes of the attribute sets: which fields a product has and in which tabs.</source>
+				<target>Gruppen und Attribute der Attributsets: welche Felder ein Produkt hat und in welchen Tabs.</target>
+			</trans-unit>
+			<trans-unit id="mlang_attributesets.shortDescription" approved="yes">
+				<source>Attribute sets</source>
+				<target>Attributsets</target>
+			</trans-unit>
+			<trans-unit id="attributesets.chooseFolder" approved="yes">
+				<source>Choose the folder with the attribute sets in the page tree.</source>
+				<target>Wählen Sie im Seitenbaum den Ordner mit den Attributsets.</target>
+			</trans-unit>
+			<trans-unit id="attributesets.intro" approved="yes">
+				<source>An attribute set decides which attributes a product has; its groups become the tabs of the product form.</source>
+				<target>Ein Attributset legt fest, welche Attribute ein Produkt hat; seine Gruppen werden zu den Tabs im Produktformular.</target>
+			</trans-unit>
+			<trans-unit id="attributesets.col.title" approved="yes">
+				<source>Name</source>
+				<target>Name</target>
+			</trans-unit>
+			<trans-unit id="attributesets.col.groups" approved="yes">
+				<source>Groups</source>
+				<target>Gruppen</target>
+			</trans-unit>
+			<trans-unit id="attributesets.col.attributes" approved="yes">
+				<source>Attributes</source>
+				<target>Attribute</target>
+			</trans-unit>
+			<trans-unit id="attributesets.col.products" approved="yes">
+				<source>Products</source>
+				<target>Produkte</target>
+			</trans-unit>
+			<trans-unit id="attributesets.col.actions" approved="yes">
+				<source>Actions</source>
+				<target>Aktionen</target>
+			</trans-unit>
+			<trans-unit id="attributesets.edit" approved="yes">
+				<source>Edit</source>
+				<target>Bearbeiten</target>
+			</trans-unit>
+			<trans-unit id="attributesets.delete" approved="yes">
+				<source>Delete</source>
+				<target>Löschen</target>
+			</trans-unit>
+			<trans-unit id="attributesets.confirmDelete" approved="yes">
+				<source>Delete the attribute set "%s"?</source>
+				<target>Attributset „%s“ löschen?</target>
+			</trans-unit>
+			<trans-unit id="attributesets.none" approved="yes">
+				<source>There are no attribute sets in this folder yet.</source>
+				<target>In diesem Ordner gibt es noch keine Attributsets.</target>
+			</trans-unit>
+			<trans-unit id="attributesets.new" approved="yes">
+				<source>New attribute set</source>
+				<target>Neues Attributset</target>
+			</trans-unit>
+			<trans-unit id="attributesets.basedOn" approved="yes">
+				<source>Based on</source>
+				<target>Basierend auf</target>
+			</trans-unit>
+			<trans-unit id="attributesets.basedOn.none" approved="yes">
+				<source>– empty (one group) –</source>
+				<target>– leer (eine Gruppe) –</target>
+			</trans-unit>
+			<trans-unit id="attributesets.create" approved="yes">
+				<source>Create</source>
+				<target>Anlegen</target>
+			</trans-unit>
+			<trans-unit id="attributesets.defaultGroup" approved="yes">
+				<source>General</source>
+				<target>Allgemein</target>
+			</trans-unit>
+			<trans-unit id="attributesets.back" approved="yes">
+				<source>All attribute sets</source>
+				<target>Alle Attributsets</target>
+			</trans-unit>
+			<trans-unit id="attributesets.usedBy" approved="yes">
+				<source>Used by %d products.</source>
+				<target>Wird von %d Produkten verwendet.</target>
+			</trans-unit>
+			<trans-unit id="attributesets.save" approved="yes">
+				<source>Save</source>
+				<target>Speichern</target>
+			</trans-unit>
+			<trans-unit id="attributesets.cancel" approved="yes">
+				<source>Cancel</source>
+				<target>Abbrechen</target>
+			</trans-unit>
+			<trans-unit id="attributesets.addGroup" approved="yes">
+				<source>Add group</source>
+				<target>Gruppe hinzufügen</target>
+			</trans-unit>
+			<trans-unit id="attributesets.help" approved="yes">
+				<source>Drag attributes between the groups and the list of unassigned attributes, or use the arrow buttons and "Move to". The order of the groups is the order of the tabs.</source>
+				<target>Ziehen Sie Attribute zwischen den Gruppen und der Liste der nicht zugeordneten Attribute hin und her, oder verwenden Sie die Pfeiltasten und „Verschieben nach“. Die Reihenfolge der Gruppen ist die Reihenfolge der Tabs.</target>
+			</trans-unit>
+			<trans-unit id="attributesets.pool" approved="yes">
+				<source>Unassigned attributes</source>
+				<target>Nicht zugeordnete Attribute</target>
+			</trans-unit>
+			<trans-unit id="attributesets.poolHelp" approved="yes">
+				<source>Not part of this set.</source>
+				<target>Nicht Teil dieses Sets.</target>
+			</trans-unit>
+			<trans-unit id="attributesets.filter" approved="yes">
+				<source>Filter attributes</source>
+				<target>Attribute filtern</target>
+			</trans-unit>
+			<trans-unit id="attributesets.groupTitle" approved="yes">
+				<source>Group name</source>
+				<target>Name der Gruppe</target>
+			</trans-unit>
+			<trans-unit id="attributesets.groupUp" approved="yes">
+				<source>Move group up</source>
+				<target>Gruppe nach oben</target>
+			</trans-unit>
+			<trans-unit id="attributesets.groupDown" approved="yes">
+				<source>Move group down</source>
+				<target>Gruppe nach unten</target>
+			</trans-unit>
+			<trans-unit id="attributesets.groupRemove" approved="yes">
+				<source>Remove group (its attributes become unassigned)</source>
+				<target>Gruppe entfernen (ihre Attribute werden nicht zugeordnet)</target>
+			</trans-unit>
+			<trans-unit id="attributesets.emptyGroup" approved="yes">
+				<source>Empty – drag attributes here.</source>
+				<target>Leer – Attribute hierher ziehen.</target>
+			</trans-unit>
+			<trans-unit id="attributesets.newGroup" approved="yes">
+				<source>New group</source>
+				<target>Neue Gruppe</target>
+			</trans-unit>
+			<trans-unit id="attributesets.up" approved="yes">
+				<source>Move up</source>
+				<target>Nach oben</target>
+			</trans-unit>
+			<trans-unit id="attributesets.down" approved="yes">
+				<source>Move down</source>
+				<target>Nach unten</target>
+			</trans-unit>
+			<trans-unit id="attributesets.moveTo" approved="yes">
+				<source>Move to</source>
+				<target>Verschieben nach</target>
+			</trans-unit>
+			<trans-unit id="attributesets.moved" approved="yes">
+				<source>%s moved to %s.</source>
+				<target>%s nach %s verschoben.</target>
+			</trans-unit>
+			<trans-unit id="attributesets.required" approved="yes">
+				<source>required</source>
+				<target>Pflicht</target>
+			</trans-unit>
+			<trans-unit id="attributesets.variantAxis" approved="yes">
+				<source>variant axis</source>
+				<target>Varianten-Achse</target>
+			</trans-unit>
+			<trans-unit id="attributesets.withValues" approved="yes">
+				<source>%d with values</source>
+				<target>%d mit Werten</target>
+			</trans-unit>
+			<trans-unit id="attributesets.confirmRemove.title" approved="yes">
+				<source>Remove attributes with values?</source>
+				<target>Attribute mit Werten entfernen?</target>
+			</trans-unit>
+			<trans-unit id="attributesets.confirmRemove.text" approved="yes">
+				<source>Products of this set have values for these attributes. The values are kept but no longer shown or editable until the attribute is in the set again:</source>
+				<target>Produkte dieses Sets haben Werte für diese Attribute. Die Werte bleiben gespeichert, werden aber nicht mehr angezeigt und sind nicht bearbeitbar, bis das Attribut wieder im Set ist:</target>
+			</trans-unit>
+			<trans-unit id="attributesets.unsaved" approved="yes">
+				<source>There are unsaved changes.</source>
+				<target>Es gibt ungespeicherte Änderungen.</target>
+			</trans-unit>
+			<trans-unit id="attributesets.created" approved="yes">
+				<source>The attribute set was created.</source>
+				<target>Das Attributset wurde angelegt.</target>
+			</trans-unit>
+			<trans-unit id="attributesets.saved" approved="yes">
+				<source>The attribute set was saved.</source>
+				<target>Das Attributset wurde gespeichert.</target>
+			</trans-unit>
+			<trans-unit id="attributesets.deleted" approved="yes">
+				<source>The attribute set was deleted.</source>
+				<target>Das Attributset wurde gelöscht.</target>
+			</trans-unit>
+			<trans-unit id="attributesets.error.not_found" approved="yes">
+				<source>The attribute set was not found in this folder.</source>
+				<target>Das Attributset wurde in diesem Ordner nicht gefunden.</target>
+			</trans-unit>
+			<trans-unit id="attributesets.error.in_use" approved="yes">
+				<source>The attribute set is used by products and cannot be deleted.</source>
+				<target>Das Attributset wird von Produkten verwendet und kann nicht gelöscht werden.</target>
+			</trans-unit>
+			<trans-unit id="attributesets.error.structure" approved="yes">
+				<source>The structure could not be read; nothing was saved.</source>
+				<target>Die Struktur konnte nicht gelesen werden; nichts wurde gespeichert.</target>
+			</trans-unit>
+			<trans-unit id="attributesets.error.unknown" approved="yes">
+				<source>Saving failed.</source>
+				<target>Speichern fehlgeschlagen.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

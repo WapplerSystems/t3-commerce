@@ -1,0 +1,51 @@
+/* Attribute set editor (backend module) – colours from the backend's CSS variables, so light and dark mode work */
+.wsc-set-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+@media (max-width: 900px) {
+  .wsc-set-layout { grid-template-columns: 1fr; }
+}
+.wsc-set-groups { display: grid; gap: 1rem; }
+.wsc-set-group,
+.wsc-set-pool {
+  border: 1px solid var(--typo3-component-border-color, #d7d7d7);
+  border-radius: var(--typo3-component-border-radius, 4px);
+  background: var(--typo3-component-bg, #fff);
+  padding: .75rem;
+}
+.wsc-set-pool { position: sticky; top: 1rem; max-height: calc(100vh - 8rem); overflow: auto; }
+.wsc-set-group__head { display: flex; gap: .25rem; align-items: center; margin-bottom: .5rem; }
+.wsc-set-group__head input { flex: 1; font-weight: 600; }
+.wsc-set-group__empty { display: none; margin: 0; }
+.wsc-set-group--empty .wsc-set-group__empty { display: block; }
+.wsc-set-list {
+  list-style: none;
+  margin: 0;
+  padding: .25rem;
+  min-height: 2.75rem;
+  border: 1px dashed transparent;
+  border-radius: var(--typo3-component-border-radius, 4px);
+  display: grid;
+  gap: .25rem;
+}
+.wsc-set-list--over { border-color: var(--typo3-state-primary-border-color, #0b5cad); }
+.wsc-set-attr {
+  display: flex;
+  gap: .5rem;
+  align-items: center;
+  padding: .375rem .5rem;
+  border: 1px solid var(--typo3-component-border-color, #d7d7d7);
+  border-radius: var(--typo3-component-border-radius, 4px);
+  background: var(--typo3-surface-container-low, #f8f8f8);
+  cursor: grab;
+}
+.wsc-set-attr[hidden] { display: none; }
+.wsc-set-attr--dragging { opacity: .4; }
+.wsc-set-attr__grip { color: var(--typo3-text-color-variant, #6c6c6c); user-select: none; }
+.wsc-set-attr__text { flex: 1; display: flex; flex-wrap: wrap; gap: .25rem .5rem; align-items: center; min-width: 0; }
+.wsc-set-attr__text code { font-size: .85em; }
+.wsc-set-attr__actions { display: flex; gap: .25rem; align-items: center; }
+.wsc-set-attr__actions select { width: auto; max-width: 11rem; }

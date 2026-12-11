@@ -1,0 +1,98 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:core="http://typo3.org/ns/TYPO3/CMS/Core/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="Module" />
+<f:section name="Content">
+    <f:variable name="ll" value="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:" />
+    <p><a href="{backUrl}"><core:icon identifier="actions-arrow-left" size="small" /> <f:translate key="{ll}attributesets.back" /></a></p>
+    <h1>{set.title}</h1>
+    <f:if condition="{set.products}">
+        <p><f:translate key="{ll}attributesets.usedBy" arguments="{0: set.products}" /></p>
+    </f:if>
+
+    <form method="post" action="{formUrl}" class="wsc-set-editor" data-wsc-set-editor
+          data-label-pool="{f:translate(key: '{ll}attributesets.pool')}"
+          data-label-move="{f:translate(key: '{ll}attributesets.moveTo')}"
+          data-label-moved="{f:translate(key: '{ll}attributesets.moved')}"
+          data-label-new-group="{f:translate(key: '{ll}attributesets.newGroup')}"
+          data-label-confirm-title="{f:translate(key: '{ll}attributesets.confirmRemove.title')}"
+          data-label-confirm-text="{f:translate(key: '{ll}attributesets.confirmRemove.text')}"
+          data-label-confirm-ok="{f:translate(key: '{ll}attributesets.save')}"
+          data-label-cancel="{f:translate(key: '{ll}attributesets.cancel')}"
+          data-label-unsaved="{f:translate(key: '{ll}attributesets.unsaved')}">
+        <input type="hidden" name="action" value="save" />
+        <input type="hidden" name="set" value="{set.uid}" />
+        <input type="hidden" name="structure" value="" data-structure />
+
+        <div class="row g-2 align-items-end mb-3">
+            <div class="col-md-6">
+                <label class="form-label" for="wsc-set-name"><f:translate key="{ll}attributesets.col.title" /></label>
+                <input class="form-control" type="text" id="wsc-set-name" name="title" value="{set.title}" maxlength="255" required="required" />
+            </div>
+            <f:if condition="{canEdit}">
+                <div class="col-md-6 text-md-end">
+                    <button type="button" class="btn btn-default" data-add-group><core:icon identifier="actions-add" size="small" /> <f:translate key="{ll}attributesets.addGroup" /></button>
+                    <button type="submit" class="btn btn-primary"><core:icon identifier="actions-document-save" size="small" /> <f:translate key="{ll}attributesets.save" /></button>
+                </div>
+            </f:if>
+        </div>
+        <p class="form-text" id="wsc-set-help"><f:translate key="{ll}attributesets.help" /></p>
+
+        <div class="wsc-set-layout">
+            <div class="wsc-set-groups" data-groups>
+                <f:for each="{set.groups}" as="group">
+                    <f:render section="Group" arguments="{group: group, ll: ll}" />
+                </f:for>
+            </div>
+            <aside class="wsc-set-pool" aria-labelledby="wsc-set-pool-title">
+                <h2 class="h4" id="wsc-set-pool-title"><f:translate key="{ll}attributesets.pool" /></h2>
+                <p class="form-text"><f:translate key="{ll}attributesets.poolHelp" /></p>
+                <label class="visually-hidden" for="wsc-set-filter"><f:translate key="{ll}attributesets.filter" /></label>
+                <input class="form-control form-control-sm mb-2" type="search" id="wsc-set-filter" placeholder="{f:translate(key: '{ll}attributesets.filter')}" data-filter />
+                <ul class="wsc-set-list" data-list data-pool aria-labelledby="wsc-set-pool-title">
+                    <f:for each="{set.pool}" as="attribute"><f:render section="Attribute" arguments="{attribute: attribute, ll: ll}" /></f:for>
+                </ul>
+            </aside>
+        </div>
+        <div class="visually-hidden" aria-live="polite" data-live></div>
+
+        <template data-group-template>
+            <f:render section="Group" arguments="{group: {uid: 0, title: '', attributes: {}}, ll: ll}" />
+        </template>
+    </form>
+</f:section>
+
+<f:section name="Group">
+    <section class="wsc-set-group" data-group data-uid="{group.uid}">
+        <div class="wsc-set-group__head">
+            <label class="visually-hidden" for="wsc-group-{group.uid}"><f:translate key="{ll}attributesets.groupTitle" /></label>
+            <input class="form-control form-control-sm" type="text" id="wsc-group-{group.uid}" value="{group.title}" maxlength="255" data-group-title placeholder="{f:translate(key: '{ll}attributesets.groupTitle')}" />
+            <button type="button" class="btn btn-default btn-sm" data-group-up title="{f:translate(key: '{ll}attributesets.groupUp')}"><core:icon identifier="actions-move-up" size="small" /><span class="visually-hidden"><f:translate key="{ll}attributesets.groupUp" /></span></button>
+            <button type="button" class="btn btn-default btn-sm" data-group-down title="{f:translate(key: '{ll}attributesets.groupDown')}"><core:icon identifier="actions-move-down" size="small" /><span class="visually-hidden"><f:translate key="{ll}attributesets.groupDown" /></span></button>
+            <button type="button" class="btn btn-default btn-sm" data-group-remove title="{f:translate(key: '{ll}attributesets.groupRemove')}"><core:icon identifier="actions-delete" size="small" /><span class="visually-hidden"><f:translate key="{ll}attributesets.groupRemove" /></span></button>
+        </div>
+        <ul class="wsc-set-list" data-list>
+            <f:for each="{group.attributes}" as="attribute"><f:render section="Attribute" arguments="{attribute: attribute, ll: ll}" /></f:for>
+        </ul>
+        <p class="wsc-set-group__empty form-text"><f:translate key="{ll}attributesets.emptyGroup" /></p>
+    </section>
+</f:section>
+
+<f:section name="Attribute">
+    <li class="wsc-set-attr" draggable="true" data-attribute data-uid="{attribute.uid}" data-products="{attribute.products}" data-label="{attribute.label} {attribute.code}">
+        <span class="wsc-set-attr__grip" aria-hidden="true">⋮⋮</span>
+        <span class="wsc-set-attr__text">
+            <strong>{attribute.label}</strong>
+            <code>{attribute.code}</code>
+            <span class="badge badge-default"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_db.xlf:attribute.frontend_input.{attribute.input}" /></span>
+            <f:if condition="{attribute.required}"><span class="badge badge-warning"><f:translate key="{ll}attributesets.required" /></span></f:if>
+            <f:if condition="{attribute.variantAxis}"><span class="badge badge-info"><f:translate key="{ll}attributesets.variantAxis" /></span></f:if>
+            <f:if condition="{attribute.products}"><span class="badge badge-success" title="{f:translate(key: '{ll}attributesets.withValues', arguments: {0: attribute.products})}"><f:translate key="{ll}attributesets.withValues" arguments="{0: attribute.products}" /></span></f:if>
+        </span>
+        <span class="wsc-set-attr__actions">
+            <button type="button" class="btn btn-default btn-sm" data-up title="{f:translate(key: '{ll}attributesets.up')}"><core:icon identifier="actions-move-up" size="small" /><span class="visually-hidden"><f:translate key="{ll}attributesets.up" /> {attribute.label}</span></button>
+            <button type="button" class="btn btn-default btn-sm" data-down title="{f:translate(key: '{ll}attributesets.down')}"><core:icon identifier="actions-move-down" size="small" /><span class="visually-hidden"><f:translate key="{ll}attributesets.down" /> {attribute.label}</span></button>
+            <label class="visually-hidden" for="wsc-move-{attribute.uid}"><f:translate key="{ll}attributesets.moveTo" /> {attribute.label}</label>
+            <select class="form-select form-select-sm" id="wsc-move-{attribute.uid}" data-move></select>
+        </span>
+    </li>
+</f:section>
+</html>

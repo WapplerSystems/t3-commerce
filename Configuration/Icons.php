@@ -15,4 +15,8 @@ return [
         'provider' => SvgIconProvider::class,
         'source' => 'EXT:ws_commerce/Resources/Public/Icons/module-commerce-reports.svg',
     ],
+    'module-commerce-attributesets' => [
+        'provider' => SvgIconProvider::class,
+        'source' => 'EXT:ws_commerce/Resources/Public/Icons/module-commerce-attributesets.svg',
+    ],
 ];

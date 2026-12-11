@@ -1,5 +1,6 @@
 <?php
 
+use WapplerSystems\Commerce\Controller\Backend\AttributeSetModuleController;
 use WapplerSystems\Commerce\Controller\Backend\OrderModuleController;
 use WapplerSystems\Commerce\Controller\Backend\ReportModuleController;
 
@@ -46,6 +47,24 @@ return [
         'routes' => [
             '_default' => [
                 'target' => ReportModuleController::class . '::handleRequest',
+            ],
+        ],
+    ],
+    // attribute sets of the folder chosen in the page tree: groups and their attributes (Magento's set editor)
+    'commerce_attributesets' => [
+        'parent' => 'commerce',
+        'access' => 'user',
+        'path' => '/module/commerce/attribute-sets',
+        'iconIdentifier' => 'module-commerce-attributesets',
+        'labels' => [
+            'title' => 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:mlang_attributesets.title',
+            'description' => 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:mlang_attributesets.description',
+            'shortDescription' => 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:mlang_attributesets.shortDescription',
+        ],
+        'navigationComponent' => '@typo3/backend/tree/page-tree-element',
+        'routes' => [
+            '_default' => [
+                'target' => AttributeSetModuleController::class . '::handleRequest',
             ],
         ],
     ],
