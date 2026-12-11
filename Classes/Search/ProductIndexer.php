@@ -45,6 +45,7 @@ final class ProductIndexer
         private readonly ConnectionPool $connectionPool,
         private readonly Context $context,
         private readonly LoggerInterface $logger,
+        private readonly \WapplerSystems\Commerce\Inventory\StockRepository $stocks,
     ) {}
 
     /** @return list<Site> sites with product search */
@@ -206,7 +207,7 @@ final class ProductIndexer
             $pids = GeneralUtility::makeInstance(PageRepository::class)->getPageIdsRecursive($settings->productPids, 9);
             $qb->andWhere($qb->expr()->in('pid', $qb->createNamedParameter($pids, ArrayParameterType::INTEGER)));
         }
-        $rows = $qb->executeQuery()->fetchAllAssociative();
+        $rows = $this->stocks->applyToRows($qb->executeQuery()->fetchAllAssociative(), $site->getIdentifier());
         $language = $this->context->getAspect('language');
         if (!$language instanceof LanguageAspect || $language->getContentId() === 0) {
             return $rows;

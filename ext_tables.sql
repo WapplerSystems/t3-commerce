@@ -197,6 +197,21 @@ CREATE TABLE tx_wscommerce_domain_model_customoptionvalue (
 );
 
 #
+# Stocks (warehouses) per store and the quantity of a product in each (simplified Magento MSI). A site without a
+# stock uses product.stock. stock_items on the product counts the inline children.
+#
+CREATE TABLE tx_wscommerce_domain_model_stock (
+	sites varchar(255) DEFAULT '' NOT NULL
+);
+
+CREATE TABLE tx_wscommerce_domain_model_stockitem (
+	product int(11) unsigned DEFAULT '0' NOT NULL,
+	stock int(11) unsigned DEFAULT '0' NOT NULL,
+	qty int(11) DEFAULT '0' NOT NULL,
+	KEY product_stock (product,stock)
+);
+
+#
 # Price of a product in one store (site): replaces base and special price there (Magento price scope "website").
 #
 CREATE TABLE tx_wscommerce_domain_model_siteprice (
@@ -445,6 +460,8 @@ CREATE TABLE tx_wscommerce_order (
 	invoice_number varchar(48) DEFAULT '' NOT NULL,
 	site varchar(255) DEFAULT '' NOT NULL,
 	order_language int(11) DEFAULT '0' NOT NULL,
+	# stock the order was booked against (tx_wscommerce_domain_model_stock), 0 = quantity on the product
+	inventory_stock int(11) unsigned DEFAULT '0' NOT NULL,
 	status varchar(16) DEFAULT 'new' NOT NULL,
 	payment_status varchar(16) DEFAULT 'pending' NOT NULL,
 	fe_user int(11) unsigned DEFAULT '0' NOT NULL,

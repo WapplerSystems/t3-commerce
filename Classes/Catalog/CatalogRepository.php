@@ -23,7 +23,8 @@ use WapplerSystems\Commerce\Store\StoreScope;
  * translation. In strict language mode untranslated products are left out, also in the count.
  *
  * Variants (simple products with a parent) are never listed on their own; they show up on their parent.
- * Store scope: only products sold in the current site ("sites" empty or containing it).
+ * Store scope: only products sold in the current site ("sites" empty or containing it); "stock" is the quantity in
+ * the store's stock (StockRepository).
  */
 final class CatalogRepository
 {
@@ -35,6 +36,7 @@ final class CatalogRepository
         private readonly Context $context,
         private readonly \WapplerSystems\Commerce\ProductType\ProductTypeRegistry $types,
         private readonly \Psr\EventDispatcher\EventDispatcherInterface $eventDispatcher,
+        private readonly \WapplerSystems\Commerce\Inventory\StockRepository $stocks,
     ) {}
 
     public function count(CatalogQuery $query): int
@@ -146,9 +148,10 @@ final class CatalogRepository
         $ownStock = array_keys(array_filter($this->types->all(), static fn($type) => $type->hasOwnStock()));
         $variants = $this->connectionPool->getQueryBuilderForTable(self::TABLE);
         $variants->setRestrictions(GeneralUtility::makeInstance(FrontendRestrictionContainer::class, $this->context));
+        $site = StoreScope::site($this->context);
         $variants->select('v.parent')->from(self::TABLE, 'v')->where(
             $variants->expr()->gt('v.parent', 0),
-            $variants->expr()->or($variants->expr()->gt('v.stock', 0), $variants->expr()->eq('v.backorders', 1)),
+            $this->stocks->availableConstraint($variants, $site, 'v'),
         );
         return (string)$qb->expr()->or(
             $qb->expr()->and(
@@ -156,7 +159,7 @@ final class CatalogRepository
             ),
             $qb->expr()->and(
                 $qb->expr()->in('p.product_type', $qb->createNamedParameter($ownStock, ArrayParameterType::STRING)),
-                $qb->expr()->or($qb->expr()->gt('p.stock', 0), $qb->expr()->eq('p.backorders', 1)),
+                $this->stocks->availableConstraint($qb, $site, 'p'),
             ),
             $qb->expr()->and(
                 $qb->expr()->eq('p.product_type', $qb->createNamedParameter('configurable')),
@@ -201,6 +204,8 @@ final class CatalogRepository
      */
     private function overlay(array $rows): array
     {
+        // quantity of the current store's stock (simplified MSI)
+        $rows = $this->stocks->applyToRows($rows, StoreScope::site($this->context));
         $language = $this->languageAspect();
         if ($language->getContentId() === 0 || $rows === []) {
             return $rows;

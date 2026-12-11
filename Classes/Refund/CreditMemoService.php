@@ -48,6 +48,7 @@ final readonly class CreditMemoService
         private \TYPO3\CMS\Core\Site\SiteFinder $siteFinder,
         private \WapplerSystems\Commerce\Order\OrderMailer $mailer,
         private \WapplerSystems\Commerce\Invoice\ZugferdPdfGenerator $pdfs,
+        private \WapplerSystems\Commerce\Inventory\StockRepository $stocks,
     ) {}
 
     /**
@@ -217,7 +218,7 @@ final readonly class CreditMemoService
             foreach ($lines as &$line) {
                 $connection->insert(CreditMemoRepository::ITEM_TABLE, ['memo_uid' => $memo['uid']] + array_diff_key($line, ['parent_product' => 1, 'fully' => 1]));
                 if ($line['restocked']) {
-                    $connection->executeStatement('UPDATE ' . ProductRowRepository::TABLE . ' SET stock = stock + ? WHERE uid = ?', [$line['quantity'], $line['product']], [Connection::PARAM_INT, Connection::PARAM_INT]);
+                    $this->stocks->restock($connection, (int)$line['product'], (int)$line['quantity'], (int)($order['inventory_stock'] ?? 0));
                     $restocked[] = $line['product'];
                     if ($line['parent_product'] > 0) {
                         $restocked[] = $line['parent_product'];

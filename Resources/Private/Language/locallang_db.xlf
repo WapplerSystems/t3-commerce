@@ -968,6 +968,33 @@
 			<trans-unit id="attribute.is_site_scoped.description">
 				<source>A product can have its own value in a site (store), e.g. a different description or warranty; sites without one use the general value. Not for variant axes.</source>
 			</trans-unit>
+			<trans-unit id="stock">
+				<source>Stock (warehouse)</source>
+			</trans-unit>
+			<trans-unit id="stock.title">
+				<source>Title</source>
+			</trans-unit>
+			<trans-unit id="stock.sites.description">
+				<source>Stores (sites) selling from this stock. A site uses the first stock in the list that names it; sites without a stock use the quantity on the product.</source>
+			</trans-unit>
+			<trans-unit id="stockitem">
+				<source>Stock quantity</source>
+			</trans-unit>
+			<trans-unit id="stockitem.stock">
+				<source>Stock</source>
+			</trans-unit>
+			<trans-unit id="stockitem.qty">
+				<source>Quantity</source>
+			</trans-unit>
+			<trans-unit id="product.stock_items">
+				<source>Quantity per stock</source>
+			</trans-unit>
+			<trans-unit id="product.stock_items.description">
+				<source>For stores with their own stock (record "Stock"). Sites without a stock use the quantity above.</source>
+			</trans-unit>
+			<trans-unit id="product.stock_items.new">
+				<source>Add stock quantity</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

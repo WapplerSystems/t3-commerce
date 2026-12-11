@@ -59,6 +59,7 @@ final class OrderWorkflow
         private readonly SiteFinder $siteFinder,
         private readonly Context $context,
         private readonly LoggerInterface $logger,
+        private readonly \WapplerSystems\Commerce\Inventory\StockRepository $stocks,
     ) {}
 
     /** Is there a customer mail for this change? (the module offers the checkbox only then) */
@@ -246,6 +247,8 @@ final class OrderWorkflow
     private function restock(Connection $connection, int $orderUid): array
     {
         $restocked = [];
+        // back into the stock the order was booked against
+        $inventoryStock = (int)$connection->executeQuery('SELECT inventory_stock FROM ' . OrderRepository::TABLE . ' WHERE uid = ?', [$orderUid], [Connection::PARAM_INT])->fetchOne();
         // pieces a credit memo already put back into stock are not booked twice
         $alreadyRestocked = [];
         foreach ($connection->executeQuery(
@@ -261,11 +264,7 @@ final class OrderWorkflow
             if ($quantity <= 0 || !$this->types->has($type) || !$this->types->get($type)->hasOwnStock()) {
                 continue;
             }
-            $connection->executeStatement(
-                'UPDATE ' . ProductRowRepository::TABLE . ' SET stock = stock + ? WHERE uid = ?',
-                [$quantity, (int)$item['product']],
-                [Connection::PARAM_INT, Connection::PARAM_INT]
-            );
+            $this->stocks->restock($connection, (int)$item['product'], $quantity, $inventoryStock);
             $restocked[] = (int)$item['product'];
             if ((int)$item['parent_product'] > 0) {
                 $restocked[] = (int)$item['parent_product'];

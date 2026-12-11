@@ -226,6 +226,19 @@ return [
                 'appearance' => ['useSortable' => true, 'collapseAll' => true],
             ],
         ],
+        // quantity per stock (warehouse) of the stores; the "stock" field is the default stock
+        'stock_items' => [
+            'label' => $ll . '.stock_items',
+            'description' => $ll . '.stock_items.description',
+            'l10n_mode' => 'exclude',
+            'config' => [
+                'type' => 'inline',
+                'foreign_table' => 'tx_wscommerce_domain_model_stockitem',
+                'foreign_field' => 'product',
+                'foreign_default_sortby' => 'stock',
+                'appearance' => ['collapseAll' => false, 'newRecordLinkTitle' => $ll . '.stock_items.new'],
+            ],
+        ],
         // prices per store (site), Magento price scope "website"; one per site – of two, the older one counts
         // (foreign_unique needs a foreign_table, sites are no records)
         'site_prices' => [
@@ -285,11 +298,11 @@ return [
     ],
     'types' => [
         // own price, stock and weight; may be a variant of a configurable product
-        'simple' => ['showitem' => implode(', ', [$general, '--palette--;;prices, --palette--;;stock, parent', $sitePrices, $media, $options, $tier, $links, $rest])],
+        'simple' => ['showitem' => implode(', ', [$general, '--palette--;;prices, --palette--;;stock, stock_items, parent', $sitePrices, $media, $options, $tier, $links, $rest])],
         // price, stock and SKU live on the child products (parent field)
         'configurable' => ['showitem' => implode(', ', [$general, $media, $options, $links, $rest])],
         // no shipping, no weight
-        'virtual' => ['showitem' => implode(', ', [$general, '--palette--;;prices, stock', $sitePrices, $media, $options, $tier, $links, $rest])],
+        'virtual' => ['showitem' => implode(', ', [$general, '--palette--;;prices, stock, stock_items', $sitePrices, $media, $options, $tier, $links, $rest])],
         'downloadable' => ['showitem' => implode(', ', [$general, '--palette--;;prices', $sitePrices, '--div--;' . $ll . '.tab.downloads, downloadable_links', $media, $tier, $links, $rest])],
         // container for independent products, each one becomes its own cart line
         'grouped' => ['showitem' => implode(', ', [$general, '--div--;' . $ll . '.tab.grouped, links_grouped', $media, $links, $rest])],

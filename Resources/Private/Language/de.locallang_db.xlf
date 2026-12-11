@@ -1290,6 +1290,42 @@
 				<source>A product can have its own value in a site (store), e.g. a different description or warranty; sites without one use the general value. Not for variant axes.</source>
 				<target>Ein Produkt kann in einer Site (Store) einen eigenen Wert haben, z. B. eine andere Beschreibung oder Garantie; Sites ohne eigenen Wert verwenden den allgemeinen. Nicht für Varianten-Achsen.</target>
 			</trans-unit>
+			<trans-unit id="stock" approved="yes">
+				<source>Stock (warehouse)</source>
+				<target>Lager</target>
+			</trans-unit>
+			<trans-unit id="stock.title" approved="yes">
+				<source>Title</source>
+				<target>Titel</target>
+			</trans-unit>
+			<trans-unit id="stock.sites.description" approved="yes">
+				<source>Stores (sites) selling from this stock. A site uses the first stock in the list that names it; sites without a stock use the quantity on the product.</source>
+				<target>Stores (Sites), die aus diesem Lager verkaufen. Eine Site verwendet das erste Lager der Liste, das sie nennt; Sites ohne Lager verwenden den Bestand am Produkt.</target>
+			</trans-unit>
+			<trans-unit id="stockitem" approved="yes">
+				<source>Stock quantity</source>
+				<target>Lagerbestand</target>
+			</trans-unit>
+			<trans-unit id="stockitem.stock" approved="yes">
+				<source>Stock</source>
+				<target>Lager</target>
+			</trans-unit>
+			<trans-unit id="stockitem.qty" approved="yes">
+				<source>Quantity</source>
+				<target>Menge</target>
+			</trans-unit>
+			<trans-unit id="product.stock_items" approved="yes">
+				<source>Quantity per stock</source>
+				<target>Bestand pro Lager</target>
+			</trans-unit>
+			<trans-unit id="product.stock_items.description" approved="yes">
+				<source>For stores with their own stock (record "Stock"). Sites without a stock use the quantity above.</source>
+				<target>Für Stores mit eigenem Lager (Datensatz "Lager"). Sites ohne Lager verwenden den Bestand oben.</target>
+			</trans-unit>
+			<trans-unit id="product.stock_items.new" approved="yes">
+				<source>Add stock quantity</source>
+				<target>Lagerbestand hinzufügen</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

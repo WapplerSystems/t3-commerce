@@ -47,6 +47,7 @@ final class OrderService
         private readonly LoggerInterface $logger,
         private readonly LanguageServiceFactory $languageServiceFactory,
         private readonly CouponUsageService $coupons,
+        private readonly \WapplerSystems\Commerce\Inventory\StockRepository $stocks,
     ) {}
 
     /**
@@ -70,6 +71,9 @@ final class OrderService
         $lowStock = [];
         $remainingStock = [];
 
+        // the store's stock (warehouse); 0 = quantity on the product
+        $inventoryStock = $this->stocks->stockForSite($site->getIdentifier());
+
         $connection->beginTransaction();
         try {
             foreach ($summary->cart->lines as $line) {
@@ -77,15 +81,10 @@ final class OrderService
                     continue;
                 }
                 // with backorders the stock may go below 0
-                $booked = $connection->executeStatement(
-                    'UPDATE ' . ProductRowRepository::TABLE . ' SET stock = stock - ? WHERE uid = ? AND (stock >= ? OR backorders = 1)',
-                    [$line->quantity, $line->productUid, $line->quantity],
-                    [Connection::PARAM_INT, Connection::PARAM_INT, Connection::PARAM_INT]
-                );
-                if ($booked === 0) {
+                $remaining = $this->stocks->book($connection, $line->productUid, $line->quantity, $inventoryStock);
+                if ($remaining === null) {
                     throw new CartException('sold_out_meanwhile', [$line->title]);
                 }
-                $remaining = (int)$connection->executeQuery('SELECT stock FROM ' . ProductRowRepository::TABLE . ' WHERE uid = ?', [$line->productUid])->fetchOne();
                 $remainingStock[$line->productUid] = $remaining;
                 if ($remaining <= 0) {
                     $soldOut[] = $line->productUid;
@@ -108,6 +107,7 @@ final class OrderService
                     : '',
                 'site' => $site->getIdentifier(),
                 'order_language' => $language->getLanguageId(),
+                'inventory_stock' => $inventoryStock,
                 'status' => 'new',
                 'payment_status' => 'pending',
                 'fe_user' => $feUser,

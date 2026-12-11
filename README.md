@@ -154,6 +154,12 @@ one-click POST): the address is blocked for good, stored as sha256 only.
   the shop e-mail gets a message – once per crossing, not for every further order.
 - **Hide sold out** (`commerce.hideSoldOut`): listings leave out products that cannot be bought for lack of stock
   (configurable: no available variant); the detail page stays reachable.
+- **Stock per store** (simplified Magento MSI): records "Stock" (warehouse) name the sites that sell from them; a
+  product keeps a quantity per stock ("Quantity per stock" below its stock field). In a site with a stock, that quantity
+  counts everywhere – availability, cart, listings, index, booking (a missing entry is 0); sites without one use the
+  product's own quantity. One stock per site: the first in the list that names it. The order remembers the stock
+  (`inventory_stock`), so canceling and credit memos put pieces back where they came from even if the assignment
+  changes later. Backorders stay a product setting. `Inventory\StockRepository` is the API.
 
 ## Checkout and orders
 
@@ -308,6 +314,8 @@ ranges, search, cart reminder and downloads stay site-wide (`StoreSettings::SITE
 `StoreSettings::of($site, $languageId)` – without a language id, the language of the current store. Order mails,
 invoices and e-invoices take the order language, the cart reminder the language of the cart, also from the backend
 and the CLI.
+
+**Stock per store**: see "Stock" – warehouses assigned to sites, quantities per warehouse.
 
 Store-scoped records still live in folders: the folder decides *which records* a site's plugins and configuration
 read (`commerce.storagePid`), the "Stores" field decides *where* a shared record applies – a product folder used by
