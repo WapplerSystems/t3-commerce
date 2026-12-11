@@ -415,3 +415,28 @@ a.wsc-button { text-decoration: none; }
 .wsc-review-form > summary { display: inline-flex; list-style: none; }
 .wsc-review-form > summary::-webkit-details-marker { display: none; }
 .wsc-review-form[open] > summary { margin-bottom: 1rem; }
+
+/* harmonised notice on the legal guarantee (EU 2025/1960): the official image stays unaltered, framed by a card */
+.wsc-guarantee__full {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1rem var(--wsc-gap);
+    align-items: flex-start;
+}
+.wsc-guarantee__full p { flex: 1 1 18rem; margin: 0; }
+.wsc-guarantee__image { display: block; max-width: 100%; height: auto; border: 1px solid var(--wsc-border); border-radius: var(--wsc-radius); background: #fff; }
+.wsc-guarantee--compact {
+    display: flex;
+    gap: .5rem;
+    align-items: flex-start;
+    margin: 1rem 0;
+    padding: .75rem 1rem;
+    border: 1px solid var(--wsc-border);
+    border-radius: var(--wsc-radius);
+    background: var(--wsc-surface);
+    color: var(--wsc-card-text);
+}
+.wsc-guarantee__icon { flex: none; color: var(--wsc-accent); margin-top: .1rem; }
+.wsc-guarantee__details summary { cursor: pointer; }
+.wsc-guarantee__more { color: var(--wsc-accent); text-decoration: underline; }
+.wsc-guarantee__details[open] .wsc-guarantee__image { margin-top: .75rem; width: 100%; max-width: 440px; }

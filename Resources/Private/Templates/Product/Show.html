@@ -139,6 +139,9 @@
             </section>
         </f:for>
 
+        <f:variable name="guarantee" value="{commerce:legalGuarantee()}" />
+        <f:if condition="{guarantee}"><f:render partial="Product/LegalGuarantee" arguments="{guarantee: guarantee, compact: 0}" /></f:if>
+
         <f:if condition="{reviews.enabled}">
             <section class="wsc-section wsc-reviews" id="reviews" aria-labelledby="wsc-reviews-title">
                 <h2 class="wsc-section__title" id="wsc-reviews-title"><f:translate key="review.title.section" extensionName="WsCommerce" /><f:if condition="{detail.product.ratingCount}"> ({detail.product.ratingCount})</f:if></h2>

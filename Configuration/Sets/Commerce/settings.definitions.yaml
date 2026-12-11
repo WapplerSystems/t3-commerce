@@ -11,7 +11,7 @@ categories:
     label: 'Forms'
     parent: commerce
   commerce.withdrawal:
-    label: 'Withdrawal'
+    label: 'Consumer rights'
     parent: commerce
   commerce.cartReminder:
     label: 'Cart reminder'
@@ -199,6 +199,18 @@ settings:
     category: commerce.forms
     type: string
     default: 'EXT:ws_commerce/Resources/Private/Forms/Withdrawal.form.yaml'
+  commerce.legalGuarantee.enabled:
+    label: 'Legal guarantee: show the harmonised EU notice'
+    description: 'Implementing Regulation (EU) 2025/1960, from 27 September 2026, for goods sold to consumers: the official notice on the product page, a short hint with the notice in cart and checkout.'
+    category: commerce.withdrawal
+    type: bool
+    default: false
+  commerce.legalGuarantee.imagePath:
+    label: 'Legal guarantee: images'
+    description: 'Path of the official notice with {language} (two-letter code of the page language), English when the file does not exist. Included: de, en, fr, nl, es.'
+    category: commerce.withdrawal
+    type: string
+    default: 'EXT:ws_commerce/Resources/Public/Images/LegalGuarantee/{language}.jpg'
   commerce.withdrawal.enabled:
     label: 'Withdrawal: withdrawal function (button "Withdraw from contract")'
     description: 'Required for contracts with consumers in the EU (directive 2023/2673, from 19 June 2026). Place the plugin "Withdrawal" on a page, link it in the footer and set its page below; orders in the customer account then get the button too.'

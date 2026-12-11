@@ -1230,6 +1230,21 @@
 			<trans-unit id="mail.withdrawal.received">
 				<source>Received</source>
 			</trans-unit>
+			<trans-unit id="guarantee.title">
+				<source>Legal guarantee</source>
+			</trans-unit>
+			<trans-unit id="guarantee.short">
+				<source>At least 2 years legal guarantee</source>
+			</trans-unit>
+			<trans-unit id="guarantee.rights">
+				<source>Your rights at a glance</source>
+			</trans-unit>
+			<trans-unit id="guarantee.text">
+				<source>If you buy from us as a consumer, the legal guarantee of at least two years applies. If goods do not conform to the contract, you are entitled to free repair or replacement and, in certain cases, to a price reduction or refund.</source>
+			</trans-unit>
+			<trans-unit id="guarantee.alt">
+				<source>Harmonised EU notice: at least two years legal guarantee of conformity for goods sold in the European Union. If goods are not in conformity, sellers must offer free repair or replacement, and in certain cases a price reduction or refund. Report the problem to the seller as soon as possible and provide proof of purchase.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

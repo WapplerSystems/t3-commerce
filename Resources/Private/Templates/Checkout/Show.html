@@ -67,6 +67,8 @@
                 <p class="wsc-field__hint"><f:link.page pageUid="{checkout.privacyPid}"><f:translate key="checkout.privacy" extensionName="WsCommerce" /></f:link.page></p>
             </f:if>
             <f:if condition="{checkout.cartPid}"><p class="wsc-field__hint"><f:link.page pageUid="{checkout.cartPid}"><f:translate key="checkout.backToCart" extensionName="WsCommerce" /></f:link.page></p></f:if>
+            <f:variable name="guarantee" value="{commerce:legalGuarantee()}" />
+            <f:if condition="{guarantee}"><f:render partial="Product/LegalGuarantee" arguments="{guarantee: guarantee, compact: 1}" /></f:if>
         </aside>
     </div>
 </f:section>

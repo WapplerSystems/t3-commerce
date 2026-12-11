@@ -459,6 +459,17 @@ time on a durable medium.
   refund/return); declarations without a matching order above the list, with a field to assign the order.
 - Event `Withdrawal\Event\WithdrawalReceivedEvent` (withdrawal, order or null) for ERP and ticket systems.
 
+## Legal guarantee notice (EU 2025/1960)
+
+From 27 September 2026, traders selling goods to consumers in the EU show the harmonised notice on the legal guarantee
+(Implementing Regulation (EU) 2025/1960, Annex I) – unaltered and, online, in colour. `commerce.legalGuarantee.enabled`
+shows it as a section on the product page (short text plus the official notice) and as a short hint "At least 2 years
+legal guarantee · Your rights at a glance" in cart and checkout, the notice folded away. The images are the official
+colour versions from EUR-Lex (de, en, fr, nl, es in `Resources/Public/Images/LegalGuarantee/`, © European Union, reuse
+authorised); the page language picks the image, English if there is none. Further languages: put the file next to
+them or point `commerce.legalGuarantee.imagePath` (with `{language}`) to an own folder. The GARAN label (Annex II) is
+only for a voluntary commercial durability guarantee and is not part of this.
+
 ## Credit memos (refunds)
 
 In the order module, *Create credit memo* refunds chosen quantities of the order lines, part or all of the shipping

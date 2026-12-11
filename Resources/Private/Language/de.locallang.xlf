@@ -1639,6 +1639,26 @@
 				<source>Received</source>
 				<target>Eingegangen am</target>
 			</trans-unit>
+			<trans-unit id="guarantee.title" approved="yes">
+				<source>Legal guarantee</source>
+				<target>Gesetzliche Gewährleistung</target>
+			</trans-unit>
+			<trans-unit id="guarantee.short" approved="yes">
+				<source>At least 2 years legal guarantee</source>
+				<target>Mindestens 2 Jahre gesetzliche Gewährleistung</target>
+			</trans-unit>
+			<trans-unit id="guarantee.rights" approved="yes">
+				<source>Your rights at a glance</source>
+				<target>Ihre Rechte im Überblick</target>
+			</trans-unit>
+			<trans-unit id="guarantee.text" approved="yes">
+				<source>If you buy from us as a consumer, the legal guarantee of at least two years applies. If goods do not conform to the contract, you are entitled to free repair or replacement and, in certain cases, to a price reduction or refund.</source>
+				<target>Wenn Sie als Verbraucher bei uns kaufen, gilt die gesetzliche Gewährleistung von mindestens zwei Jahren. Entspricht eine Ware nicht dem Vertrag, haben Sie Anspruch auf kostenlose Nachbesserung oder Ersatzlieferung, in bestimmten Fällen auf Preisminderung oder Erstattung.</target>
+			</trans-unit>
+			<trans-unit id="guarantee.alt" approved="yes">
+				<source>Harmonised EU notice: at least two years legal guarantee of conformity for goods sold in the European Union. If goods are not in conformity, sellers must offer free repair or replacement, and in certain cases a price reduction or refund. Report the problem to the seller as soon as possible and provide proof of purchase.</source>
+				<target>Harmonisierte EU-Mitteilung: Mindestens zwei Jahre gesetzliche Gewährleistung der Vertragsmäßigkeit für Waren, die in der Europäischen Union verkauft werden. Bei vertragswidrigen Waren müssen Verkäufer kostenlose Nachbesserung oder Ersatzlieferung, in bestimmten Fällen eine Preisminderung oder Erstattung anbieten. Melden Sie das Problem so bald wie möglich und legen Sie einen Kaufnachweis vor.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>
