@@ -435,6 +435,8 @@
                 <a class="btn btn-default" href="{invoicePdfUrl}"><core:icon identifier="mimetypes-pdf" size="small" /> ZUGFeRD</a>
                 <a class="btn btn-default" href="{xrechnungUrl}"><core:icon identifier="mimetypes-text-xml" size="small" /> XRechnung</a>
             </div>
+            <p class="mt-3"><a class="btn btn-default" href="{reorderUrl}"><core:icon identifier="actions-duplicate" size="small" /> <f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:create.reorder" /></a></p>
+            <f:if condition="{createdBy}"><p class="text-body-secondary"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:create.createdBy" arguments="{0: createdBy}" /></p></f:if>
             <f:if condition="{canChange}">
                 <form method="post" action="{changeUrl}" class="mt-3">
                     <input type="hidden" name="action" value="resendConfirmation" />

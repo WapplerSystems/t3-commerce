@@ -1133,6 +1133,9 @@
 			<trans-unit id="order.reverse_charge">
 				<source>Reverse charge (EU, no VAT)</source>
 			</trans-unit>
+			<trans-unit id="order.created_by">
+				<source>Entered in the backend by</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

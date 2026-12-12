@@ -445,6 +445,21 @@ Permission: modify access to the order table and "edit content" on the order fol
   one row per order or one row per item. UTF-8 with BOM, semicolon, amounts with a dot, dates `Y-m-d H:i`; cells
   starting with `= + - @` get a leading apostrophe (no formulas from customer input). Each export is logged in sys_log.
 
+## Orders entered in the backend (phone orders, reorder)
+
+Magento's "Create New Order": in the order module **New order** (above the list) and **Order again** (in an order).
+The form takes products by SKU (suggestions while typing; for variants the variant's SKU), the customer's e-mail,
+billing and delivery address, VAT number, shipping and payment method, coupon and comment.
+
+- **Same rules as the shop:** a temporary cart (stock, purchasability), the checkout calculation (customer group prices
+  when the e-mail belongs to exactly one customer account, price rules, coupon, shipping, tax, reverse charge) and
+  `OrderService::place()` (numbers, stock booking, events, ERP messages). "Calculate" shows lines and totals without
+  storing anything; "Place order" stores it. The temporary cart is always removed.
+- **Payment:** only offline methods (invoice, prepayment, cash, …) – nobody can pay online for the customer.
+- The order remembers who entered it (`created_by`, shown in the order); the confirmation mail is optional.
+- Products that need a choice in the shop (bundles, custom options, download links) cannot be entered by SKU.
+- Service for own code: `Order\BackendOrderService::preview()` / `place()`.
+
 ## Shipments (partial deliveries)
 
 Magento's shipments: an order can leave the warehouse in several parts. In the order module, **Create shipment** lists

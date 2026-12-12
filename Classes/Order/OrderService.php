@@ -51,10 +51,12 @@ final class OrderService
     ) {}
 
     /**
+     * @param int $createdBy backend user who entered the order (phone order), 0 = the customer in the shop
+     * @param bool $sendConfirmation false: no confirmation mail (an order entered in the backend, customer not told)
      * @return array{order: array<string, mixed>, token: string, payment: PaymentResult}
      * @throws CartException stock ran out in the meantime – nothing was written
      */
-    public function place(CheckoutData $data, CheckoutSummary $summary, CheckoutSettings $settings, Site $site, SiteLanguage $language, int $feUser): array
+    public function place(CheckoutData $data, CheckoutSummary $summary, CheckoutSettings $settings, Site $site, SiteLanguage $language, int $feUser, int $createdBy = 0, bool $sendConfirmation = true): array
     {
         $cart = $this->session->getCart() ?? throw new CartException('cart_empty');
         if ($summary->cart->lines === [] || $summary->paymentMethod === null || ($summary->needsShipping && $summary->shippingMethod === null)) {
@@ -115,6 +117,7 @@ final class OrderService
                 'status' => 'new',
                 'payment_status' => 'pending',
                 'fe_user' => $feUser,
+                'created_by' => $createdBy,
                 'email' => $data->email,
                 'phone' => $data->phone,
                 'shipping_same' => $summary->needsShippingAddress ? (int)$data->shippingSame : 1,
@@ -222,7 +225,9 @@ final class OrderService
         }
 
         try {
-            $this->mailer->sendConfirmation($order, $items, $settings, $site, \WapplerSystems\Commerce\Invoice\InvoiceMiddleware::url($site, $token));
+            if ($sendConfirmation) {
+                $this->mailer->sendConfirmation($order, $items, $settings, $site, \WapplerSystems\Commerce\Invoice\InvoiceMiddleware::url($site, $token));
+            }
         } catch (\Throwable $e) {
             // the order exists: a mail problem must not turn it into an error page
             $this->logger->error('Order {number}: confirmation mail failed: {message}', ['number' => $order['order_number'], 'message' => $e->getMessage()]);

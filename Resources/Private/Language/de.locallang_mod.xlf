@@ -1351,6 +1351,198 @@
 				<source>"%1$s": at most %2$s pieces are left to ship.</source>
 				<target>„%1$s“: Es sind höchstens noch %2$s Stück zu versenden.</target>
 			</trans-unit>
+			<trans-unit id="create.title" approved="yes">
+				<source>New order</source>
+				<target>Neue Bestellung</target>
+			</trans-unit>
+			<trans-unit id="create.intro" approved="yes">
+				<source>For phone and mail orders: prices, discounts, shipping and tax are calculated as in the shop, stock is booked when the order is placed.</source>
+				<target>Für telefonische und schriftliche Bestellungen: Preise, Rabatte, Versand und Steuer werden wie im Shop berechnet, der Lagerbestand wird beim Anlegen gebucht.</target>
+			</trans-unit>
+			<trans-unit id="create.products" approved="yes">
+				<source>Products</source>
+				<target>Produkte</target>
+			</trans-unit>
+			<trans-unit id="create.sku" approved="yes">
+				<source>SKU</source>
+				<target>SKU</target>
+			</trans-unit>
+			<trans-unit id="create.productsHint" approved="yes">
+				<source>Enter the SKU (suggestions while typing); for products with variants the SKU of the variant. Products with options to choose (bundles, custom options) are ordered in the shop.</source>
+				<target>SKU eingeben (Vorschläge beim Tippen); bei Produkten mit Varianten die SKU der Variante. Produkte mit Auswahl (Bundles, individuelle Optionen) werden im Shop bestellt.</target>
+			</trans-unit>
+			<trans-unit id="create.customer" approved="yes">
+				<source>Customer and billing address</source>
+				<target>Kunde und Rechnungsadresse</target>
+			</trans-unit>
+			<trans-unit id="create.customerFound" approved="yes">
+				<source>Customer account "%s" – its customer group prices apply and the order appears in the account.</source>
+				<target>Kundenkonto „%s“ – dessen Kundengruppenpreise gelten und die Bestellung erscheint im Konto.</target>
+			</trans-unit>
+			<trans-unit id="create.customerGuest" approved="yes">
+				<source>No customer account with this address: guest order.</source>
+				<target>Kein Kundenkonto mit dieser Adresse: Gastbestellung.</target>
+			</trans-unit>
+			<trans-unit id="create.shippingSame" approved="yes">
+				<source>Deliver to the billing address</source>
+				<target>An die Rechnungsadresse liefern</target>
+			</trans-unit>
+			<trans-unit id="create.shippingHint" approved="yes">
+				<source>Only needed when "Deliver to the billing address" is off.</source>
+				<target>Nur nötig, wenn „An die Rechnungsadresse liefern“ aus ist.</target>
+			</trans-unit>
+			<trans-unit id="create.shippingMethod" approved="yes">
+				<source>Shipping</source>
+				<target>Versand</target>
+			</trans-unit>
+			<trans-unit id="create.paymentMethod" approved="yes">
+				<source>Payment</source>
+				<target>Zahlung</target>
+			</trans-unit>
+			<trans-unit id="create.paymentHint" approved="yes">
+				<source>Online payment methods cannot be chosen here – nobody can pay online for the customer.</source>
+				<target>Online-Zahlarten sind hier nicht wählbar – niemand kann online für die Kundin oder den Kunden bezahlen.</target>
+			</trans-unit>
+			<trans-unit id="create.paymentFee" approved="yes">
+				<source>Payment fee</source>
+				<target>Zahlungsgebühr</target>
+			</trans-unit>
+			<trans-unit id="create.coupon" approved="yes">
+				<source>Coupon code</source>
+				<target>Gutscheincode</target>
+			</trans-unit>
+			<trans-unit id="create.couponError" approved="yes">
+				<source>The coupon code does not apply.</source>
+				<target>Der Gutscheincode greift nicht.</target>
+			</trans-unit>
+			<trans-unit id="create.summary" approved="yes">
+				<source>Calculation</source>
+				<target>Berechnung</target>
+			</trans-unit>
+			<trans-unit id="create.tax" approved="yes">
+				<source>Tax %s %%</source>
+				<target>MwSt. %s %%</target>
+			</trans-unit>
+			<trans-unit id="create.total" approved="yes">
+				<source>Total</source>
+				<target>Gesamt</target>
+			</trans-unit>
+			<trans-unit id="create.notify" approved="yes">
+				<source>Send the order confirmation to the customer</source>
+				<target>Bestellbestätigung an die Kundin oder den Kunden senden</target>
+			</trans-unit>
+			<trans-unit id="create.calculate" approved="yes">
+				<source>Calculate</source>
+				<target>Berechnen</target>
+			</trans-unit>
+			<trans-unit id="create.place" approved="yes">
+				<source>Place order</source>
+				<target>Bestellung anlegen</target>
+			</trans-unit>
+			<trans-unit id="create.placeHint" approved="yes">
+				<source>"Calculate" only shows prices and totals; "Place order" stores the order and books the stock.</source>
+				<target>„Berechnen“ zeigt nur Preise und Summen; „Bestellung anlegen“ speichert die Bestellung und bucht den Lagerbestand.</target>
+			</trans-unit>
+			<trans-unit id="create.created" approved="yes">
+				<source>Order %s created.</source>
+				<target>Bestellung %s angelegt.</target>
+			</trans-unit>
+			<trans-unit id="create.reorder" approved="yes">
+				<source>Order again</source>
+				<target>Erneut bestellen</target>
+			</trans-unit>
+			<trans-unit id="create.createdBy" approved="yes">
+				<source>Entered in the backend by %s.</source>
+				<target>Im Backend erfasst von %s.</target>
+			</trans-unit>
+			<trans-unit id="create.error.site" approved="yes">
+				<source>The folder does not belong to a site.</source>
+				<target>Der Ordner gehört zu keiner Site.</target>
+			</trans-unit>
+			<trans-unit id="create.error.sku" approved="yes">
+				<source>SKU "%s" not found.</source>
+				<target>SKU „%s“ nicht gefunden.</target>
+			</trans-unit>
+			<trans-unit id="create.error.cart" approved="yes">
+				<source>SKU "%s":</source>
+				<target>SKU „%s“:</target>
+			</trans-unit>
+			<trans-unit id="create.error.empty" approved="yes">
+				<source>Enter at least one product.</source>
+				<target>Geben Sie mindestens ein Produkt an.</target>
+			</trans-unit>
+			<trans-unit id="create.error.onlinePayment" approved="yes">
+				<source>"%s" is an online payment method and cannot be used here.</source>
+				<target>„%s“ ist eine Online-Zahlart und hier nicht nutzbar.</target>
+			</trans-unit>
+			<trans-unit id="create.error.place" approved="yes">
+				<source>The order could not be placed:</source>
+				<target>Die Bestellung konnte nicht angelegt werden:</target>
+			</trans-unit>
+			<trans-unit id="create.error.required" approved="yes">
+				<source>Please fill in: %s</source>
+				<target>Bitte ausfüllen: %s</target>
+			</trans-unit>
+			<trans-unit id="create.field.email" approved="yes">
+				<source>E-mail</source>
+				<target>E-Mail</target>
+			</trans-unit>
+			<trans-unit id="create.field.phone" approved="yes">
+				<source>Phone</source>
+				<target>Telefon</target>
+			</trans-unit>
+			<trans-unit id="create.field.company" approved="yes">
+				<source>Company</source>
+				<target>Firma</target>
+			</trans-unit>
+			<trans-unit id="create.field.billing_first_name" approved="yes">
+				<source>First name</source>
+				<target>Vorname</target>
+			</trans-unit>
+			<trans-unit id="create.field.billing_last_name" approved="yes">
+				<source>Last name</source>
+				<target>Nachname</target>
+			</trans-unit>
+			<trans-unit id="create.field.billing_street" approved="yes">
+				<source>Street and number</source>
+				<target>Strasse und Nr.</target>
+			</trans-unit>
+			<trans-unit id="create.field.billing_zip" approved="yes">
+				<source>Postcode</source>
+				<target>PLZ</target>
+			</trans-unit>
+			<trans-unit id="create.field.billing_city" approved="yes">
+				<source>City</source>
+				<target>Ort</target>
+			</trans-unit>
+			<trans-unit id="create.field.billing_country" approved="yes">
+				<source>Country</source>
+				<target>Land</target>
+			</trans-unit>
+			<trans-unit id="create.field.shipping_first_name" approved="yes">
+				<source>First name (delivery)</source>
+				<target>Vorname (Lieferung)</target>
+			</trans-unit>
+			<trans-unit id="create.field.shipping_last_name" approved="yes">
+				<source>Last name (delivery)</source>
+				<target>Nachname (Lieferung)</target>
+			</trans-unit>
+			<trans-unit id="create.field.shipping_street" approved="yes">
+				<source>Street and number (delivery)</source>
+				<target>Strasse und Nr. (Lieferung)</target>
+			</trans-unit>
+			<trans-unit id="create.field.shipping_zip" approved="yes">
+				<source>Postcode (delivery)</source>
+				<target>PLZ (Lieferung)</target>
+			</trans-unit>
+			<trans-unit id="create.field.shipping_city" approved="yes">
+				<source>City (delivery)</source>
+				<target>Ort (Lieferung)</target>
+			</trans-unit>
+			<trans-unit id="create.field.shipping_country" approved="yes">
+				<source>Country (delivery)</source>
+				<target>Land (Lieferung)</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

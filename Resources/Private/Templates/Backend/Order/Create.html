@@ -1,0 +1,185 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:core="http://typo3.org/ns/TYPO3/CMS/Core/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="Module" />
+<f:section name="Content">
+    <f:variable name="ll" value="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:" />
+    <h1><f:translate key="{ll}create.title" /></h1>
+    <p><f:translate key="{ll}create.intro" /></p>
+
+    <f:if condition="{errors}">
+        <div class="alert alert-danger" role="alert">
+            <ul class="mb-0"><f:for each="{errors}" as="error"><li>{error}</li></f:for></ul>
+        </div>
+    </f:if>
+
+    <form method="post" action="{formUrl}">
+        <input type="hidden" name="action" value="create" />
+        <div class="row g-4">
+            <div class="col-xl-7">
+                <fieldset class="card mb-4">
+                    <legend class="card-header h5 mb-0 w-100"><f:translate key="{ll}create.products" /></legend>
+                    <div class="card-body">
+                        <div class="table-fit">
+                            <table class="table">
+                                <thead><tr><th scope="col"><f:translate key="{ll}create.sku" /></th><th scope="col"><f:translate key="{ll}shipment.items" /></th></tr></thead>
+                                <tbody>
+                                    <f:for each="{rows}" as="row" iteration="i">
+                                        <tr>
+                                            <td><input class="form-control" type="text" name="lines[{i.index}][sku]" value="{row.sku}" list="wsc-create-skus" aria-label="{f:translate(key: '{ll}create.sku')} {i.cycle}" /></td>
+                                            <td><input class="form-control" type="number" min="0" name="lines[{i.index}][quantity]" value="{row.quantity}" style="max-width:7rem" aria-label="{f:translate(key: '{ll}shipment.items')} {i.cycle}" /></td>
+                                        </tr>
+                                    </f:for>
+                                </tbody>
+                            </table>
+                        </div>
+                        <datalist id="wsc-create-skus"><f:for each="{products}" as="product"><option value="{product.sku}">{product.title}</option></f:for></datalist>
+                        <div class="form-text"><f:translate key="{ll}create.productsHint" /></div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="card mb-4">
+                    <legend class="card-header h5 mb-0 w-100"><f:translate key="{ll}create.customer" /></legend>
+                    <div class="card-body row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="wsc-create-email"><f:translate key="{ll}create.field.email" /> *</label>
+                            <input class="form-control" type="email" id="wsc-create-email" name="email" value="{form.email}" required aria-describedby="wsc-create-email-hint" />
+                            <div class="form-text" id="wsc-create-email-hint">
+                                <f:if condition="{customer}">
+                                    <f:then><f:translate key="{ll}create.customerFound" arguments="{0: customer.username}" /></f:then>
+                                    <f:else><f:translate key="{ll}create.customerGuest" /></f:else>
+                                </f:if>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="wsc-create-phone"><f:translate key="{ll}create.field.phone" /></label>
+                            <input class="form-control" type="tel" id="wsc-create-phone" name="phone" value="{form.phone}" />
+                        </div>
+                        <f:render section="Address" arguments="{prefix: 'billing', address: form.billing, countries: countries, ll: ll, required: 1}" />
+                        <div class="col-md-6">
+                            <label class="form-label" for="wsc-create-vat"><f:translate key="{ll}buyerVatId" /></label>
+                            <input class="form-control" type="text" id="wsc-create-vat" name="buyer_vat_id" value="{form.buyer_vat_id}" maxlength="30" />
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="wsc-create-ref"><f:translate key="{ll}buyerReference" /></label>
+                            <input class="form-control" type="text" id="wsc-create-ref" name="buyer_reference" value="{form.buyer_reference}" maxlength="100" />
+                        </div>
+                        <div class="col-12 form-check ms-2">
+                            <input type="hidden" name="shipping_same" value="0" />
+                            <input class="form-check-input" type="checkbox" id="wsc-create-same" name="shipping_same" value="1" {f:if(condition: form.shipping_same, then: 'checked')} />
+                            <label class="form-check-label" for="wsc-create-same"><f:translate key="{ll}create.shippingSame" /></label>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset class="card mb-4">
+                    <legend class="card-header h5 mb-0 w-100"><f:translate key="{ll}shippingAddress" /></legend>
+                    <div class="card-body row g-3">
+                        <p class="col-12 form-text mt-0"><f:translate key="{ll}create.shippingHint" /></p>
+                        <f:render section="Address" arguments="{prefix: 'shipping', address: form.shipping, countries: countries, ll: ll, required: 0}" />
+                    </div>
+                </fieldset>
+            </div>
+
+            <div class="col-xl-5">
+                <fieldset class="card mb-4">
+                    <legend class="card-header h5 mb-0 w-100"><f:translate key="{ll}methods" /></legend>
+                    <div class="card-body">
+                        <div class="mb-3">
+                            <label class="form-label" for="wsc-create-shipping"><f:translate key="{ll}create.shippingMethod" /></label>
+                            <select class="form-select" id="wsc-create-shipping" name="shipping_method">
+                                <f:for each="{shippingMethods}" as="method">
+                                    <option value="{method.uid}" {f:if(condition: '{method.uid} == {form.shipping_method}', then: 'selected')}>{method.title}<f:if condition="{method.cost}"> – <commerce:price amount="{method.cost}" currency="{currency}" /></f:if></option>
+                                </f:for>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="wsc-create-payment"><f:translate key="{ll}create.paymentMethod" /></label>
+                            <select class="form-select" id="wsc-create-payment" name="payment_method" aria-describedby="wsc-create-payment-hint">
+                                <f:for each="{paymentMethods}" as="method">
+                                    <option value="{method.uid}" {f:if(condition: '{method.uid} == {form.payment_method}', then: 'selected')}>{method.title}</option>
+                                </f:for>
+                            </select>
+                            <div class="form-text" id="wsc-create-payment-hint"><f:translate key="{ll}create.paymentHint" /></div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="wsc-create-coupon"><f:translate key="{ll}create.coupon" /></label>
+                            <input class="form-control" type="text" id="wsc-create-coupon" name="coupon" value="{form.coupon}" maxlength="64" />
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label" for="wsc-create-comment"><f:translate key="{ll}customerComment" /></label>
+                            <textarea class="form-control" id="wsc-create-comment" name="comment" rows="2" maxlength="2000">{form.comment}</textarea>
+                        </div>
+                    </div>
+                </fieldset>
+
+                <f:if condition="{summary}">
+                    <section class="card mb-4" aria-labelledby="wsc-create-summary">
+                        <h2 class="card-header h5 mb-0" id="wsc-create-summary"><f:translate key="{ll}create.summary" /></h2>
+                        <div class="card-body">
+                            <table class="table table-sm">
+                                <tbody>
+                                    <f:for each="{summary.cart.lines}" as="line">
+                                        <tr><td>{line.quantity} × {line.title}<br><span class="text-body-secondary">{line.sku}</span></td><td class="text-end text-nowrap"><commerce:price amount="{line.rowTotal}" currency="{currency}" /></td></tr>
+                                    </f:for>
+                                    <f:if condition="{summary.discount.discounts}">
+                                        <f:for each="{summary.discount.discounts}" as="discount"><tr><td>{discount.title}</td><td class="text-end text-nowrap">−<commerce:price amount="{discount.amount}" currency="{currency}" /></td></tr></f:for>
+                                    </f:if>
+                                    <f:if condition="{summary.shippingMethod}"><tr><td><f:translate key="{ll}create.shippingMethod" /></td><td class="text-end text-nowrap"><commerce:price amount="{summary.shippingCost}" currency="{currency}" /></td></tr></f:if>
+                                    <f:if condition="{summary.paymentFee} > 0"><tr><td><f:translate key="{ll}create.paymentFee" /></td><td class="text-end text-nowrap"><commerce:price amount="{summary.paymentFee}" currency="{currency}" /></td></tr></f:if>
+                                    <f:for each="{summary.taxLines}" as="tax"><tr><td><f:translate key="{ll}create.tax" arguments="{0: tax.rate}" /></td><td class="text-end text-nowrap"><commerce:price amount="{tax.amount}" currency="{currency}" /></td></tr></f:for>
+                                    <tr class="fw-bold"><td><f:translate key="{ll}create.total" /></td><td class="text-end text-nowrap"><commerce:price amount="{summary.grandTotal}" currency="{currency}" /></td></tr>
+                                </tbody>
+                            </table>
+                            <f:if condition="{summary.reverseCharge}"><p class="small"><f:translate key="{ll}reverseCharge" /></p></f:if>
+                            <f:if condition="{summary.discount.couponError}"><p class="small text-danger"><f:translate key="{ll}create.couponError" /></p></f:if>
+                        </div>
+                    </section>
+                </f:if>
+
+                <div class="card mb-4"><div class="card-body">
+                    <div class="form-check mb-3">
+                        <input type="hidden" name="notify" value="0" />
+                        <input class="form-check-input" type="checkbox" id="wsc-create-notify" name="notify" value="1" {f:if(condition: form.notify, then: 'checked')} />
+                        <label class="form-check-label" for="wsc-create-notify"><f:translate key="{ll}create.notify" /></label>
+                    </div>
+                    <button type="submit" name="submit" value="calculate" class="btn btn-default"><core:icon identifier="actions-refresh" size="small" /> <f:translate key="{ll}create.calculate" /></button>
+                    <button type="submit" name="submit" value="place" class="btn btn-primary"><core:icon identifier="actions-check" size="small" /> <f:translate key="{ll}create.place" /></button>
+                    <div class="form-text mt-2"><f:translate key="{ll}create.placeHint" /></div>
+                </div></div>
+            </div>
+        </div>
+    </form>
+</f:section>
+
+<f:section name="Address">
+    <div class="col-12">
+        <label class="form-label" for="wsc-create-{prefix}-company"><f:translate key="{ll}create.field.company" /></label>
+        <input class="form-control" type="text" id="wsc-create-{prefix}-company" name="{prefix}[company]" value="{address.company}" />
+    </div>
+    <div class="col-md-6">
+        <label class="form-label" for="wsc-create-{prefix}-first"><f:translate key="{ll}create.field.{prefix}_first_name" /><f:if condition="{required}"> *</f:if></label>
+        <input class="form-control" type="text" id="wsc-create-{prefix}-first" name="{prefix}[first_name]" value="{address.first_name}" />
+    </div>
+    <div class="col-md-6">
+        <label class="form-label" for="wsc-create-{prefix}-last"><f:translate key="{ll}create.field.{prefix}_last_name" /><f:if condition="{required}"> *</f:if></label>
+        <input class="form-control" type="text" id="wsc-create-{prefix}-last" name="{prefix}[last_name]" value="{address.last_name}" />
+    </div>
+    <div class="col-12">
+        <label class="form-label" for="wsc-create-{prefix}-street"><f:translate key="{ll}create.field.{prefix}_street" /><f:if condition="{required}"> *</f:if></label>
+        <input class="form-control" type="text" id="wsc-create-{prefix}-street" name="{prefix}[street]" value="{address.street}" />
+    </div>
+    <div class="col-md-3">
+        <label class="form-label" for="wsc-create-{prefix}-zip"><f:translate key="{ll}create.field.{prefix}_zip" /><f:if condition="{required}"> *</f:if></label>
+        <input class="form-control" type="text" id="wsc-create-{prefix}-zip" name="{prefix}[zip]" value="{address.zip}" />
+    </div>
+    <div class="col-md-5">
+        <label class="form-label" for="wsc-create-{prefix}-city"><f:translate key="{ll}create.field.{prefix}_city" /><f:if condition="{required}"> *</f:if></label>
+        <input class="form-control" type="text" id="wsc-create-{prefix}-city" name="{prefix}[city]" value="{address.city}" />
+    </div>
+    <div class="col-md-4">
+        <label class="form-label" for="wsc-create-{prefix}-country"><f:translate key="{ll}create.field.{prefix}_country" /></label>
+        <select class="form-select" id="wsc-create-{prefix}-country" name="{prefix}[country]">
+            <f:for each="{countries}" as="country"><option value="{country}" {f:if(condition: '{country} == {address.country}', then: 'selected')}>{country}</option></f:for>
+        </select>
+    </div>
+</f:section>
+</html>

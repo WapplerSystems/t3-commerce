@@ -90,6 +90,11 @@ return [
         'grand_total' => $amount('grand_total'),
         'buyer_reference' => $text('buyer_reference'),
         'buyer_vat_id' => $text('buyer_vat_id', 20),
+        'created_by' => [
+            'label' => $ll . '.created_by',
+            // select, not group: a group field would make the analyzer want a text column (permanent diff)
+            'config' => ['type' => 'select', 'renderType' => 'selectSingle', 'foreign_table' => 'be_users', 'items' => [['label' => '', 'value' => 0]], 'default' => 0, 'readOnly' => true],
+        ],
         'reverse_charge' => [
             'label' => $ll . '.reverse_charge',
             'config' => ['type' => 'check', 'readOnly' => true],
@@ -112,7 +117,7 @@ return [
     'types' => [
         '0' => ['showitem' => implode(', ', [
             '--div--;' . $ll . '.tab.order, --palette--;;head, items, --palette--;;totals, comment',
-            '--div--;' . $ll . '.tab.customer, email, phone, fe_user, buyer_reference, buyer_vat_id, reverse_charge, --palette--;' . $ll . '.billing;billing, shipping_same, --palette--;' . $ll . '.shipping;shipping',
+            '--div--;' . $ll . '.tab.customer, email, phone, fe_user, buyer_reference, buyer_vat_id, reverse_charge, created_by, --palette--;' . $ll . '.billing;billing, shipping_same, --palette--;' . $ll . '.shipping;shipping',
             '--div--;' . $ll . '.tab.methods, shipping_title, tracking_number, --palette--;;payment, --palette--;;dates',
         ])],
     ],

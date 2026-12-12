@@ -69,6 +69,7 @@ final class OrderModuleController
         private readonly \WapplerSystems\Commerce\Payment\OnlineRefundService $onlineRefunds,
         private readonly \WapplerSystems\Commerce\Shipping\ShipmentService $shipmentService,
         private readonly \WapplerSystems\Commerce\Shipping\ShipmentRepository $shipmentRepository,
+        private readonly \WapplerSystems\Commerce\Order\BackendOrderService $backendOrders,
     ) {}
 
     public function handleRequest(ServerRequestInterface $request): ResponseInterface
@@ -97,6 +98,8 @@ final class OrderModuleController
             'invoice', 'invoicePdf', 'xrechnung', 'creditNote', 'creditNotePdf', 'creditNoteXml' => $this->invoice($request, $id, (int)($params['order'] ?? 0), (string)$params['action'], (int)($params['memo'] ?? 0)),
             'createCreditMemo' => $this->createCreditMemo($request, $id, $params),
             'createShipment' => $this->createShipment($request, $id, $params),
+            'create' => $this->createOrder($view, $request, $id, $params),
+            'reorder' => $this->createOrder($view, $request, $id, $this->reorderParams((int)($params['order'] ?? 0), $id)),
             'returnStep' => $this->returnStep($request, $id, $params),
             'withdrawalProcessed' => $this->withdrawalProcessed($request, $id, $params),
             'quotes' => $this->quotesList($view, $id, $params),
@@ -152,6 +155,7 @@ final class OrderModuleController
             'unmatchedWithdrawals' => $unmatched,
             'newQuotes' => $newQuotes,
             'quotesUrl' => $this->url(['id' => $id, 'action' => 'quotes']),
+            'createUrl' => $this->user()->check('tables_modify', OrderRepository::TABLE) ? $this->url(['id' => $id, 'action' => 'create']) : '',
             'canProcessWithdrawals' => $this->user()->check('tables_modify', OrderRepository::TABLE),
             'orders' => $rows,
             'count' => $count,
@@ -202,6 +206,8 @@ final class OrderModuleController
             'canChange' => $this->workflow->canChange($order, $this->user()),
             'changeUrl' => $this->url(['id' => $id]),
             'invoiceUrl' => $this->url(['id' => $id, 'action' => 'invoice', 'order' => $uid]),
+            'reorderUrl' => $this->url(['id' => $id, 'action' => 'reorder', 'order' => $uid]),
+            'createdBy' => (int)$order['created_by'] > 0 ? (string)(BackendUtility::getRecord('be_users', (int)$order['created_by'], 'username')['username'] ?? '#' . $order['created_by']) : '',
             'invoicePdfUrl' => $this->url(['id' => $id, 'action' => 'invoicePdf', 'order' => $uid]),
             'xrechnungUrl' => $this->url(['id' => $id, 'action' => 'xrechnung', 'order' => $uid]),
             'creditMemos' => array_map(fn(array $memo) => $memo + [
@@ -477,6 +483,180 @@ final class OrderModuleController
             $id,
         );
         return new RedirectResponse($back);
+    }
+
+    /**
+     * New order in the backend (phone / mail order, Magento "Create New Order"): products by SKU, customer, addresses,
+     * methods; "calculate" shows prices and totals as the shop would, "place" stores the order (OrderService).
+     */
+    private function createOrder(ModuleTemplate $view, ServerRequestInterface $request, int $id, array $params): ResponseInterface
+    {
+        if (!$this->user()->check('tables_modify', OrderRepository::TABLE)) {
+            $this->flash($this->label('error.no_access'), ContextualFeedbackSeverity::ERROR);
+            return new RedirectResponse($this->url(['id' => $id]));
+        }
+        try {
+            $site = $this->siteFinder->getSiteByPageId($id);
+        } catch (\TYPO3\CMS\Core\Exception\SiteNotFoundException) {
+            $this->flash($this->label('create.error.site'), ContextualFeedbackSeverity::ERROR);
+            return new RedirectResponse($this->url(['id' => $id]));
+        }
+        $settings = \WapplerSystems\Commerce\Checkout\CheckoutSettings::fromSite($site);
+        $lines = [];
+        foreach ((array)($params['lines'] ?? []) as $line) {
+            $lines[] = ['sku' => trim((string)($line['sku'] ?? '')), 'quantity' => max(0, (int)($line['quantity'] ?? 0))];
+        }
+        $lines = array_values(array_filter($lines, static fn(array $l) => $l['sku'] !== ''));
+        $form = [
+            'email' => trim((string)($params['email'] ?? '')),
+            'phone' => trim((string)($params['phone'] ?? '')),
+            'billing' => array_map('strval', (array)($params['billing'] ?? [])) + ['country' => $settings->countries[0] ?? ''],
+            'shipping' => array_map('strval', (array)($params['shipping'] ?? [])) + ['country' => $settings->countries[0] ?? ''],
+            'shipping_same' => (bool)($params['shipping_same'] ?? true),
+            'shipping_method' => (int)($params['shipping_method'] ?? 0),
+            'payment_method' => (int)($params['payment_method'] ?? 0),
+            'coupon' => trim((string)($params['coupon'] ?? '')),
+            'comment' => trim((string)($params['comment'] ?? '')),
+            'buyer_vat_id' => trim((string)($params['buyer_vat_id'] ?? '')),
+            'buyer_reference' => trim((string)($params['buyer_reference'] ?? '')),
+            'notify' => (bool)($params['notify'] ?? ($request->getMethod() !== 'POST')),
+        ];
+        $customer = $this->backendOrders->findCustomer($form['email']);
+        $data = \WapplerSystems\Commerce\Checkout\CheckoutData::fromArray([
+            'email' => $form['email'], 'phone' => $form['phone'], 'terms' => 1,
+            'shipping_same' => $form['shipping_same'] ? 1 : 0, 'shipping_method' => $form['shipping_method'], 'payment_method' => $form['payment_method'],
+            'coupon' => $form['coupon'], 'comment' => $form['comment'], 'buyer_vat_id' => $form['buyer_vat_id'], 'buyer_reference' => $form['buyer_reference'],
+            'billing' => $form['billing'], 'shipping' => $form['shipping'],
+        ]);
+        $errors = [];
+        $result = null;
+        $submit = $request->getMethod() === 'POST' ? (string)($params['submit'] ?? '') : '';
+        if ($submit !== '') {
+            foreach ($this->missingFields($form, $settings) as $field) {
+                $errors[] = sprintf($this->label('create.error.required'), $this->label('create.field.' . $field));
+            }
+            // with missing fields only calculate, so every problem (SKUs, stock, methods) is reported at once
+            $result = $submit === 'place' && $errors === []
+                ? $this->backendOrders->place($site, $lines, $data, (int)($customer['uid'] ?? 0), (int)($this->user()->user['uid'] ?? 0), $form['notify'])
+                : $this->backendOrders->preview($site, $lines, $data, (int)($customer['uid'] ?? 0));
+            foreach ($result['errors'] ?? [] as $error) {
+                $message = vsprintf($this->label($error['key']), $error['arguments']);
+                if (isset($error['cart'])) {
+                    $message .= ' ' . vsprintf($GLOBALS['LANG']->sL('LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:cart.error.' . $error['cart']['reason']) ?: $error['cart']['reason'], array_map('strval', $error['cart']['arguments']));
+                }
+                $errors[] = $message;
+            }
+            if (isset($result['order'])) {
+                $order = $result['order'];
+                $this->flash(sprintf($this->label('create.created'), $order['order_number']), ContextualFeedbackSeverity::OK);
+                if ($form['notify']) {
+                    $this->flash(sprintf($this->label('mailSent'), $form['email']), ContextualFeedbackSeverity::INFO);
+                }
+                $this->user()->writelog(\TYPO3\CMS\Core\SysLog\Type::DB, \TYPO3\CMS\Core\SysLog\Action\Database::INSERT, \TYPO3\CMS\Core\SysLog\Error::MESSAGE, null,
+                    'Order {number} entered in the backend', ['number' => $order['order_number']], OrderRepository::TABLE, (int)$order['uid'], null, (int)$order['pid']);
+                return new RedirectResponse($this->url(['id' => (int)$order['pid'], 'action' => 'show', 'order' => (int)$order['uid']]));
+            }
+        }
+        $backButton = $view->getDocHeaderComponent()->getButtonBar()->makeLinkButton()
+            ->setHref($this->url(['id' => $id]))
+            ->setTitle($this->label('back'))
+            ->setShowLabelText(true)
+            ->setIcon($this->iconFactory()->getIcon('actions-view-go-back', \TYPO3\CMS\Core\Imaging\IconSize::SMALL));
+        $view->getDocHeaderComponent()->getButtonBar()->addButton($backButton);
+        // at least 8 product rows, 3 empty ones below the entered lines
+        $rows = $lines;
+        while (count($rows) < max(8, count($lines) + 3)) {
+            $rows[] = ['sku' => '', 'quantity' => 1];
+        }
+        $summary = $result['summary'] ?? null;
+        $view->assignMultiple([
+            'id' => $id,
+            'formUrl' => $this->url(['id' => $id, 'action' => 'create']),
+            'form' => $form,
+            'rows' => $rows,
+            'customer' => $customer,
+            'errors' => $errors,
+            'summary' => $summary,
+            'calculated' => $submit === 'calculate' && $summary !== null && $errors === [],
+            'countries' => $settings->countries,
+            'products' => $this->productChoices($settings->storagePids),
+            'shippingMethods' => $summary?->shippingMethods ?? $this->methodRows('tx_wscommerce_domain_model_shippingmethod', $settings->storagePids),
+            'paymentMethods' => $this->backendOrders->offlineMethods($summary?->paymentMethods ?? $this->methodRows('tx_wscommerce_domain_model_paymentmethod', $settings->storagePids)),
+            'currency' => $settings->currency,
+        ]);
+        return $view->renderResponse('Backend/Order/Create');
+    }
+
+    /** @return list<string> required fields left empty */
+    private function missingFields(array $form, \WapplerSystems\Commerce\Checkout\CheckoutSettings $settings): array
+    {
+        $missing = [];
+        if (!filter_var($form['email'], FILTER_VALIDATE_EMAIL)) {
+            $missing[] = 'email';
+        }
+        foreach (['first_name', 'last_name', 'street', 'zip', 'city'] as $field) {
+            if (trim($form['billing'][$field] ?? '') === '') {
+                $missing[] = 'billing_' . $field;
+            }
+            if (!$form['shipping_same'] && trim($form['shipping'][$field] ?? '') === '') {
+                $missing[] = 'shipping_' . $field;
+            }
+        }
+        if (!in_array($form['billing']['country'] ?? '', $settings->countries, true)) {
+            $missing[] = 'billing_country';
+        }
+        return $missing;
+    }
+
+    /** Form values from an existing order (reorder): customer, addresses, methods and the lines by SKU. */
+    private function reorderParams(int $uid, int $id): array
+    {
+        $order = $this->orders->findByUid($uid);
+        if ($order === null || (int)$order['pid'] !== $id) {
+            return [];
+        }
+        $address = static function (array $order, string $prefix): array {
+            $result = [];
+            foreach (\WapplerSystems\Commerce\Checkout\CheckoutData::ADDRESS_FIELDS as $field) {
+                $result[$field] = (string)($order[$prefix . $field] ?? '');
+            }
+            return $result;
+        };
+        return [
+            'email' => $order['email'], 'phone' => $order['phone'],
+            'billing' => $address($order, 'billing_'), 'shipping' => $address($order, 'shipping_'),
+            'shipping_same' => (int)$order['shipping_same'], 'shipping_method' => (int)$order['shipping_method'], 'payment_method' => (int)$order['payment_method'],
+            'buyer_vat_id' => $order['buyer_vat_id'], 'buyer_reference' => $order['buyer_reference'],
+            'lines' => \WapplerSystems\Commerce\Order\BackendOrderService::linesOf($this->orders->findItems($uid)),
+        ];
+    }
+
+    /** SKUs for the product rows (datalist). @return list<array{sku: string, title: string}> */
+    private function productChoices(array $storagePids): array
+    {
+        if ($storagePids === []) {
+            return [];
+        }
+        $qb = $this->connectionPool()->getQueryBuilderForTable('tx_wscommerce_domain_model_product');
+        return $qb->select('sku', 'title')->from('tx_wscommerce_domain_model_product')->where(
+            $qb->expr()->in('pid', $qb->createNamedParameter($storagePids, \TYPO3\CMS\Core\Database\Connection::PARAM_INT_ARRAY)),
+            $qb->expr()->eq('sys_language_uid', 0),
+            $qb->expr()->neq('sku', $qb->createNamedParameter('')),
+            $qb->expr()->notIn('product_type', $qb->createNamedParameter(['configurable', 'grouped'], \TYPO3\CMS\Core\Database\Connection::PARAM_STR_ARRAY)),
+        )->orderBy('sku')->setMaxResults(1000)->executeQuery()->fetchAllAssociative();
+    }
+
+    /** @return list<array<string, mixed>> */
+    private function methodRows(string $table, array $storagePids): array
+    {
+        if ($storagePids === []) {
+            return [];
+        }
+        $qb = $this->connectionPool()->getQueryBuilderForTable($table);
+        return $qb->select('*')->from($table)->where(
+            $qb->expr()->in('pid', $qb->createNamedParameter($storagePids, \TYPO3\CMS\Core\Database\Connection::PARAM_INT_ARRAY)),
+            $qb->expr()->eq('sys_language_uid', 0),
+        )->orderBy('sorting')->executeQuery()->fetchAllAssociative();
     }
 
     /** Shipment of chosen pieces with carrier and tracking number, optionally mailed to the customer. */

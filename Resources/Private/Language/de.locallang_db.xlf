@@ -1510,6 +1510,10 @@
 				<source>Reverse charge (EU, no VAT)</source>
 				<target>Reverse Charge (EU, ohne USt.)</target>
 			</trans-unit>
+			<trans-unit id="order.created_by" approved="yes">
+				<source>Entered in the backend by</source>
+				<target>Im Backend erfasst von</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

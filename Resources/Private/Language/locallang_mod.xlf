@@ -1014,6 +1014,150 @@
 			<trans-unit id="shipment.error.too_many">
 				<source>"%1$s": at most %2$s pieces are left to ship.</source>
 			</trans-unit>
+			<trans-unit id="create.title">
+				<source>New order</source>
+			</trans-unit>
+			<trans-unit id="create.intro">
+				<source>For phone and mail orders: prices, discounts, shipping and tax are calculated as in the shop, stock is booked when the order is placed.</source>
+			</trans-unit>
+			<trans-unit id="create.products">
+				<source>Products</source>
+			</trans-unit>
+			<trans-unit id="create.sku">
+				<source>SKU</source>
+			</trans-unit>
+			<trans-unit id="create.productsHint">
+				<source>Enter the SKU (suggestions while typing); for products with variants the SKU of the variant. Products with options to choose (bundles, custom options) are ordered in the shop.</source>
+			</trans-unit>
+			<trans-unit id="create.customer">
+				<source>Customer and billing address</source>
+			</trans-unit>
+			<trans-unit id="create.customerFound">
+				<source>Customer account "%s" – its customer group prices apply and the order appears in the account.</source>
+			</trans-unit>
+			<trans-unit id="create.customerGuest">
+				<source>No customer account with this address: guest order.</source>
+			</trans-unit>
+			<trans-unit id="create.shippingSame">
+				<source>Deliver to the billing address</source>
+			</trans-unit>
+			<trans-unit id="create.shippingHint">
+				<source>Only needed when "Deliver to the billing address" is off.</source>
+			</trans-unit>
+			<trans-unit id="create.shippingMethod">
+				<source>Shipping</source>
+			</trans-unit>
+			<trans-unit id="create.paymentMethod">
+				<source>Payment</source>
+			</trans-unit>
+			<trans-unit id="create.paymentHint">
+				<source>Online payment methods cannot be chosen here – nobody can pay online for the customer.</source>
+			</trans-unit>
+			<trans-unit id="create.paymentFee">
+				<source>Payment fee</source>
+			</trans-unit>
+			<trans-unit id="create.coupon">
+				<source>Coupon code</source>
+			</trans-unit>
+			<trans-unit id="create.couponError">
+				<source>The coupon code does not apply.</source>
+			</trans-unit>
+			<trans-unit id="create.summary">
+				<source>Calculation</source>
+			</trans-unit>
+			<trans-unit id="create.tax">
+				<source>Tax %s %%</source>
+			</trans-unit>
+			<trans-unit id="create.total">
+				<source>Total</source>
+			</trans-unit>
+			<trans-unit id="create.notify">
+				<source>Send the order confirmation to the customer</source>
+			</trans-unit>
+			<trans-unit id="create.calculate">
+				<source>Calculate</source>
+			</trans-unit>
+			<trans-unit id="create.place">
+				<source>Place order</source>
+			</trans-unit>
+			<trans-unit id="create.placeHint">
+				<source>"Calculate" only shows prices and totals; "Place order" stores the order and books the stock.</source>
+			</trans-unit>
+			<trans-unit id="create.created">
+				<source>Order %s created.</source>
+			</trans-unit>
+			<trans-unit id="create.reorder">
+				<source>Order again</source>
+			</trans-unit>
+			<trans-unit id="create.createdBy">
+				<source>Entered in the backend by %s.</source>
+			</trans-unit>
+			<trans-unit id="create.error.site">
+				<source>The folder does not belong to a site.</source>
+			</trans-unit>
+			<trans-unit id="create.error.sku">
+				<source>SKU "%s" not found.</source>
+			</trans-unit>
+			<trans-unit id="create.error.cart">
+				<source>SKU "%s":</source>
+			</trans-unit>
+			<trans-unit id="create.error.empty">
+				<source>Enter at least one product.</source>
+			</trans-unit>
+			<trans-unit id="create.error.onlinePayment">
+				<source>"%s" is an online payment method and cannot be used here.</source>
+			</trans-unit>
+			<trans-unit id="create.error.place">
+				<source>The order could not be placed:</source>
+			</trans-unit>
+			<trans-unit id="create.error.required">
+				<source>Please fill in: %s</source>
+			</trans-unit>
+			<trans-unit id="create.field.email">
+				<source>E-mail</source>
+			</trans-unit>
+			<trans-unit id="create.field.phone">
+				<source>Phone</source>
+			</trans-unit>
+			<trans-unit id="create.field.company">
+				<source>Company</source>
+			</trans-unit>
+			<trans-unit id="create.field.billing_first_name">
+				<source>First name</source>
+			</trans-unit>
+			<trans-unit id="create.field.billing_last_name">
+				<source>Last name</source>
+			</trans-unit>
+			<trans-unit id="create.field.billing_street">
+				<source>Street and number</source>
+			</trans-unit>
+			<trans-unit id="create.field.billing_zip">
+				<source>Postcode</source>
+			</trans-unit>
+			<trans-unit id="create.field.billing_city">
+				<source>City</source>
+			</trans-unit>
+			<trans-unit id="create.field.billing_country">
+				<source>Country</source>
+			</trans-unit>
+			<trans-unit id="create.field.shipping_first_name">
+				<source>First name (delivery)</source>
+			</trans-unit>
+			<trans-unit id="create.field.shipping_last_name">
+				<source>Last name (delivery)</source>
+			</trans-unit>
+			<trans-unit id="create.field.shipping_street">
+				<source>Street and number (delivery)</source>
+			</trans-unit>
+			<trans-unit id="create.field.shipping_zip">
+				<source>Postcode (delivery)</source>
+			</trans-unit>
+			<trans-unit id="create.field.shipping_city">
+				<source>City (delivery)</source>
+			</trans-unit>
+			<trans-unit id="create.field.shipping_country">
+				<source>Country (delivery)</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>
