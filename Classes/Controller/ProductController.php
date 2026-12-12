@@ -43,6 +43,18 @@ final class ProductController extends ActionController
         private readonly ?\Psr\Log\LoggerInterface $logger = null,
     ) {}
 
+    /** Display currencies for the switcher (empty list = switched off). @return array{base: string, list: list<string>, url: string} */
+    private function displayCurrencies(): array
+    {
+        $site = $this->request->getAttribute('site');
+        $language = $this->siteLanguage();
+        return [
+            'base' => \WapplerSystems\Commerce\Currency\CurrencyService::base($site),
+            'list' => \WapplerSystems\Commerce\Currency\CurrencyService::displayCurrencies($site),
+            'url' => rtrim((string)$language->getBase(), '/') . '/' . \WapplerSystems\Commerce\Currency\CurrencyMiddleware::PATH,
+        ];
+    }
+
     public function listAction(int $currentPage = 1): ResponseInterface
     {
         $framework = $this->configurationManager->getConfiguration(ConfigurationManagerInterface::CONFIGURATION_TYPE_FRAMEWORK);
@@ -60,6 +72,7 @@ final class ProductController extends ActionController
             'paginator' => $paginator,
             'pagination' => new SlidingWindowPagination($paginator, 7),
             'currency' => $this->currency(),
+            'currencies' => $this->displayCurrencies(),
         ]);
         return $this->htmlResponse();
     }
@@ -91,6 +104,7 @@ final class ProductController extends ActionController
         $this->view->assignMultiple([
             'detail' => $detail,
             'currency' => $this->currency(),
+            'currencies' => $this->displayCurrencies(),
             // product alerts: back in stock (out of stock, no backorders) or lower price; the form posts to the middleware
             'alert' => [
                 'type' => $detail->product->tracksStock && !$detail->product->inStock
@@ -170,6 +184,7 @@ final class ProductController extends ActionController
             'priceRange' => $result->priceRange !== null ? ['min' => (int)floor($result->priceRange['min']), 'max' => (int)ceil($result->priceRange['max'])] : null,
             'pages' => range(1, min($result->pages, 500)),
             'currency' => $this->currency(),
+            'currencies' => $this->displayCurrencies(),
         ]);
         return $this->htmlResponse()->withHeader('Cache-Control', 'private, no-store');
     }

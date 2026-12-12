@@ -2007,6 +2007,14 @@
 				<source>Being clarified</source>
 				<target>In Klärung</target>
 			</trans-unit>
+			<trans-unit id="currency.label" approved="yes">
+				<source>Show prices in</source>
+				<target>Preise anzeigen in</target>
+			</trans-unit>
+			<trans-unit id="currency.note" approved="yes">
+				<source>Converted prices are a guide – you pay in %s.</source>
+				<target>Umgerechnete Preise sind Richtwerte – bezahlt wird in %s.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

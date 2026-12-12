@@ -805,3 +805,14 @@ CREATE TABLE tx_wscommerce_domain_model_orderstatus (
 	label varchar(255) DEFAULT '' NOT NULL,
 	frontend_label varchar(255) DEFAULT '' NOT NULL
 );
+
+# Exchange rates for display currencies: units of the currency per 1 EUR (ECB reference rates,
+# wscommerce:currency:update). Orders are always charged in the store's own currency.
+CREATE TABLE tx_wscommerce_currency_rate (
+	uid int(11) unsigned NOT NULL auto_increment,
+	currency char(3) DEFAULT '' NOT NULL,
+	rate decimal(20,10) DEFAULT '0.0000000000' NOT NULL,
+	updated int(11) unsigned DEFAULT '0' NOT NULL,
+	PRIMARY KEY (uid),
+	UNIQUE KEY currency (currency)
+);

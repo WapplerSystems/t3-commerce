@@ -1506,6 +1506,12 @@
 			<trans-unit id="order.status.on_hold">
 				<source>Being clarified</source>
 			</trans-unit>
+			<trans-unit id="currency.label">
+				<source>Show prices in</source>
+			</trans-unit>
+			<trans-unit id="currency.note">
+				<source>Converted prices are a guide – you pay in %s.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

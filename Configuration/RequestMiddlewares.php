@@ -14,6 +14,7 @@ return [
                 'wapplersystems/commerce/search-suggest',
                 'wapplersystems/commerce/payment',
                 'wapplersystems/commerce/alert',
+                'wapplersystems/commerce/currency',
             ],
         ],
         'wapplersystems/commerce/cart' => [
@@ -50,6 +51,12 @@ return [
         'wapplersystems/commerce/alert' => [
             'target' => \WapplerSystems\Commerce\Alert\AlertMiddleware::class,
             'after' => ['typo3/cms-frontend/authentication', 'typo3/cms-frontend/site'],
+            'before' => ['typo3/cms-frontend/base-redirect-resolver', 'typo3/cms-frontend/page-resolver'],
+        ],
+        // display currencies: rates as JSON for currency.js (catalog pages stay cached)
+        'wapplersystems/commerce/currency' => [
+            'target' => \WapplerSystems\Commerce\Currency\CurrencyMiddleware::class,
+            'after' => ['typo3/cms-frontend/site'],
             'before' => ['typo3/cms-frontend/base-redirect-resolver', 'typo3/cms-frontend/page-resolver'],
         ],
     ],

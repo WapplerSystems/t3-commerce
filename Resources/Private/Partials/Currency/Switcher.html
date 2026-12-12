@@ -1,0 +1,18 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>
+    Display currency of the catalog (commerce.displayCurrencies). Hidden until currency.js runs: it fetches the rates
+    from <site language base>_commerce/currency and converts every [data-wsc-amount] on the page; the choice is kept in
+    the browser. Without JavaScript the store's currency stays. Arguments: currencies {base, list, url}
+</f:comment>
+<f:if condition="{currencies.list}">
+    <f:asset.script identifier="ws-commerce-currency" src="EXT:ws_commerce/Resources/Public/JavaScript/currency.js" defer="1" />
+    <div class="wsc-currency" data-wsc-currency="{currencies.url}" data-wsc-base="{currencies.base}" hidden="hidden">
+        <label class="wsc-currency__label" for="wsc-currency-select"><f:translate key="currency.label" extensionName="WsCommerce" /></label>
+        <select class="wsc-input wsc-currency__select" id="wsc-currency-select" aria-describedby="wsc-currency-note">
+            <option value="{currencies.base}">{currencies.base}</option>
+            <f:for each="{currencies.list}" as="code"><option value="{code}">{code}</option></f:for>
+        </select>
+        <p class="wsc-currency__note" id="wsc-currency-note" hidden="hidden"></p>
+    </div>
+</f:if>
+</html>

@@ -397,6 +397,22 @@ Store-scoped records still live in folders: the folder decides *which records* a
 read (`commerce.storagePid`), the "Stores" field decides *where* a shared record applies – a product folder used by
 several sites does not need to be copied.
 
+## Display currencies
+
+Magento's base currency + display currencies. Prices are stored and every order is charged in the store's currency
+(`commerce.currency`); visitors may see catalog prices converted into one of `commerce.displayCurrencies`
+(e.g. `EUR,USD`) – a guide.
+
+- **Switcher:** product list, search and detail page show "Show prices in" (partial `Currency/Switcher`, usable in
+  own templates). `currency.js` fetches the rates from `<site base>_commerce/currency` (JSON, cached an hour – the
+  catalog pages stay cached and never carry old rates), converts every `[data-wsc-amount]` (partial `Product/Price`)
+  and notes that payment is in the store's currency. The choice is kept in the browser. Without JavaScript, or when no
+  rate is known, the store's currency stays. Cart, checkout, mails and invoices always show the store's currency.
+- **Rates:** `commerce.currencyRates` (`EUR=0.95; USD=1.12`, 1 unit of the store currency = x) wins; otherwise the
+  ECB reference rates, stored by `vendor/bin/typo3 wscommerce:currency:update` (scheduler, daily) and crossed over EUR
+  for stores in other currencies. A currency without a rate is not offered. If the ECB cannot be reached, the stored
+  rates stay.
+
 ## Price rules and coupons
 
 Records "Price rule" (`tx_wscommerce_domain_model_pricerule`); the order in the list is the priority, "stop further

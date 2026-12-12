@@ -35,6 +35,18 @@ settings:
     category: commerce
     type: string
     default: 'EUR'
+  commerce.displayCurrencies:
+    label: 'Display currencies'
+    description: 'ISO codes, comma separated (e.g. EUR,USD): visitors can see catalog prices converted (a guide – orders are charged in commerce.currency). Rates: commerce.currencyRates or the ECB rates of wscommerce:currency:update. Empty: off.'
+    category: commerce
+    type: string
+    default: ''
+  commerce.currencyRates:
+    label: 'Exchange rates (manual)'
+    description: '1 unit of the store currency = x, e.g. "EUR=0.95; USD=1.12". Wins over the ECB rates.'
+    category: commerce
+    type: string
+    default: ''
   commerce.detailPid:
     label: 'Product detail page'
     description: 'Page with the "Product detail" content element; used by listings that do not set their own.'

@@ -1,6 +1,7 @@
 <html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
 <f:layout name="Default" />
 <f:section name="Main">
+    <f:render partial="Currency/Switcher" arguments="{currencies: currencies}" />
     <f:asset.script identifier="ws-commerce-search" src="EXT:ws_commerce/Resources/Public/JavaScript/search.js" type="module" />
     <div class="wsc-search">
         <f:comment>GET form: the URL keeps the state (bookmark, back button). Works without JS; search.js submits on change.</f:comment>

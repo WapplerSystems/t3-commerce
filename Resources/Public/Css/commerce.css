@@ -454,14 +454,21 @@ a.wsc-button { text-decoration: none; }
 .wsc-alert__result--error { border-left-color: var(--wsc-sale); }
 
 /* wishlist */
-.wsc-wishlist-add { margin-top: .6rem; }
 .wsc-wishlist__remove { margin-top: .3rem; }
 
 /* compare */
-.wsc-compare-add { margin-top: .6rem; }
+.wsc-detail__actions { display: flex; flex-wrap: wrap; gap: .2rem 1.4rem; margin-top: .6rem; }
+.wsc-compare-add, .wsc-wishlist-add { margin: 0; }
+.wsc-compare-add .wsc-button, .wsc-wishlist-add .wsc-button { gap: .35rem; }
 .wsc-compare__table th[scope="row"] { font-weight: 600; white-space: nowrap; }
 .wsc-compare__table thead th { vertical-align: bottom; }
 .wsc-compare__differs th[scope="row"]::after { content: " •"; color: var(--wsc-accent); }
 .wsc-compare form { margin: 0; }
 .wsc-compare__table .wsc-price { justify-content: flex-start; }
 .wsc-compare > .wsc-field__hint { margin: .6rem 0; }
+
+/* display currency */
+.wsc-currency { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .6rem; margin: 0 0 var(--wsc-gap); }
+.wsc-currency[hidden] { display: none; }
+.wsc-currency__select { width: auto; min-width: 6rem; }
+.wsc-currency__note { flex-basis: 100%; margin: 0; color: var(--wsc-muted); font-size: .9rem; }

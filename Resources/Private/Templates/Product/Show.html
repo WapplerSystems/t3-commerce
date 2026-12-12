@@ -1,6 +1,7 @@
 <html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
 <f:layout name="Default" />
 <f:section name="Main">
+    <f:render partial="Currency/Switcher" arguments="{currencies: currencies}" />
     <f:variable name="product" value="{detail.product}" />
     <article class="wsc-detail">
         <div class="wsc-detail__top">
@@ -42,22 +43,26 @@
                     <f:else><f:render partial="Product/AddToCart" arguments="{detail: detail, currency: currency, settings: settings}" /></f:else>
                 </f:if>
                 <f:render partial="Product/Alert" arguments="{alert: alert, product: product}" />
-                <f:if condition="{settings.comparePid}">
-                    <form method="post" action="{f:uri.page(pageUid: settings.comparePid)}" class="wsc-compare-add">
-                        <input type="hidden" name="tx_wscommerce_productcompare[action]" value="add" />
-                        <input type="hidden" name="tx_wscommerce_productcompare[controller]" value="Compare" />
-                        <input type="hidden" name="tx_wscommerce_productcompare[product]" value="{product.uid}" />
-                        <button type="submit" class="wsc-button wsc-button--link"><span aria-hidden="true">⇄</span> <f:translate key="compare.add" extensionName="WsCommerce" /></button>
-                    </form>
-                </f:if>
-                <f:if condition="{wishlist}">
-                    <f:comment>action in the POST body: the form posts to the plain account page URL, no cHash</f:comment>
-                    <form method="post" action="{f:uri.page(pageUid: settings.accountPid)}" class="wsc-wishlist-add">
-                        <input type="hidden" name="tx_wscommerce_account[action]" value="wishlistAdd" />
-                        <input type="hidden" name="tx_wscommerce_account[controller]" value="Account" />
-                        <input type="hidden" name="tx_wscommerce_account[product]" value="{product.uid}" />
-                        <button type="submit" class="wsc-button wsc-button--link"><span aria-hidden="true">♡</span> <f:translate key="wishlist.add" extensionName="WsCommerce" /></button>
-                    </form>
+                <f:if condition="{settings.comparePid} || {wishlist}">
+                    <div class="wsc-detail__actions">
+                    <f:if condition="{settings.comparePid}">
+                        <form method="post" action="{f:uri.page(pageUid: settings.comparePid)}" class="wsc-compare-add">
+                            <input type="hidden" name="tx_wscommerce_productcompare[action]" value="add" />
+                            <input type="hidden" name="tx_wscommerce_productcompare[controller]" value="Compare" />
+                            <input type="hidden" name="tx_wscommerce_productcompare[product]" value="{product.uid}" />
+                            <button type="submit" class="wsc-button wsc-button--link"><span aria-hidden="true">⇄</span> <f:translate key="compare.add" extensionName="WsCommerce" /></button>
+                        </form>
+                    </f:if>
+                    <f:if condition="{wishlist}">
+                        <f:comment>action in the POST body: the form posts to the plain account page URL, no cHash</f:comment>
+                        <form method="post" action="{f:uri.page(pageUid: settings.accountPid)}" class="wsc-wishlist-add">
+                            <input type="hidden" name="tx_wscommerce_account[action]" value="wishlistAdd" />
+                            <input type="hidden" name="tx_wscommerce_account[controller]" value="Account" />
+                            <input type="hidden" name="tx_wscommerce_account[product]" value="{product.uid}" />
+                            <button type="submit" class="wsc-button wsc-button--link"><span aria-hidden="true">♡</span> <f:translate key="wishlist.add" extensionName="WsCommerce" /></button>
+                        </form>
+                    </f:if>
+                    </div>
                 </f:if>
             </div>
         </div>
