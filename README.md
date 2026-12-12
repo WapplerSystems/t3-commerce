@@ -600,6 +600,15 @@ payment fees, tax per rate, revenue by day (by month for longer periods), paymen
 sellers (pieces, orders, revenue after cart discounts). Canceled orders are listed but not counted. Amounts are summed
 with bcmath per currency, never mixed.
 
+Below, for the store of the folder (`Report\InventoryReport`):
+
+- **Low stock:** products with own stock at or below a threshold (default `commerce.lowStockThreshold`, at least 5,
+  changeable in the module), with the stock of the store's inventory, pieces sold in the last 30 days and how many
+  days the stock lasts at that pace; backorders and hidden products are marked.
+- **Abandoned carts:** carts last changed in the period and untouched for an hour (an order removes its cart): how
+  many, of customer accounts, with reminder consent / reminder sent, pieces and value at list prices, and the products
+  found most often in them.
+
 ## Downloads
 
 Downloadable products have download links (file, optional public sample, price, max. downloads, days valid).

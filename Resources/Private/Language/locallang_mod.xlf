@@ -1158,6 +1158,57 @@
 			<trans-unit id="create.field.shipping_country">
 				<source>Country (delivery)</source>
 			</trans-unit>
+			<trans-unit id="report.lowStock">
+				<source>Low stock</source>
+			</trans-unit>
+			<trans-unit id="report.threshold">
+				<source>At most (pieces)</source>
+			</trans-unit>
+			<trans-unit id="report.stock">
+				<source>Stock</source>
+			</trans-unit>
+			<trans-unit id="report.sold30">
+				<source>Sold (30 days)</source>
+			</trans-unit>
+			<trans-unit id="report.lasts">
+				<source>Lasts</source>
+			</trans-unit>
+			<trans-unit id="report.days">
+				<source>%s days</source>
+			</trans-unit>
+			<trans-unit id="report.backorders">
+				<source>backorders</source>
+			</trans-unit>
+			<trans-unit id="report.hidden">
+				<source>hidden</source>
+			</trans-unit>
+			<trans-unit id="report.lowStockHint">
+				<source>Products with own stock in the store's folders; stock of the store's inventory. "Lasts" assumes the pace of the last 30 days. Not limited to the period above.</source>
+			</trans-unit>
+			<trans-unit id="report.lowStockNone">
+				<source>No product has %s pieces or fewer.</source>
+			</trans-unit>
+			<trans-unit id="report.abandoned">
+				<source>Abandoned carts</source>
+			</trans-unit>
+			<trans-unit id="report.abandoned.carts">
+				<source>Carts not ordered</source>
+			</trans-unit>
+			<trans-unit id="report.abandoned.customers">
+				<source>of which customer accounts</source>
+			</trans-unit>
+			<trans-unit id="report.abandoned.reminder">
+				<source>Reminder allowed / sent</source>
+			</trans-unit>
+			<trans-unit id="report.abandoned.value">
+				<source>Value at list prices</source>
+			</trans-unit>
+			<trans-unit id="report.abandoned.inCarts">
+				<source>In carts</source>
+			</trans-unit>
+			<trans-unit id="report.abandonedHint">
+				<source>Carts last changed in the period and untouched for at least an hour (an order removes its cart). Carts are deleted by wscommerce:cart:cleanup after some time.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

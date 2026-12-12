@@ -1543,6 +1543,74 @@
 				<source>Country (delivery)</source>
 				<target>Land (Lieferung)</target>
 			</trans-unit>
+			<trans-unit id="report.lowStock" approved="yes">
+				<source>Low stock</source>
+				<target>Niedriger Lagerbestand</target>
+			</trans-unit>
+			<trans-unit id="report.threshold" approved="yes">
+				<source>At most (pieces)</source>
+				<target>Höchstens (Stück)</target>
+			</trans-unit>
+			<trans-unit id="report.stock" approved="yes">
+				<source>Stock</source>
+				<target>Bestand</target>
+			</trans-unit>
+			<trans-unit id="report.sold30" approved="yes">
+				<source>Sold (30 days)</source>
+				<target>Verkauft (30 Tage)</target>
+			</trans-unit>
+			<trans-unit id="report.lasts" approved="yes">
+				<source>Lasts</source>
+				<target>Reicht für</target>
+			</trans-unit>
+			<trans-unit id="report.days" approved="yes">
+				<source>%s days</source>
+				<target>%s Tage</target>
+			</trans-unit>
+			<trans-unit id="report.backorders" approved="yes">
+				<source>backorders</source>
+				<target>Nachlieferung</target>
+			</trans-unit>
+			<trans-unit id="report.hidden" approved="yes">
+				<source>hidden</source>
+				<target>verborgen</target>
+			</trans-unit>
+			<trans-unit id="report.lowStockHint" approved="yes">
+				<source>Products with own stock in the store's folders; stock of the store's inventory. "Lasts" assumes the pace of the last 30 days. Not limited to the period above.</source>
+				<target>Produkte mit eigenem Bestand in den Ordnern des Shops; Bestand des Lagers dieses Shops. „Reicht für“ rechnet mit dem Tempo der letzten 30 Tage. Unabhängig vom Zeitraum oben.</target>
+			</trans-unit>
+			<trans-unit id="report.lowStockNone" approved="yes">
+				<source>No product has %s pieces or fewer.</source>
+				<target>Kein Produkt hat %s Stück oder weniger.</target>
+			</trans-unit>
+			<trans-unit id="report.abandoned" approved="yes">
+				<source>Abandoned carts</source>
+				<target>Abgebrochene Warenkörbe</target>
+			</trans-unit>
+			<trans-unit id="report.abandoned.carts" approved="yes">
+				<source>Carts not ordered</source>
+				<target>Nicht bestellte Warenkörbe</target>
+			</trans-unit>
+			<trans-unit id="report.abandoned.customers" approved="yes">
+				<source>of which customer accounts</source>
+				<target>davon Kundenkonten</target>
+			</trans-unit>
+			<trans-unit id="report.abandoned.reminder" approved="yes">
+				<source>Reminder allowed / sent</source>
+				<target>Erinnerung erlaubt / gesendet</target>
+			</trans-unit>
+			<trans-unit id="report.abandoned.value" approved="yes">
+				<source>Value at list prices</source>
+				<target>Wert zu Listenpreisen</target>
+			</trans-unit>
+			<trans-unit id="report.abandoned.inCarts" approved="yes">
+				<source>In carts</source>
+				<target>In Warenkörben</target>
+			</trans-unit>
+			<trans-unit id="report.abandonedHint" approved="yes">
+				<source>Carts last changed in the period and untouched for at least an hour (an order removes its cart). Carts are deleted by wscommerce:cart:cleanup after some time.</source>
+				<target>Warenkörbe, die im Zeitraum zuletzt geändert wurden und seit mindestens einer Stunde unverändert sind (eine Bestellung entfernt ihren Warenkorb). Warenkörbe löscht wscommerce:cart:cleanup nach einiger Zeit.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

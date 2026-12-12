@@ -30,6 +30,8 @@ final class ReportModuleController
         private readonly ModuleTemplateFactory $moduleTemplateFactory,
         private readonly SalesReport $report,
         private readonly UriBuilder $uriBuilder,
+        private readonly \WapplerSystems\Commerce\Report\InventoryReport $inventory,
+        private readonly \TYPO3\CMS\Core\Site\SiteFinder $siteFinder,
     ) {}
 
     public function handleRequest(ServerRequestInterface $request): ResponseInterface
@@ -61,6 +63,25 @@ final class ReportModuleController
             'byMonth' => $byMonth,
             'summary' => $this->report->summary($id, $from, $to, $byMonth),
             'bestsellers' => $this->report->bestsellers($id, $from, $to),
+        ]);
+        // stock and carts belong to the store of the folder
+        try {
+            $site = $this->siteFinder->getSiteByPageId($id);
+        } catch (\TYPO3\CMS\Core\Exception\SiteNotFoundException) {
+            $site = null;
+        }
+        if ($site !== null) {
+            $settings = \WapplerSystems\Commerce\Checkout\CheckoutSettings::fromSite($site);
+            $threshold = isset($params['threshold']) && is_numeric($params['threshold']) ? max(0, (int)$params['threshold']) : max(5, $settings->lowStockThreshold);
+            $view->assignMultiple([
+                'threshold' => $threshold,
+                'lowStock' => $this->inventory->lowStock($settings->storagePids, $site->getIdentifier(), $id, $threshold, time()),
+                'abandoned' => $this->inventory->abandonedCarts($site->getIdentifier(), $from, $to, time()),
+                'listPricesIncludeTax' => $settings->pricesIncludeTax,
+                'storeCurrency' => $settings->currency,
+            ]);
+        }
+        $view->assignMultiple([
             'formUrl' => (string)$this->uriBuilder->buildUriFromRoute('commerce_reports', ['id' => $id]),
         ]);
         return $view->renderResponse('Backend/Report/Show');
