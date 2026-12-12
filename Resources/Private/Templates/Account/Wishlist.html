@@ -1,0 +1,33 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="Default" />
+<f:section name="Main">
+    <div class="wsc-account">
+        <p><f:link.action action="list">&lsaquo; <f:translate key="account.back" extensionName="WsCommerce" /></f:link.action></p>
+        <h2 class="wsc-section__title"><f:translate key="wishlist.title" extensionName="WsCommerce" /></h2>
+        <f:flashMessages as="messages">
+            <div class="wsc-notices" role="status"><f:for each="{messages}" as="message"><p class="wsc-notice wsc-notice--{f:if(condition: '{message.severity.value} == 2', then: 'error', else: '{f:if(condition: \'{message.severity.value} == 1\', then: \'warning\', else: \'ok\')}')}">{message.message}</p></f:for></div>
+        </f:flashMessages>
+        <f:if condition="{loggedIn}">
+            <f:then>
+                <f:if condition="{cards}">
+                    <f:then>
+                        <ul class="wsc-grid wsc-wishlist" aria-label="{f:translate(key: 'wishlist.title', extensionName: 'WsCommerce')}">
+                            <f:for each="{cards}" as="product">
+                                <li class="wsc-grid__item">
+                                    <f:render partial="Product/Card" arguments="{product: product, currency: currency, settings: settings}" />
+                                    <f:form action="wishlistRemove" method="post" class="wsc-wishlist__remove">
+                                        <f:form.hidden name="product" value="{product.uid}" />
+                                        <button type="submit" class="wsc-button wsc-button--link"><f:translate key="wishlist.remove" extensionName="WsCommerce" arguments="{0: product.title}" /></button>
+                                    </f:form>
+                                </li>
+                            </f:for>
+                        </ul>
+                    </f:then>
+                    <f:else><p class="wsc-empty"><f:translate key="wishlist.empty" extensionName="WsCommerce" /></p></f:else>
+                </f:if>
+            </f:then>
+            <f:else><p class="wsc-empty"><f:translate key="account.loginRequired" extensionName="WsCommerce" /></p></f:else>
+        </f:if>
+    </div>
+</f:section>
+</html>

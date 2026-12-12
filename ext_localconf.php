@@ -126,8 +126,8 @@ $GLOBALS['TYPO3_CONF_VARS']['FE']['cacheHash']['excludedParameters'][] = '^tx_ws
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::configurePlugin(
     'WsCommerce',
     'Account',
-    [\WapplerSystems\Commerce\Controller\AccountController::class => 'list,show,reorder,addresses,editAddress,deleteAddress,defaultAddress'],
-    [\WapplerSystems\Commerce\Controller\AccountController::class => 'list,show,reorder,addresses,editAddress,deleteAddress,defaultAddress'],
+    [\WapplerSystems\Commerce\Controller\AccountController::class => 'list,show,reorder,addresses,editAddress,deleteAddress,defaultAddress,wishlist,wishlistAdd,wishlistRemove'],
+    [\WapplerSystems\Commerce\Controller\AccountController::class => 'list,show,reorder,addresses,editAddress,deleteAddress,defaultAddress,wishlist,wishlistAdd,wishlistRemove'],
     \TYPO3\CMS\Extbase\Utility\ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT
 );
 

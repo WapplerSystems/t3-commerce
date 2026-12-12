@@ -98,6 +98,8 @@ final class ProductController extends ActionController
                     : ($detail->product->price !== null && !$detail->product->onRequest && \WapplerSystems\Commerce\Alert\ProductAlertService::enabled($site, 'price') ? 'price' : ''),
                 'url' => rtrim((string)$language->getBase(), '/') . '/' . \WapplerSystems\Commerce\Alert\AlertMiddleware::PATH . 'subscribe',
             ],
+            // "remember": posts to the account page (wishlistAdd)
+            'wishlist' => (bool)\WapplerSystems\Commerce\Store\StoreSettings::of($site)->get('commerce.wishlist', true) && (int)($this->settings['accountPid'] ?? 0) > 0,
             'reviews' => [
                 'enabled' => $reviewSettings->enabled,
                 'items' => $reviews,

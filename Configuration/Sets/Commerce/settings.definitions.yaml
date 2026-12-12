@@ -94,6 +94,12 @@ settings:
     category: commerce
     type: bool
     default: true
+  commerce.wishlist:
+    label: 'Wishlist'
+    description: 'Product pages show "Add to wishlist" (customer account, commerce.accountPid); the account lists the remembered products.'
+    category: commerce
+    type: bool
+    default: true
   commerce.alerts.stock:
     label: 'Back-in-stock alerts'
     description: 'Out-of-stock products show "Notify me when available" (e-mail, double opt-in for guests). Mails are sent by the command wscommerce:alert:send (scheduler).'

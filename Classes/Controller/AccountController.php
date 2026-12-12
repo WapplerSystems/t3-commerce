@@ -43,6 +43,9 @@ final class AccountController extends ActionController
         private readonly \WapplerSystems\Commerce\Customer\AddressBook $addressBook,
         private readonly \WapplerSystems\Commerce\Withdrawal\WithdrawalService $withdrawals,
         private readonly \WapplerSystems\Commerce\Shipping\ShipmentRepository $shipments,
+        private readonly \WapplerSystems\Commerce\Wishlist\WishlistRepository $wishlist,
+        private readonly \WapplerSystems\Commerce\Catalog\CatalogRepository $catalog,
+        private readonly \WapplerSystems\Commerce\Catalog\ProductViewFactory $productViews,
     ) {}
 
     public function listAction(int $page = 1): ResponseInterface
@@ -137,6 +140,59 @@ final class AccountController extends ActionController
             }
         }
         return $this->redirectToUri($this->uriBuilder->reset()->setTargetPageUid($cartPid)->setCreateAbsoluteUri(true)->build(), null, 303);
+    }
+
+    /**
+     * Wishlist (Magento): the remembered products with today's price and availability; products that disappeared or
+     * are no longer sold in this store are left out (and removed).
+     */
+    public function wishlistAction(): ResponseInterface
+    {
+        $feUser = $this->feUser();
+        $site = $this->site()->getIdentifier();
+        $cards = [];
+        if ($feUser > 0) {
+            $uids = $this->wishlist->productsOf($feUser, $site);
+            $rows = $uids !== [] ? $this->catalog->findByUids($uids) : [];
+            $byUid = array_column($rows, null, 'uid');
+            foreach ($uids as $uid) {
+                if (!isset($byUid[$uid])) {
+                    $this->wishlist->remove($feUser, $site, $uid);
+                }
+            }
+            $ordered = array_values(array_filter(array_map(static fn(int $uid) => $byUid[$uid] ?? null, $uids)));
+            $cards = $ordered !== [] ? $this->productViews->cards($ordered, \WapplerSystems\Commerce\Pricing\PriceContext::fromContext($this->context)) : [];
+        }
+        $this->view->assignMultiple([
+            'loggedIn' => $feUser > 0,
+            'cards' => $cards,
+            'currency' => (string)\WapplerSystems\Commerce\Store\StoreSettings::of($this->site())->get('commerce.currency', 'EUR'),
+            'settings' => $this->settings,
+        ]);
+        return $this->privateResponse();
+    }
+
+    /** "Remember" on a product page (POST to the account page). Guests are asked to log in first. */
+    public function wishlistAddAction(int $product = 0): ResponseInterface
+    {
+        $feUser = $this->feUser();
+        if ($feUser <= 0) {
+            $this->addFlashMessage(\TYPO3\CMS\Extbase\Utility\LocalizationUtility::translate('wishlist.loginRequired', 'WsCommerce') ?? '', '', \TYPO3\CMS\Core\Type\ContextualFeedbackSeverity::INFO);
+            return $this->redirect('wishlist');
+        }
+        if ($this->request->getMethod() === 'POST' && $product > 0 && $this->catalog->findByUid($product) !== null) {
+            $result = $this->wishlist->add($feUser, $this->site()->getIdentifier(), $product, (int)$this->context->getPropertyFromAspect('date', 'timestamp'));
+            $this->addFlashMessage(\TYPO3\CMS\Extbase\Utility\LocalizationUtility::translate('wishlist.' . $result, 'WsCommerce') ?? '', '', $result === 'full' ? \TYPO3\CMS\Core\Type\ContextualFeedbackSeverity::WARNING : \TYPO3\CMS\Core\Type\ContextualFeedbackSeverity::OK);
+        }
+        return $this->redirect('wishlist');
+    }
+
+    public function wishlistRemoveAction(int $product = 0): ResponseInterface
+    {
+        if ($this->request->getMethod() === 'POST' && $this->wishlist->remove($this->feUser(), $this->site()->getIdentifier(), $product)) {
+            $this->addFlashMessage(\TYPO3\CMS\Extbase\Utility\LocalizationUtility::translate('wishlist.removed', 'WsCommerce') ?? '', '', \TYPO3\CMS\Core\Type\ContextualFeedbackSeverity::OK);
+        }
+        return $this->redirect('wishlist');
     }
 
     /** Address book: the addresses of the account with their defaults. */

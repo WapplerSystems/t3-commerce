@@ -1446,6 +1446,33 @@
 			<trans-unit id="mail.alert.unsubscribe">
 				<source>Unsubscribe</source>
 			</trans-unit>
+			<trans-unit id="wishlist.title">
+				<source>Wishlist</source>
+			</trans-unit>
+			<trans-unit id="wishlist.add">
+				<source>Add to wishlist</source>
+			</trans-unit>
+			<trans-unit id="wishlist.added">
+				<source>The product is on your wishlist.</source>
+			</trans-unit>
+			<trans-unit id="wishlist.exists">
+				<source>The product is already on your wishlist.</source>
+			</trans-unit>
+			<trans-unit id="wishlist.full">
+				<source>Your wishlist is full – please remove some products first.</source>
+			</trans-unit>
+			<trans-unit id="wishlist.removed">
+				<source>The product was removed from your wishlist.</source>
+			</trans-unit>
+			<trans-unit id="wishlist.remove">
+				<source>Remove "%s" from the wishlist</source>
+			</trans-unit>
+			<trans-unit id="wishlist.empty">
+				<source>Your wishlist is empty. Products can be added on their product page.</source>
+			</trans-unit>
+			<trans-unit id="wishlist.loginRequired">
+				<source>Please log in to use the wishlist.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

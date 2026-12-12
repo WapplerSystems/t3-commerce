@@ -452,3 +452,7 @@ a.wsc-button { text-decoration: none; }
 .wsc-alert-details { margin-top: var(--wsc-gap); }
 .wsc-alert-details > summary { cursor: pointer; font-weight: 600; padding: .3rem 0; }
 .wsc-alert__result--error { border-left-color: var(--wsc-sale); }
+
+/* wishlist */
+.wsc-wishlist-add { margin-top: .6rem; }
+.wsc-wishlist__remove { margin-top: .3rem; }

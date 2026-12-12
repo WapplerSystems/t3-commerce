@@ -1927,6 +1927,42 @@
 				<source>Unsubscribe</source>
 				<target>Abmelden</target>
 			</trans-unit>
+			<trans-unit id="wishlist.title" approved="yes">
+				<source>Wishlist</source>
+				<target>Wunschliste</target>
+			</trans-unit>
+			<trans-unit id="wishlist.add" approved="yes">
+				<source>Add to wishlist</source>
+				<target>Auf die Wunschliste</target>
+			</trans-unit>
+			<trans-unit id="wishlist.added" approved="yes">
+				<source>The product is on your wishlist.</source>
+				<target>Der Artikel steht auf Ihrer Wunschliste.</target>
+			</trans-unit>
+			<trans-unit id="wishlist.exists" approved="yes">
+				<source>The product is already on your wishlist.</source>
+				<target>Der Artikel steht bereits auf Ihrer Wunschliste.</target>
+			</trans-unit>
+			<trans-unit id="wishlist.full" approved="yes">
+				<source>Your wishlist is full – please remove some products first.</source>
+				<target>Ihre Wunschliste ist voll – bitte entfernen Sie zuerst einige Artikel.</target>
+			</trans-unit>
+			<trans-unit id="wishlist.removed" approved="yes">
+				<source>The product was removed from your wishlist.</source>
+				<target>Der Artikel wurde von Ihrer Wunschliste entfernt.</target>
+			</trans-unit>
+			<trans-unit id="wishlist.remove" approved="yes">
+				<source>Remove "%s" from the wishlist</source>
+				<target>„%s“ von der Wunschliste entfernen</target>
+			</trans-unit>
+			<trans-unit id="wishlist.empty" approved="yes">
+				<source>Your wishlist is empty. Products can be added on their product page.</source>
+				<target>Ihre Wunschliste ist leer. Artikel merken Sie sich auf der jeweiligen Produktseite.</target>
+			</trans-unit>
+			<trans-unit id="wishlist.loginRequired" approved="yes">
+				<source>Please log in to use the wishlist.</source>
+				<target>Bitte melden Sie sich an, um die Wunschliste zu nutzen.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

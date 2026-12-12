@@ -646,6 +646,14 @@ is a felogin element on the same page. Set the page as `commerce.accountPid` –
   order on the site; without an order the fe_users fields are used.
 - Pages are sent with `Cache-Control: no-store, private`.
 
+### Wishlist
+
+Magento's wishlist (site setting `commerce.wishlist`, default on; needs `commerce.accountPid`). Product pages show
+"Add to wishlist": a small form posting to the account page (action `wishlistAdd` in the POST body, so the detail
+page stays cached and needs no cHash). Guests are asked to log in. The account page links **Wishlist**: the remembered
+products as product cards with today's price and availability, each with "Remove". Per customer and store, at most
+200 products; products that are gone or no longer sold in the store drop out. Table `tx_wscommerce_wishlist_item`.
+
 ### Address book
 
 Customer accounts have an address book (account → *Address book*): add, edit (EXT:form form `Address.form.yaml`,

@@ -787,3 +787,14 @@ CREATE TABLE tx_wscommerce_product_alert (
 	UNIQUE KEY product_type_email_site (product,type,email(191),site),
 	KEY due (type,confirmed,sent_at)
 );
+
+# Wishlist of a customer account (Magento: wishlist), per store: products remembered for later.
+CREATE TABLE tx_wscommerce_wishlist_item (
+	uid int(11) unsigned NOT NULL auto_increment,
+	crdate int(11) unsigned DEFAULT '0' NOT NULL,
+	fe_user int(11) unsigned DEFAULT '0' NOT NULL,
+	site varchar(64) DEFAULT '' NOT NULL,
+	product int(11) unsigned DEFAULT '0' NOT NULL,
+	PRIMARY KEY (uid),
+	UNIQUE KEY user_site_product (fe_user,site,product)
+);
