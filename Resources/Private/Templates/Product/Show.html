@@ -42,6 +42,14 @@
                     <f:else><f:render partial="Product/AddToCart" arguments="{detail: detail, currency: currency, settings: settings}" /></f:else>
                 </f:if>
                 <f:render partial="Product/Alert" arguments="{alert: alert, product: product}" />
+                <f:if condition="{settings.comparePid}">
+                    <form method="post" action="{f:uri.page(pageUid: settings.comparePid)}" class="wsc-compare-add">
+                        <input type="hidden" name="tx_wscommerce_productcompare[action]" value="add" />
+                        <input type="hidden" name="tx_wscommerce_productcompare[controller]" value="Compare" />
+                        <input type="hidden" name="tx_wscommerce_productcompare[product]" value="{product.uid}" />
+                        <button type="submit" class="wsc-button wsc-button--link"><span aria-hidden="true">⇄</span> <f:translate key="compare.add" extensionName="WsCommerce" /></button>
+                    </form>
+                </f:if>
                 <f:if condition="{wishlist}">
                     <f:comment>action in the POST body: the form posts to the plain account page URL, no cHash</f:comment>
                     <form method="post" action="{f:uri.page(pageUid: settings.accountPid)}" class="wsc-wishlist-add">

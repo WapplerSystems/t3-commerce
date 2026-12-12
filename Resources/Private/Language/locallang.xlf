@@ -1473,6 +1473,36 @@
 			<trans-unit id="wishlist.loginRequired">
 				<source>Please log in to use the wishlist.</source>
 			</trans-unit>
+			<trans-unit id="compare.add">
+				<source>Compare</source>
+			</trans-unit>
+			<trans-unit id="compare.caption">
+				<source>Product comparison</source>
+			</trans-unit>
+			<trans-unit id="compare.price">
+				<source>Price</source>
+			</trans-unit>
+			<trans-unit id="compare.availability">
+				<source>Availability</source>
+			</trans-unit>
+			<trans-unit id="compare.remove">
+				<source>Remove "%s" from the comparison</source>
+			</trans-unit>
+			<trans-unit id="compare.clear">
+				<source>Clear comparison</source>
+			</trans-unit>
+			<trans-unit id="compare.empty">
+				<source>No products to compare yet. Use "Compare" on a product page.</source>
+			</trans-unit>
+			<trans-unit id="compare.hint">
+				<source>Up to %s products; rows marked with • differ.</source>
+			</trans-unit>
+			<trans-unit id="compare.full">
+				<source>At most %s products can be compared – the oldest one was removed.</source>
+			</trans-unit>
+			<trans-unit id="compare.removeShort">
+				<source>Remove</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

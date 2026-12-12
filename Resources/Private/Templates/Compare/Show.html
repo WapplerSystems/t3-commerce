@@ -1,0 +1,60 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="Default" />
+<f:section name="Main">
+    <div class="wsc-compare">
+        <f:flashMessages as="messages">
+            <div class="wsc-notices" role="status"><f:for each="{messages}" as="message"><p class="wsc-notice">{message.message}</p></f:for></div>
+        </f:flashMessages>
+        <f:if condition="{cards}">
+            <f:then>
+                <div class="wsc-table-wrap">
+                    <table class="wsc-table wsc-compare__table">
+                        <caption class="wsc-visually-hidden"><f:translate key="compare.caption" extensionName="WsCommerce" /></caption>
+                        <thead>
+                            <tr>
+                                <td></td>
+                                <f:for each="{cards}" as="product">
+                                    <th scope="col">
+                                        <f:link.action action="show" controller="Product" extensionName="WsCommerce" pluginName="ProductDetail" pageUid="{settings.detailPid}" arguments="{product: product.uid}">{product.title}</f:link.action>
+                                        <f:if condition="{product.sku}"><br><span class="wsc-field__hint">{product.sku}</span></f:if>
+                                    </th>
+                                </f:for>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <th scope="row"><f:translate key="compare.price" extensionName="WsCommerce" /></th>
+                                <f:for each="{cards}" as="product"><td><f:render partial="Product/Price" arguments="{price: product.price, currency: currency, onRequest: product.onRequest}" /></td></f:for>
+                            </tr>
+                            <tr>
+                                <th scope="row"><f:translate key="compare.availability" extensionName="WsCommerce" /></th>
+                                <f:for each="{cards}" as="product"><td><f:if condition="{product.tracksStock}"><f:then><f:render partial="Product/Stock" arguments="{inStock: product.inStock, backorder: product.backorder, inline: 1}" /></f:then><f:else>–</f:else></f:if></td></f:for>
+                            </tr>
+                            <f:for each="{attributes}" as="attribute">
+                                <tr class="{f:if(condition: attribute.differs, then: 'wsc-compare__differs')}">
+                                    <th scope="row">{attribute.label}</th>
+                                    <f:for each="{attribute.cells}" as="cell"><td><f:if condition="{cell}"><f:then>{cell.text}<f:if condition="{cell.unit}"> {cell.unit}</f:if></f:then><f:else>–</f:else></f:if></td></f:for>
+                                </tr>
+                            </f:for>
+                            <tr>
+                                <td></td>
+                                <f:for each="{cards}" as="product">
+                                    <td>
+                                        <f:form action="remove" method="post">
+                                            <f:form.hidden name="product" value="{product.uid}" />
+                                            <button type="submit" class="wsc-button wsc-button--link"><f:translate key="compare.removeShort" extensionName="WsCommerce" /><span class="wsc-visually-hidden">: {product.title}</span></button>
+                                        </f:form>
+                                    </td>
+                                </f:for>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="wsc-field__hint"><f:translate key="compare.hint" extensionName="WsCommerce" arguments="{0: max}" /></p>
+                <f:form action="clear" method="post"><button type="submit" class="wsc-button wsc-button--secondary"><f:translate key="compare.clear" extensionName="WsCommerce" /></button></f:form>
+            </f:then>
+            <f:else><p class="wsc-empty"><f:translate key="compare.empty" extensionName="WsCommerce" /></p></f:else>
+        </f:if>
+    </div>
+</f:section>
+</html>

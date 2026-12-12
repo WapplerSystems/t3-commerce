@@ -1963,6 +1963,46 @@
 				<source>Please log in to use the wishlist.</source>
 				<target>Bitte melden Sie sich an, um die Wunschliste zu nutzen.</target>
 			</trans-unit>
+			<trans-unit id="compare.add" approved="yes">
+				<source>Compare</source>
+				<target>Vergleichen</target>
+			</trans-unit>
+			<trans-unit id="compare.caption" approved="yes">
+				<source>Product comparison</source>
+				<target>Produktvergleich</target>
+			</trans-unit>
+			<trans-unit id="compare.price" approved="yes">
+				<source>Price</source>
+				<target>Preis</target>
+			</trans-unit>
+			<trans-unit id="compare.availability" approved="yes">
+				<source>Availability</source>
+				<target>Verfügbarkeit</target>
+			</trans-unit>
+			<trans-unit id="compare.remove" approved="yes">
+				<source>Remove "%s" from the comparison</source>
+				<target>„%s“ aus dem Vergleich entfernen</target>
+			</trans-unit>
+			<trans-unit id="compare.clear" approved="yes">
+				<source>Clear comparison</source>
+				<target>Vergleich leeren</target>
+			</trans-unit>
+			<trans-unit id="compare.empty" approved="yes">
+				<source>No products to compare yet. Use "Compare" on a product page.</source>
+				<target>Noch keine Produkte im Vergleich. Nutzen Sie „Vergleichen“ auf einer Produktseite.</target>
+			</trans-unit>
+			<trans-unit id="compare.hint" approved="yes">
+				<source>Up to %s products; rows marked with • differ.</source>
+				<target>Bis zu %s Produkte; mit • markierte Zeilen unterscheiden sich.</target>
+			</trans-unit>
+			<trans-unit id="compare.full" approved="yes">
+				<source>At most %s products can be compared – the oldest one was removed.</source>
+				<target>Höchstens %s Produkte lassen sich vergleichen – das älteste wurde entfernt.</target>
+			</trans-unit>
+			<trans-unit id="compare.removeShort" approved="yes">
+				<source>Remove</source>
+				<target>Entfernen</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

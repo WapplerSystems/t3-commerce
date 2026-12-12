@@ -90,6 +90,12 @@
 			<trans-unit id="plugin.quote.description">
 				<source>The cart is sent as a quote request (price on request, B2B). Set the page in the site settings.</source>
 			</trans-unit>
+			<trans-unit id="plugin.compare.title">
+				<source>Compare products</source>
+			</trans-unit>
+			<trans-unit id="plugin.compare.description">
+				<source>Products side by side with their comparable attributes, price and availability.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

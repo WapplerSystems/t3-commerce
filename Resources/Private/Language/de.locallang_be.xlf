@@ -119,6 +119,14 @@
 				<source>The cart is sent as a quote request (price on request, B2B). Set the page in the site settings.</source>
 				<target>Der Warenkorb wird als Angebotsanfrage gesendet (Preis auf Anfrage, B2B). Seite in den Site-Einstellungen eintragen.</target>
 			</trans-unit>
+			<trans-unit id="plugin.compare.title" approved="yes">
+				<source>Compare products</source>
+				<target>Produktvergleich</target>
+			</trans-unit>
+			<trans-unit id="plugin.compare.description" approved="yes">
+				<source>Products side by side with their comparable attributes, price and availability.</source>
+				<target>Produkte nebeneinander mit vergleichbaren Attributen, Preis und Verfügbarkeit.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

@@ -456,3 +456,12 @@ a.wsc-button { text-decoration: none; }
 /* wishlist */
 .wsc-wishlist-add { margin-top: .6rem; }
 .wsc-wishlist__remove { margin-top: .3rem; }
+
+/* compare */
+.wsc-compare-add { margin-top: .6rem; }
+.wsc-compare__table th[scope="row"] { font-weight: 600; white-space: nowrap; }
+.wsc-compare__table thead th { vertical-align: bottom; }
+.wsc-compare__differs th[scope="row"]::after { content: " •"; color: var(--wsc-accent); }
+.wsc-compare form { margin: 0; }
+.wsc-compare__table .wsc-price { justify-content: flex-start; }
+.wsc-compare > .wsc-field__hint { margin: .6rem 0; }

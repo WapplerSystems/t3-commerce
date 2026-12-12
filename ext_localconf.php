@@ -80,6 +80,14 @@ $GLOBALS['TYPO3_CONF_VARS']['FE']['cacheHash']['excludedParameters'][] = '^tx_ws
     \TYPO3\CMS\Extbase\Utility\ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT
 );
 // withdrawal function (EU directive 2023/2673): never cached
+// compare list: not cached (the list lives in a cookie of the visitor)
+\TYPO3\CMS\Extbase\Utility\ExtensionUtility::configurePlugin(
+    'WsCommerce',
+    'ProductCompare',
+    [\WapplerSystems\Commerce\Controller\CompareController::class => 'show,add,remove,clear'],
+    [\WapplerSystems\Commerce\Controller\CompareController::class => 'show,add,remove,clear'],
+    \TYPO3\CMS\Extbase\Utility\ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT
+);
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::configurePlugin(
     'WsCommerce',
     'Withdrawal',

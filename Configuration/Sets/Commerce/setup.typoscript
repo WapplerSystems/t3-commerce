@@ -10,6 +10,7 @@ plugin.tx_wscommerce {
         cartPid = {$commerce.cartPid}
         checkoutPid = {$commerce.checkoutPid}
         accountPid = {$commerce.accountPid}
+        comparePid = {$commerce.comparePid}
         itemsPerPage = {$commerce.itemsPerPage}
     }
     # an empty FlexForm field keeps the site setting instead of overriding it with ""

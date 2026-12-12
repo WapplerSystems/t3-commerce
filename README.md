@@ -646,6 +646,15 @@ is a felogin element on the same page. Set the page as `commerce.accountPid` –
   order on the site; without an order the fe_users fields are used.
 - Pages are sent with `Cache-Control: no-store, private`.
 
+### Product comparison
+
+Magento's compare list: content element **Compare products** (plugin `ProductCompare`, not cached) on a page, set as
+`commerce.comparePid`. Product pages then show "Compare"; the button posts to that page (action in the POST body, no
+cHash). The page shows up to 4 products side by side: price, availability and every attribute with the flag
+"comparable" that at least one of them has a value for; rows whose values differ are marked. The list lives in a cookie
+of the visitor (`wsc_compare`, product uids, 30 days) – no login, no server state; a fifth product replaces the
+oldest. "Remove" per product and "Clear comparison" post to the page as well.
+
 ### Wishlist
 
 Magento's wishlist (site setting `commerce.wishlist`, default on; needs `commerce.accountPid`). Product pages show
