@@ -109,7 +109,7 @@
             </f:if>
             <f:if condition="{order.buyer_reference} || {order.buyer_vat_id}">
                 <p><f:if condition="{order.buyer_reference}"><strong><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:buyerReference" />:</strong> {order.buyer_reference}<br></f:if>
-                <f:if condition="{order.buyer_vat_id}"><strong><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:buyerVatId" />:</strong> {order.buyer_vat_id}</f:if></p>
+                <f:if condition="{order.buyer_vat_id}"><strong><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:buyerVatId" />:</strong> {order.buyer_vat_id}</f:if><f:if condition="{order.reverse_charge}"> <span class="badge badge-info"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:reverseCharge" /></span></f:if></p>
             </f:if>
             <f:if condition="{withdrawals}">
                 <h2 class="h4 mt-4" id="wsc-withdrawals"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:withdrawal.title" /></h2>

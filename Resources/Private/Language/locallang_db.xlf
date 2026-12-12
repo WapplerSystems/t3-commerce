@@ -1130,6 +1130,9 @@
 			<trans-unit id="paymentmethod.provider.paypal">
 				<source>PayPal</source>
 			</trans-unit>
+			<trans-unit id="order.reverse_charge">
+				<source>Reverse charge (EU, no VAT)</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

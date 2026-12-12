@@ -71,6 +71,9 @@ final readonly class EInvoiceBuilder
         $checkout = CheckoutSettings::fromSite($site, (int)($order['order_language'] ?? 0));
         $currency = (string)$order['currency'];
         $inclTax = (bool)$order['prices_include_tax'];
+        // EU reverse charge: category AE ("VAT reverse charge") at 0 %, with the exemption reason
+        $reverseCharge = (bool)($order['reverse_charge'] ?? false);
+        $category = static fn(string $rate): string => $reverseCharge ? 'AE' : self::category($rate);
         $date = (new \DateTimeImmutable())->setTimestamp((int)$order['crdate']);
         $doc = ZugferdDocumentBuilder::createNew($xrechnung ? ZugferdProfiles::PROFILE_XRECHNUNG_3 : ZugferdProfiles::PROFILE_EN16931);
         if ($memo !== null) {
@@ -121,7 +124,7 @@ final readonly class EInvoiceBuilder
                 ->setDocumentPositionProductDetails((string)$item['title'], trim((string)$item['details']) !== '' ? (string)$item['details'] : null, (string)$item['sku'] !== '' ? (string)$item['sku'] : null)
                 ->setDocumentPositionNetPrice((float)bcdiv($net, (string)$quantity, 4))
                 ->setDocumentPositionQuantity((float)$quantity, 'H87')
-                ->addDocumentPositionTax(self::category($rate), 'VAT', (float)$rate)
+                ->addDocumentPositionTax($category($rate), 'VAT', (float)$rate)
                 ->setDocumentPositionLineSummation((float)$net);
             $bases[$rate] = bcadd($bases[$rate] ?? '0.00', $net, 2);
             $lineTotal = bcadd($lineTotal, $net, 2);
@@ -130,7 +133,7 @@ final readonly class EInvoiceBuilder
         $chargeTotal = '0.00';
         foreach ($this->charges($order, $items) as [$amount, $tax, $rate, $reason]) {
             $net = $inclTax ? bcsub($amount, $tax, 2) : $amount;
-            $doc->addDocumentAllowanceCharge((float)$net, true, self::category($rate), 'VAT', (float)$rate, null, null, null, null, null, null, $reason);
+            $doc->addDocumentAllowanceCharge((float)$net, true, $category($rate), 'VAT', (float)$rate, null, null, null, null, null, null, $reason);
             $bases[$rate] = bcadd($bases[$rate] ?? '0.00', $net, 2);
             $chargeTotal = bcadd($chargeTotal, $net, 2);
         }
@@ -143,7 +146,9 @@ final readonly class EInvoiceBuilder
         $taxTotal = '0.00';
         foreach ($bases as $rate => $basis) {
             $tax = $taxes[$rate] ?? '0.00';
-            $doc->addDocumentTax(self::category((string)$rate), 'VAT', (float)$basis, (float)$tax, (float)$rate);
+            $reverseCharge
+                ? $doc->addDocumentTax('AE', 'VAT', (float)$basis, 0.0, 0.0, 'Reverse charge', 'VATEX-EU-AE')
+                : $doc->addDocumentTax(self::category((string)$rate), 'VAT', (float)$basis, (float)$tax, (float)$rate);
             $taxTotal = bcadd($taxTotal, $tax, 2);
         }
 
@@ -232,7 +237,7 @@ final readonly class EInvoiceBuilder
         return $rate === '' ? '0' : $rate;
     }
 
-    /** S = standard (any rate > 0), Z = zero rated */
+    /** S = standard (any rate > 0), Z = zero rated; AE (reverse charge) is decided per order in build() */
     private static function category(string $rate): string
     {
         return bccomp($rate, '0', 4) > 0 ? 'S' : 'Z';

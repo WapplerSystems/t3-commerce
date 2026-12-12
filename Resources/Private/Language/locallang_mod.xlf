@@ -948,6 +948,9 @@
 			<trans-unit id="import.format.notIncluded">
 				<source>Not in the file: bundle options, custom options and download links – edit them in the product.</source>
 			</trans-unit>
+			<trans-unit id="reverseCharge">
+				<source>Reverse charge</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

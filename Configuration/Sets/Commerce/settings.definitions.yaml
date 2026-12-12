@@ -25,6 +25,9 @@ categories:
   commerce.reviews:
     label: 'Reviews'
     parent: commerce
+  commerce.tax:
+    label: 'Tax'
+    parent: commerce
 settings:
   commerce.currency:
     label: 'Currency (ISO 4217)'
@@ -89,6 +92,24 @@ settings:
     label: 'Prices include tax'
     description: 'On: product prices are gross, the tax is contained (B2C). Off: tax is added at checkout.'
     category: commerce
+    type: bool
+    default: true
+  commerce.tax.reverseCharge:
+    label: 'EU reverse charge'
+    description: 'Business customers with a valid VAT number (field buyer_vat_id) in another EU member state than the shop get net prices without VAT; invoice and e-invoice say "reverse charge". Only when the shop itself is in the EU.'
+    category: commerce.tax
+    type: bool
+    default: false
+  commerce.tax.originCountry:
+    label: 'Shop country'
+    description: 'ISO code of the country the shop is registered in (empty: the first of commerce.countries). Reverse charge applies to deliveries into other member states; with gross prices, its rate gives the net price.'
+    category: commerce.tax
+    type: string
+    default: ''
+  commerce.tax.viesCheck:
+    label: 'Check VAT numbers with VIES'
+    description: 'Ask the EU service VIES whether the VAT number is valid (results cached for a day). Off: format check only. If VIES does not answer, VAT is charged.'
+    category: commerce.tax
     type: bool
     default: true
   commerce.minimumOrderTotal:

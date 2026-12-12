@@ -527,6 +527,8 @@ CREATE TABLE tx_wscommerce_order (
 	# e-invoice: the buyer's order reference / Leitweg-ID (BT-10) and VAT number (BT-48)
 	buyer_reference varchar(100) DEFAULT '' NOT NULL,
 	buyer_vat_id varchar(30) DEFAULT '' NOT NULL,
+	# EU reverse charge: net prices without VAT, the buyer accounts for the VAT (invoice note, e-invoice category AE)
+	reverse_charge smallint(5) unsigned DEFAULT '0' NOT NULL,
 	comment text,
 	access_token_hash char(64) DEFAULT '' NOT NULL,
 	tracking_number varchar(255) DEFAULT '' NOT NULL,

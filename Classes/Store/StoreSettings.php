@@ -29,6 +29,7 @@ final readonly class StoreSettings
     public const SITE_ONLY = [
         'commerce.currency',
         'commerce.pricesIncludeTax',
+        'commerce.tax.',
         'commerce.minimumOrderTotal',
         'commerce.storagePid',
         'commerce.orderStoragePid',

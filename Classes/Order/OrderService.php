@@ -141,6 +141,7 @@ final class OrderService
                 'comment' => $data->comment,
                 'buyer_reference' => $data->buyerReference,
                 'buyer_vat_id' => $data->buyerVatId,
+                'reverse_charge' => (int)$summary->reverseCharge,
                 'additional_fields' => $data->additionalFields !== [] ? json_encode($data->additionalFields, JSON_UNESCAPED_UNICODE) : '',
                 'access_token_hash' => hash('sha256', $token),
             ];

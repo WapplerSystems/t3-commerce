@@ -610,6 +610,26 @@ In the checkout a logged-in customer
 Deleting a frontend user deletes their address book (DataHandler); orders keep their own copy of the addresses.
 `Customer\AddressBook` is a public service for imports and project code.
 
+## EU reverse charge and VAT number check
+
+For B2B deliveries within the EU (Magento: VAT ID validation + customer group by VAT status). Site settings
+`commerce.tax.reverseCharge` (on/off), `commerce.tax.originCountry` (shop country, default: first of
+`commerce.countries`) and `commerce.tax.viesCheck`.
+
+- **When:** reverse charge is on, the shop country is an EU member state, the customer entered a VAT number
+  (`buyer_vat_id`) of another member state, and the goods go to an EU country other than the shop country (without
+  delivery: the billing country). Deliveries outside the EU follow the tax rates per country as before.
+- **Check:** format per member state, then the EU service VIES (REST). Valid and invalid answers are cached for a day;
+  if VIES or the member state's service does not answer, VAT is charged and the checkout says why (the customer can
+  try again later). Wrong numbers: notice "could not be confirmed", VAT is charged. `Tax\VatIdValidator` is a service
+  for own code (e.g. checking numbers in the customer account).
+- **Amounts:** no VAT. With gross prices (`commerce.pricesIncludeTax`), every amount – lines, discounts, shipping,
+  payment fee – is first reduced to net with the rate of the shop country (Magento without "cross border trade"),
+  then the order is stored as a net order (`prices_include_tax` 0). Net-price shops simply charge 0 %.
+- **Documents:** the order is marked (`reverse_charge`); checkout, confirmation, mails, customer account and invoice say
+  "reverse charge – VAT owed by the recipient"; the e-invoice (ZUGFeRD/XRechnung) uses tax category `AE` with the
+  exemption reason `VATEX-EU-AE` and the buyer's VAT number (BT-48). Credit memos follow the order.
+
 ## Invoice and Swiss QR bill
 
 Every order has a printable invoice (A4 HTML with print CSS – "Print / save as PDF" in the browser; invoice number =

@@ -25,6 +25,9 @@ use WapplerSystems\Commerce\Tax\TaxRateRepository;
  *   "Free shipping" of a rule sets every shipping cost to 0.
  * - Free shipping by method ("free from") is decided on the goods total as displayed (before cart discounts);
  *   payment availability and the percent fee on goods − discount + shipping.
+ * - EU reverse charge (commerce.tax.reverseCharge): a business customer with a valid VAT number of another member
+ *   state pays no VAT. Gross prices are first reduced to net with the shop country's rate (Magento without "cross
+ *   border trade"), then everything is calculated as net prices at 0 %.
  * - Tax per rate on the total, the shares of lines, shipping and fee by delta rounding (TaxCalculator::share()):
  *   the tax lines are exact for the invoice, and the line taxes add up to them.
  * - An invalid or missing choice falls back to the first available method; the page shows what was chosen.
@@ -40,6 +43,7 @@ final class CheckoutCalculator
         private readonly TaxCalculator $tax,
         private readonly CartRuleEngine $cartRules,
         private readonly \Psr\EventDispatcher\EventDispatcherInterface $eventDispatcher,
+        private readonly \WapplerSystems\Commerce\Tax\VatIdValidator $vatIds,
     ) {}
 
     public function calculate(CheckoutData $data, CheckoutSettings $settings, PriceContext $priceContext, SiteLanguage $language, bool $takeNotices = true, int $feUser = 0): CheckoutSummary
@@ -89,13 +93,63 @@ final class CheckoutCalculator
         $paymentMethod = $this->choose($paymentMethods, $data->paymentMethod);
         $paymentFee = new Amount($paymentMethod['fee'] ?? '0');
 
+        [$reverseCharge, $vatIdStatus] = $this->reverseCharge($data, $settings, $taxCountry);
+        $pricesIncludeTax = $settings->pricesIncludeTax;
+        if ($reverseCharge && $pricesIncludeTax) {
+            // gross prices → net with the shop country's rate; from here on everything is net
+            $toNet = fn(Amount $gross, string $taxClass): Amount => $gross->subtract(
+                (new TaxCalculator())->share($gross, $this->normalizeRate($this->taxRates->rate($taxClass, $settings->originCountry, $settings->storagePids)), true)['tax']
+            );
+            $lines = [];
+            $lineDiscounts = [];
+            foreach ($cart->lines as $line) {
+                $unit = $toNet(new Amount($line->unitPrice), $line->taxClass);
+                $lines[] = new \WapplerSystems\Commerce\Cart\View\CartLineView(...[
+                    'unitPrice' => $unit->toDecimalString(2),
+                    'regularUnitPrice' => $toNet(new Amount($line->regularUnitPrice), $line->taxClass)->toDecimalString(2),
+                    'rowTotal' => (new Amount(bcmul($unit->toDecimalString(2), (string)$line->quantity, 2)))->toDecimalString(2),
+                ] + get_object_vars($line));
+                if (isset($discount->lineDiscounts[$line->uid])) {
+                    $lineDiscounts[$line->uid] = $toNet($discount->lineDiscounts[$line->uid], $line->taxClass);
+                }
+            }
+            $subtotal = array_reduce($lines, static fn(Amount $sum, $l) => $sum->add(new Amount($l->rowTotal)), Amount::zero());
+            $cart = new \WapplerSystems\Commerce\Cart\View\CartView($lines, $subtotal->toDecimalString(2), $cart->itemCount, $cart->notices, $cart->version);
+            $discountTotal = array_reduce($lineDiscounts, static fn(Amount $sum, Amount $d) => $sum->add($d), Amount::zero());
+            $discount = new \WapplerSystems\Commerce\Promotion\CartDiscountResult(
+                $this->scaleDiscounts($discount->discounts, $discount->total, $discountTotal),
+                $lineDiscounts,
+                $discountTotal,
+                $discount->freeShipping,
+                $discount->couponCode,
+                $discount->couponError,
+                $discount->couponRule,
+            );
+            $goods = $subtotal;
+            $afterDiscount = $goods->subtract($discountTotal);
+            $shippingClass = (string)($shippingMethod['tax_class'] ?? TaxClass::STANDARD);
+            $shippingCost = $toNet($shippingCost, $shippingClass);
+            $paymentFee = $toNet($paymentFee, TaxClass::STANDARD);
+            foreach ($shippingMethods as &$method) {
+                $method['cost'] = $toNet(new Amount($method['cost']), (string)($method['tax_class'] ?? TaxClass::STANDARD))->toDecimalString(2);
+            }
+            unset($method);
+            foreach ($paymentMethods as &$method) {
+                $method['fee'] = $toNet(new Amount($method['fee']), TaxClass::STANDARD)->toDecimalString(2);
+            }
+            unset($method);
+            $shippingMethod = $shippingMethod !== null ? $this->choose($shippingMethods, (int)$shippingMethod['uid']) : null;
+            $paymentMethod = $paymentMethod !== null ? $this->choose($paymentMethods, (int)$paymentMethod['uid']) : null;
+            $pricesIncludeTax = false;
+        }
+
         $perRate = [];
         $taxTotal = Amount::zero();
         $this->tax->reset();
         $lineTaxes = [];
-        $add = function (Amount $amount, string $taxClass) use (&$perRate, &$taxTotal, $taxCountry, $settings): array {
-            $rate = $this->normalizeRate($this->taxRates->rate($taxClass, $taxCountry, $settings->storagePids));
-            $split = $this->tax->share($amount, $rate, $settings->pricesIncludeTax);
+        $add = function (Amount $amount, string $taxClass) use (&$perRate, &$taxTotal, $taxCountry, $settings, $reverseCharge, $pricesIncludeTax): array {
+            $rate = $reverseCharge ? '0' : $this->normalizeRate($this->taxRates->rate($taxClass, $taxCountry, $settings->storagePids));
+            $split = $this->tax->share($amount, $rate, $pricesIncludeTax);
             if (!$split['tax']->isZero()) {
                 $perRate[$rate] = ($perRate[$rate] ?? Amount::zero())->add($split['tax']);
             }
@@ -109,7 +163,7 @@ final class CheckoutCalculator
         $paymentTax = $add($paymentFee, TaxClass::STANDARD);
 
         $sum = $afterDiscount->add($shippingCost)->add($paymentFee);
-        [$net, $grand] = $settings->pricesIncludeTax ? [$sum->subtract($taxTotal), $sum] : [$sum, $sum->add($taxTotal)];
+        [$net, $grand] = $pricesIncludeTax ? [$sum->subtract($taxTotal), $sum] : [$sum, $sum->add($taxTotal)];
         uksort($perRate, static fn($a, $b) => bccomp((string)$a, (string)$b, 4));
 
         $summary = new CheckoutSummary(
@@ -133,16 +187,65 @@ final class CheckoutCalculator
             $taxTotal->toDecimalString(2),
             $net->toDecimalString(2),
             $grand->toDecimalString(2),
-            $settings->pricesIncludeTax,
+            $pricesIncludeTax,
             $settings->currency,
             $settings->minimumOrderTotal,
             $settings->minimumOrderTotal !== '' && $goods->isLessThan(new Amount($settings->minimumOrderTotal)),
             $discount,
             $weight,
             $shipment,
+            $reverseCharge,
+            $vatIdStatus,
         );
         $this->eventDispatcher->dispatch(new Event\AfterCheckoutCalculatedEvent($summary, $data, $settings, $feUser));
         return $summary;
+    }
+
+    /**
+     * Whether the order is an intra-community B2B supply: reverse charge on, shop in the EU, VAT number of another
+     * member state, delivery (or, without delivery, the billing address) in the EU outside the shop country.
+     *
+     * @return array{0: bool, 1: string} applies, status of the VAT number ('' = not checked)
+     */
+    private function reverseCharge(CheckoutData $data, CheckoutSettings $settings, string $taxCountry): array
+    {
+        $vatId = \WapplerSystems\Commerce\Tax\VatIdValidator::normalize($data->buyerVatId);
+        $origin = $settings->originCountry;
+        if (!$settings->reverseCharge || $vatId === '' || !\WapplerSystems\Commerce\Tax\VatIdValidator::isEu($origin)
+            || !\WapplerSystems\Commerce\Tax\VatIdValidator::isEu($taxCountry) || strtoupper($taxCountry) === $origin) {
+            return [false, ''];
+        }
+        $prefix = substr($vatId, 0, 2);
+        $vatCountry = $prefix === 'EL' ? 'GR' : $prefix;
+        if ($vatCountry === $origin) {
+            return [false, ''];
+        }
+        $status = $this->vatIds->validate($vatId, $vatCountry, $settings->viesCheck);
+        return [$status === \WapplerSystems\Commerce\Tax\VatIdValidator::VALID, $status];
+    }
+
+    /**
+     * The applied rules with their amounts scaled from the gross to the net discount total (rounded per rule, the last
+     * takes the remainder so they add up).
+     *
+     * @param list<array{rule: int, title: string, code: string, amount: string}> $discounts
+     * @return list<array{rule: int, title: string, code: string, amount: string}>
+     */
+    private function scaleDiscounts(array $discounts, Amount $gross, Amount $net): array
+    {
+        if ($discounts === [] || $gross->isZero()) {
+            return $discounts;
+        }
+        $left = $net;
+        foreach ($discounts as $i => &$entry) {
+            $amount = $i === array_key_last($discounts)
+                ? $left
+                : new Amount(bcdiv(bcmul((string)$entry['amount'], $net->toDecimalString(2), 8), $gross->toDecimalString(2), 2));
+            $left = $left->subtract($amount);
+            $entry['amount'] = $amount->toDecimalString(2);
+        }
+        unset($entry);
+        return $discounts;
     }
 
     /** @param list<array<string, mixed>> $methods */

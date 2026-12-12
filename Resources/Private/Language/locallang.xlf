@@ -1320,6 +1320,18 @@
 			<trans-unit id="additionalField.checked">
 				<source>yes</source>
 			</trans-unit>
+			<trans-unit id="tax.reverseCharge">
+				<source>Reverse charge: the prices are net, no VAT is charged – the VAT is owed by the recipient of the supply.</source>
+			</trans-unit>
+			<trans-unit id="tax.reverseCharge.invoice">
+				<source>Reverse charge – VAT to be accounted for by the recipient (Art. 196 Directive 2006/112/EC). Intra-community supply exempt from VAT.</source>
+			</trans-unit>
+			<trans-unit id="tax.vatId.invalid">
+				<source>The VAT number could not be confirmed – VAT is charged. Please check the number and the country.</source>
+			</trans-unit>
+			<trans-unit id="tax.vatId.unavailable">
+				<source>The EU service for checking VAT numbers is not reachable at the moment – VAT is charged. You can try again later.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

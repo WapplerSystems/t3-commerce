@@ -163,6 +163,7 @@ Swiss QR bill layout: 210 × 105 mm at the bottom of its own page, receipt 62 mm
         </f:if>
     </table>
 
+    <f:if condition="{order.reverse_charge}"><p class="note"><strong><f:translate key="{ll}tax.reverseCharge.invoice" languageKey="{languageKey}" /></strong></p></f:if>
     <div class="note">
         <f:if condition="{creditNote}">
             <f:then><p><f:translate key="{ll}creditNote.refund" languageKey="{languageKey}" /></p></f:then>

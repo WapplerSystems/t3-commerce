@@ -67,6 +67,9 @@
                     </f:for>
                 </f:if>
             </dl>
+            <f:if condition="{summary.reverseCharge}"><p class="wsc-notice" id="wsc-reverse-charge" role="status"><f:translate key="tax.reverseCharge" extensionName="WsCommerce" /></p></f:if>
+            <f:if condition="{summary.vatIdStatus} == 'invalid'"><p class="wsc-notice wsc-notice--warning" id="wsc-vatid-invalid" role="status"><f:translate key="tax.vatId.invalid" extensionName="WsCommerce" /></p></f:if>
+            <f:if condition="{summary.vatIdStatus} == 'unavailable'"><p class="wsc-notice wsc-notice--warning" id="wsc-vatid-unavailable" role="status"><f:translate key="tax.vatId.unavailable" extensionName="WsCommerce" /></p></f:if>
 
             <f:if condition="{summary.belowMinimum}">
                 <p class="wsc-notice wsc-notice--warning" id="wsc-minimum" role="status"><f:translate key="checkout.minimum" extensionName="WsCommerce" arguments="{0: '{commerce:price(amount: summary.minimumOrderTotal, currency: summary.currency)}'}" /></p>

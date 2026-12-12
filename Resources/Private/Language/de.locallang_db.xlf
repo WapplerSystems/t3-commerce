@@ -1506,6 +1506,10 @@
 				<source>PayPal</source>
 				<target>PayPal</target>
 			</trans-unit>
+			<trans-unit id="order.reverse_charge" approved="yes">
+				<source>Reverse charge (EU, no VAT)</source>
+				<target>Reverse Charge (EU, ohne USt.)</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

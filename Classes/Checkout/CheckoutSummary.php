@@ -47,6 +47,10 @@ final readonly class CheckoutSummary
         public string $weight = '0',
         /** weight, dimensions and volume of the shippable lines */
         public ?\WapplerSystems\Commerce\Shipping\Shipment $shipment = null,
+        /** EU reverse charge: net prices, no VAT, the buyer accounts for it */
+        public bool $reverseCharge = false,
+        /** check of the entered VAT number: '' (not checked), valid, invalid, unavailable */
+        public string $vatIdStatus = '',
     ) {}
 
     /** Discount of all cart rules as decimal string ("0.00" = none). */

@@ -32,6 +32,12 @@ final readonly class CheckoutSettings
         public string $minimumOrderTotal = '',
         /** stock at or below which the shop gets a mail; 0 = off */
         public int $lowStockThreshold = 0,
+        /** EU reverse charge for business customers with a valid VAT number in another member state */
+        public bool $reverseCharge = false,
+        /** country the shop ships from / is registered in (ISO), for reverse charge and the net price of gross prices */
+        public string $originCountry = '',
+        /** check VAT numbers with VIES (off: format check only) */
+        public bool $viesCheck = true,
     ) {}
 
     /** @param int|null $languageId language (store view) whose overrides apply; null = of the current store */
@@ -60,6 +66,9 @@ final readonly class CheckoutSettings
             (string)$get('bankDetails', ''),
             self::decimal((string)$get('minimumOrderTotal', '')),
             max(0, (int)$get('lowStockThreshold', 0)),
+            (bool)$get('tax.reverseCharge', false),
+            strtoupper(trim((string)$get('tax.originCountry', ''))) ?: ($countries[0] ?? ''),
+            (bool)$get('tax.viesCheck', true),
         );
     }
 

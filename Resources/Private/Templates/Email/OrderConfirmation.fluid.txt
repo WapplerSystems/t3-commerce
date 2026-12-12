@@ -18,7 +18,8 @@
 </f:if><f:if condition="{order.payment_fee} > 0"><f:translate key="checkout.paymentFee" extensionName="WsCommerce" languageKey="{languageKey}" />: <commerce:price amount="{order.payment_fee}" currency="{order.currency}" locale="{locale}" />
 </f:if><f:translate key="checkout.grandTotal" extensionName="WsCommerce" languageKey="{languageKey}" />: <commerce:price amount="{order.grand_total}" currency="{order.currency}" locale="{locale}" />
 <f:for each="{taxLines}" as="tax"><f:translate key="{f:if(condition: order.prices_include_tax, then: 'checkout.taxIncl', else: 'checkout.taxExcl')}" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: '{commerce:number(value: tax.rate, locale: locale)}'}" />: <commerce:price amount="{tax.amount}" currency="{order.currency}" locale="{locale}" />
-</f:for>
+</f:for><f:if condition="{order.reverse_charge}">
+<f:translate key="tax.reverseCharge" extensionName="WsCommerce" languageKey="{languageKey}" /></f:if>
 <f:if condition="{order.payment_provider} == 'prepayment' && {bankDetails}"><f:translate key="confirmation.prepayment" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: '{commerce:price(amount: order.grand_total, currency: order.currency, locale: locale)}', 1: order.order_number}" />
 {bankDetails}
 
