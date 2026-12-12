@@ -40,7 +40,7 @@
 <f:variable name="additionalFields" value="{commerce:jsonDecode(value: order.additional_fields)}" />
 <f:if condition="{additionalFields}">
     <dl class="wsc-additional-fields">
-        <f:for each="{additionalFields}" as="field"><div><dt>{field.label}</dt><dd><f:format.nl2br>{field.value}</f:format.nl2br></dd></div></f:for>
+        <f:for each="{additionalFields}" as="field"><div><dt>{field.label}</dt><dd><f:if condition="{field.type} == 'checkbox'"><f:then><f:translate key="additionalField.checked" extensionName="WsCommerce" /></f:then><f:else><f:format.nl2br>{field.value}</f:format.nl2br></f:else></f:if></dd></div></f:for>
     </dl>
 </f:if>
 </html>

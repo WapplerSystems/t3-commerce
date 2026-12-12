@@ -317,9 +317,10 @@ public function subscribe(OrderPlacedEvent $event): void
 }
 ```
 
-The checkbox is stored with the order as an additional field (`newsletter`, value `1` when ticked, with its label) –
-proof of when and with which order the customer agreed – and appears on the confirmation, in the order mail and in the
-order module like every additional field. For slow or unreliable provider APIs handle the asynchronous
+The checkbox is stored with the order as an additional field (`newsletter`, value `1` and type `checkbox` when
+ticked, with its label) – proof of when and with which order the customer agreed – and appears as "yes" on the
+confirmation, in the order mail, in the order module and in the export like every additional field. An unticked
+checkbox, like any additional field left empty, is not stored. For slow or unreliable provider APIs handle the asynchronous
 `OrderPlacedMessage` (Symfony Messenger, carries `orderUid`; load the order with `OrderRepository::findByUid()`)
 instead of the event, so a provider outage never delays the checkout. Segments such as "bought product X" come from the same event/message or from the order export.
 

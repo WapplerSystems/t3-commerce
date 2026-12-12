@@ -84,7 +84,12 @@ final class CheckoutFormValues
         return false;
     }
 
-    /** @return list<array{identifier: string, label: string, value: string}> */
+    /**
+     * Additional fields with a value. Empty ones are left out (an unticked checkbox, an optional field left blank); a
+     * ticked checkbox is value "1" with type "checkbox", which the templates show as "yes".
+     *
+     * @return list<array{identifier: string, label: string, value: string, type?: string}>
+     */
     private static function additional(array $values, FormDefinition $form): array
     {
         $result = [];
@@ -110,7 +115,14 @@ final class CheckoutFormValues
                 $options = $element->getProperties()['options'] ?? [];
                 $value = is_array($options) && isset($options[(string)$value]) ? (string)$options[(string)$value] : (string)$value;
             }
-            $result[] = ['identifier' => $identifier, 'label' => (string)$element->getLabel(), 'value' => $value];
+            $checkbox = $element->getType() === 'Checkbox';
+            if ($checkbox) {
+                $value = $value !== '' && $value !== '0' ? '1' : '';
+            }
+            if (trim($value) === '') {
+                continue;
+            }
+            $result[] = ['identifier' => $identifier, 'label' => (string)$element->getLabel(), 'value' => $value] + ($checkbox ? ['type' => 'checkbox'] : []);
         }
         return $result;
     }

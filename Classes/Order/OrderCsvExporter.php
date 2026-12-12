@@ -61,7 +61,8 @@ final class OrderCsvExporter
             if ($column === 'additional_fields') {
                 // fields the integrator added to the checkout: "Label: value | Label: value"
                 $fields = json_decode((string)$value, true) ?: [];
-                $value = implode(' | ', array_map(static fn(array $f) => $f['label'] . ': ' . str_replace(["\r", "\n"], ' ', (string)$f['value']), $fields));
+                $checked = ($GLOBALS['LANG'] ?? null)?->sL('LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:additionalField.checked') ?: 'yes';
+                $value = implode(' | ', array_map(static fn(array $f) => $f['label'] . ': ' . (($f['type'] ?? '') === 'checkbox' ? $checked : str_replace(["\r", "\n"], ' ', (string)$f['value'])), $fields));
             } elseif (in_array($column, self::DATES, true)) {
                 $value = (int)$value > 0 ? date('Y-m-d H:i', (int)$value) : '';
             } elseif (in_array($column, self::AMOUNTS, true)) {

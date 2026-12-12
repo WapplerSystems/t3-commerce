@@ -104,7 +104,7 @@
             <f:variable name="additionalFields" value="{commerce:jsonDecode(value: order.additional_fields)}" />
             <f:if condition="{additionalFields}">
                 <dl class="row">
-                    <f:for each="{additionalFields}" as="field"><dt class="col-sm-4">{field.label}</dt><dd class="col-sm-8"><f:format.nl2br>{field.value}</f:format.nl2br></dd></f:for>
+                    <f:for each="{additionalFields}" as="field"><dt class="col-sm-4">{field.label}</dt><dd class="col-sm-8"><f:if condition="{field.type} == 'checkbox'"><f:then><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:additionalField.checked" /></f:then><f:else><f:format.nl2br>{field.value}</f:format.nl2br></f:else></f:if></dd></f:for>
                 </dl>
             </f:if>
             <f:if condition="{order.buyer_reference} || {order.buyer_vat_id}">

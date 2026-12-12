@@ -43,6 +43,6 @@
     <p><strong><f:translate key="checkout.methods" extensionName="WsCommerce" languageKey="{languageKey}" /></strong><br><f:if condition="{order.shipping_title}">{order.shipping_title}<br></f:if>{order.payment_title}</p>
     <f:if condition="{order.comment}"><p><strong><f:translate key="checkout.comment" extensionName="WsCommerce" languageKey="{languageKey}" /></strong><br><f:format.nl2br>{order.comment}</f:format.nl2br></p></f:if>
     <f:comment>fields the integrator added to the checkout form</f:comment>
-    <f:for each="{commerce:jsonDecode(value: order.additional_fields)}" as="field"><p><strong>{field.label}</strong><br><f:format.nl2br>{field.value}</f:format.nl2br></p></f:for>
+    <f:for each="{commerce:jsonDecode(value: order.additional_fields)}" as="field"><p><strong>{field.label}</strong><br><f:if condition="{field.type} == 'checkbox'"><f:then><f:translate key="additionalField.checked" extensionName="WsCommerce" languageKey="{languageKey}" /></f:then><f:else><f:format.nl2br>{field.value}</f:format.nl2br></f:else></f:if></p></f:for>
 </f:section>
 </html>

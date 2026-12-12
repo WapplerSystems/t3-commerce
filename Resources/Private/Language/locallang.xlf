@@ -1317,6 +1317,9 @@
 			<trans-unit id="price.requestOnly">
 				<source>Price on request</source>
 			</trans-unit>
+			<trans-unit id="additionalField.checked">
+				<source>yes</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

@@ -1755,6 +1755,10 @@
 				<source>Price on request</source>
 				<target>Preis auf Anfrage</target>
 			</trans-unit>
+			<trans-unit id="additionalField.checked" approved="yes">
+				<source>yes</source>
+				<target>ja</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>
