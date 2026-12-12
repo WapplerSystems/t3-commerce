@@ -32,6 +32,18 @@
                     <p class="wsc-invoice-links"><a href="{invoiceUrl}/credit-note/{memo.sequence}" target="_blank" rel="noopener"><f:translate key="creditNote.show" extensionName="WsCommerce" /> {memo.number}</a> (<commerce:price amount="{memo.grand_total}" currency="{order.currency}" />)<f:if condition="{eInvoice}"> · <a href="{invoiceUrl}/credit-note/{memo.sequence}.pdf" target="_blank" rel="noopener" type="application/pdf"><f:translate key="creditNote.pdf" extensionName="WsCommerce" /></a></f:if></p>
                 </f:for>
 
+                <f:if condition="{shipments}">
+                    <h3 class="wsc-section__title"><f:translate key="account.shipments" extensionName="WsCommerce" /></h3>
+                    <ul class="wsc-account__shipments">
+                        <f:for each="{shipments}" as="shipment">
+                            <li>
+                                <f:translate key="account.shipment" extensionName="WsCommerce" arguments="{0: '{shipment.crdate -> f:format.date(format: \'d.m.Y\')}'}" />:
+                                <f:for each="{shipment.items}" as="item" iteration="i">{item.quantity} × {item.title}<f:if condition="!{i.isLast}">, </f:if></f:for>
+                                <f:if condition="{shipment.tracking_number}"><br><f:translate key="mail.status.tracking" extensionName="WsCommerce" /> <f:if condition="{shipment.trackingUrl}"><f:then><a href="{shipment.trackingUrl}" target="_blank" rel="noopener">{shipment.tracking_number}</a></f:then><f:else>{shipment.tracking_number}</f:else></f:if><f:if condition="{shipment.carrier}"> ({shipment.carrier})</f:if></f:if>
+                            </li>
+                        </f:for>
+                    </ul>
+                </f:if>
                 <f:if condition="{withdrawals}">
                     <p class="wsc-notice wsc-notice--ok" role="status"><f:for each="{withdrawals}" as="withdrawal"><f:translate key="withdrawal.inAccount" extensionName="WsCommerce" arguments="{0: '{withdrawal.received_at -> f:format.date(format: \'d.m.Y H:i\')}'}" /><br></f:for></p>
                 </f:if>

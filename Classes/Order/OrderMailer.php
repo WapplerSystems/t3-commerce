@@ -79,6 +79,16 @@ final class OrderMailer
     }
 
     /**
+     * A shipment: the shipped pieces, carrier and tracking link; $complete = nothing left to ship.
+     *
+     * @param array<string, mixed> $shipment with "items" and "trackingUrl"
+     */
+    public function sendShipment(array $order, array $shipment, bool $complete, CheckoutSettings $settings, Site $site): void
+    {
+        $this->send('OrderShipment', $order, $shipment['items'], $settings, $site, false, (string)$shipment['comment'], ['shipment' => $shipment, 'complete' => $complete]);
+    }
+
+    /**
      * @param array<string, mixed> $order
      * @param list<array<string, mixed>> $downloads purchase rows plus "url"
      */

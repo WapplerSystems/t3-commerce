@@ -1332,6 +1332,36 @@
 			<trans-unit id="tax.vatId.unavailable">
 				<source>The EU service for checking VAT numbers is not reachable at the moment – VAT is charged. You can try again later.</source>
 			</trans-unit>
+			<trans-unit id="mail.shipment.subject">
+				<source>Your order %1$s has been shipped</source>
+			</trans-unit>
+			<trans-unit id="mail.shipment.title">
+				<source>Order %s shipped</source>
+			</trans-unit>
+			<trans-unit id="mail.shipment.text">
+				<source>The last part of your order %s is on its way.</source>
+			</trans-unit>
+			<trans-unit id="mail.shipment.partial.subject">
+				<source>Part of your order %1$s has been shipped</source>
+			</trans-unit>
+			<trans-unit id="mail.shipment.partial.title">
+				<source>Partial shipment of order %s</source>
+			</trans-unit>
+			<trans-unit id="mail.shipment.partial.text">
+				<source>Part of your order %s is on its way.</source>
+			</trans-unit>
+			<trans-unit id="mail.shipment.partial.rest">
+				<source>We will send the remaining items as soon as they are ready.</source>
+			</trans-unit>
+			<trans-unit id="mail.shipment.items">
+				<source>In this shipment</source>
+			</trans-unit>
+			<trans-unit id="account.shipments">
+				<source>Shipments</source>
+			</trans-unit>
+			<trans-unit id="account.shipment">
+				<source>Shipped on %s</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

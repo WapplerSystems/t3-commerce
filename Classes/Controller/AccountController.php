@@ -42,6 +42,7 @@ final class AccountController extends ActionController
         private readonly \WapplerSystems\Commerce\Returns\ReturnRepository $returns,
         private readonly \WapplerSystems\Commerce\Customer\AddressBook $addressBook,
         private readonly \WapplerSystems\Commerce\Withdrawal\WithdrawalService $withdrawals,
+        private readonly \WapplerSystems\Commerce\Shipping\ShipmentRepository $shipments,
     ) {}
 
     public function listAction(int $page = 1): ResponseInterface
@@ -85,6 +86,7 @@ final class AccountController extends ActionController
             'invoiceUrl' => $row !== null ? \WapplerSystems\Commerce\Invoice\InvoiceMiddleware::url($this->site(), \WapplerSystems\Commerce\Invoice\InvoiceMiddleware::ACCOUNT . (int)$row['uid']) : '',
             'eInvoice' => \WapplerSystems\Commerce\Invoice\EInvoiceBuilder::isEnabledFor($this->site()),
             'creditMemos' => $row !== null ? $this->memos->findForOrder((int)$row['uid']) : [],
+            'shipments' => $row !== null ? array_map(fn(array $s) => $s + ['trackingUrl' => \WapplerSystems\Commerce\Shipping\ShipmentService::trackingUrl($this->site(), (string)$s['carrier'], (string)$s['tracking_number'])], $this->shipments->findForOrder((int)$row['uid'])) : [],
             'returns' => $row !== null ? $this->returns->findForOrder((int)$row['uid']) : [],
             'withdrawals' => $row !== null ? $this->withdrawals->forOrder((int)$row['uid']) : [],
             'withdrawable' => $row !== null ? $this->withdrawals->withdrawable($row, $this->site()) : null,

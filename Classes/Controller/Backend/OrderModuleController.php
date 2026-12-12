@@ -67,6 +67,8 @@ final class OrderModuleController
         private readonly \WapplerSystems\Commerce\Withdrawal\WithdrawalService $withdrawals,
         private readonly \WapplerSystems\Commerce\Quote\QuoteService $quotes,
         private readonly \WapplerSystems\Commerce\Payment\OnlineRefundService $onlineRefunds,
+        private readonly \WapplerSystems\Commerce\Shipping\ShipmentService $shipmentService,
+        private readonly \WapplerSystems\Commerce\Shipping\ShipmentRepository $shipmentRepository,
     ) {}
 
     public function handleRequest(ServerRequestInterface $request): ResponseInterface
@@ -94,6 +96,7 @@ final class OrderModuleController
             'resendConfirmation' => $this->resendConfirmation($request, $id, (int)($params['order'] ?? 0)),
             'invoice', 'invoicePdf', 'xrechnung', 'creditNote', 'creditNotePdf', 'creditNoteXml' => $this->invoice($request, $id, (int)($params['order'] ?? 0), (string)$params['action'], (int)($params['memo'] ?? 0)),
             'createCreditMemo' => $this->createCreditMemo($request, $id, $params),
+            'createShipment' => $this->createShipment($request, $id, $params),
             'returnStep' => $this->returnStep($request, $id, $params),
             'withdrawalProcessed' => $this->withdrawalProcessed($request, $id, $params),
             'quotes' => $this->quotesList($view, $id, $params),
@@ -209,6 +212,10 @@ final class OrderModuleController
             'refundable' => $refundable = $this->creditMemos->refundable($order),
             'returns' => $this->returnRepository->findForOrder($uid),
             'onlineRefund' => $this->onlineRefunds->options($order),
+            'shippable' => $shippable = $this->shipmentService->shippable($order),
+            'canShip' => !in_array($order['status'], ['canceled', 'completed'], true) && array_sum(array_column($shippable, 'remaining')) > 0,
+            'shipments' => array_map(fn(array $s) => $s + ['trackingUrl' => $this->trackingUrl($order, (string)$s['carrier'], (string)$s['tracking_number'])], $this->shipmentRepository->findForOrder($uid)),
+            'carriers' => array_keys($this->carriersOf($order)),
             'withdrawals' => $this->withdrawals->forOrder($uid),
             'canRefund' => bccomp((string)$order['refunded_total'], (string)$order['grand_total'], 2) < 0
                 && (array_filter(array_column($refundable['items'], 'quantity')) !== [] || bccomp($refundable['shipping'], '0', 2) > 0 || bccomp($refundable['fee'], '0', 2) > 0),
@@ -470,6 +477,70 @@ final class OrderModuleController
             $id,
         );
         return new RedirectResponse($back);
+    }
+
+    /** Shipment of chosen pieces with carrier and tracking number, optionally mailed to the customer. */
+    private function createShipment(ServerRequestInterface $request, int $id, array $params): ResponseInterface
+    {
+        $uid = (int)($params['order'] ?? 0);
+        $back = $this->url(['id' => $id, 'action' => 'show', 'order' => $uid]);
+        $order = $this->orders->findByUid($uid);
+        if ($request->getMethod() !== 'POST' || $order === null || (int)$order['pid'] !== $id) {
+            return new RedirectResponse($back);
+        }
+        if (!$this->workflow->canChange($order, $this->user())) {
+            $this->flash($this->label('error.no_access'), ContextualFeedbackSeverity::ERROR);
+            return new RedirectResponse($back);
+        }
+        $quantities = [];
+        foreach ((array)($params['qty'] ?? []) as $item => $quantity) {
+            $quantities[(int)$item] = max(0, (int)$quantity);
+        }
+        $notify = (bool)($params['notify'] ?? false);
+        try {
+            $result = $this->shipmentService->create($uid, $quantities, (string)($params['carrier'] ?? ''), (string)($params['tracking'] ?? ''), (string)($params['comment'] ?? ''), $notify, $this->user());
+        } catch (\WapplerSystems\Commerce\Shipping\Exception\ShipmentException $e) {
+            $this->flash(vsprintf($this->label('shipment.error.' . $e->reason), $e->arguments), ContextualFeedbackSeverity::ERROR);
+            return new RedirectResponse($back);
+        }
+        $this->flash(sprintf($this->label($result['complete'] ? 'shipment.created.complete' : 'shipment.created'), $result['shipment']['number']), ContextualFeedbackSeverity::OK);
+        if ($result['mailError'] !== null) {
+            $this->flash(sprintf($this->label('error.mail'), $result['mailError']), ContextualFeedbackSeverity::WARNING);
+        } elseif ($notify) {
+            $this->flash(sprintf($this->label('mailSent'), (string)$order['email']), ContextualFeedbackSeverity::INFO);
+        }
+        $this->user()->writelog(
+            \TYPO3\CMS\Core\SysLog\Type::DB,
+            \TYPO3\CMS\Core\SysLog\Action\Database::UPDATE,
+            \TYPO3\CMS\Core\SysLog\Error::MESSAGE,
+            null,
+            'Order {number}: shipment {shipment}',
+            ['number' => $order['order_number'], 'shipment' => $result['shipment']['number']],
+            OrderRepository::TABLE,
+            $uid,
+            null,
+            $id,
+        );
+        return new RedirectResponse($back);
+    }
+
+    /** @return array<string, string> */
+    private function carriersOf(array $order): array
+    {
+        try {
+            return \WapplerSystems\Commerce\Shipping\ShipmentService::carriers($this->siteFinder->getSiteByIdentifier((string)$order['site']));
+        } catch (\Throwable) {
+            return [];
+        }
+    }
+
+    private function trackingUrl(array $order, string $carrier, string $number): string
+    {
+        try {
+            return \WapplerSystems\Commerce\Shipping\ShipmentService::trackingUrl($this->siteFinder->getSiteByIdentifier((string)$order['site']), $carrier, $number);
+        } catch (\Throwable) {
+            return '';
+        }
     }
 
     /** @param array<string, mixed> $memo */

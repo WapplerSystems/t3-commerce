@@ -733,3 +733,33 @@ CREATE TABLE tx_wscommerce_quote (
 	UNIQUE KEY number (number),
 	KEY site_status (site,status)
 );
+
+# Shipments (Magento: shipment): what left the warehouse when, with which carrier and tracking number. An order can be
+# shipped in several parts; it becomes "shipped" once every shippable piece is in a shipment.
+CREATE TABLE tx_wscommerce_shipment (
+	uid int(11) unsigned NOT NULL auto_increment,
+	crdate int(11) unsigned DEFAULT '0' NOT NULL,
+	order_uid int(11) unsigned DEFAULT '0' NOT NULL,
+	sequence int(11) unsigned DEFAULT '0' NOT NULL,
+	number varchar(64) DEFAULT '' NOT NULL,
+	be_user int(11) unsigned DEFAULT '0' NOT NULL,
+	carrier varchar(64) DEFAULT '' NOT NULL,
+	tracking_number varchar(255) DEFAULT '' NOT NULL,
+	comment text,
+	notified smallint(5) unsigned DEFAULT '0' NOT NULL,
+	PRIMARY KEY (uid),
+	UNIQUE KEY order_sequence (order_uid,sequence)
+);
+
+CREATE TABLE tx_wscommerce_shipment_item (
+	uid int(11) unsigned NOT NULL auto_increment,
+	shipment_uid int(11) unsigned DEFAULT '0' NOT NULL,
+	order_item int(11) unsigned DEFAULT '0' NOT NULL,
+	sku varchar(64) DEFAULT '' NOT NULL,
+	title varchar(255) DEFAULT '' NOT NULL,
+	details text,
+	quantity int(11) unsigned DEFAULT '0' NOT NULL,
+	PRIMARY KEY (uid),
+	KEY shipment_uid (shipment_uid),
+	KEY order_item (order_item)
+);

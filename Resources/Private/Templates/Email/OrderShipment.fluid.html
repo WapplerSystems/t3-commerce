@@ -1,0 +1,23 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="ShopEmail" />
+<f:comment>A shipment (also a partial one). Variables: order, items (shipment items), shipment (number, carrier, tracking_number, trackingUrl), complete, comment, languageKey, locale, siteTitle</f:comment>
+<f:section name="Subject"><f:format.raw><f:translate key="{f:if(condition: complete, then: 'mail.shipment.subject', else: 'mail.shipment.partial.subject')}" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: order.order_number, 1: siteTitle}" /></f:format.raw></f:section>
+<f:section name="Main">
+    <h1 style="font-size:22px;margin:0 0 16px;"><f:translate key="{f:if(condition: complete, then: 'mail.shipment.title', else: 'mail.shipment.partial.title')}" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: order.order_number}" /></h1>
+    <p><f:translate key="mail.greeting" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: '{order.billing_first_name} {order.billing_last_name}'}" /></p>
+    <p><f:translate key="{f:if(condition: complete, then: 'mail.shipment.text', else: 'mail.shipment.partial.text')}" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: order.order_number}" /></p>
+    <f:if condition="{shipment.tracking_number}">
+        <p><strong><f:translate key="mail.status.tracking" extensionName="WsCommerce" languageKey="{languageKey}" /></strong>
+            <f:if condition="{shipment.trackingUrl}"><f:then><a href="{shipment.trackingUrl}">{shipment.tracking_number}</a></f:then><f:else>{shipment.tracking_number}</f:else></f:if><f:if condition="{shipment.carrier}"> ({shipment.carrier})</f:if></p>
+    </f:if>
+    <f:if condition="{comment}"><p style="background:#f4f4f4;padding:12px;border-radius:4px;"><f:format.nl2br>{comment}</f:format.nl2br></p></f:if>
+    <h2 style="font-size:16px;margin:16px 0 8px;"><f:translate key="mail.shipment.items" extensionName="WsCommerce" languageKey="{languageKey}" /></h2>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:0 0 16px;">
+        <f:for each="{items}" as="item">
+            <tr><td style="padding:6px 0;border-bottom:1px solid #dddddd;">{item.quantity} × {item.title}<f:if condition="{item.sku}"> <span style="color:#555555;">({item.sku})</span></f:if></td></tr>
+        </f:for>
+    </table>
+    <f:if condition="!{complete}"><p><f:translate key="mail.shipment.partial.rest" extensionName="WsCommerce" languageKey="{languageKey}" /></p></f:if>
+    <p><f:translate key="mail.status.closing" extensionName="WsCommerce" languageKey="{languageKey}" /></p>
+</f:section>
+</html>

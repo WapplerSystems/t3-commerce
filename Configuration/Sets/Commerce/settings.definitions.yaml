@@ -94,6 +94,12 @@ settings:
     category: commerce
     type: bool
     default: true
+  commerce.shipping.carriers:
+    label: 'Carriers'
+    description: 'Carriers offered in the shipment form with their tracking page: "Name|https://…{number}", separated by ";". Example: DHL|https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode={number}; Post CH|https://service.post.ch/ekp-web/ui/entry/search/{number}'
+    category: commerce
+    type: string
+    default: ''
   commerce.tax.reverseCharge:
     label: 'EU reverse charge'
     description: 'Business customers with a valid VAT number (field buyer_vat_id) in another EU member state than the shop get net prices without VAT; invoice and e-invoice say "reverse charge". Only when the shop itself is in the EU.'

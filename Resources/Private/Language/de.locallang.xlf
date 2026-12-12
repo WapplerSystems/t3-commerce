@@ -1775,6 +1775,46 @@
 				<source>The EU service for checking VAT numbers is not reachable at the moment – VAT is charged. You can try again later.</source>
 				<target>Der EU-Dienst zur Prüfung der USt-IdNr. ist gerade nicht erreichbar – es wird Umsatzsteuer berechnet. Sie können es später erneut versuchen.</target>
 			</trans-unit>
+			<trans-unit id="mail.shipment.subject" approved="yes">
+				<source>Your order %1$s has been shipped</source>
+				<target>Ihre Bestellung %1$s wurde versendet</target>
+			</trans-unit>
+			<trans-unit id="mail.shipment.title" approved="yes">
+				<source>Order %s shipped</source>
+				<target>Bestellung %s versendet</target>
+			</trans-unit>
+			<trans-unit id="mail.shipment.text" approved="yes">
+				<source>The last part of your order %s is on its way.</source>
+				<target>Der letzte Teil Ihrer Bestellung %s ist unterwegs.</target>
+			</trans-unit>
+			<trans-unit id="mail.shipment.partial.subject" approved="yes">
+				<source>Part of your order %1$s has been shipped</source>
+				<target>Ein Teil Ihrer Bestellung %1$s wurde versendet</target>
+			</trans-unit>
+			<trans-unit id="mail.shipment.partial.title" approved="yes">
+				<source>Partial shipment of order %s</source>
+				<target>Teillieferung zu Bestellung %s</target>
+			</trans-unit>
+			<trans-unit id="mail.shipment.partial.text" approved="yes">
+				<source>Part of your order %s is on its way.</source>
+				<target>Ein Teil Ihrer Bestellung %s ist unterwegs.</target>
+			</trans-unit>
+			<trans-unit id="mail.shipment.partial.rest" approved="yes">
+				<source>We will send the remaining items as soon as they are ready.</source>
+				<target>Die übrigen Artikel senden wir Ihnen, sobald sie bereit sind.</target>
+			</trans-unit>
+			<trans-unit id="mail.shipment.items" approved="yes">
+				<source>In this shipment</source>
+				<target>In dieser Sendung</target>
+			</trans-unit>
+			<trans-unit id="account.shipments" approved="yes">
+				<source>Shipments</source>
+				<target>Sendungen</target>
+			</trans-unit>
+			<trans-unit id="account.shipment" approved="yes">
+				<source>Shipped on %s</source>
+				<target>Versendet am %s</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

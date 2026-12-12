@@ -1267,6 +1267,90 @@
 				<source>Reverse charge</source>
 				<target>Reverse Charge</target>
 			</trans-unit>
+			<trans-unit id="shipments" approved="yes">
+				<source>Shipments</source>
+				<target>Sendungen</target>
+			</trans-unit>
+			<trans-unit id="shipments.none" approved="yes">
+				<source>Nothing shipped yet.</source>
+				<target>Noch nichts versendet.</target>
+			</trans-unit>
+			<trans-unit id="shipment.number" approved="yes">
+				<source>Shipment</source>
+				<target>Sendung</target>
+			</trans-unit>
+			<trans-unit id="shipment.items" approved="yes">
+				<source>Pieces</source>
+				<target>Stück</target>
+			</trans-unit>
+			<trans-unit id="shipment.tracking" approved="yes">
+				<source>Tracking number</source>
+				<target>Sendungsnummer</target>
+			</trans-unit>
+			<trans-unit id="shipment.carrier" approved="yes">
+				<source>Carrier</source>
+				<target>Versanddienstleister</target>
+			</trans-unit>
+			<trans-unit id="shipment.notified" approved="yes">
+				<source>Customer notified</source>
+				<target>Kundin/Kunde benachrichtigt</target>
+			</trans-unit>
+			<trans-unit id="shipment.create" approved="yes">
+				<source>Create shipment</source>
+				<target>Sendung erstellen</target>
+			</trans-unit>
+			<trans-unit id="shipment.shipped" approved="yes">
+				<source>Shipped</source>
+				<target>Versendet</target>
+			</trans-unit>
+			<trans-unit id="shipment.refunded" approved="yes">
+				<source>%s refunded</source>
+				<target>%s erstattet</target>
+			</trans-unit>
+			<trans-unit id="shipment.quantity" approved="yes">
+				<source>Ship now</source>
+				<target>Jetzt versenden</target>
+			</trans-unit>
+			<trans-unit id="shipment.commentHint" approved="yes">
+				<source>Appears in the shipment mail to the customer.</source>
+				<target>Erscheint in der Versandmail an die Kundin oder den Kunden.</target>
+			</trans-unit>
+			<trans-unit id="shipment.hint" approved="yes">
+				<source>Pieces that are not shipped now stay open for a later shipment. Once everything is shipped, the order changes to "shipped".</source>
+				<target>Stück, die jetzt nicht versendet werden, bleiben für eine spätere Sendung offen. Ist alles versendet, wechselt die Bestellung auf „versendet“.</target>
+			</trans-unit>
+			<trans-unit id="shipment.submit" approved="yes">
+				<source>Create shipment</source>
+				<target>Sendung erstellen</target>
+			</trans-unit>
+			<trans-unit id="shipment.created" approved="yes">
+				<source>Shipment %s created – the rest of the order is still open.</source>
+				<target>Sendung %s erstellt – der Rest der Bestellung ist noch offen.</target>
+			</trans-unit>
+			<trans-unit id="shipment.created.complete" approved="yes">
+				<source>Shipment %s created – the order is completely shipped.</source>
+				<target>Sendung %s erstellt – die Bestellung ist vollständig versendet.</target>
+			</trans-unit>
+			<trans-unit id="shipment.error.empty" approved="yes">
+				<source>Choose at least one piece.</source>
+				<target>Wählen Sie mindestens ein Stück.</target>
+			</trans-unit>
+			<trans-unit id="shipment.error.not_found" approved="yes">
+				<source>Order not found.</source>
+				<target>Bestellung nicht gefunden.</target>
+			</trans-unit>
+			<trans-unit id="shipment.error.status" approved="yes">
+				<source>An order with status "%s" cannot be shipped.</source>
+				<target>Eine Bestellung mit Status „%s“ kann nicht versendet werden.</target>
+			</trans-unit>
+			<trans-unit id="shipment.error.unknown_item" approved="yes">
+				<source>The item does not belong to this order or is not shipped.</source>
+				<target>Die Position gehört nicht zu dieser Bestellung oder wird nicht versendet.</target>
+			</trans-unit>
+			<trans-unit id="shipment.error.too_many" approved="yes">
+				<source>"%1$s": at most %2$s pieces are left to ship.</source>
+				<target>„%1$s“: Es sind höchstens noch %2$s Stück zu versenden.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

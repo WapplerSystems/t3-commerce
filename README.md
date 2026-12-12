@@ -445,6 +445,25 @@ Permission: modify access to the order table and "edit content" on the order fol
   one row per order or one row per item. UTF-8 with BOM, semicolon, amounts with a dot, dates `Y-m-d H:i`; cells
   starting with `= + - @` get a leading apostrophe (no formulas from customer input). Each export is logged in sys_log.
 
+## Shipments (partial deliveries)
+
+Magento's shipments: an order can leave the warehouse in several parts. In the order module, **Create shipment** lists
+the shippable lines (virtual and downloadable products are left out) with ordered, shipped and open pieces; choose the
+pieces, carrier and tracking number, optionally a comment for the customer.
+
+- Open = ordered − shipped − refunded before shipping. One transaction with a row lock on the order: two editors
+  cannot ship the same pieces twice. Each shipment gets the number `<order number>-<n>`.
+- The order changes to **shipped** once nothing is open (workflow: history, events, `shipped_at`); a partial shipment
+  moves a new order to **processing**. Setting the status "shipped" by hand ships whatever is open in one shipment
+  (with the order's tracking number), so the shipments always add up.
+- The customer gets one mail per shipment (`OrderShipment`): partial or complete, the shipped pieces, tracking number
+  and link – instead of the general "shipped" status mail. The customer account lists the shipments.
+- Carriers and their tracking pages: site setting `commerce.shipping.carriers`, e.g.
+  `DHL|https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode={number}; Post CH|https://service.post.ch/ekp-web/ui/entry/search/{number}`
+  – offered in the form, `{number}` is replaced. The order keeps all tracking numbers in `tracking_number` (export).
+- Integrations: `Shipping\ShipmentService::create($order, [$orderItem => $pieces], $carrier, $tracking, $comment,
+  $notify, null)` (public service, e.g. for a warehouse system) and the event `Shipping\Event\ShipmentCreatedEvent`.
+
 ## Price on request and quote requests
 
 - **Price on request** (product field `request_only`): no price is shown ("Preis auf Anfrage", also for the variants

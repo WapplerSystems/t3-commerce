@@ -951,6 +951,69 @@
 			<trans-unit id="reverseCharge">
 				<source>Reverse charge</source>
 			</trans-unit>
+			<trans-unit id="shipments">
+				<source>Shipments</source>
+			</trans-unit>
+			<trans-unit id="shipments.none">
+				<source>Nothing shipped yet.</source>
+			</trans-unit>
+			<trans-unit id="shipment.number">
+				<source>Shipment</source>
+			</trans-unit>
+			<trans-unit id="shipment.items">
+				<source>Pieces</source>
+			</trans-unit>
+			<trans-unit id="shipment.tracking">
+				<source>Tracking number</source>
+			</trans-unit>
+			<trans-unit id="shipment.carrier">
+				<source>Carrier</source>
+			</trans-unit>
+			<trans-unit id="shipment.notified">
+				<source>Customer notified</source>
+			</trans-unit>
+			<trans-unit id="shipment.create">
+				<source>Create shipment</source>
+			</trans-unit>
+			<trans-unit id="shipment.shipped">
+				<source>Shipped</source>
+			</trans-unit>
+			<trans-unit id="shipment.refunded">
+				<source>%s refunded</source>
+			</trans-unit>
+			<trans-unit id="shipment.quantity">
+				<source>Ship now</source>
+			</trans-unit>
+			<trans-unit id="shipment.commentHint">
+				<source>Appears in the shipment mail to the customer.</source>
+			</trans-unit>
+			<trans-unit id="shipment.hint">
+				<source>Pieces that are not shipped now stay open for a later shipment. Once everything is shipped, the order changes to "shipped".</source>
+			</trans-unit>
+			<trans-unit id="shipment.submit">
+				<source>Create shipment</source>
+			</trans-unit>
+			<trans-unit id="shipment.created">
+				<source>Shipment %s created – the rest of the order is still open.</source>
+			</trans-unit>
+			<trans-unit id="shipment.created.complete">
+				<source>Shipment %s created – the order is completely shipped.</source>
+			</trans-unit>
+			<trans-unit id="shipment.error.empty">
+				<source>Choose at least one piece.</source>
+			</trans-unit>
+			<trans-unit id="shipment.error.not_found">
+				<source>Order not found.</source>
+			</trans-unit>
+			<trans-unit id="shipment.error.status">
+				<source>An order with status "%s" cannot be shipped.</source>
+			</trans-unit>
+			<trans-unit id="shipment.error.unknown_item">
+				<source>The item does not belong to this order or is not shipped.</source>
+			</trans-unit>
+			<trans-unit id="shipment.error.too_many">
+				<source>"%1$s": at most %2$s pieces are left to ship.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

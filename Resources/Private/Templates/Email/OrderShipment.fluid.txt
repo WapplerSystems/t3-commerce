@@ -1,0 +1,21 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="ShopEmail" />
+<f:section name="Subject"><f:format.raw><f:translate key="{f:if(condition: complete, then: 'mail.shipment.subject', else: 'mail.shipment.partial.subject')}" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: order.order_number, 1: siteTitle}" /></f:format.raw></f:section>
+<f:section name="Main"><f:format.raw><f:translate key="{f:if(condition: complete, then: 'mail.shipment.title', else: 'mail.shipment.partial.title')}" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: order.order_number}" />
+
+<f:translate key="mail.greeting" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: '{order.billing_first_name} {order.billing_last_name}'}" />
+
+<f:translate key="{f:if(condition: complete, then: 'mail.shipment.text', else: 'mail.shipment.partial.text')}" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: order.order_number}" />
+
+<f:if condition="{shipment.tracking_number}"><f:translate key="mail.status.tracking" extensionName="WsCommerce" languageKey="{languageKey}" /> {shipment.tracking_number}<f:if condition="{shipment.carrier}"> ({shipment.carrier})</f:if><f:if condition="{shipment.trackingUrl}">
+{shipment.trackingUrl}</f:if>
+</f:if><f:if condition="{comment}">
+{comment}
+</f:if>
+<f:translate key="mail.shipment.items" extensionName="WsCommerce" languageKey="{languageKey}" />:
+<f:for each="{items}" as="item">{item.quantity} x {item.title}<f:if condition="{item.sku}"> ({item.sku})</f:if>
+</f:for><f:if condition="!{complete}">
+<f:translate key="mail.shipment.partial.rest" extensionName="WsCommerce" languageKey="{languageKey}" />
+</f:if>
+<f:translate key="mail.status.closing" extensionName="WsCommerce" languageKey="{languageKey}" /></f:format.raw></f:section>
+</html>
