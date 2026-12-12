@@ -587,6 +587,9 @@ CREATE TABLE tx_wscommerce_creditmemo (
 	tax_breakdown text,
 	restocked smallint(5) unsigned DEFAULT '0' NOT NULL,
 	comment text,
+	# online refund through the payment provider: '' = offline (bank transfer / by hand), refunded, pending
+	refund_status varchar(16) DEFAULT '' NOT NULL,
+	refund_reference varchar(255) DEFAULT '' NOT NULL,
 	PRIMARY KEY (uid),
 	UNIQUE KEY number (number),
 	KEY order_uid (order_uid)

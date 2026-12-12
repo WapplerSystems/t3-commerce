@@ -9,7 +9,7 @@ use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
 /**
  * A way to pay (concept 6). Built in: invoice, prepayment, cash (offline) and a test provider. Online providers
  * (Payrexx, Stripe, …) implement OnlinePaymentProviderInterface, usually in a package of their own.
- * Refunds are not part of the interface yet.
+ * Online refunds: RefundingProviderInterface.
  */
 #[AutoconfigureTag(self::TAG)]
 interface PaymentProviderInterface

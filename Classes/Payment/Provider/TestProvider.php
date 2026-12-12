@@ -11,17 +11,20 @@ use WapplerSystems\Commerce\Payment\OnlinePaymentProviderInterface;
 use WapplerSystems\Commerce\Payment\PaymentRequest;
 use WapplerSystems\Commerce\Payment\PaymentResult;
 use WapplerSystems\Commerce\Payment\PaymentTransactionRepository;
+use WapplerSystems\Commerce\Payment\RefundingProviderInterface;
+use WapplerSystems\Commerce\Payment\RefundResult;
 use WapplerSystems\Commerce\Payment\WebhookNotification;
 
 /**
  * Simulated online provider for development and tests: a "hosted payment page" of the shop itself
  * (<site base>_commerce/payment/test/<reference>) with pay / pay without return (webhook only) / fail / cancel.
- * Webhooks are signed with HMAC (encryption key), like real providers do.
+ * Webhooks are signed with HMAC (encryption key), like real providers do. Refunds: refused when the order e-mail
+ * contains "+refundfail", pending with "+refundpending", refunded otherwise.
  *
  * Only available with $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['ws_commerce']['testPaymentProvider'] = true –
  * never in production.
  */
-final readonly class TestProvider implements OnlinePaymentProviderInterface
+final readonly class TestProvider implements OnlinePaymentProviderInterface, RefundingProviderInterface
 {
     public const IDENTIFIER = 'test';
 
@@ -116,5 +119,19 @@ final readonly class TestProvider implements OnlinePaymentProviderInterface
     public static function signature(string $body): string
     {
         return hash_hmac('sha256', $body, 'wsc-test-payment' . ($GLOBALS['TYPO3_CONF_VARS']['SYS']['encryptionKey'] ?? ''));
+    }
+
+    public function canRefund(array $order, array $transaction): bool
+    {
+        return self::enabled() && $transaction['status'] === 'paid';
+    }
+
+    public function refund(array $order, array $transaction, string $amount, string $currency, string $requestId, string $note): RefundResult
+    {
+        if (str_contains((string)$order['email'], '+refundfail')) {
+            return RefundResult::failed('Test refund refused');
+        }
+        $reference = 'test_refund_' . substr(hash('sha256', $requestId), 0, 16);
+        return str_contains((string)$order['email'], '+refundpending') ? RefundResult::pending($reference) : RefundResult::refunded($reference);
     }
 }

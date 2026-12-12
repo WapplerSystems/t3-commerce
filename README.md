@@ -509,8 +509,18 @@ to the customer. Several partial credit memos per order are possible; each gets 
   cancellation books the stock back, without booking pieces twice that a credit memo already restocked).
 - Each credit memo is a credit note (type 381) referring to the invoice: HTML, ZUGFeRD PDF and XRechnung, in the order
   module and in the customer account (`…/credit-note/<n>`).
-- The shop does not move money: refund at the payment provider – e.g. in a listener for `CreditMemoCreatedEvent` or a
-  handler for `CreditMemoCreatedMessage` – or by bank transfer.
+- **Online refund** (Magento: "Refund" vs. "Refund Offline"): if the order was paid online through a provider that
+  implements `RefundingProviderInterface` (built in: PayPal), the form offers *Refund the amount through …* (checked by
+  default; also when completing a return). The credit memo total is then refunded at the provider inside the same
+  transaction – if the provider refuses, no credit memo is written and the error is shown. Each refund is a row of type
+  `refund` in `tx_wscommerce_payment_transaction` (parent = the sale); the credit memo stores `refund_status`
+  (`refunded`, `pending`, or empty = offline) and the provider's refund id. The sum of online refunds never exceeds the
+  paid amount; the request id (`wsc-refund-<order>-<memo number>-<amount>`) keeps a retry from paying twice.
+- Canceling an order paid online refunds the remainder online as well; if the provider refuses, no credit memo is
+  created and the module says so – the remainder stays refundable. Setting the payment to "refunded" by hand means the
+  money went back elsewhere: that credit memo is offline.
+- Offline credit memos do not move money: refund by bank transfer or at the provider, or automate it in a listener
+  for `CreditMemoCreatedEvent` / a handler for `CreditMemoCreatedMessage`.
 
 ## Returns (RMA)
 
@@ -643,8 +653,9 @@ per site, then a payment method with provider "PayPal". Flow: the order is creat
 `PayPal-Request-Id` for idempotency), the customer approves on PayPal's page, on return the shop captures and checks
 amount and currency of the capture before the order counts as paid. Webhooks (`<site base>_commerce/payment/webhook/paypal`,
 events `PAYMENT.CAPTURE.*` and `CHECKOUT.ORDER.APPROVED`) need `commerce.paypal.webhookId`; PayPal verifies the
-signature, unverifiable calls are refused. Without a webhook the return alone settles the payment. Refunds are made
-in the PayPal account for now (credit memos record them).
+signature, unverifiable calls are refused. Without a webhook the return alone settles the payment. Credit memos
+refund online through `/v2/payments/captures/{id}/refund` (partial refunds possible, see *Credit memos*); a refund
+PayPal reports as pending is marked so on the credit memo – check it in the PayPal account.
 
 **Online providers** implement `OnlinePaymentProviderInterface` – usually in a package of their own:
 
@@ -653,6 +664,8 @@ in the PayPal account for now (credit memos record them).
    `<site base>_commerce/payment/return/<order token>`, `…/cancel/<order token>` and `…/webhook/<provider>`.
 2. The customer pays or cancels and comes back; `verify()` asks the provider for the real status.
 3. The provider calls the webhook; `parseWebhook()` checks the signature and names reference and status.
+4. Optional: `RefundingProviderInterface` (`canRefund()`, `refund()` → `RefundResult::refunded/pending/failed`) makes
+   the provider available for online credit memos. `refund()` must be idempotent per request id.
 
 `PaymentService` keeps one transaction row per attempt (`tx_wscommerce_payment_transaction`) and finishes it once
 with a conditional UPDATE – return and webhook arriving at the same time book the payment once; a late "failed"

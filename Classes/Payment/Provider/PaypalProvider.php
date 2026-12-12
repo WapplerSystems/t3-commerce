@@ -12,6 +12,8 @@ use TYPO3\CMS\Core\Site\SiteFinder;
 use WapplerSystems\Commerce\Payment\OnlinePaymentProviderInterface;
 use WapplerSystems\Commerce\Payment\PaymentRequest;
 use WapplerSystems\Commerce\Payment\PaymentResult;
+use WapplerSystems\Commerce\Payment\RefundingProviderInterface;
+use WapplerSystems\Commerce\Payment\RefundResult;
 use WapplerSystems\Commerce\Payment\WebhookNotification;
 
 /**
@@ -24,11 +26,12 @@ use WapplerSystems\Commerce\Payment\WebhookNotification;
  * - parseWebhook(): signature checked by PayPal (verify-webhook-signature with commerce.paypal.webhookId);
  *   PAYMENT.CAPTURE.COMPLETED / DENIED / PENDING, and CHECKOUT.ORDER.APPROVED is captured (customer closed the
  *   browser before coming back).
+ * - refund(): refunds (part of) the capture of the PayPal order – the credit memo total, idempotent per request id.
  *
  * Configuration per site: commerce.paypal.clientId, .secret (better "%env(PAYPAL_SECRET)%"), .sandbox, .webhookId,
  * .brandName. Webhook URL to register at PayPal: <site base>_commerce/payment/webhook/paypal
  */
-final class PaypalProvider implements OnlinePaymentProviderInterface
+final class PaypalProvider implements OnlinePaymentProviderInterface, RefundingProviderInterface
 {
     public const IDENTIFIER = 'paypal';
     private const ZERO_DECIMAL = ['HUF', 'JPY', 'TWD'];
@@ -150,6 +153,44 @@ final class PaypalProvider implements OnlinePaymentProviderInterface
             return null;
         }
         return new WebhookNotification((string)($event['id'] ?? ''), $type, $reference, $status, $body);
+    }
+
+    public function canRefund(array $order, array $transaction): bool
+    {
+        return $transaction['status'] === 'paid'
+            && (string)$transaction['reference'] !== ''
+            && $this->config($this->siteFinder->getSiteByIdentifier((string)$order['site'])) !== null;
+    }
+
+    public function refund(array $order, array $transaction, string $amount, string $currency, string $requestId, string $note): RefundResult
+    {
+        $config = $this->config($this->siteFinder->getSiteByIdentifier((string)$order['site']));
+        if ($config === null) {
+            return RefundResult::failed('PayPal is not configured');
+        }
+        $paypalOrder = $this->api($config, 'GET', '/v2/checkout/orders/' . rawurlencode((string)$transaction['reference']));
+        $capture = '';
+        foreach ($paypalOrder['purchase_units'][0]['payments']['captures'] ?? [] as $candidate) {
+            if (in_array($candidate['status'] ?? '', ['COMPLETED', 'PARTIALLY_REFUNDED'], true)) {
+                $capture = (string)$candidate['id'];
+            }
+        }
+        if ($capture === '') {
+            return RefundResult::failed('PayPal: no refundable capture for order ' . $transaction['reference'] . (isset($paypalOrder['_error']) ? ' (' . $paypalOrder['_error'] . ')' : ''));
+        }
+        $response = $this->api($config, 'POST', '/v2/payments/captures/' . rawurlencode($capture) . '/refund', [
+            'amount' => ['value' => self::amount($amount, $currency), 'currency_code' => strtoupper($currency)],
+            'note_to_payer' => mb_substr($note, 0, 255),
+        ], mb_substr($requestId, 0, 108));
+        if (isset($response['_error'])) {
+            return RefundResult::failed('PayPal: ' . $response['_error']);
+        }
+        $id = (string)($response['id'] ?? '');
+        return match ((string)($response['status'] ?? '')) {
+            'COMPLETED' => RefundResult::refunded($id),
+            'PENDING' => RefundResult::pending($id, (string)($response['status_details']['reason'] ?? '')),
+            default => RefundResult::failed('PayPal: refund ' . ($response['status'] ?? 'without status')),
+        };
     }
 
     /**

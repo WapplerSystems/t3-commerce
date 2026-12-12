@@ -183,6 +183,13 @@
                                                 <input class="form-control" type="text" inputmode="decimal" id="wsc-return-shipping-{return.uid}" name="shipping" value="0.00" aria-describedby="wsc-return-shipping-hint-{return.uid}" />
                                                 <div class="form-text" id="wsc-return-shipping-hint-{return.uid}"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditMemo.max" arguments="{0: refundable.shipping}" /></div>
                                             </div>
+                                            <f:if condition="{onlineRefund}">
+                                                <div class="form-check mb-2">
+                                                    <input class="form-check-input" type="checkbox" id="wsc-return-online-{return.uid}" name="online" value="1" checked aria-describedby="wsc-return-online-{return.uid}-hint" />
+                                                    <label class="form-check-label" for="wsc-return-online-{return.uid}"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditMemo.online" arguments="{0: '{f:translate(key: onlineRefund.label)}'}" /></label>
+                                                    <div class="form-text" id="wsc-return-online-{return.uid}-hint"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditMemo.onlineMax" arguments="{0: onlineRefund.max, 1: order.currency}" /></div>
+                                                </div>
+                                            </f:if>
                                             <div class="form-check mb-2">
                                                 <input class="form-check-input" type="checkbox" id="wsc-return-restock-{return.uid}" name="restock" value="1" checked />
                                                 <label class="form-check-label" for="wsc-return-restock-{return.uid}"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditMemo.restock" /></label>
@@ -212,7 +219,7 @@
                                         <td>{memo.number}</td>
                                         <td>{memo.crdate -> f:format.date(format: 'd.m.Y H:i')}</td>
                                         <td class="text-end text-nowrap"><commerce:price amount="{memo.grand_total}" currency="{order.currency}" locale="{locale}" /></td>
-                                        <td>{memo.comment}<f:if condition="{memo.restocked}"> <span class="badge badge-info"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditMemo.restocked" /></span></f:if></td>
+                                        <td>{memo.comment}<f:if condition="{memo.restocked}"> <span class="badge badge-info"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditMemo.restocked" /></span></f:if><f:switch expression="{memo.refund_status}"><f:case value="refunded"> <span class="badge badge-success" title="{memo.refund_reference}"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditMemo.refundedOnline" /></span></f:case><f:case value="pending"> <span class="badge badge-warning" title="{memo.refund_reference}"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditMemo.refundPending" /></span></f:case></f:switch></td>
                                         <td class="text-end">
                                             <div class="btn-group" role="group" aria-label="{memo.number}">
                                                 <a class="btn btn-default btn-sm" href="{memo.url}" target="_blank" rel="noopener" title="{f:translate(key: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditNote')}"><core:icon identifier="actions-document-print" size="small" /></a>
@@ -268,6 +275,13 @@
                             <label class="form-label" for="wsc-refund-comment"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:comment" /></label>
                             <textarea class="form-control" id="wsc-refund-comment" name="comment" rows="2" maxlength="2000"></textarea>
                         </div>
+                        <f:if condition="{onlineRefund}">
+                            <div class="form-check mb-2">
+                                <input class="form-check-input" type="checkbox" id="wsc-refund-online" name="online" value="1" checked aria-describedby="wsc-refund-online-hint" />
+                                <label class="form-check-label" for="wsc-refund-online"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditMemo.online" arguments="{0: '{f:translate(key: onlineRefund.label)}'}" /></label>
+                                <div class="form-text" id="wsc-refund-online-hint"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditMemo.onlineMax" arguments="{0: onlineRefund.max, 1: order.currency}" /></div>
+                            </div>
+                        </f:if>
                         <div class="form-check mb-2">
                             <input class="form-check-input" type="checkbox" id="wsc-refund-restock" name="restock" value="1" checked />
                             <label class="form-check-label" for="wsc-refund-restock"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:creditMemo.restock" /></label>

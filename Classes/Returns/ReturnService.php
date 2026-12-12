@@ -169,11 +169,11 @@ final readonly class ReturnService
 
     /**
      * Shop: the goods are back – credit memo over the returned pieces (as far as they are still refundable) plus an
-     * optional shipping refund; the return is completed.
+     * optional shipping refund; the return is completed. $online: the money goes back through the payment provider.
      *
      * @return array{return: array<string, mixed>, memo: array<string, mixed>, mailError: ?string}
      */
-    public function complete(int $returnUid, bool $restock, string $shippingRefund, int $backendUser, bool $notify): array
+    public function complete(int $returnUid, bool $restock, string $shippingRefund, int $backendUser, bool $notify, bool $online = false): array
     {
         $return = $this->returns->findByUid($returnUid) ?? throw new ReturnException('not_found');
         if (!in_array($return['status'], ['requested', 'approved'], true)) {
@@ -203,7 +203,7 @@ final readonly class ReturnService
             throw new ReturnException('changed_meanwhile');
         }
         try {
-            $memo = $this->creditMemos->create((int)$order['uid'], $quantities, $shippingRefund, $restock, 'Return ' . $return['number'], $backendUser, $returnUid);
+            $memo = $this->creditMemos->create((int)$order['uid'], $quantities, $shippingRefund, $restock, 'Return ' . $return['number'], $backendUser, $returnUid, '0', $online);
         } catch (RefundException $e) {
             $this->connection()->update(ReturnRepository::TABLE, ['status' => $return['status'], 'tstamp' => $now], ['uid' => $returnUid]);
             throw new ReturnException('refund.' . $e->reason, $e->arguments);

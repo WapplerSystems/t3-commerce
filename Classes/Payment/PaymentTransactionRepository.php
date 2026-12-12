@@ -38,12 +38,15 @@ final readonly class PaymentTransactionRepository
         return $row === false ? null : $row;
     }
 
-    /** The newest attempt of an order. */
+    /** The newest payment attempt of an order (refunds are not attempts). */
     public function findLatestForOrder(int $order): ?array
     {
         $qb = $this->connection(self::TABLE)->createQueryBuilder();
         $row = $qb->select('*')->from(self::TABLE)
-            ->where($qb->expr()->eq('order_uid', $qb->createNamedParameter($order, Connection::PARAM_INT)))
+            ->where(
+                $qb->expr()->eq('order_uid', $qb->createNamedParameter($order, Connection::PARAM_INT)),
+                $qb->expr()->eq('transaction_type', $qb->createNamedParameter('sale')),
+            )
             ->orderBy('uid', 'DESC')->setMaxResults(1)
             ->executeQuery()->fetchAssociative();
         return $row === false ? null : $row;
@@ -60,8 +63,48 @@ final readonly class PaymentTransactionRepository
         if ($reference === '') {
             return null;
         }
-        $row = $this->connection(self::TABLE)->select(['*'], self::TABLE, ['provider' => $provider, 'reference' => $reference])->fetchAssociative();
+        $row = $this->connection(self::TABLE)->select(['*'], self::TABLE, ['provider' => $provider, 'reference' => $reference, 'transaction_type' => 'sale'])->fetchAssociative();
         return $row === false ? null : $row;
+    }
+
+    /** The sale that paid the order (newest paid one). */
+    public function findPaidSale(int $order): ?array
+    {
+        $row = $this->connection(self::TABLE)->select(['*'], self::TABLE, ['order_uid' => $order, 'transaction_type' => 'sale', 'status' => 'paid'], [], ['uid' => 'DESC'], 1)->fetchAssociative();
+        return $row === false ? null : $row;
+    }
+
+    /** Sum of the online refunds of a sale that were accepted (done or pending). */
+    public function refundedAmount(int $sale): string
+    {
+        $sum = $this->connection(self::TABLE)->executeQuery(
+            'SELECT COALESCE(SUM(amount), 0) FROM ' . self::TABLE . ' WHERE parent_transaction = ? AND transaction_type = ? AND status IN (?)',
+            [$sale, 'refund', ['refunded', 'pending']],
+            [Connection::PARAM_INT, Connection::PARAM_STR, \Doctrine\DBAL\ArrayParameterType::STRING]
+        )->fetchOne();
+        return bcadd((string)$sum, '0', 2);
+    }
+
+    /** @param array<string, mixed> $sale */
+    public function createRefund(array $sale, string $amount, string $status, string $reference, string $message, string $payload, int $now): int
+    {
+        $connection = $this->connection(self::TABLE);
+        $connection->insert(self::TABLE, [
+            'crdate' => $now,
+            'tstamp' => $now,
+            'order_uid' => (int)$sale['order_uid'],
+            'payment_method' => (int)$sale['payment_method'],
+            'provider' => (string)$sale['provider'],
+            'transaction_type' => 'refund',
+            'status' => $status,
+            'amount' => $amount,
+            'currency' => (string)$sale['currency'],
+            'reference' => mb_substr($reference, 0, 255),
+            'parent_transaction' => (int)$sale['uid'],
+            'error_message' => $message,
+            'payload' => $payload,
+        ]);
+        return (int)$connection->lastInsertId();
     }
 
     public function update(int $uid, array $fields, int $now): void

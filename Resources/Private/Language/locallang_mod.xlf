@@ -481,7 +481,7 @@
 				<source>Put the refunded pieces back into stock</source>
 			</trans-unit>
 			<trans-unit id="creditMemo.hint">
-				<source>Amounts follow the order: the share of the line after discounts and its tax, in proportion to the quantity. The credit memo does not move money – refund it at the payment provider or by bank transfer. Once everything is refunded, the payment status changes to "refunded".</source>
+				<source>Amounts follow the order: the share of the line after discounts and its tax, in proportion to the quantity. Without online refund the credit memo does not move money – refund it at the payment provider or by bank transfer. Once everything is refunded, the payment status changes to "refunded".</source>
 			</trans-unit>
 			<trans-unit id="creditMemo.submit">
 				<source>Create credit memo</source>
@@ -812,6 +812,39 @@
 			</trans-unit>
 			<trans-unit id="quote.answered">
 				<source>The quote request is marked as answered.</source>
+			</trans-unit>
+			<trans-unit id="creditMemo.online">
+				<source>Refund the amount through %s</source>
+			</trans-unit>
+			<trans-unit id="creditMemo.onlineMax">
+				<source>The money goes back to the customer's account right away. At most %1$s %2$s can still be refunded online.</source>
+			</trans-unit>
+			<trans-unit id="creditMemo.refundedOnline">
+				<source>refunded online</source>
+			</trans-unit>
+			<trans-unit id="creditMemo.refundPending">
+				<source>online refund pending</source>
+			</trans-unit>
+			<trans-unit id="refund.online.refunded">
+				<source>The amount was refunded online (reference %s).</source>
+			</trans-unit>
+			<trans-unit id="refund.online.pending">
+				<source>The payment provider accepted the refund but has not completed it yet (reference %s). Check its status at the provider.</source>
+			</trans-unit>
+			<trans-unit id="refund.cancel.open">
+				<source>The order was paid, but nothing was refunded: the payment provider refused the online refund or cannot refund. Create a credit memo for the remainder.</source>
+			</trans-unit>
+			<trans-unit id="refund.cancel.offline">
+				<source>A credit memo over the paid amount was created. The money was not refunded automatically – refund it by bank transfer or at the payment provider.</source>
+			</trans-unit>
+			<trans-unit id="refund.error.online_unavailable">
+				<source>This order cannot be refunded online. Create the credit memo without online refund.</source>
+			</trans-unit>
+			<trans-unit id="refund.error.online_exceeds">
+				<source>At most %s can still be refunded online.</source>
+			</trans-unit>
+			<trans-unit id="refund.error.online_failed">
+				<source>The payment provider refused the refund, no credit memo was created: %s</source>
 			</trans-unit>
 		</body>
 	</file>

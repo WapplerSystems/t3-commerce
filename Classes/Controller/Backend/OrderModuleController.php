@@ -66,6 +66,7 @@ final class OrderModuleController
         private readonly \WapplerSystems\Commerce\Returns\ReturnRepository $returnRepository,
         private readonly \WapplerSystems\Commerce\Withdrawal\WithdrawalService $withdrawals,
         private readonly \WapplerSystems\Commerce\Quote\QuoteService $quotes,
+        private readonly \WapplerSystems\Commerce\Payment\OnlineRefundService $onlineRefunds,
     ) {}
 
     public function handleRequest(ServerRequestInterface $request): ResponseInterface
@@ -207,6 +208,7 @@ final class OrderModuleController
             ], $this->memoRepository->findForOrder($uid)),
             'refundable' => $refundable = $this->creditMemos->refundable($order),
             'returns' => $this->returnRepository->findForOrder($uid),
+            'onlineRefund' => $this->onlineRefunds->options($order),
             'withdrawals' => $this->withdrawals->forOrder($uid),
             'canRefund' => bccomp((string)$order['refunded_total'], (string)$order['grand_total'], 2) < 0
                 && (array_filter(array_column($refundable['items'], 'quantity')) !== [] || bccomp($refundable['shipping'], '0', 2) > 0 || bccomp($refundable['fee'], '0', 2) > 0),
@@ -245,6 +247,18 @@ final class OrderModuleController
                 (string)($params['expected'] ?? ''),
             );
             $this->flash(sprintf($this->label('changed'), $this->label($field . '.' . $to)), ContextualFeedbackSeverity::OK);
+            if ($field === OrderStatus::FIELD_STATUS && $to === 'canceled' && (int)$order['paid_at'] > 0) {
+                // canceled after payment: say where the money is (credit memo listener, online refund if possible)
+                $after = $this->orders->findByUid($uid) ?? $order;
+                $memos = $this->memoRepository->findForOrder($uid);
+                if (bccomp((string)$after['refunded_total'], (string)$after['grand_total'], 2) < 0) {
+                    $this->flash($this->label('refund.cancel.open'), ContextualFeedbackSeverity::WARNING);
+                } elseif ($memos !== [] && (string)end($memos)['refund_status'] === '') {
+                    $this->flash($this->label('refund.cancel.offline'), ContextualFeedbackSeverity::INFO);
+                } elseif ($memos !== []) {
+                    $this->flashOnlineRefund(end($memos));
+                }
+            }
             if ($result['mailError'] !== null) {
                 $this->flash(sprintf($this->label('error.mail'), $result['mailError']), ContextualFeedbackSeverity::WARNING);
             } elseif ((bool)($params['notify'] ?? false) && OrderWorkflow::hasMail($field, $to)) {
@@ -428,12 +442,14 @@ final class OrderModuleController
                 (int)($this->user()->user['uid'] ?? 0),
                 0,
                 (string)($params['fee'] ?? '0'),
+                (bool)($params['online'] ?? false),
             );
         } catch (\WapplerSystems\Commerce\Refund\Exception\RefundException $e) {
             $this->flash(vsprintf($this->label('refund.error.' . $e->reason), $e->arguments), ContextualFeedbackSeverity::ERROR);
             return new RedirectResponse($back);
         }
         $this->flash(sprintf($this->label('refund.created'), $memo['number'], $memo['grand_total'] . ' ' . $order['currency']), ContextualFeedbackSeverity::OK);
+        $this->flashOnlineRefund($memo);
         if ((bool)($params['notify'] ?? false)) {
             $error = $this->creditMemos->sendMail($memo);
             $this->flash(
@@ -454,6 +470,16 @@ final class OrderModuleController
             $id,
         );
         return new RedirectResponse($back);
+    }
+
+    /** @param array<string, mixed> $memo */
+    private function flashOnlineRefund(array $memo): void
+    {
+        match ((string)($memo['refund_status'] ?? '')) {
+            'refunded' => $this->flash(sprintf($this->label('refund.online.refunded'), $memo['refund_reference']), ContextualFeedbackSeverity::OK),
+            'pending' => $this->flash(sprintf($this->label('refund.online.pending'), $memo['refund_reference']), ContextualFeedbackSeverity::WARNING),
+            default => null,
+        };
     }
 
     /** Return request: approve, reject or complete (credit memo over the returned pieces). */
@@ -477,7 +503,7 @@ final class OrderModuleController
             $result = match ($step) {
                 'approve' => $this->returnService->approve((int)$return['uid'], (string)($params['answer'] ?? ''), $userUid, $notify),
                 'reject' => $this->returnService->reject((int)$return['uid'], (string)($params['answer'] ?? ''), $userUid, $notify),
-                'complete' => $this->returnService->complete((int)$return['uid'], (bool)($params['restock'] ?? false), (string)($params['shipping'] ?? '0'), $userUid, $notify),
+                'complete' => $this->returnService->complete((int)$return['uid'], (bool)($params['restock'] ?? false), (string)($params['shipping'] ?? '0'), $userUid, $notify, (bool)($params['online'] ?? false)),
                 default => throw new \WapplerSystems\Commerce\Returns\Exception\ReturnException('changed_meanwhile'),
             };
         } catch (\WapplerSystems\Commerce\Returns\Exception\ReturnException $e) {
@@ -489,6 +515,9 @@ final class OrderModuleController
             ? sprintf($this->label('return.completed'), $return['number'], $result['memo']['number'])
             : sprintf($this->label('return.changed'), $return['number'], $this->label('return.status.' . $result['return']['status']));
         $this->flash($message, ContextualFeedbackSeverity::OK);
+        if ($step === 'complete') {
+            $this->flashOnlineRefund($result['memo']);
+        }
         if ($result['mailError'] !== null) {
             $this->flash(sprintf($this->label('error.mail'), $result['mailError']), ContextualFeedbackSeverity::WARNING);
         } elseif ($notify) {

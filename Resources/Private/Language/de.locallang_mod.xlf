@@ -640,8 +640,8 @@
 				<target>Erstattete Stücke ins Lager zurückbuchen</target>
 			</trans-unit>
 			<trans-unit id="creditMemo.hint" approved="yes">
-				<source>Amounts follow the order: the share of the line after discounts and its tax, in proportion to the quantity. The credit memo does not move money – refund it at the payment provider or by bank transfer. Once everything is refunded, the payment status changes to "refunded".</source>
-				<target>Die Beträge folgen der Bestellung: Anteil der Position nach Rabatten samt Steuer, im Verhältnis zur Menge. Die Gutschrift bewegt kein Geld – erstatten Sie beim Zahlungsanbieter oder per Überweisung. Ist alles erstattet, wechselt der Zahlungsstatus auf „erstattet“.</target>
+				<source>Amounts follow the order: the share of the line after discounts and its tax, in proportion to the quantity. Without online refund the credit memo does not move money – refund it at the payment provider or by bank transfer. Once everything is refunded, the payment status changes to "refunded".</source>
+				<target>Die Beträge folgen der Bestellung: Anteil der Position nach Rabatten samt Steuer, im Verhältnis zur Menge. Ohne Online-Erstattung bewegt die Gutschrift kein Geld – erstatten Sie beim Zahlungsanbieter oder per Überweisung. Ist alles erstattet, wechselt der Zahlungsstatus auf „erstattet“.</target>
 			</trans-unit>
 			<trans-unit id="creditMemo.submit" approved="yes">
 				<source>Create credit memo</source>
@@ -1082,6 +1082,50 @@
 			<trans-unit id="quote.answered" approved="yes">
 				<source>The quote request is marked as answered.</source>
 				<target>Die Angebotsanfrage ist als beantwortet markiert.</target>
+			</trans-unit>
+			<trans-unit id="creditMemo.online" approved="yes">
+				<source>Refund the amount through %s</source>
+				<target>Betrag über %s erstatten</target>
+			</trans-unit>
+			<trans-unit id="creditMemo.onlineMax" approved="yes">
+				<source>The money goes back to the customer's account right away. At most %1$s %2$s can still be refunded online.</source>
+				<target>Das Geld geht sofort auf das Konto der Kundin oder des Kunden zurück. Online erstattbar sind noch höchstens %1$s %2$s.</target>
+			</trans-unit>
+			<trans-unit id="creditMemo.refundedOnline" approved="yes">
+				<source>refunded online</source>
+				<target>online erstattet</target>
+			</trans-unit>
+			<trans-unit id="creditMemo.refundPending" approved="yes">
+				<source>online refund pending</source>
+				<target>Online-Erstattung ausstehend</target>
+			</trans-unit>
+			<trans-unit id="refund.online.refunded" approved="yes">
+				<source>The amount was refunded online (reference %s).</source>
+				<target>Der Betrag wurde online erstattet (Referenz %s).</target>
+			</trans-unit>
+			<trans-unit id="refund.online.pending" approved="yes">
+				<source>The payment provider accepted the refund but has not completed it yet (reference %s). Check its status at the provider.</source>
+				<target>Der Zahlungsanbieter hat die Erstattung angenommen, aber noch nicht abgeschlossen (Referenz %s). Prüfen Sie den Stand beim Anbieter.</target>
+			</trans-unit>
+			<trans-unit id="refund.cancel.open" approved="yes">
+				<source>The order was paid, but nothing was refunded: the payment provider refused the online refund or cannot refund. Create a credit memo for the remainder.</source>
+				<target>Die Bestellung war bezahlt, es wurde aber nichts erstattet: Der Zahlungsanbieter hat die Online-Erstattung abgelehnt oder kann nicht erstatten. Erstellen Sie eine Gutschrift über den Rest.</target>
+			</trans-unit>
+			<trans-unit id="refund.cancel.offline" approved="yes">
+				<source>A credit memo over the paid amount was created. The money was not refunded automatically – refund it by bank transfer or at the payment provider.</source>
+				<target>Eine Gutschrift über den bezahlten Betrag wurde erstellt. Das Geld wurde nicht automatisch erstattet – erstatten Sie per Überweisung oder beim Zahlungsanbieter.</target>
+			</trans-unit>
+			<trans-unit id="refund.error.online_unavailable" approved="yes">
+				<source>This order cannot be refunded online. Create the credit memo without online refund.</source>
+				<target>Diese Bestellung kann nicht online erstattet werden. Erstellen Sie die Gutschrift ohne Online-Erstattung.</target>
+			</trans-unit>
+			<trans-unit id="refund.error.online_exceeds" approved="yes">
+				<source>At most %s can still be refunded online.</source>
+				<target>Online erstattbar sind noch höchstens %s.</target>
+			</trans-unit>
+			<trans-unit id="refund.error.online_failed" approved="yes">
+				<source>The payment provider refused the refund, no credit memo was created: %s</source>
+				<target>Der Zahlungsanbieter hat die Erstattung abgelehnt, es wurde keine Gutschrift erstellt: %s</target>
 			</trans-unit>
 		</body>
 	</file>

@@ -29,7 +29,11 @@ use WapplerSystems\Commerce\Refund\Exception\RefundException;
  *
  * One transaction with a row lock on the order: two editors cannot refund the same pieces twice. Afterwards:
  * restocked products' caches, downloads of fully refunded lines revoked, payment status "refunded" once everything is
- * refunded, event + message (refund at the payment provider / ERP is done there), optional mail.
+ * refunded, event + message (for the ERP), optional mail.
+ *
+ * Money: with $online the memo total is refunded through the payment provider of the order (OnlineRefundService) inside
+ * the same transaction – a refusal of the provider leaves no credit memo. Without it the memo is "offline": the money
+ * goes back by bank transfer or at the provider by hand.
  */
 final readonly class CreditMemoService
 {
@@ -49,6 +53,7 @@ final readonly class CreditMemoService
         private \WapplerSystems\Commerce\Order\OrderMailer $mailer,
         private \WapplerSystems\Commerce\Invoice\ZugferdPdfGenerator $pdfs,
         private \WapplerSystems\Commerce\Inventory\StockRepository $stocks,
+        private \WapplerSystems\Commerce\Payment\OnlineRefundService $onlineRefunds,
     ) {}
 
     /**
@@ -82,7 +87,7 @@ final readonly class CreditMemoService
      * @return array<string, mixed> the credit memo
      * @throws RefundException nothing was written
      */
-    public function create(int $orderUid, array $quantities, string $shippingRefund, bool $restock, string $comment, int $backendUser, int $returnUid = 0, string $feeRefund = '0'): array
+    public function create(int $orderUid, array $quantities, string $shippingRefund, bool $restock, string $comment, int $backendUser, int $returnUid = 0, string $feeRefund = '0', bool $online = false): array
     {
         $quantities = array_filter(array_map('intval', $quantities), static fn(int $q) => $q > 0);
         $amount = static fn(string $v): string => is_numeric(str_replace(',', '.', trim($v))) ? bcadd(str_replace(',', '.', trim($v)), '0', 2) : '0.00';
@@ -97,6 +102,7 @@ final readonly class CreditMemoService
         $now = (int)$this->context->getPropertyFromAspect('date', 'timestamp');
         $connection = $this->connectionPool->getConnectionForTable(OrderRepository::TABLE);
         $restocked = [];
+        $refund = null;
 
         $connection->beginTransaction();
         try {
@@ -193,11 +199,17 @@ final readonly class CreditMemoService
             }
 
             $sequence = count($this->memos->findForOrder($orderUid)) + 1;
+            $number = $this->numbers->next($connection, \WapplerSystems\Commerce\Numbering\NumberRange::fromSite($this->siteFinder->getSiteByIdentifier((string)$order['site']), 'creditmemo'), $now);
+            if ($online) {
+                // the request id repeats only for the same memo number and amount (a retry after a lost answer),
+                // so the provider never pays the same credit memo twice
+                $refund = $this->onlineRefunds->refund($order, $grand, 'wsc-refund-' . $orderUid . '-' . $number . '-' . $grand, 'Credit memo ' . $number, $now);
+            }
             $memo = [
                 'crdate' => $now,
                 'order_uid' => $orderUid,
                 'sequence' => $sequence,
-                'number' => $this->numbers->next($connection, \WapplerSystems\Commerce\Numbering\NumberRange::fromSite($this->siteFinder->getSiteByIdentifier((string)$order['site']), 'creditmemo'), $now),
+                'number' => $number,
                 'be_user' => $backendUser,
                 'return_uid' => $returnUid,
                 'subtotal' => $subtotal,
@@ -212,6 +224,8 @@ final readonly class CreditMemoService
                 'tax_breakdown' => json_encode(array_map(static fn($rate, $amount) => ['rate' => (string)$rate, 'amount' => $amount], array_keys($perRate), $perRate)),
                 'restocked' => (int)$restock,
                 'comment' => mb_substr(trim($comment), 0, 2000),
+                'refund_status' => $refund['status'] ?? '',
+                'refund_reference' => mb_substr($refund['reference'] ?? '', 0, 255),
             ];
             $connection->insert(CreditMemoRepository::TABLE, $memo);
             $memo['uid'] = (int)$connection->lastInsertId();
@@ -234,6 +248,10 @@ final readonly class CreditMemoService
             $connection->commit();
         } catch (\Throwable $e) {
             $connection->rollBack();
+            if ($refund !== null) {
+                // the provider paid, the credit memo is gone: someone has to book it by hand
+                $this->logger->critical('Order {order}: refunded {amount} online ({reference}) but the credit memo could not be stored: {message}', ['order' => $orderUid, 'amount' => $grand ?? '', 'reference' => $refund['reference'], 'message' => $e->getMessage()]);
+            }
             throw $e;
         }
 
@@ -264,7 +282,7 @@ final readonly class CreditMemoService
      * Everything that is not refunded yet, in one credit memo (cancellation of a paid order, payment refunded).
      * null if nothing is left.
      */
-    public function createFull(int $orderUid, bool $restock, string $comment): ?array
+    public function createFull(int $orderUid, bool $restock, string $comment, bool $online = false): ?array
     {
         $order = $this->orders->findByUid($orderUid);
         if ($order === null) {
@@ -275,7 +293,7 @@ final readonly class CreditMemoService
         if ($quantities === [] && bccomp($refundable['shipping'], '0', 2) <= 0 && bccomp($refundable['fee'], '0', 2) <= 0) {
             return null;
         }
-        return $this->create($orderUid, $quantities, $refundable['shipping'], $restock, $comment, 0, 0, $refundable['fee']);
+        return $this->create($orderUid, $quantities, $refundable['shipping'], $restock, $comment, 0, 0, $refundable['fee'], $online);
     }
 
     /**
