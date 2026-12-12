@@ -846,6 +846,108 @@
 			<trans-unit id="refund.error.online_failed">
 				<source>The payment provider refused the refund, no credit memo was created: %s</source>
 			</trans-unit>
+			<trans-unit id="mlang_import.title">
+				<source>Import/Export</source>
+			</trans-unit>
+			<trans-unit id="mlang_import.description">
+				<source>Products of the selected folder as CSV: download, check and import.</source>
+			</trans-unit>
+			<trans-unit id="mlang_import.shortDescription">
+				<source>Product import and export (CSV)</source>
+			</trans-unit>
+			<trans-unit id="import.intro">
+				<source>Products in this folder: %s. Download them as CSV, edit them in a spreadsheet and upload the file again – products are matched by SKU.</source>
+			</trans-unit>
+			<trans-unit id="import.upload">
+				<source>Upload CSV</source>
+			</trans-unit>
+			<trans-unit id="import.file">
+				<source>CSV file</source>
+			</trans-unit>
+			<trans-unit id="import.fileHint">
+				<source>Header row with column names, ";" or "," as delimiter, UTF-8. At most %s MB.</source>
+			</trans-unit>
+			<trans-unit id="import.behavior">
+				<source>What should happen?</source>
+			</trans-unit>
+			<trans-unit id="import.behavior.update">
+				<source>Add new products, update existing ones</source>
+			</trans-unit>
+			<trans-unit id="import.behavior.delete">
+				<source>Delete the products listed in the file</source>
+			</trans-unit>
+			<trans-unit id="import.dryRun">
+				<source>Check only, change nothing</source>
+			</trans-unit>
+			<trans-unit id="import.dryRunHint">
+				<source>Recommended first: shows every problem with its line. Then upload again without this option.</source>
+			</trans-unit>
+			<trans-unit id="import.submit">
+				<source>Upload</source>
+			</trans-unit>
+			<trans-unit id="import.download">
+				<source>Download CSV</source>
+			</trans-unit>
+			<trans-unit id="import.downloadHint">
+				<source>All products of this folder in the import format, including store and language rows.</source>
+			</trans-unit>
+			<trans-unit id="import.delimiter">
+				<source>Delimiter</source>
+			</trans-unit>
+			<trans-unit id="import.delimiter.semicolon">
+				<source>Semicolon (Excel, German)</source>
+			</trans-unit>
+			<trans-unit id="import.delimiter.comma">
+				<source>Comma</source>
+			</trans-unit>
+			<trans-unit id="import.downloadSubmit">
+				<source>Download</source>
+			</trans-unit>
+			<trans-unit id="import.result.check">
+				<source>Check of %s</source>
+			</trans-unit>
+			<trans-unit id="import.result.done">
+				<source>Import of %s</source>
+			</trans-unit>
+			<trans-unit id="import.result.counts">
+				<source>New: %1$s, updated: %2$s, deleted: %3$s, store rows: %4$s, language rows: %5$s.</source>
+			</trans-unit>
+			<trans-unit id="import.result.problems">
+				<source>%s problems – these rows were skipped:</source>
+			</trans-unit>
+			<trans-unit id="import.result.noProblems">
+				<source>No problems.</source>
+			</trans-unit>
+			<trans-unit id="import.result.nowImport">
+				<source>Upload the file again without "Check only" to import it.</source>
+			</trans-unit>
+			<trans-unit id="import.error.noFile">
+				<source>Please choose a CSV file.</source>
+			</trans-unit>
+			<trans-unit id="import.error.tooLarge">
+				<source>The file is larger than %s MB.</source>
+			</trans-unit>
+			<trans-unit id="import.format">
+				<source>File format</source>
+			</trans-unit>
+			<trans-unit id="import.format.rows">
+				<source>One row per product, found by the column "sku". Further columns: product_type, title, slug, price, special_price, tax_class, stock, backorders, weight, length, width, height, request_only, price_type, sites, hidden, attribute_set (title) – every other column is an attribute code.</source>
+			</trans-unit>
+			<trans-unit id="import.format.cells">
+				<source>Empty cell = unchanged, __EMPTY__ = clear. Lists are separated by "|"; select attributes use the option labels.</source>
+			</trans-unit>
+			<trans-unit id="import.format.relations">
+				<source>parent_sku (variants), categories (paths like "Clothing/Shirts", missing ones are created), images ("1:/folder/file.jpg"), related_skus, upsell_skus, crosssell_skus, grouped_skus ("SKU:quantity").</source>
+			</trans-unit>
+			<trans-unit id="import.format.tiers">
+				<source>tier_prices: "quantity:price", with "%" a discount in percent, "@group" for a customer group, "#store" for one store – e.g. 10:9.50|50:5%@Retailers.</source>
+			</trans-unit>
+			<trans-unit id="import.format.scope">
+				<source>Rows with "store" (site identifier) set store prices and store values; rows with "language" (language id) the translated title, slug and translatable attributes.</source>
+			</trans-unit>
+			<trans-unit id="import.format.notIncluded">
+				<source>Not in the file: bundle options, custom options and download links – edit them in the product.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

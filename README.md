@@ -751,6 +751,45 @@ and run a worker (systemd, supervisor or a cron with `--time-limit`): `vendor/bi
 A failing synchronous handler is logged and never breaks the checkout or a backend action. A built-in handler logs
 every message (debug), so the bus works without own handlers.
 
+## Product import and export (CSV)
+
+Magento's catalog import: the products of a folder as one CSV file – download it, edit it in a spreadsheet, upload
+it again. In the backend: **Shop > Import/Export** (folder chosen in the page tree; "check only" is preselected and
+lists every problem with its line). On the command line, e.g. for nightly ERP feeds:
+
+```bash
+vendor/bin/typo3 wscommerce:product:export --pid=<folder> products.csv
+vendor/bin/typo3 wscommerce:product:import --pid=<folder> products.csv --dry-run
+vendor/bin/typo3 wscommerce:product:import --pid=<folder> products.csv [--category-pid=<folder>] [--behavior=delete]
+```
+
+- **Rows and columns:** a header row; one row per product, matched by `sku` in the folder (new SKUs are created).
+  Fixed columns: `product_type`, `title`, `slug`, `price`, `special_price`, `tax_class`, `stock`, `backorders`,
+  `weight`, `length`, `width`, `height`, `request_only`, `price_type`, `sites`, `hidden`, `attribute_set` (title),
+  `parent_sku`, `categories`, `images`, `related_skus`, `upsell_skus`, `crosssell_skus`, `grouped_skus`,
+  `tier_prices`. Every other column is an attribute code. `;` or `,` as delimiter (detected), UTF-8.
+- **Cells:** empty = unchanged, `__EMPTY__` = clear. Lists are separated by `|`. Select attributes use the option
+  labels of the default language; dates `YYYY-MM-DD`; yes/no `1`/`0`.
+- **Relations:** categories as paths (`Clothing/Shirts`; missing categories are created in `--category-pid`, like
+  Magento), images as FAL identifiers (`1:/products/shirt.jpg`, they must exist), links as SKU lists, grouped parts
+  `SKU:quantity`, tier prices `quantity:price` with `%` (discount in percent), `@customer group` and `#store`, e.g.
+  `10:9.50|50:5%@Retailers#ch`. Lists that are given replace the existing ones.
+- **Store and language rows:** a row with `store` (site identifier) sets the store price (`price`, `special_price`;
+  `price` `__EMPTY__` removes it) and values of attributes with "value per store"; a row with `language`
+  (sys_language_uid) the translated `title`/`slug` (the translation is created if missing) and translatable values.
+  Other columns in such rows are refused – they are the same everywhere.
+- **Processing:** products first, then parents, links and tier prices (so a file can reference SKUs further down),
+  then values, store rows and language rows. Records go through the DataHandler as the current user (permissions,
+  history, slugs, reference index, caches), values through `ProductValueService` (attribute set, validation, value
+  history, reindex). A row with a problem – unknown option, attribute set or SKU, invalid number, duplicate SKU – is
+  skipped completely and reported with its line; the other rows are imported. `--behavior=delete` deletes the listed
+  SKUs.
+- **Not in the file:** bundle options, custom options and download links (edit them in the product). The export
+  guards cells against spreadsheet formulas with a leading `'`, which the import removes again.
+
+Services for own feeds: `ImportExport\ProductImporter::import($file, $pid, $dryRun, $behavior)` and
+`ImportExport\ProductExporter::export($pid, $stream)` (public).
+
 ## Product reviews
 
 With `commerce.reviews.enabled` the detail page shows the reviews (average, distribution, list with "verified

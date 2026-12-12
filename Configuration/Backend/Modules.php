@@ -1,6 +1,7 @@
 <?php
 
 use WapplerSystems\Commerce\Controller\Backend\AttributeSetModuleController;
+use WapplerSystems\Commerce\Controller\Backend\ImportModuleController;
 use WapplerSystems\Commerce\Controller\Backend\OrderModuleController;
 use WapplerSystems\Commerce\Controller\Backend\ReportModuleController;
 
@@ -65,6 +66,24 @@ return [
         'routes' => [
             '_default' => [
                 'target' => AttributeSetModuleController::class . '::handleRequest',
+            ],
+        ],
+    ],
+    // product CSV import/export of the folder chosen in the page tree (Magento: System > Data Transfer)
+    'commerce_import' => [
+        'parent' => 'commerce',
+        'access' => 'user',
+        'path' => '/module/commerce/import',
+        'iconIdentifier' => 'module-commerce-import',
+        'labels' => [
+            'title' => 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:mlang_import.title',
+            'description' => 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:mlang_import.description',
+            'shortDescription' => 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:mlang_import.shortDescription',
+        ],
+        'navigationComponent' => '@typo3/backend/tree/page-tree-element',
+        'routes' => [
+            '_default' => [
+                'target' => ImportModuleController::class . '::handleRequest',
             ],
         ],
     ],

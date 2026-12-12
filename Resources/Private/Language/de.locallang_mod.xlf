@@ -1127,6 +1127,142 @@
 				<source>The payment provider refused the refund, no credit memo was created: %s</source>
 				<target>Der Zahlungsanbieter hat die Erstattung abgelehnt, es wurde keine Gutschrift erstellt: %s</target>
 			</trans-unit>
+			<trans-unit id="mlang_import.title" approved="yes">
+				<source>Import/Export</source>
+				<target>Import/Export</target>
+			</trans-unit>
+			<trans-unit id="mlang_import.description" approved="yes">
+				<source>Products of the selected folder as CSV: download, check and import.</source>
+				<target>Produkte des gewählten Ordners als CSV: herunterladen, prüfen und importieren.</target>
+			</trans-unit>
+			<trans-unit id="mlang_import.shortDescription" approved="yes">
+				<source>Product import and export (CSV)</source>
+				<target>Produkt-Import und -Export (CSV)</target>
+			</trans-unit>
+			<trans-unit id="import.intro" approved="yes">
+				<source>Products in this folder: %s. Download them as CSV, edit them in a spreadsheet and upload the file again – products are matched by SKU.</source>
+				<target>Produkte in diesem Ordner: %s. Laden Sie sie als CSV herunter, bearbeiten Sie sie in einer Tabellenkalkulation und laden Sie die Datei wieder hoch – Produkte werden über die SKU zugeordnet.</target>
+			</trans-unit>
+			<trans-unit id="import.upload" approved="yes">
+				<source>Upload CSV</source>
+				<target>CSV hochladen</target>
+			</trans-unit>
+			<trans-unit id="import.file" approved="yes">
+				<source>CSV file</source>
+				<target>CSV-Datei</target>
+			</trans-unit>
+			<trans-unit id="import.fileHint" approved="yes">
+				<source>Header row with column names, ";" or "," as delimiter, UTF-8. At most %s MB.</source>
+				<target>Kopfzeile mit Spaltennamen, „;“ oder „,“ als Trennzeichen, UTF-8. Höchstens %s MB.</target>
+			</trans-unit>
+			<trans-unit id="import.behavior" approved="yes">
+				<source>What should happen?</source>
+				<target>Was soll passieren?</target>
+			</trans-unit>
+			<trans-unit id="import.behavior.update" approved="yes">
+				<source>Add new products, update existing ones</source>
+				<target>Neue Produkte anlegen, vorhandene aktualisieren</target>
+			</trans-unit>
+			<trans-unit id="import.behavior.delete" approved="yes">
+				<source>Delete the products listed in the file</source>
+				<target>Die in der Datei aufgeführten Produkte löschen</target>
+			</trans-unit>
+			<trans-unit id="import.dryRun" approved="yes">
+				<source>Check only, change nothing</source>
+				<target>Nur prüfen, nichts ändern</target>
+			</trans-unit>
+			<trans-unit id="import.dryRunHint" approved="yes">
+				<source>Recommended first: shows every problem with its line. Then upload again without this option.</source>
+				<target>Zuerst empfohlen: zeigt jedes Problem mit seiner Zeile. Danach die Datei ohne diese Option erneut hochladen.</target>
+			</trans-unit>
+			<trans-unit id="import.submit" approved="yes">
+				<source>Upload</source>
+				<target>Hochladen</target>
+			</trans-unit>
+			<trans-unit id="import.download" approved="yes">
+				<source>Download CSV</source>
+				<target>CSV herunterladen</target>
+			</trans-unit>
+			<trans-unit id="import.downloadHint" approved="yes">
+				<source>All products of this folder in the import format, including store and language rows.</source>
+				<target>Alle Produkte dieses Ordners im Import-Format, mit Store- und Sprachzeilen.</target>
+			</trans-unit>
+			<trans-unit id="import.delimiter" approved="yes">
+				<source>Delimiter</source>
+				<target>Trennzeichen</target>
+			</trans-unit>
+			<trans-unit id="import.delimiter.semicolon" approved="yes">
+				<source>Semicolon (Excel, German)</source>
+				<target>Semikolon (Excel, deutsch)</target>
+			</trans-unit>
+			<trans-unit id="import.delimiter.comma" approved="yes">
+				<source>Comma</source>
+				<target>Komma</target>
+			</trans-unit>
+			<trans-unit id="import.downloadSubmit" approved="yes">
+				<source>Download</source>
+				<target>Herunterladen</target>
+			</trans-unit>
+			<trans-unit id="import.result.check" approved="yes">
+				<source>Check of %s</source>
+				<target>Prüfung von %s</target>
+			</trans-unit>
+			<trans-unit id="import.result.done" approved="yes">
+				<source>Import of %s</source>
+				<target>Import von %s</target>
+			</trans-unit>
+			<trans-unit id="import.result.counts" approved="yes">
+				<source>New: %1$s, updated: %2$s, deleted: %3$s, store rows: %4$s, language rows: %5$s.</source>
+				<target>Neu: %1$s, aktualisiert: %2$s, gelöscht: %3$s, Store-Zeilen: %4$s, Sprachzeilen: %5$s.</target>
+			</trans-unit>
+			<trans-unit id="import.result.problems" approved="yes">
+				<source>%s problems – these rows were skipped:</source>
+				<target>%s Probleme – diese Zeilen wurden übersprungen:</target>
+			</trans-unit>
+			<trans-unit id="import.result.noProblems" approved="yes">
+				<source>No problems.</source>
+				<target>Keine Probleme.</target>
+			</trans-unit>
+			<trans-unit id="import.result.nowImport" approved="yes">
+				<source>Upload the file again without "Check only" to import it.</source>
+				<target>Laden Sie die Datei ohne „Nur prüfen“ erneut hoch, um sie zu importieren.</target>
+			</trans-unit>
+			<trans-unit id="import.error.noFile" approved="yes">
+				<source>Please choose a CSV file.</source>
+				<target>Bitte wählen Sie eine CSV-Datei.</target>
+			</trans-unit>
+			<trans-unit id="import.error.tooLarge" approved="yes">
+				<source>The file is larger than %s MB.</source>
+				<target>Die Datei ist größer als %s MB.</target>
+			</trans-unit>
+			<trans-unit id="import.format" approved="yes">
+				<source>File format</source>
+				<target>Dateiformat</target>
+			</trans-unit>
+			<trans-unit id="import.format.rows" approved="yes">
+				<source>One row per product, found by the column "sku". Further columns: product_type, title, slug, price, special_price, tax_class, stock, backorders, weight, length, width, height, request_only, price_type, sites, hidden, attribute_set (title) – every other column is an attribute code.</source>
+				<target>Eine Zeile pro Produkt, zugeordnet über die Spalte „sku“. Weitere Spalten: product_type, title, slug, price, special_price, tax_class, stock, backorders, weight, length, width, height, request_only, price_type, sites, hidden, attribute_set (Titel) – jede andere Spalte ist ein Attributcode.</target>
+			</trans-unit>
+			<trans-unit id="import.format.cells" approved="yes">
+				<source>Empty cell = unchanged, __EMPTY__ = clear. Lists are separated by "|"; select attributes use the option labels.</source>
+				<target>Leere Zelle = unverändert, __EMPTY__ = leeren. Listen werden mit „|“ getrennt; Auswahl-Attribute verwenden die Optionsbezeichnungen.</target>
+			</trans-unit>
+			<trans-unit id="import.format.relations" approved="yes">
+				<source>parent_sku (variants), categories (paths like "Clothing/Shirts", missing ones are created), images ("1:/folder/file.jpg"), related_skus, upsell_skus, crosssell_skus, grouped_skus ("SKU:quantity").</source>
+				<target>parent_sku (Varianten), categories (Pfade wie „Bekleidung/Shirts“, fehlende werden angelegt), images („1:/ordner/datei.jpg“), related_skus, upsell_skus, crosssell_skus, grouped_skus („SKU:Menge“).</target>
+			</trans-unit>
+			<trans-unit id="import.format.tiers" approved="yes">
+				<source>tier_prices: "quantity:price", with "%" a discount in percent, "@group" for a customer group, "#store" for one store – e.g. 10:9.50|50:5%@Retailers.</source>
+				<target>tier_prices: „Menge:Preis“, mit „%“ ein Rabatt in Prozent, „@Gruppe“ für eine Kundengruppe, „#Store“ für einen Store – z. B. 10:9.50|50:5%@Händler.</target>
+			</trans-unit>
+			<trans-unit id="import.format.scope" approved="yes">
+				<source>Rows with "store" (site identifier) set store prices and store values; rows with "language" (language id) the translated title, slug and translatable attributes.</source>
+				<target>Zeilen mit „store“ (Site-Kennung) setzen Store-Preise und Store-Werte; Zeilen mit „language“ (Sprach-ID) den übersetzten Titel, Slug und übersetzbare Attribute.</target>
+			</trans-unit>
+			<trans-unit id="import.format.notIncluded" approved="yes">
+				<source>Not in the file: bundle options, custom options and download links – edit them in the product.</source>
+				<target>Nicht in der Datei: Bundle-Optionen, individuelle Optionen und Download-Links – diese bearbeiten Sie im Produkt.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

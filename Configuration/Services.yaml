@@ -58,6 +58,12 @@ services:
   # download release/renewal: also for the customer account and payment provider packages
   WapplerSystems\Commerce\Download\DownloadService:
     public: true
+  # product CSV import/export: also for scheduled imports and project scripts (ERP feeds)
+  WapplerSystems\Commerce\ImportExport\ProductImporter:
+    public: true
+    shared: false
+  WapplerSystems\Commerce\ImportExport\ProductExporter:
+    public: true
   # prices and promotions: entry points for project code (ERP prices, own rule types) and scripts
   WapplerSystems\Commerce\Pricing\PriceCalculator:
     public: true
