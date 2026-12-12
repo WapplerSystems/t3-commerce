@@ -13,7 +13,7 @@
             <select class="form-select" id="wsc-status" name="status">
                 <option value=""><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:filter.all" /></option>
                 <f:for each="{statuses}" as="status">
-                    <option value="{status}" {f:if(condition: '{filter.status} == {status}', then: 'selected')}><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:status.{status}" /></option>
+                    <option value="{status}" {f:if(condition: '{filter.status} == {status}', then: 'selected')}><commerce:orderStatusLabel value="{status}" /></option>
                 </f:for>
             </select>
         </div>

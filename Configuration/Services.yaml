@@ -58,6 +58,9 @@ services:
   # download release/renewal: also for the customer account and payment provider packages
   WapplerSystems\Commerce\Download\DownloadService:
     public: true
+  # own order statuses: read by OrderStatus and the label view helper (makeInstance)
+  WapplerSystems\Commerce\Order\OrderStatusRepository:
+    public: true
   # shipments: also for ERP / warehouse integrations that report what left the warehouse
   WapplerSystems\Commerce\Shipping\ShipmentService:
     public: true

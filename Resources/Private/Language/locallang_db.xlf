@@ -1136,6 +1136,27 @@
 			<trans-unit id="order.created_by">
 				<source>Entered in the backend by</source>
 			</trans-unit>
+			<trans-unit id="orderstatus">
+				<source>Order status</source>
+			</trans-unit>
+			<trans-unit id="orderstatus.status_key">
+				<source>Key</source>
+			</trans-unit>
+			<trans-unit id="orderstatus.status_key.description">
+				<source>Stored with the order, e.g. waiting_supplier (lower case, letters, digits, _ and -). Do not change it once orders use it.</source>
+			</trans-unit>
+			<trans-unit id="orderstatus.label">
+				<source>Label in the backend</source>
+			</trans-unit>
+			<trans-unit id="orderstatus.label.description">
+				<source>Text or LLL reference.</source>
+			</trans-unit>
+			<trans-unit id="orderstatus.frontend_label">
+				<source>Label for customers</source>
+			</trans-unit>
+			<trans-unit id="orderstatus.frontend_label.description">
+				<source>Shown in the customer account. Empty: customers see "processing" – the step stays internal.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

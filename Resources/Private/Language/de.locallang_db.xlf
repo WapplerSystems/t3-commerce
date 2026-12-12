@@ -1514,6 +1514,34 @@
 				<source>Entered in the backend by</source>
 				<target>Im Backend erfasst von</target>
 			</trans-unit>
+			<trans-unit id="orderstatus" approved="yes">
+				<source>Order status</source>
+				<target>Bestellstatus</target>
+			</trans-unit>
+			<trans-unit id="orderstatus.status_key" approved="yes">
+				<source>Key</source>
+				<target>Schlüssel</target>
+			</trans-unit>
+			<trans-unit id="orderstatus.status_key.description" approved="yes">
+				<source>Stored with the order, e.g. waiting_supplier (lower case, letters, digits, _ and -). Do not change it once orders use it.</source>
+				<target>Wird an der Bestellung gespeichert, z. B. warten_lieferant (Kleinbuchstaben, Ziffern, _ und -). Nicht mehr ändern, sobald Bestellungen ihn nutzen.</target>
+			</trans-unit>
+			<trans-unit id="orderstatus.label" approved="yes">
+				<source>Label in the backend</source>
+				<target>Bezeichnung im Backend</target>
+			</trans-unit>
+			<trans-unit id="orderstatus.label.description" approved="yes">
+				<source>Text or LLL reference.</source>
+				<target>Text oder LLL-Referenz.</target>
+			</trans-unit>
+			<trans-unit id="orderstatus.frontend_label" approved="yes">
+				<source>Label for customers</source>
+				<target>Bezeichnung für Kundinnen und Kunden</target>
+			</trans-unit>
+			<trans-unit id="orderstatus.frontend_label.description" approved="yes">
+				<source>Shown in the customer account. Empty: customers see "processing" – the step stays internal.</source>
+				<target>Erscheint im Kundenkonto. Leer: Kundinnen und Kunden sehen „In Bearbeitung“ – der Schritt bleibt intern.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

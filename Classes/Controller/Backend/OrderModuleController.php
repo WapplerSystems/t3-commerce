@@ -113,7 +113,7 @@ final class OrderModuleController
     private function filter(array $params): array
     {
         return [
-            'status' => in_array($params['status'] ?? '', OrderStatus::STATUSES, true) ? $params['status'] : '',
+            'status' => in_array($params['status'] ?? '', OrderStatus::all(), true) ? $params['status'] : '',
             'payment' => in_array($params['payment'] ?? '', OrderStatus::PAYMENT_STATUSES, true) ? $params['payment'] : '',
             'search' => mb_substr(trim((string)($params['search'] ?? '')), 0, 100),
             // only orders with open return requests
@@ -160,7 +160,7 @@ final class OrderModuleController
             'orders' => $rows,
             'count' => $count,
             'filter' => $filter,
-            'statuses' => OrderStatus::STATUSES,
+            'statuses' => OrderStatus::all(),
             'paymentStatuses' => OrderStatus::PAYMENT_STATUSES,
             'formUrl' => $this->url(['id' => $id]),
             'pagination' => [
@@ -219,7 +219,7 @@ final class OrderModuleController
             'returns' => $this->returnRepository->findForOrder($uid),
             'onlineRefund' => $this->onlineRefunds->options($order),
             'shippable' => $shippable = $this->shipmentService->shippable($order),
-            'canShip' => !in_array($order['status'], ['canceled', 'completed'], true) && array_sum(array_column($shippable, 'remaining')) > 0,
+            'canShip' => !in_array($order['status'], OrderStatus::NOT_SHIPPABLE, true) && array_sum(array_column($shippable, 'remaining')) > 0,
             'shipments' => array_map(fn(array $s) => $s + ['trackingUrl' => $this->trackingUrl($order, (string)$s['carrier'], (string)$s['tracking_number'])], $this->shipmentRepository->findForOrder($uid)),
             'carriers' => array_keys($this->carriersOf($order)),
             'withdrawals' => $this->withdrawals->forOrder($uid),
@@ -259,7 +259,8 @@ final class OrderModuleController
                 (string)($params['tracking'] ?? ''),
                 (string)($params['expected'] ?? ''),
             );
-            $this->flash(sprintf($this->label('changed'), $this->label($field . '.' . $to)), ContextualFeedbackSeverity::OK);
+            $custom = $field === OrderStatus::FIELD_STATUS ? \TYPO3\CMS\Core\Utility\GeneralUtility::makeInstance(\WapplerSystems\Commerce\Order\OrderStatusRepository::class)->find($to) : null;
+            $this->flash(sprintf($this->label('changed'), $custom !== null ? $custom['label'] : $this->label($field . '.' . $to)), ContextualFeedbackSeverity::OK);
             if ($field === OrderStatus::FIELD_STATUS && $to === 'canceled' && (int)$order['paid_at'] > 0) {
                 // canceled after payment: say where the money is (credit memo listener, online refund if possible)
                 $after = $this->orders->findByUid($uid) ?? $order;

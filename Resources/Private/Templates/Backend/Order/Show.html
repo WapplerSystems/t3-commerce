@@ -391,7 +391,7 @@
                                                 <label class="form-label" for="wsc-to-{field}"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:nextStep" /></label>
                                                 <select class="form-select" id="wsc-to-{field}" name="to" required>
                                                     <f:for each="{actions.{field}}" as="action">
-                                                        <option value="{action.to}"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:action.{field}.{action.to}" /></option>
+                                                        <option value="{action.to}"><commerce:orderStatusLabel field="{field}" value="{action.to}" mode="action" /></option>
                                                     </f:for>
                                                 </select>
                                             </div>

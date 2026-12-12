@@ -430,7 +430,19 @@ Status changes only through `OrderWorkflow` (also for payment provider packages)
 | | allowed |
 |---|---|
 | status | new → processing → shipped → completed; new/processing → canceled |
+| hold | new / processing / own status → on_hold → processing, own status or canceled (nothing ships while on hold) |
+| own statuses | from new, processing, on hold and each other; on to processing, on hold, shipped, canceled |
 | payment | pending → paid / failed; failed → paid; paid → refunded |
+
+**On hold** (Magento "Hold"): stops an order that needs clarification (address, stock, payment) – shipments are refused
+until it is released to processing; the reason goes in the comment of the change (history). Customers see "being
+clarified".
+
+**Own statuses** (Magento "Stores › Order Status"): records "Order status" on the root level (list module, page 0;
+administrators): key (stored on the order), backend label and optional label for customers (text or LLL reference). They
+are steps of the processing phase, e.g. "waiting for supplier" or "in production"; without a customer label the account
+shows "processing", so internal steps stay internal. A hidden status cannot be chosen any more; orders keep it. Labels
+everywhere through `<commerce:orderStatusLabel value="…" mode="backend|action|customer" />`.
 
 Each change runs in a transaction with a row lock and the value the user saw (someone else faster → "changed
 meanwhile"), sets the timestamp (`paid_at`, `shipped_at`, …), stores a tracking number on "shipped", gives the stock back

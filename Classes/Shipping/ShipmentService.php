@@ -96,7 +96,7 @@ final readonly class ShipmentService
         try {
             $order = $connection->executeQuery('SELECT * FROM ' . OrderRepository::TABLE . ' WHERE uid = ? FOR UPDATE', [$orderUid], [Connection::PARAM_INT])->fetchAssociative()
                 ?: throw new ShipmentException('not_found');
-            if (in_array($order['status'], ['canceled', 'completed'], true)) {
+            if (in_array($order['status'], \WapplerSystems\Commerce\Order\OrderStatus::NOT_SHIPPABLE, true)) {
                 throw new ShipmentException('status', [(string)$order['status']]);
             }
             $shippable = $this->shippable($order);

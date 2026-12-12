@@ -1209,6 +1209,12 @@
 			<trans-unit id="report.abandonedHint">
 				<source>Carts last changed in the period and untouched for at least an hour (an order removes its cart). Carts are deleted by wscommerce:cart:cleanup after some time.</source>
 			</trans-unit>
+			<trans-unit id="status.on_hold">
+				<source>On hold</source>
+			</trans-unit>
+			<trans-unit id="action.status.on_hold">
+				<source>Put on hold (nothing is shipped)</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

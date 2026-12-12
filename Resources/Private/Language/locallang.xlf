@@ -1503,6 +1503,9 @@
 			<trans-unit id="compare.removeShort">
 				<source>Remove</source>
 			</trans-unit>
+			<trans-unit id="order.status.on_hold">
+				<source>Being clarified</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

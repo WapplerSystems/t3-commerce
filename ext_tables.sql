@@ -798,3 +798,10 @@ CREATE TABLE tx_wscommerce_wishlist_item (
 	PRIMARY KEY (uid),
 	UNIQUE KEY user_site_product (fe_user,site,product)
 );
+
+# Own order statuses (TCA, root level): key stored in tx_wscommerce_order.status, labels for backend and customer.
+CREATE TABLE tx_wscommerce_domain_model_orderstatus (
+	status_key varchar(32) DEFAULT '' NOT NULL,
+	label varchar(255) DEFAULT '' NOT NULL,
+	frontend_label varchar(255) DEFAULT '' NOT NULL
+);

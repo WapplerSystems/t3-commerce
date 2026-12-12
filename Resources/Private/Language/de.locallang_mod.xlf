@@ -1611,6 +1611,14 @@
 				<source>Carts last changed in the period and untouched for at least an hour (an order removes its cart). Carts are deleted by wscommerce:cart:cleanup after some time.</source>
 				<target>Warenkörbe, die im Zeitraum zuletzt geändert wurden und seit mindestens einer Stunde unverändert sind (eine Bestellung entfernt ihren Warenkorb). Warenkörbe löscht wscommerce:cart:cleanup nach einiger Zeit.</target>
 			</trans-unit>
+			<trans-unit id="status.on_hold" approved="yes">
+				<source>On hold</source>
+				<target>Angehalten</target>
+			</trans-unit>
+			<trans-unit id="action.status.on_hold" approved="yes">
+				<source>Put on hold (nothing is shipped)</source>
+				<target>Anhalten (es wird nichts versendet)</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

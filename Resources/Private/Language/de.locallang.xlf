@@ -2003,6 +2003,10 @@
 				<source>Remove</source>
 				<target>Entfernen</target>
 			</trans-unit>
+			<trans-unit id="order.status.on_hold" approved="yes">
+				<source>Being clarified</source>
+				<target>In Klärung</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>
