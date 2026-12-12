@@ -442,3 +442,13 @@ a.wsc-button { text-decoration: none; }
 .wsc-guarantee__details summary { cursor: pointer; }
 .wsc-guarantee__more { color: var(--wsc-accent); text-decoration: underline; }
 .wsc-guarantee__details[open] .wsc-guarantee__image { margin-top: .75rem; width: 100%; max-width: 440px; }
+
+/* product alert ("back in stock", "price drops") */
+.wsc-alert { display: grid; gap: .4rem; margin: var(--wsc-gap) 0 0; }
+.wsc-alert__row { display: flex; flex-wrap: wrap; gap: .5rem; }
+.wsc-alert__row .wsc-input { flex: 1 1 14rem; }
+.wsc-alert__trap { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.wsc-alert__result { margin: 0; padding: .6rem .9rem; border-left: 4px solid var(--wsc-accent); border-radius: var(--wsc-radius); background: var(--wsc-surface); color: var(--wsc-card-text); box-shadow: 0 0 0 1px var(--wsc-border); }
+.wsc-alert-details { margin-top: var(--wsc-gap); }
+.wsc-alert-details > summary { cursor: pointer; font-weight: 600; padding: .3rem 0; }
+.wsc-alert__result--error { border-left-color: var(--wsc-sale); }

@@ -41,6 +41,7 @@
                     <f:then><f:cObject typoscriptObjectPath="lib.commerceProductOptions" data="{product: detail.product.uid}" /></f:then>
                     <f:else><f:render partial="Product/AddToCart" arguments="{detail: detail, currency: currency, settings: settings}" /></f:else>
                 </f:if>
+                <f:render partial="Product/Alert" arguments="{alert: alert, product: product}" />
             </div>
         </div>
 

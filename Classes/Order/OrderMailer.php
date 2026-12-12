@@ -140,6 +140,19 @@ final class OrderMailer
         $this->send('QuoteRequest', $order, $quote['items'], $settings, $site, $forShop, (string)$quote['comment'], ['quote' => $quote]);
     }
 
+    /**
+     * Mails of product alerts (confirmation of the address, back in stock, lower price) – no order: the recipient and
+     * the language stand in for it.
+     *
+     * @param 'ProductAlertConfirm'|'ProductAlert' $template
+     * @param array<string, mixed> $variables product, alert, productUrl, confirmUrl / unsubscribeUrl, …
+     */
+    public function sendProductAlert(string $template, string $email, int $languageId, array $variables, Site $site): void
+    {
+        $recipient = ['email' => $email, 'order_language' => $languageId, 'billing_first_name' => '', 'billing_last_name' => ''];
+        $this->send($template, $recipient, [], CheckoutSettings::fromSite($site, $languageId), $site, false, '', $variables);
+    }
+
     /** @param list<array{body: string, name: string}> $attachments PDF files */
     private function send(string $template, array $order, array $items, CheckoutSettings $settings, Site $site, bool $forShop, string $comment = '', array $variables = [], array $attachments = []): void
     {

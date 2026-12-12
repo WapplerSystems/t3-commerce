@@ -1815,6 +1815,118 @@
 				<source>Shipped on %s</source>
 				<target>Versendet am %s</target>
 			</trans-unit>
+			<trans-unit id="alert.stock.label" approved="yes">
+				<source>Notify me by e-mail when this product is available again</source>
+				<target>Benachrichtigen Sie mich per E-Mail, wenn der Artikel wieder verfügbar ist</target>
+			</trans-unit>
+			<trans-unit id="alert.price.label" approved="yes">
+				<source>Notify me by e-mail when the price drops</source>
+				<target>Benachrichtigen Sie mich per E-Mail, wenn der Preis sinkt</target>
+			</trans-unit>
+			<trans-unit id="alert.price.summary" approved="yes">
+				<source>Price alert</source>
+				<target>Preisalarm</target>
+			</trans-unit>
+			<trans-unit id="alert.submit" approved="yes">
+				<source>Notify me</source>
+				<target>Benachrichtigen</target>
+			</trans-unit>
+			<trans-unit id="alert.hint" approved="yes">
+				<source>You will get an e-mail to confirm your address. Every notification contains a link to unsubscribe.</source>
+				<target>Sie erhalten eine E-Mail zur Bestätigung Ihrer Adresse. Jede Benachrichtigung enthält einen Link zum Abmelden.</target>
+			</trans-unit>
+			<trans-unit id="alert.result.subscribed" approved="yes">
+				<source>Done – we will let you know.</source>
+				<target>Erledigt – wir benachrichtigen Sie.</target>
+			</trans-unit>
+			<trans-unit id="alert.result.confirm" approved="yes">
+				<source>Almost done: please confirm the link in the e-mail we have just sent you.</source>
+				<target>Fast geschafft: Bitte bestätigen Sie den Link in der E-Mail, die wir Ihnen gerade geschickt haben.</target>
+			</trans-unit>
+			<trans-unit id="alert.result.exists" approved="yes">
+				<source>You are already on the list for this product.</source>
+				<target>Sie stehen für diesen Artikel bereits auf der Liste.</target>
+			</trans-unit>
+			<trans-unit id="alert.result.invalid" approved="yes">
+				<source>That did not work – please check the e-mail address.</source>
+				<target>Das hat nicht geklappt – bitte prüfen Sie die E-Mail-Adresse.</target>
+			</trans-unit>
+			<trans-unit id="alert.page.title" approved="yes">
+				<source>Product alert</source>
+				<target>Benachrichtigung</target>
+			</trans-unit>
+			<trans-unit id="alert.page.confirm" approved="yes">
+				<source>Thank you – your address is confirmed. We will send you an e-mail as soon as it is time.</source>
+				<target>Danke – Ihre Adresse ist bestätigt. Wir schicken Ihnen eine E-Mail, sobald es so weit ist.</target>
+			</trans-unit>
+			<trans-unit id="alert.page.unsubscribe" approved="yes">
+				<source>You have been unsubscribed and will not get this notification any more.</source>
+				<target>Sie sind abgemeldet und erhalten diese Benachrichtigung nicht mehr.</target>
+			</trans-unit>
+			<trans-unit id="alert.page.invalid" approved="yes">
+				<source>This link is not valid (any more).</source>
+				<target>Dieser Link ist nicht (mehr) gültig.</target>
+			</trans-unit>
+			<trans-unit id="alert.page.back" approved="yes">
+				<source>Back to the shop</source>
+				<target>Zurück zum Shop</target>
+			</trans-unit>
+			<trans-unit id="mail.alert.confirm.subject" approved="yes">
+				<source>Please confirm your notification – %s</source>
+				<target>Bitte bestätigen Sie Ihre Benachrichtigung – %s</target>
+			</trans-unit>
+			<trans-unit id="mail.alert.confirm.title" approved="yes">
+				<source>Please confirm your address</source>
+				<target>Bitte bestätigen Sie Ihre Adresse</target>
+			</trans-unit>
+			<trans-unit id="mail.alert.confirm.stock" approved="yes">
+				<source>You asked to be told when "%s" is available again.</source>
+				<target>Sie möchten benachrichtigt werden, sobald „%s“ wieder verfügbar ist.</target>
+			</trans-unit>
+			<trans-unit id="mail.alert.confirm.price" approved="yes">
+				<source>You asked to be told when the price of "%s" drops.</source>
+				<target>Sie möchten benachrichtigt werden, sobald der Preis von „%s“ sinkt.</target>
+			</trans-unit>
+			<trans-unit id="mail.alert.confirm.button" approved="yes">
+				<source>Confirm</source>
+				<target>Bestätigen</target>
+			</trans-unit>
+			<trans-unit id="mail.alert.confirm.ignore" approved="yes">
+				<source>If this was not you, simply ignore this e-mail – nothing will be sent.</source>
+				<target>Falls Sie das nicht waren, ignorieren Sie diese E-Mail einfach – es wird nichts verschickt.</target>
+			</trans-unit>
+			<trans-unit id="mail.alert.stock.subject" approved="yes">
+				<source>Available again: %s</source>
+				<target>Wieder verfügbar: %s</target>
+			</trans-unit>
+			<trans-unit id="mail.alert.stock.text" approved="yes">
+				<source>Good news: "%s" is available again.</source>
+				<target>Gute Nachricht: „%s“ ist wieder verfügbar.</target>
+			</trans-unit>
+			<trans-unit id="mail.alert.stock.footer" approved="yes">
+				<source>You get this e-mail once because you asked for it.</source>
+				<target>Sie erhalten diese E-Mail einmalig, weil Sie darum gebeten haben.</target>
+			</trans-unit>
+			<trans-unit id="mail.alert.price.subject" approved="yes">
+				<source>Lower price: %s</source>
+				<target>Preis gesenkt: %s</target>
+			</trans-unit>
+			<trans-unit id="mail.alert.price.text" approved="yes">
+				<source>The price of "%1$s" has dropped from %2$s to %3$s.</source>
+				<target>Der Preis von „%1$s“ ist von %2$s auf %3$s gesunken.</target>
+			</trans-unit>
+			<trans-unit id="mail.alert.price.footer" approved="yes">
+				<source>You get this e-mail because you set a price alert.</source>
+				<target>Sie erhalten diese E-Mail, weil Sie einen Preisalarm gesetzt haben.</target>
+			</trans-unit>
+			<trans-unit id="mail.alert.toProduct" approved="yes">
+				<source>View product</source>
+				<target>Zum Artikel</target>
+			</trans-unit>
+			<trans-unit id="mail.alert.unsubscribe" approved="yes">
+				<source>Unsubscribe</source>
+				<target>Abmelden</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

@@ -1,0 +1,12 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="ShopEmail" />
+<f:section name="Subject"><f:format.raw><f:translate key="mail.alert.confirm.subject" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: siteTitle}" /></f:format.raw></f:section>
+<f:section name="Main"><f:format.raw><f:translate key="mail.alert.confirm.title" extensionName="WsCommerce" languageKey="{languageKey}" />
+
+<f:translate key="mail.alert.confirm.{alert.type}" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: product.title}" />
+
+<f:translate key="mail.alert.confirm.button" extensionName="WsCommerce" languageKey="{languageKey}" />:
+{confirmUrl}
+
+<f:translate key="mail.alert.confirm.ignore" extensionName="WsCommerce" languageKey="{languageKey}" /></f:format.raw></f:section>
+</html>

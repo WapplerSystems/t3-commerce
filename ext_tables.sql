@@ -765,3 +765,25 @@ CREATE TABLE tx_wscommerce_shipment_item (
 	KEY shipment_uid (shipment_uid),
 	KEY order_item (order_item)
 );
+
+# Product alerts (Magento: product alerts): "tell me when it is back in stock" / "when the price drops". Guests confirm
+# their address first (double opt-in), customers logged in with that address do not. price = price at the time of the
+# subscription (price alerts), sent_at = last mail; a stock alert is sent once, a price alert on every further drop.
+CREATE TABLE tx_wscommerce_product_alert (
+	uid int(11) unsigned NOT NULL auto_increment,
+	crdate int(11) unsigned DEFAULT '0' NOT NULL,
+	tstamp int(11) unsigned DEFAULT '0' NOT NULL,
+	product int(11) unsigned DEFAULT '0' NOT NULL,
+	site varchar(64) DEFAULT '' NOT NULL,
+	language int(11) DEFAULT '0' NOT NULL,
+	type varchar(8) DEFAULT 'stock' NOT NULL,
+	email varchar(255) DEFAULT '' NOT NULL,
+	fe_user int(11) unsigned DEFAULT '0' NOT NULL,
+	price decimal(12,4) DEFAULT NULL,
+	confirmed smallint(5) unsigned DEFAULT '0' NOT NULL,
+	confirm_sent_at int(11) unsigned DEFAULT '0' NOT NULL,
+	sent_at int(11) unsigned DEFAULT '0' NOT NULL,
+	PRIMARY KEY (uid),
+	UNIQUE KEY product_type_email_site (product,type,email(191),site),
+	KEY due (type,confirmed,sent_at)
+);

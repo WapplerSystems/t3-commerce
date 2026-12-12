@@ -1362,6 +1362,90 @@
 			<trans-unit id="account.shipment">
 				<source>Shipped on %s</source>
 			</trans-unit>
+			<trans-unit id="alert.stock.label">
+				<source>Notify me by e-mail when this product is available again</source>
+			</trans-unit>
+			<trans-unit id="alert.price.label">
+				<source>Notify me by e-mail when the price drops</source>
+			</trans-unit>
+			<trans-unit id="alert.price.summary">
+				<source>Price alert</source>
+			</trans-unit>
+			<trans-unit id="alert.submit">
+				<source>Notify me</source>
+			</trans-unit>
+			<trans-unit id="alert.hint">
+				<source>You will get an e-mail to confirm your address. Every notification contains a link to unsubscribe.</source>
+			</trans-unit>
+			<trans-unit id="alert.result.subscribed">
+				<source>Done – we will let you know.</source>
+			</trans-unit>
+			<trans-unit id="alert.result.confirm">
+				<source>Almost done: please confirm the link in the e-mail we have just sent you.</source>
+			</trans-unit>
+			<trans-unit id="alert.result.exists">
+				<source>You are already on the list for this product.</source>
+			</trans-unit>
+			<trans-unit id="alert.result.invalid">
+				<source>That did not work – please check the e-mail address.</source>
+			</trans-unit>
+			<trans-unit id="alert.page.title">
+				<source>Product alert</source>
+			</trans-unit>
+			<trans-unit id="alert.page.confirm">
+				<source>Thank you – your address is confirmed. We will send you an e-mail as soon as it is time.</source>
+			</trans-unit>
+			<trans-unit id="alert.page.unsubscribe">
+				<source>You have been unsubscribed and will not get this notification any more.</source>
+			</trans-unit>
+			<trans-unit id="alert.page.invalid">
+				<source>This link is not valid (any more).</source>
+			</trans-unit>
+			<trans-unit id="alert.page.back">
+				<source>Back to the shop</source>
+			</trans-unit>
+			<trans-unit id="mail.alert.confirm.subject">
+				<source>Please confirm your notification – %s</source>
+			</trans-unit>
+			<trans-unit id="mail.alert.confirm.title">
+				<source>Please confirm your address</source>
+			</trans-unit>
+			<trans-unit id="mail.alert.confirm.stock">
+				<source>You asked to be told when "%s" is available again.</source>
+			</trans-unit>
+			<trans-unit id="mail.alert.confirm.price">
+				<source>You asked to be told when the price of "%s" drops.</source>
+			</trans-unit>
+			<trans-unit id="mail.alert.confirm.button">
+				<source>Confirm</source>
+			</trans-unit>
+			<trans-unit id="mail.alert.confirm.ignore">
+				<source>If this was not you, simply ignore this e-mail – nothing will be sent.</source>
+			</trans-unit>
+			<trans-unit id="mail.alert.stock.subject">
+				<source>Available again: %s</source>
+			</trans-unit>
+			<trans-unit id="mail.alert.stock.text">
+				<source>Good news: "%s" is available again.</source>
+			</trans-unit>
+			<trans-unit id="mail.alert.stock.footer">
+				<source>You get this e-mail once because you asked for it.</source>
+			</trans-unit>
+			<trans-unit id="mail.alert.price.subject">
+				<source>Lower price: %s</source>
+			</trans-unit>
+			<trans-unit id="mail.alert.price.text">
+				<source>The price of "%1$s" has dropped from %2$s to %3$s.</source>
+			</trans-unit>
+			<trans-unit id="mail.alert.price.footer">
+				<source>You get this e-mail because you set a price alert.</source>
+			</trans-unit>
+			<trans-unit id="mail.alert.toProduct">
+				<source>View product</source>
+			</trans-unit>
+			<trans-unit id="mail.alert.unsubscribe">
+				<source>Unsubscribe</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

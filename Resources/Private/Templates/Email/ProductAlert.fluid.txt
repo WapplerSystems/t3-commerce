@@ -1,0 +1,13 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="ShopEmail" />
+<f:section name="Subject"><f:format.raw><f:translate key="mail.alert.{type}.subject" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: product.title}" /></f:format.raw></f:section>
+<f:section name="Main"><f:format.raw><f:translate key="mail.alert.{type}.subject" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: product.title}" />
+
+<f:if condition="{type} == 'price'"><f:then><f:translate key="mail.alert.price.text" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: product.title, 1: '{commerce:price(amount: oldPrice, currency: currency, locale: locale)}', 2: '{commerce:price(amount: price, currency: currency, locale: locale)}'}" /></f:then><f:else><f:translate key="mail.alert.stock.text" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: product.title}" /></f:else></f:if>
+
+<f:translate key="mail.alert.toProduct" extensionName="WsCommerce" languageKey="{languageKey}" />:
+{productUrl}
+
+<f:translate key="mail.alert.{type}.footer" extensionName="WsCommerce" languageKey="{languageKey}" /> <f:translate key="mail.alert.unsubscribe" extensionName="WsCommerce" languageKey="{languageKey}" />:
+{unsubscribeUrl}</f:format.raw></f:section>
+</html>

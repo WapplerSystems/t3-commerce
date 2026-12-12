@@ -445,6 +445,23 @@ Permission: modify access to the order table and "edit content" on the order fol
   one row per order or one row per item. UTF-8 with BOM, semicolon, amounts with a dot, dates `Y-m-d H:i`; cells
   starting with `= + - @` get a leading apostrophe (no formulas from customer input). Each export is logged in sys_log.
 
+## Product alerts (back in stock, price drops)
+
+Magento's product alerts. Site settings `commerce.alerts.stock` (default on) and `commerce.alerts.price` (default off).
+
+- **Detail page:** an out-of-stock product (no backorders) shows "Notify me when available"; with price alerts on,
+  every product with a price shows a collapsed "Price alert". The page stays cached: the form posts to
+  `<site base>_commerce/alert/subscribe` (middleware). `product-alert.js` sends it in the background and shows the
+  answer below the form; without JavaScript a small page answers with a link back. A honeypot field catches bots.
+- **Double opt-in:** guests get a confirmation mail (link with an HMAC, no token stored); a customer logged in with
+  the same address is confirmed at once. The confirmation mail goes out at most once an hour per address and product;
+  unconfirmed alerts are deleted after 7 days.
+- **Sending:** `vendor/bin/typo3 wscommerce:alert:send` (scheduler, e.g. every 15 minutes). Stock alerts go out once
+  when the product can be bought again; price alerts whenever the guest price falls below the price at subscription
+  (the new price becomes the reference). Every mail links to the product and has an unsubscribe link
+  (`…/_commerce/alert/unsubscribe/<uid>/<hmac>`). Alerts of deleted products are removed.
+- Table `tx_wscommerce_product_alert` (one row per product, type, address and store).
+
 ## Orders entered in the backend (phone orders, reorder)
 
 Magento's "Create New Order": in the order module **New order** (above the list) and **Order again** (in an order).

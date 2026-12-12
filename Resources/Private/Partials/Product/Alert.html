@@ -1,0 +1,34 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>
+    Product alert of the detail page: "back in stock" (out of stock) or "price drops" (collapsed). The page is cached:
+    the form posts to <site base>_commerce/alert/subscribe; product-alert.js sends it in the background and shows the
+    answer here, without JavaScript a small page answers. Arguments: alert (type, url), product (ProductCard)
+</f:comment>
+<f:if condition="{alert.type}">
+    <f:asset.script identifier="ws-commerce-product-alert" src="EXT:ws_commerce/Resources/Public/JavaScript/product-alert.js" defer="1" />
+    <f:variable name="form">
+        <form class="wsc-alert" method="post" action="{alert.url}" data-wsc-alert="">
+            <input type="hidden" name="product" value="{product.uid}" />
+            <input type="hidden" name="type" value="{alert.type}" />
+            <f:comment>honeypot: invisible for people, filled by bots</f:comment>
+            <div class="wsc-alert__trap" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+            <label class="wsc-field__label" for="wsc-alert-email-{product.uid}"><f:translate key="alert.{alert.type}.label" extensionName="WsCommerce" /></label>
+            <div class="wsc-alert__row">
+                <input class="wsc-input" type="email" id="wsc-alert-email-{product.uid}" name="email" required="required" autocomplete="email" aria-describedby="wsc-alert-hint-{product.uid}" />
+                <button type="submit" class="wsc-button wsc-button--secondary"><f:translate key="alert.submit" extensionName="WsCommerce" /></button>
+            </div>
+            <p class="wsc-field__hint" id="wsc-alert-hint-{product.uid}"><f:translate key="alert.hint" extensionName="WsCommerce" /></p>
+            <p class="wsc-alert__result" role="status" aria-live="polite" hidden="hidden"></p>
+        </form>
+    </f:variable>
+    <f:if condition="{alert.type} == 'stock'">
+        <f:then>{form -> f:format.raw()}</f:then>
+        <f:else>
+            <details class="wsc-alert-details">
+                <summary><f:translate key="alert.price.summary" extensionName="WsCommerce" /></summary>
+                {form -> f:format.raw()}
+            </details>
+        </f:else>
+    </f:if>
+</f:if>
+</html>

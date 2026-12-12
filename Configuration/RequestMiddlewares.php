@@ -13,6 +13,7 @@ return [
                 'wapplersystems/commerce/invoice',
                 'wapplersystems/commerce/search-suggest',
                 'wapplersystems/commerce/payment',
+                'wapplersystems/commerce/alert',
             ],
         ],
         'wapplersystems/commerce/cart' => [
@@ -44,6 +45,12 @@ return [
             'target' => \WapplerSystems\Commerce\Payment\PaymentMiddleware::class,
             'after' => ['typo3/cms-frontend/site'],
             'before' => ['typo3/cms-frontend/page-resolver'],
+        ],
+        // product alerts: subscribe (form of the cached detail page), confirm and unsubscribe links of the mails
+        'wapplersystems/commerce/alert' => [
+            'target' => \WapplerSystems\Commerce\Alert\AlertMiddleware::class,
+            'after' => ['typo3/cms-frontend/authentication', 'typo3/cms-frontend/site'],
+            'before' => ['typo3/cms-frontend/base-redirect-resolver', 'typo3/cms-frontend/page-resolver'],
         ],
     ],
 ];

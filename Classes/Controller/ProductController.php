@@ -86,9 +86,18 @@ final class ProductController extends ActionController
             $this->structuredData->build($detail, $url, $this->currency(), (string)$this->request->getAttribute('site')->getBase(), $reviews)
         ));
         $distribution = $reviewSettings->enabled && $detail->product->ratingCount > 0 ? $this->reviews->distribution($reviewProduct) : [];
+        $site = $this->request->getAttribute('site');
+        $language = $this->siteLanguage();
         $this->view->assignMultiple([
             'detail' => $detail,
             'currency' => $this->currency(),
+            // product alerts: back in stock (out of stock, no backorders) or lower price; the form posts to the middleware
+            'alert' => [
+                'type' => $detail->product->tracksStock && !$detail->product->inStock
+                    ? (\WapplerSystems\Commerce\Alert\ProductAlertService::enabled($site, 'stock') ? 'stock' : '')
+                    : ($detail->product->price !== null && !$detail->product->onRequest && \WapplerSystems\Commerce\Alert\ProductAlertService::enabled($site, 'price') ? 'price' : ''),
+                'url' => rtrim((string)$language->getBase(), '/') . '/' . \WapplerSystems\Commerce\Alert\AlertMiddleware::PATH . 'subscribe',
+            ],
             'reviews' => [
                 'enabled' => $reviewSettings->enabled,
                 'items' => $reviews,

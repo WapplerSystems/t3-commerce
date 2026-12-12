@@ -1,0 +1,14 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="ShopEmail" />
+<f:comment>A product alert: back in stock or lower price. Variables: product (row), type, price, oldPrice, currency, productUrl, unsubscribeUrl, languageKey, locale, siteTitle</f:comment>
+<f:section name="Subject"><f:format.raw><f:translate key="mail.alert.{type}.subject" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: product.title}" /></f:format.raw></f:section>
+<f:section name="Main">
+    <h1 style="font-size:22px;margin:0 0 16px;"><f:translate key="mail.alert.{type}.subject" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: product.title}" /></h1>
+    <f:if condition="{type} == 'price'">
+        <f:then><p><f:translate key="mail.alert.price.text" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: product.title, 1: '{commerce:price(amount: oldPrice, currency: currency, locale: locale)}', 2: '{commerce:price(amount: price, currency: currency, locale: locale)}'}" /></p></f:then>
+        <f:else><p><f:translate key="mail.alert.stock.text" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: product.title}" /></p></f:else>
+    </f:if>
+    <p><a href="{productUrl}" style="display:inline-block;background:#0b5cad;color:#ffffff;padding:10px 18px;border-radius:4px;text-decoration:none;"><f:translate key="mail.alert.toProduct" extensionName="WsCommerce" languageKey="{languageKey}" /></a></p>
+    <p style="color:#555555;font-size:13px;"><f:translate key="mail.alert.{type}.footer" extensionName="WsCommerce" languageKey="{languageKey}" /> <a href="{unsubscribeUrl}" style="color:#0b5cad;"><f:translate key="mail.alert.unsubscribe" extensionName="WsCommerce" languageKey="{languageKey}" /></a></p>
+</f:section>
+</html>

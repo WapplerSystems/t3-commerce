@@ -94,6 +94,18 @@ settings:
     category: commerce
     type: bool
     default: true
+  commerce.alerts.stock:
+    label: 'Back-in-stock alerts'
+    description: 'Out-of-stock products show "Notify me when available" (e-mail, double opt-in for guests). Mails are sent by the command wscommerce:alert:send (scheduler).'
+    category: commerce
+    type: bool
+    default: true
+  commerce.alerts.price:
+    label: 'Price alerts'
+    description: 'Products show "Notify me when the price drops" (collapsed). A mail on every drop below the price at subscription, sent by wscommerce:alert:send.'
+    category: commerce
+    type: bool
+    default: false
   commerce.shipping.carriers:
     label: 'Carriers'
     description: 'Carriers offered in the shipment form with their tracking page: "Name|https://…{number}", separated by ";". Example: DHL|https://www.dhl.de/de/privatkunden/pakete-empfangen/verfolgen.html?piececode={number}; Post CH|https://service.post.ch/ekp-web/ui/entry/search/{number}'
