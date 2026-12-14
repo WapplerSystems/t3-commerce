@@ -194,7 +194,7 @@
                                         <f:render partial="Product/Stars" arguments="{percent: '{review.rating * 20}', label: reviewLabel}" />
                                         <strong class="wsc-review__title">{review.title}</strong>
                                     </p>
-                                    <p class="wsc-review__meta">{review.author} · <f:format.date format="d.m.Y">{review.crdate}</f:format.date><f:if condition="{review.verified}"> · <span class="wsc-review__verified"><f:translate key="review.verified" extensionName="WsCommerce" /></span></f:if></p>
+                                    <p class="wsc-review__meta"><f:if condition="{review.author}"><f:then>{review.author}</f:then><f:else><f:translate key="review.anonymous" extensionName="WsCommerce" /></f:else></f:if> · <f:format.date format="d.m.Y">{review.crdate}</f:format.date><f:if condition="{review.verified}"> · <span class="wsc-review__verified"><f:translate key="review.verified" extensionName="WsCommerce" /></span></f:if></p>
                                     <p class="wsc-review__text"><f:format.nl2br>{review.text}</f:format.nl2br></p>
                                     <f:if condition="{review.answer}"><div class="wsc-review__answer"><p class="wsc-review__answer-title"><f:translate key="review.answer" extensionName="WsCommerce" /></p><p><f:format.nl2br>{review.answer}</f:format.nl2br></p></div></f:if>
                                 </li>

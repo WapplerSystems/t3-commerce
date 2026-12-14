@@ -737,6 +737,21 @@ cHash). The page shows up to 4 products side by side: price, availability and ev
 of the visitor (`wsc_compare`, product uids, 30 days) – no login, no server state; a fifth product replaces the
 oldest. "Remove" per product and "Clear comparison" post to the page as well.
 
+### My data (GDPR)
+
+Customer account › **My data** (`AccountController::privacyAction`):
+
+- **Download my data** (Art. 15/20): a POST button that returns one JSON file with everything the shop keeps about the
+  account – account data, address book, orders with items, returns, withdrawals, quotes, product alerts, wishlist,
+  reviews, coupon uses, bought downloads, open carts (`CustomerDataService::export`). Passwords, token hashes and
+  technical columns are left out.
+- **Delete my account** (Art. 17, site setting `commerce.account.selfDelete`, default on): after the password and a
+  confirmation checkbox, `CustomerDataService::erase` deletes the account, address book, wishlist, product alerts,
+  carts and sessions; reviews stay without the author's name. Orders and the records hanging on them (returns,
+  withdrawals, coupon uses, downloads, quotes) are business records with a statutory retention period: they stay, no
+  longer linked to an account. The customer is logged out and sees a confirmation.
+- Deleting a frontend user in the backend runs the same erasure (the DataHandler removes the account row).
+
 ### Recently viewed products
 
 Magento's "recently viewed": site setting `commerce.recentlyViewed` (default off – it stores something on the

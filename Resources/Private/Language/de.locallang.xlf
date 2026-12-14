@@ -2071,6 +2071,58 @@
 				<source>Recently viewed</source>
 				<target>Zuletzt angesehen</target>
 			</trans-unit>
+			<trans-unit id="privacy.title" approved="yes">
+				<source>My data</source>
+				<target>Meine Daten</target>
+			</trans-unit>
+			<trans-unit id="privacy.export.title" approved="yes">
+				<source>Download my data</source>
+				<target>Meine Daten herunterladen</target>
+			</trans-unit>
+			<trans-unit id="privacy.export.text" approved="yes">
+				<source>A file (JSON) with everything the shop keeps about your account: account data, addresses, orders, returns, wishlist, product alerts, reviews and more.</source>
+				<target>Eine Datei (JSON) mit allem, was der Shop zu Ihrem Konto speichert: Kontodaten, Adressen, Bestellungen, Rücksendungen, Merkzettel, Benachrichtigungen, Bewertungen und mehr.</target>
+			</trans-unit>
+			<trans-unit id="privacy.export.button" approved="yes">
+				<source>Download data</source>
+				<target>Daten herunterladen</target>
+			</trans-unit>
+			<trans-unit id="privacy.delete.title" approved="yes">
+				<source>Delete my account</source>
+				<target>Konto löschen</target>
+			</trans-unit>
+			<trans-unit id="privacy.delete.text" approved="yes">
+				<source>Your account, addresses, wishlist, product alerts and saved carts are deleted; your reviews stay without your name. We have to keep orders and invoices for the statutory retention period – they are no longer linked to an account. This cannot be undone.</source>
+				<target>Ihr Konto, Ihre Adressen, der Merkzettel, Benachrichtigungen und gespeicherte Warenkörbe werden gelöscht; Ihre Bewertungen bleiben ohne Namen stehen. Bestellungen und Rechnungen müssen wir für die gesetzliche Aufbewahrungsfrist behalten – sie sind danach keinem Konto mehr zugeordnet. Das lässt sich nicht rückgängig machen.</target>
+			</trans-unit>
+			<trans-unit id="privacy.delete.password" approved="yes">
+				<source>Your password</source>
+				<target>Ihr Passwort</target>
+			</trans-unit>
+			<trans-unit id="privacy.delete.confirm" approved="yes">
+				<source>Yes, delete my account for good.</source>
+				<target>Ja, mein Konto endgültig löschen.</target>
+			</trans-unit>
+			<trans-unit id="privacy.delete.button" approved="yes">
+				<source>Delete account</source>
+				<target>Konto löschen</target>
+			</trans-unit>
+			<trans-unit id="privacy.delete.wrongPassword" approved="yes">
+				<source>The password is not correct. Your account was not deleted.</source>
+				<target>Das Passwort stimmt nicht. Ihr Konto wurde nicht gelöscht.</target>
+			</trans-unit>
+			<trans-unit id="privacy.delete.confirmMissing" approved="yes">
+				<source>Please confirm that the account should be deleted.</source>
+				<target>Bitte bestätigen Sie, dass das Konto gelöscht werden soll.</target>
+			</trans-unit>
+			<trans-unit id="privacy.delete.done" approved="yes">
+				<source>Your account has been deleted and you have been logged out.</source>
+				<target>Ihr Konto wurde gelöscht und Sie wurden abgemeldet.</target>
+			</trans-unit>
+			<trans-unit id="review.anonymous" approved="yes">
+				<source>Anonymous</source>
+				<target>Anonym</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

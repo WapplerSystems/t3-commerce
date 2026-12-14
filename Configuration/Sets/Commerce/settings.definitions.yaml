@@ -82,6 +82,12 @@ settings:
     category: commerce
     type: page
     default: 0
+  commerce.account.selfDelete:
+    label: 'Customers may delete their account'
+    description: 'Customer account › "My data": deleting the account after the password is confirmed (GDPR Art. 17). Orders are kept for the retention period, no longer linked to the account. The data download is always offered.'
+    category: commerce
+    type: bool
+    default: true
   commerce.recentlyViewed:
     label: 'Recently viewed products'
     description: 'Product pages remember the products a visitor looked at (cookie "wsc_recent" on the visitor''s device, 30 days); the content element "Recently viewed products" shows them. Mention it in the privacy policy.'

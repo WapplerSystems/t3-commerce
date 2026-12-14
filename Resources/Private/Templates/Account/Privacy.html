@@ -1,0 +1,43 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="Default" />
+<f:section name="Main">
+    <div class="wsc-account wsc-privacy">
+        <p><f:link.action action="list">&lsaquo; <f:translate key="account.back" extensionName="WsCommerce" /></f:link.action></p>
+        <h2 class="wsc-section__title"><f:translate key="privacy.title" extensionName="WsCommerce" /></h2>
+        <f:flashMessages as="messages">
+            <div class="wsc-notices" role="alert"><f:for each="{messages}" as="message"><p class="wsc-notice wsc-notice--{f:if(condition: '{message.severity.value} == 2', then: 'error', else: 'ok')}">{message.message}</p></f:for></div>
+        </f:flashMessages>
+        <f:if condition="{loggedIn}">
+            <f:then>
+                <section class="wsc-privacy__block" aria-labelledby="wsc-privacy-export">
+                    <h3 id="wsc-privacy-export"><f:translate key="privacy.export.title" extensionName="WsCommerce" /></h3>
+                    <p><f:translate key="privacy.export.text" extensionName="WsCommerce" /></p>
+                    <f:form action="export" method="post">
+                        <button type="submit" class="wsc-button wsc-button--secondary"><f:translate key="privacy.export.button" extensionName="WsCommerce" /></button>
+                    </f:form>
+                </section>
+                <f:if condition="{selfDelete}">
+                    <section class="wsc-privacy__block" aria-labelledby="wsc-privacy-delete">
+                        <h3 id="wsc-privacy-delete"><f:translate key="privacy.delete.title" extensionName="WsCommerce" /></h3>
+                        <p><f:translate key="privacy.delete.text" extensionName="WsCommerce" /></p>
+                        <f:form action="deleteAccount" method="post" class="wsc-form wsc-privacy__delete">
+                            <div class="wsc-field">
+                                <label class="wsc-field__label" for="wsc-privacy-password"><f:translate key="privacy.delete.password" extensionName="WsCommerce" /></label>
+                                <f:form.password name="password" id="wsc-privacy-password" class="wsc-input" additionalAttributes="{autocomplete: 'current-password', required: 'required'}" />
+                            </div>
+                            <label class="wsc-check">
+                                <f:form.checkbox name="confirm" value="1" additionalAttributes="{required: 'required'}" />
+                                <f:translate key="privacy.delete.confirm" extensionName="WsCommerce" />
+                            </label>
+                            <p><button type="submit" class="wsc-button wsc-button--danger"><f:translate key="privacy.delete.button" extensionName="WsCommerce" /></button></p>
+                        </f:form>
+                    </section>
+                </f:if>
+            </f:then>
+            <f:else>
+                <p class="wsc-notice"><f:translate key="account.loginRequired" extensionName="WsCommerce" /></p>
+            </f:else>
+        </f:if>
+    </div>
+</f:section>
+</html>

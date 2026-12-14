@@ -185,6 +185,10 @@
 .wsc-button:hover { filter: brightness(1.1); }
 .wsc-button[hidden] { display: none; }
 .wsc-button--secondary { color: var(--wsc-accent); background: transparent; }
+.wsc-button--danger { color: var(--wsc-on-accent); background: var(--wsc-sale); border-color: var(--wsc-sale); }
+.wsc-privacy__block { margin: 1.5rem 0; max-width: 40rem; }
+.wsc-privacy__delete { display: flex; flex-direction: column; gap: .75rem; }
+.wsc-privacy__delete .wsc-check { align-items: flex-start; }
 .wsc-button--link { min-height: 0; padding: .25rem 0; color: var(--wsc-accent); background: none; border: 0; font-weight: 400; text-decoration: underline; }
 
 /* notices */

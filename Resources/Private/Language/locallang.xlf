@@ -1554,6 +1554,45 @@
 			<trans-unit id="recent.title">
 				<source>Recently viewed</source>
 			</trans-unit>
+			<trans-unit id="privacy.title">
+				<source>My data</source>
+			</trans-unit>
+			<trans-unit id="privacy.export.title">
+				<source>Download my data</source>
+			</trans-unit>
+			<trans-unit id="privacy.export.text">
+				<source>A file (JSON) with everything the shop keeps about your account: account data, addresses, orders, returns, wishlist, product alerts, reviews and more.</source>
+			</trans-unit>
+			<trans-unit id="privacy.export.button">
+				<source>Download data</source>
+			</trans-unit>
+			<trans-unit id="privacy.delete.title">
+				<source>Delete my account</source>
+			</trans-unit>
+			<trans-unit id="privacy.delete.text">
+				<source>Your account, addresses, wishlist, product alerts and saved carts are deleted; your reviews stay without your name. We have to keep orders and invoices for the statutory retention period – they are no longer linked to an account. This cannot be undone.</source>
+			</trans-unit>
+			<trans-unit id="privacy.delete.password">
+				<source>Your password</source>
+			</trans-unit>
+			<trans-unit id="privacy.delete.confirm">
+				<source>Yes, delete my account for good.</source>
+			</trans-unit>
+			<trans-unit id="privacy.delete.button">
+				<source>Delete account</source>
+			</trans-unit>
+			<trans-unit id="privacy.delete.wrongPassword">
+				<source>The password is not correct. Your account was not deleted.</source>
+			</trans-unit>
+			<trans-unit id="privacy.delete.confirmMissing">
+				<source>Please confirm that the account should be deleted.</source>
+			</trans-unit>
+			<trans-unit id="privacy.delete.done">
+				<source>Your account has been deleted and you have been logged out.</source>
+			</trans-unit>
+			<trans-unit id="review.anonymous">
+				<source>Anonymous</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

@@ -46,7 +46,71 @@ final class AccountController extends ActionController
         private readonly \WapplerSystems\Commerce\Wishlist\WishlistRepository $wishlist,
         private readonly \WapplerSystems\Commerce\Catalog\CatalogRepository $catalog,
         private readonly \WapplerSystems\Commerce\Catalog\ProductViewFactory $productViews,
+        private readonly \WapplerSystems\Commerce\Customer\CustomerDataService $customerData,
+        private readonly \TYPO3\CMS\Core\Crypto\PasswordHashing\PasswordHashFactory $passwordHashFactory,
+        private readonly \TYPO3\CMS\Core\Database\ConnectionPool $connectionPool,
     ) {}
+
+    /** "My data" (GDPR): download everything the shop keeps, delete the account. */
+    public function privacyAction(): ResponseInterface
+    {
+        $this->view->assignMultiple([
+            'loggedIn' => $this->feUser() > 0,
+            'selfDelete' => $this->selfDeleteAllowed(),
+        ]);
+        return $this->privateResponse();
+    }
+
+    /** Art. 15/20 GDPR: all data of the account as a JSON file (POST, so no link can trigger it). */
+    public function exportAction(): ResponseInterface
+    {
+        $feUser = $this->feUser();
+        if ($feUser <= 0 || $this->request->getMethod() !== 'POST') {
+            return $this->redirect('privacy');
+        }
+        $json = (string)json_encode($this->customerData->export($feUser), JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_INVALID_UTF8_SUBSTITUTE);
+        // a plugin's body would end up inside the page: the download leaves the page rendering
+        throw new \TYPO3\CMS\Core\Http\PropagateResponseException($this->responseFactory->createResponse()
+            ->withHeader('Content-Type', 'application/json; charset=utf-8')
+            ->withHeader('Content-Disposition', 'attachment; filename="customer-data-' . date('Y-m-d') . '.json"')
+            ->withHeader('Cache-Control', 'no-store, private')
+            ->withHeader('X-Content-Type-Options', 'nosniff')
+            ->withBody($this->streamFactory->createStream($json)), 1765730001);
+    }
+
+    /**
+     * Art. 17 GDPR: deletes the account after the password is confirmed (CustomerDataService::erase – orders stay for
+     * the retention period, without the link to the account). The customer is logged out and sees a confirmation.
+     */
+    public function deleteAccountAction(string $password = '', bool $confirm = false): ResponseInterface
+    {
+        $feUser = $this->feUser();
+        if ($feUser <= 0 || $this->request->getMethod() !== 'POST' || !$this->selfDeleteAllowed()) {
+            return $this->redirect('privacy');
+        }
+        $hash = (string)$this->connectionPool->getConnectionForTable('fe_users')->select(['password'], 'fe_users', ['uid' => $feUser])->fetchOne();
+        $valid = false;
+        try {
+            $valid = $password !== '' && $hash !== '' && $this->passwordHashFactory->get($hash, 'FE')->checkPassword($password, $hash);
+        } catch (\TYPO3\CMS\Core\Crypto\PasswordHashing\InvalidPasswordHashException) {
+        }
+        if (!$valid || !$confirm) {
+            $this->addFlashMessage(\TYPO3\CMS\Extbase\Utility\LocalizationUtility::translate($valid ? 'privacy.delete.confirmMissing' : 'privacy.delete.wrongPassword', 'WsCommerce') ?? '', '', \TYPO3\CMS\Core\Type\ContextualFeedbackSeverity::ERROR);
+            return $this->redirect('privacy');
+        }
+        $this->customerData->erase($feUser);
+        $user = $this->request->getAttribute('frontend.user');
+        if ($user instanceof FrontendUserAuthentication) {
+            $user->logoff();
+        }
+        $this->view->assignMultiple(['loggedIn' => false, 'deleted' => true, 'selfDelete' => false]);
+        return $this->privateResponse();
+    }
+
+    private function selfDeleteAllowed(): bool
+    {
+        return (bool)\WapplerSystems\Commerce\Store\StoreSettings::of($this->site())->get('commerce.account.selfDelete', true);
+    }
 
     public function listAction(int $page = 1): ResponseInterface
     {
