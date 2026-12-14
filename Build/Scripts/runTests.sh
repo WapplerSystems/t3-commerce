@@ -11,9 +11,12 @@ case "$suite" in
     *) echo "unknown suite: $suite (unit|functional)" >&2; exit 2 ;;
 esac
 package="packages/wapplersystems/commerce"
-cmd="vendor/bin/phpunit -c $package/Build/phpunit/$config $*"
+# arguments quoted: they pass through a shell again in "ddev exec" (e.g. --filter 'A|B')
+args=""
+if (($#)); then args=$(printf ' %q' "$@"); fi
+cmd="vendor/bin/phpunit -c $package/Build/phpunit/$config$args"
 env="typo3DatabaseDriver=mysqli typo3DatabaseHost=db typo3DatabasePort=3306 typo3DatabaseUsername=root typo3DatabasePassword=root typo3DatabaseName=func"
 if [[ "${IS_DDEV_PROJECT:-}" == "true" ]]; then
-    cd /var/www/html && exec env $env $cmd
+    cd /var/www/html && eval "exec env $env $cmd"
 fi
 cd "$(dirname "$0")/../../../../.." && exec ddev exec "$env $cmd"

@@ -27,8 +27,8 @@ abstract class CommerceTestCase extends FunctionalTestCase
 {
     protected array $testExtensionsToLoad = ['wapplersystems/form', 'wapplersystems/commerce'];
 
-    /** order and customer mails are built but not sent */
-    protected array $configurationToUseInTestInstance = ['MAIL' => ['transport' => 'null']];
+    /** order and customer mails go into a mbox file of the test instance (mailSubjects() reads them) */
+    protected array $configurationToUseInTestInstance = ['MAIL' => ['transport' => 'mbox', 'transport_mbox_file' => 'mails.mbox']];
 
     protected const SITE = 'main';
     protected const BASE = 'https://shop.example.com/';
@@ -55,6 +55,20 @@ abstract class CommerceTestCase extends FunctionalTestCase
             self::$demo = ['folder' => (int)$folder[1], 'detail' => (int)$pages[1], 'cart' => (int)$pages[2], 'checkout' => (int)$pages[3], 'account' => (int)$pages[4]];
         });
         $this->writeSite();
+        // absolute path in the instance, emptied for every test (the services read MAIL when they send)
+        $GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport_mbox_file'] = Environment::getVarPath() . '/mails.mbox';
+        @unlink($GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport_mbox_file']);
+    }
+
+    /** @return list<string> decoded subjects of the mails sent in this test, oldest first */
+    protected function mailSubjects(): array
+    {
+        $file = $GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport_mbox_file'];
+        if (!is_file($file)) {
+            return [];
+        }
+        preg_match_all('/^Subject: (.*(?:\r?\n[ \t].*)*)/m', (string)file_get_contents($file), $matches);
+        return array_map(static fn(string $s) => iconv_mime_decode(trim(preg_replace('/\r?\n[ \t]/', ' ', $s)), 0, 'UTF-8'), $matches[1]);
     }
 
     protected function backendUser(): void

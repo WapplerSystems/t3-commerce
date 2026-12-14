@@ -70,6 +70,7 @@ final class OrderModuleController
         private readonly \WapplerSystems\Commerce\Shipping\ShipmentService $shipmentService,
         private readonly \WapplerSystems\Commerce\Shipping\ShipmentRepository $shipmentRepository,
         private readonly \WapplerSystems\Commerce\Order\BackendOrderService $backendOrders,
+        private readonly \TYPO3\CMS\Backend\Template\Components\ComponentFactory $componentFactory,
     ) {}
 
     public function handleRequest(ServerRequestInterface $request): ResponseInterface
@@ -190,7 +191,7 @@ final class OrderModuleController
                 $actions[$field][] = ['to' => $to, 'mail' => OrderWorkflow::hasMail($field, $to)];
             }
         }
-        $backButton = $view->getDocHeaderComponent()->getButtonBar()->makeLinkButton()
+        $backButton = $this->componentFactory->createLinkButton()
             ->setHref($this->url(['id' => $id]))
             ->setTitle($this->label('back'))
             ->setShowLabelText(true)
@@ -322,7 +323,7 @@ final class OrderModuleController
             $site = '';
         }
         $status = in_array($params['status'] ?? '', \WapplerSystems\Commerce\Quote\QuoteService::STATUSES, true) ? (string)$params['status'] : 'new';
-        $backButton = $view->getDocHeaderComponent()->getButtonBar()->makeLinkButton()
+        $backButton = $this->componentFactory->createLinkButton()
             ->setHref($this->url(['id' => $id]))
             ->setTitle($this->label('back'))
             ->setShowLabelText(true)
@@ -566,7 +567,7 @@ final class OrderModuleController
                 return new RedirectResponse($this->url(['id' => (int)$order['pid'], 'action' => 'show', 'order' => (int)$order['uid']]));
             }
         }
-        $backButton = $view->getDocHeaderComponent()->getButtonBar()->makeLinkButton()
+        $backButton = $this->componentFactory->createLinkButton()
             ->setHref($this->url(['id' => $id]))
             ->setTitle($this->label('back'))
             ->setShowLabelText(true)
