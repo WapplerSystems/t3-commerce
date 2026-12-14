@@ -297,7 +297,7 @@ final readonly class CreditMemoService
     }
 
     /**
-     * The credit memo to the customer (with the ZUGFeRD PDF when e-invoices are on). Returns the error message or null.
+     * The credit memo to the customer (with the credit note PDF when the shop issues invoices). Returns the error message or null.
      *
      * @param array<string, mixed> $memo
      */
@@ -310,11 +310,13 @@ final readonly class CreditMemoService
         try {
             $site = $this->siteFinder->getSiteByIdentifier((string)$order['site']);
             $pdf = null;
-            if (\WapplerSystems\Commerce\Invoice\EInvoiceBuilder::isEnabledFor($site)) {
+            $invoices = \WapplerSystems\Commerce\Invoice\InvoiceSettings::isEnabledFor($site);
+            // the credit note as PDF (ZUGFeRD 381 with e-invoice) – not when credit notes come from an ERP
+            if ($invoices) {
                 $pdf = ['body' => $this->pdfs->pdf($order, $site, $memo), 'name' => \WapplerSystems\Commerce\Invoice\ZugferdPdfGenerator::fileName($order, 'pdf', $memo)];
             }
             // the order token exists as hash only: a link for customers with an account, guests get the PDF
-            $url = (int)$order['fe_user'] > 0
+            $url = $invoices && (int)$order['fe_user'] > 0
                 ? \WapplerSystems\Commerce\Invoice\InvoiceMiddleware::url($site, \WapplerSystems\Commerce\Invoice\InvoiceMiddleware::ACCOUNT . (int)$order['uid'] . '/' . \WapplerSystems\Commerce\Invoice\InvoiceMiddleware::CREDIT_NOTE . '/' . (int)$memo['sequence'])
                 : '';
             $this->mailer->sendCreditMemo($order, $memo, $this->memos->findItems((int)$memo['uid']), \WapplerSystems\Commerce\Checkout\CheckoutSettings::fromSite($site), $site, $url, $pdf);

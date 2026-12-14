@@ -48,6 +48,10 @@ final readonly class InvoiceMiddleware implements MiddlewareInterface
         if ($request->getMethod() !== 'GET') {
             return $this->notFound(405);
         }
+        // invoices come from an ERP: the shop shows none
+        if (!InvoiceSettings::isEnabledFor($site)) {
+            return $this->notFound(404);
+        }
         $rest = substr($path, strlen($prefix));
         $format = 'html';
         if (preg_match('/\.(pdf|xml)$/', $rest, $m)) {
@@ -82,7 +86,8 @@ final readonly class InvoiceMiddleware implements MiddlewareInterface
         }
         $eInvoice = EInvoiceBuilder::isEnabledFor($site);
         if ($format !== 'html') {
-            if (!$eInvoice) {
+            // the PDF always (plain or ZUGFeRD), the XRechnung only with e-invoice
+            if ($format === 'xml' && !$eInvoice) {
                 return $this->notFound(404);
             }
             $body = $format === 'pdf' ? $this->zugferd->pdf($order, $site, $memo) : $this->zugferd->xrechnung($order, $site, $memo);
@@ -94,7 +99,7 @@ final readonly class InvoiceMiddleware implements MiddlewareInterface
                 ->withHeader('Referrer-Policy', 'no-referrer')
                 ->withBody((new StreamFactory())->createStream($body));
         }
-        $pdfUrl = $eInvoice ? $request->getUri()->getPath() . '.pdf' : '';
+        $pdfUrl = $request->getUri()->getPath() . '.pdf';
         return (new HtmlResponse($this->renderer->render($order, $site, $request, false, $pdfUrl, $memo)))
             ->withHeader('Cache-Control', 'no-store, private')
             ->withHeader('X-Robots-Tag', 'noindex')

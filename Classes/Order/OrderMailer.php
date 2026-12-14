@@ -110,6 +110,17 @@ final class OrderMailer
     }
 
     /**
+     * The invoice as its own mail, with the PDF (commerce.invoice.send = paid / shipped).
+     *
+     * @param list<array<string, mixed>> $items
+     * @param array{body: string, name: string} $pdf
+     */
+    public function sendInvoice(array $order, array $items, CheckoutSettings $settings, Site $site, string $url, array $pdf): void
+    {
+        $this->send('Invoice', $order, $items, $settings, $site, false, '', ['invoiceUrl' => $url], [$pdf]);
+    }
+
+    /**
      * Return request steps: to the customer (requested, approved, rejected) or, for a new request, to the shop.
      *
      * @param array<string, mixed> $return with "lines"

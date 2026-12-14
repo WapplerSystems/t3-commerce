@@ -576,6 +576,8 @@ CREATE TABLE tx_wscommerce_order (
 	access_token_hash char(64) DEFAULT '' NOT NULL,
 	tracking_number varchar(255) DEFAULT '' NOT NULL,
 	paid_at int(11) unsigned DEFAULT '0' NOT NULL,
+	# invoice PDF sent to the customer (commerce.invoice.send) – once per order
+	invoice_sent_at int(11) unsigned DEFAULT '0' NOT NULL,
 	shipped_at int(11) unsigned DEFAULT '0' NOT NULL,
 	completed_at int(11) unsigned DEFAULT '0' NOT NULL,
 	canceled_at int(11) unsigned DEFAULT '0' NOT NULL,

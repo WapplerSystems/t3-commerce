@@ -150,7 +150,7 @@ final class AccountController extends ActionController
             'taxLines' => $row !== null ? (json_decode((string)$row['tax_breakdown'], true) ?: []) : [],
             'downloads' => $downloads,
             'hasDownloadItems' => array_filter($items, static fn(array $item): bool => (string)$item['downloadable_links'] !== '') !== [],
-            'invoiceUrl' => $row !== null ? \WapplerSystems\Commerce\Invoice\InvoiceMiddleware::url($this->site(), \WapplerSystems\Commerce\Invoice\InvoiceMiddleware::ACCOUNT . (int)$row['uid']) : '',
+            'invoiceUrl' => $row !== null && \WapplerSystems\Commerce\Invoice\InvoiceSettings::isEnabledFor($this->site()) ? \WapplerSystems\Commerce\Invoice\InvoiceMiddleware::url($this->site(), \WapplerSystems\Commerce\Invoice\InvoiceMiddleware::ACCOUNT . (int)$row['uid']) : '',
             'eInvoice' => \WapplerSystems\Commerce\Invoice\EInvoiceBuilder::isEnabledFor($this->site()),
             'creditMemos' => $row !== null ? $this->memos->findForOrder((int)$row['uid']) : [],
             'shipments' => $row !== null ? array_map(fn(array $s) => $s + ['trackingUrl' => \WapplerSystems\Commerce\Shipping\ShipmentService::trackingUrl($this->site(), (string)$s['carrier'], (string)$s['tracking_number'])], $this->shipments->findForOrder((int)$row['uid'])) : [],

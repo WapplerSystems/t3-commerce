@@ -1,0 +1,15 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="ShopEmail" />
+<f:comment>The invoice as its own mail (commerce.invoice.send = paid / shipped), the PDF attached. Variables: order, items, invoiceUrl (account link or empty), languageKey, locale, siteTitle</f:comment>
+<f:section name="Subject"><f:format.raw><f:translate key="mail.invoice.subject" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: '{f:if(condition: order.invoice_number, then: order.invoice_number, else: order.order_number)}', 1: siteTitle}" /></f:format.raw></f:section>
+<f:section name="Main">
+    <h1 style="font-size:22px;margin:0 0 16px;"><f:translate key="mail.invoice.title" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: '{f:if(condition: order.invoice_number, then: order.invoice_number, else: order.order_number)}'}" /></h1>
+    <p><f:translate key="mail.greeting" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: '{order.billing_first_name} {order.billing_last_name}'}" /></p>
+    <p><f:translate key="mail.invoice.text" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: order.order_number}" /></p>
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="border-collapse:collapse;margin:16px 0;">
+        <tr><td style="padding:8px 0;"><strong><f:translate key="checkout.grandTotal" extensionName="WsCommerce" languageKey="{languageKey}" /></strong></td><td style="padding:8px 0;text-align:right;"><strong><commerce:price amount="{order.grand_total}" currency="{order.currency}" locale="{locale}" /></strong></td></tr>
+    </table>
+    <f:if condition="{invoiceUrl}"><p><a href="{invoiceUrl}"><f:translate key="mail.invoice" extensionName="WsCommerce" languageKey="{languageKey}" /></a></p></f:if>
+    <p><f:translate key="mail.status.closing" extensionName="WsCommerce" languageKey="{languageKey}" /></p>
+</f:section>
+</html>

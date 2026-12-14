@@ -21,7 +21,12 @@ final readonly class ZugferdPdfGenerator
         private EInvoiceBuilder $builder,
     ) {}
 
-    /** @param array<string, mixed> $order */
+    /**
+     * The invoice (or credit note) as PDF/A: with e-invoice on and complete seller data as ZUGFeRD / Factur-X (XML
+     * embedded), else the same document as a plain PDF.
+     *
+     * @param array<string, mixed> $order
+     */
     public function pdf(array $order, Site $site, ?array $memo = null): string
     {
         $options = new Options();
@@ -40,6 +45,9 @@ final readonly class ZugferdPdfGenerator
         $dompdf->loadHtml($this->renderer->render($order, $site, null, true, '', $memo), 'UTF-8');
         $dompdf->render();
         $dompdf->addInfo('Title', $memo !== null ? 'Credit note ' . $memo['number'] : 'Invoice ' . EInvoiceBuilder::invoiceNumber($order));
+        if (!EInvoiceBuilder::isEnabledFor($site)) {
+            return (string)$dompdf->output();
+        }
 
         $builder = ZugferdDocumentPdfBuilder::fromPdfString($this->builder->build($order, $site, false, $memo), (string)$dompdf->output());
         $builder->generateDocument();

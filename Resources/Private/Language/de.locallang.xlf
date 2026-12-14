@@ -2147,6 +2147,18 @@
 				<source>Your choice:</source>
 				<target>Ihre Auswahl:</target>
 			</trans-unit>
+			<trans-unit id="mail.invoice.subject" approved="yes">
+				<source>Your invoice %s – %s</source>
+				<target>Ihre Rechnung %s – %s</target>
+			</trans-unit>
+			<trans-unit id="mail.invoice.title" approved="yes">
+				<source>Invoice %s</source>
+				<target>Rechnung %s</target>
+			</trans-unit>
+			<trans-unit id="mail.invoice.text" approved="yes">
+				<source>Attached you will find the invoice for your order %s as PDF.</source>
+				<target>Im Anhang finden Sie die Rechnung zu Ihrer Bestellung %s als PDF.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

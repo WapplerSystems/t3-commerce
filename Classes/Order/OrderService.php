@@ -234,7 +234,7 @@ final class OrderService
 
         try {
             if ($sendConfirmation) {
-                $this->mailer->sendConfirmation($order, $items, $settings, $site, \WapplerSystems\Commerce\Invoice\InvoiceMiddleware::url($site, $token));
+                $this->mailer->sendConfirmation($order, $items, $settings, $site, \WapplerSystems\Commerce\Invoice\InvoiceSettings::isEnabledFor($site) ? \WapplerSystems\Commerce\Invoice\InvoiceMiddleware::url($site, $token) : '');
             }
         } catch (\Throwable $e) {
             // the order exists: a mail problem must not turn it into an error page

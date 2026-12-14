@@ -837,9 +837,23 @@ For B2B deliveries within the EU (Magento: VAT ID validation + customer group by
 
 ## Invoice and Swiss QR bill
 
-Every order has a printable invoice (A4 HTML with print CSS – "Print / save as PDF" in the browser; invoice number =
-order number): linked from the confirmation page and mail (`<site base>_commerce/invoice/<token>`, the confirmation
-token), from the customer account (`…/invoice/account/<uid>`, owner only) and from the order module.
+Every order has a printable invoice (A4 HTML with print CSS; invoice number = order number or its own number range)
+and the same invoice as **PDF** (`….pdf`, PDF/A via dompdf; with e-invoice on it is the ZUGFeRD PDF, see below):
+linked from the confirmation page and mail (`<site base>_commerce/invoice/<token>`, the confirmation token), from the
+customer account (`…/invoice/account/<uid>`, owner only) and from the order module.
+
+- `commerce.invoice.enabled` (default on): the shop issues invoices and credit notes. **Off when invoices come from an
+  ERP** – then no invoice or credit note links on the confirmation page, in the mails or the account, no PDF
+  attachments, and the invoice URLs answer 404; the customer only gets the order confirmation. The order module keeps
+  its print/PDF buttons for the staff.
+- `commerce.invoice.send` – when the customer gets the PDF by mail: `none`, `confirmation` (attached to the order
+  confirmation, not to the shop copy), `paid` (own mail "Your invoice …" when the payment status becomes paid) or
+  `shipped` (when the order becomes shipped or completed). Once per order: the order's `invoice_sent_at` is claimed
+  with a conditional update before sending (a failed mail gives it back). The old switch
+  `commerce.invoice.attachToConfirmation` still means `confirmation` while `send` is `none`.
+- Invoices are generated from the order data on every request (not archived as files).
+- Credit memos mailed to the customer carry their PDF (ZUGFeRD credit note 381 with e-invoice), customers with an
+  account also get the link.
 
 Site settings `commerce.invoice.*`: creditor name and address, payment term, footer (VAT number, bank, contact), own
 template root path. With `commerce.invoice.qrBill` and an IBAN from CH/LI, unpaid invoice/prepayment orders in CHF or
@@ -854,10 +868,10 @@ correction M and Swiss cross, rendered as SVG with `bacon/bacon-qr-code`, which 
 With `commerce.invoice.eInvoice` and complete seller data (name, address, `commerce.invoice.vatId`, contact e-mail;
 optional contact name and phone) every invoice is also available as
 
-- **ZUGFeRD / Factur-X PDF** (`…/invoice/<token>.pdf`, account `…/account/<uid>.pdf`, order module): the printed
-  invoice as PDF/A-3B (dompdf, fonts embedded – Liberation Sans, metric-compatible with Arial and allowed by the QR bill
-  style guide, bundled under SIL OFL) with the EN 16931 XML embedded as `factur-x.xml` (profile EN 16931). Optionally
-  attached to the order confirmation (`commerce.invoice.attachToConfirmation`, not to the shop copy).
+- **ZUGFeRD / Factur-X PDF** (`…/invoice/<token>.pdf`, account `…/account/<uid>.pdf`, order module – without
+  e-invoice the same URL gives the plain PDF): the printed invoice as PDF/A-3B (dompdf, fonts embedded – Liberation Sans, metric-compatible with Arial and allowed by the QR bill
+  style guide, bundled under SIL OFL) with the EN 16931 XML embedded as `factur-x.xml` (profile EN 16931). Sent as set in
+  `commerce.invoice.send` (see above).
 - **XRechnung 3.0** (CII XML, `….xml`, order module).
 
 The XML is built with horstoeko/zugferd. EN 16931 works with net amounts: line net = row total − discount share − tax

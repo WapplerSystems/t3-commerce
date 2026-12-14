@@ -1611,6 +1611,15 @@
 			<trans-unit id="bundle.total">
 				<source>Your choice:</source>
 			</trans-unit>
+			<trans-unit id="mail.invoice.subject">
+				<source>Your invoice %s – %s</source>
+			</trans-unit>
+			<trans-unit id="mail.invoice.title">
+				<source>Invoice %s</source>
+			</trans-unit>
+			<trans-unit id="mail.invoice.text">
+				<source>Attached you will find the invoice for your order %s as PDF.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

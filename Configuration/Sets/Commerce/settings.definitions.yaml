@@ -652,8 +652,26 @@ settings:
     category: commerce
     type: bool
     default: false
+  commerce.invoice.enabled:
+    label: 'Invoice: the shop issues invoices'
+    description: 'Invoice (print view and PDF) and credit notes for the customers: links on the confirmation page, in the mails and the account, PDF attachments. Off when invoices come from an ERP – the customer then only gets the order confirmation.'
+    category: commerce
+    type: bool
+    default: true
+  commerce.invoice.send:
+    label: 'Invoice: send the PDF'
+    description: 'When the customer gets the invoice PDF by mail: never, attached to the order confirmation, or as its own mail when the payment arrives / the order is shipped (once per order). With e-invoice on it is the ZUGFeRD PDF.'
+    category: commerce
+    type: string
+    enum:
+      none: 'Never'
+      confirmation: 'With the order confirmation'
+      paid: 'When the payment arrives'
+      shipped: 'When the order is shipped'
+    default: 'none'
   commerce.invoice.attachToConfirmation:
-    label: 'Invoice: attach the ZUGFeRD PDF to the order confirmation'
+    label: 'Invoice: attach the PDF to the order confirmation (old setting)'
+    description: 'Used only while "Invoice: send the PDF" is "Never". Use that setting instead.'
     category: commerce
     type: bool
     default: false

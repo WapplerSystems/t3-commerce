@@ -226,7 +226,7 @@ final class CheckoutController extends ActionController
             'taxLines' => $row !== null ? (json_decode((string)$row['tax_breakdown'], true) ?: []) : [],
             'checkout' => $this->checkoutSettings(),
             'countries' => $this->countries($this->checkoutSettings()),
-            'invoiceUrl' => $row !== null ? \WapplerSystems\Commerce\Invoice\InvoiceMiddleware::url($this->site(), $order) : '',
+            'invoiceUrl' => $row !== null && \WapplerSystems\Commerce\Invoice\InvoiceSettings::isEnabledFor($this->site()) ? \WapplerSystems\Commerce\Invoice\InvoiceMiddleware::url($this->site(), $order) : '',
             'eInvoice' => \WapplerSystems\Commerce\Invoice\EInvoiceBuilder::isEnabledFor($this->site()),
             'onlinePayment' => $row !== null && $this->payments->isOnline((string)$row['payment_provider']),
             'canRetry' => $row !== null && \WapplerSystems\Commerce\Payment\PaymentService::canRetry($row),

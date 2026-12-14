@@ -409,6 +409,14 @@ final class OrderModuleController
             'creditNoteXml' => 'xrechnung',
             default => $format,
         };
+        if ($format === 'invoicePdf') {
+            // the PDF also without e-invoice (then a plain PDF)
+            return (new \TYPO3\CMS\Core\Http\Response())
+                ->withHeader('Content-Type', 'application/pdf')
+                ->withHeader('Content-Disposition', 'attachment; filename="' . \WapplerSystems\Commerce\Invoice\ZugferdPdfGenerator::fileName($order, 'pdf', $memo) . '"')
+                ->withHeader('Cache-Control', 'no-store, private')
+                ->withBody((new StreamFactory())->createStream($this->zugferd->pdf($order, $site, $memo)));
+        }
         if ($format !== 'invoice') {
             $missing = \WapplerSystems\Commerce\Invoice\EInvoiceBuilder::missingSettings(\WapplerSystems\Commerce\Invoice\InvoiceSettings::fromSite($site), CheckoutSettings::fromSite($site));
             if ($missing !== []) {

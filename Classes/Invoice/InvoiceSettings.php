@@ -29,7 +29,20 @@ final readonly class InvoiceSettings
         /** ZUGFeRD PDF with embedded XML instead of / next to the HTML invoice */
         public bool $eInvoice = false,
         public bool $attachToConfirmation = false,
+        /** the shop issues invoices and credit notes for customers (off: an ERP does) */
+        public bool $enabled = true,
+        /** when the invoice PDF goes to the customer: none | confirmation | paid | shipped */
+        public string $send = 'none',
     ) {}
+
+    public const SEND_CONFIRMATION = 'confirmation';
+    public const SEND_PAID = 'paid';
+    public const SEND_SHIPPED = 'shipped';
+
+    public static function isEnabledFor(Site $site): bool
+    {
+        return self::fromSite($site)->enabled;
+    }
 
     /** @param int|null $languageId language (store view) whose overrides apply; null = of the current store */
     public static function fromSite(Site $site, ?int $languageId = null): self
@@ -53,6 +66,15 @@ final readonly class InvoiceSettings
             trim((string)$get('contactEmail', '')),
             (bool)$get('eInvoice', false),
             (bool)$get('attachToConfirmation', false),
+            (bool)$get('enabled', true),
+            self::sendMode((string)$get('send', 'none'), (bool)$get('attachToConfirmation', false)),
         );
+    }
+
+    /** "send"; the old switch attachToConfirmation still counts while "send" is "none" */
+    private static function sendMode(string $send, bool $attach): string
+    {
+        $send = in_array($send, [self::SEND_CONFIRMATION, self::SEND_PAID, self::SEND_SHIPPED], true) ? $send : 'none';
+        return $send === 'none' && $attach ? self::SEND_CONFIRMATION : $send;
     }
 }
