@@ -1,0 +1,17 @@
+categories:
+  commerce-api:
+    label: 'Commerce API'
+
+settings:
+  commerce.api.enabled:
+    label: 'API: answer requests'
+    description: 'This site answers only as the shop API (REST, JSON) – every path, also errors. Off: the site answers 503.'
+    category: commerce-api
+    type: bool
+    default: true
+  commerce.api.rateLimit:
+    label: 'API: requests per minute and key'
+    description: 'Above this a key gets 429 Too Many Requests until the minute is over. 0 = no limit.'
+    category: commerce-api
+    type: int
+    default: 300

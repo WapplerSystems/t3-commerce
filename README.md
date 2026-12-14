@@ -880,6 +880,34 @@ is the stored one – lines, charges and tax add up exactly to the grand total. 
 their own lines and totals and a reference to the invoice (BT-25/26). Paid orders carry the amount as prepaid
 (due 0). The buyer reference (BT-10) is the order number; a public-sector routing id (Leitweg-ID) is not collected.
 
+## API (REST)
+
+The shop API for ERPs and other systems runs on **its own TYPO3 site** (e.g. `https://api.example.com/`), so the
+host can be protected on its own – firewall / IP allowlist, VPN, client certificates, own rate limits and logs.
+
+- **Set-up:** a site with an empty root page and only the set `wapplersystems/commerce-api` (no templates). The
+  middleware answers every request of that site as JSON – never a page, errors as `application/problem+json`
+  (RFC 9457). Shop sites do not answer API paths. `commerce.api.enabled` switches the site off (503),
+  `commerce.api.rateLimit` limits requests per minute and key (default 300, 429 above).
+- **Keys:** records "API key" on the root level (administrators). The secret (`wsc_…`) is shown once after saving and
+  stored as sha256 only; "generate a new secret" replaces it. Per key: **permissions** (`orders:read`,
+  `orders:write`, `stock:write`, `prices:write`, `products:read`, `products:write`), **stores**, allowed addresses
+  (lines, CIDR / wildcards), valid until, disabled. Sent as `Authorization: Bearer wsc_…`. A missing permission is a
+  403 naming it; a store the key may not see is a 403 in the path and a 404 for its orders (no hint they exist).
+- **Paths:** `/v1/…` for a key with one store, `/v1/stores/{store}/…` to name the store (site identifier).
+- **Writes** go through the same services as the backend (same transitions, locks, history, events and customer
+  mails; the history names the key). `Idempotency-Key` header on POST/PUT/PATCH: the same request again within 24
+  hours gets the stored answer (`Idempotent-Replayed: true`) instead of being done twice; the same key with another
+  request is a 422.
+- Amounts are decimal strings with two places, times ISO 8601.
+
+| Endpoint | Permission | |
+|---|---|---|
+| `GET /v1/orders` | orders:read | filters `status`, `payment_status` (comma lists), `created_since`, `updated_since`; `limit` 1–200, `cursor` → `next_cursor` |
+| `GET /v1/orders/{number}` | orders:read | addresses, methods, items (bundle group, gift), discounts, taxes, shipments |
+| `POST /v1/orders/{number}/status` | orders:write | `{"field": "status"\|"payment_status", "value", "comment", "notify", "expected"}` – 422 not allowed, 409 if `expected` is outdated |
+| `POST /v1/orders/{number}/shipments` | orders:write | `{"items": [{"id"\|"sku", "quantity"}], "carrier", "tracking", "notify"}`; without items: everything still open |
+
 ## Payment
 
 Payment providers implement `PaymentProviderInterface` (DI tag `ws_commerce.payment_provider`: identifier, label,

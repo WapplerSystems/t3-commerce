@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace WapplerSystems\Commerce\Api;
+
+/** An authenticated API key: what it may do (scopes) and in which stores (site identifiers). */
+final readonly class ApiKey
+{
+    public const SCOPES = ['orders:read', 'orders:write', 'stock:write', 'prices:write', 'products:read', 'products:write'];
+
+    /**
+     * @param list<string> $scopes
+     * @param list<string> $stores
+     */
+    public function __construct(
+        public int $uid,
+        public string $title,
+        public array $scopes,
+        public array $stores,
+    ) {}
+
+    /** @throws ApiException 403 */
+    public function require(string $scope): void
+    {
+        if (!in_array($scope, $this->scopes, true)) {
+            throw new ApiException(403, 'Forbidden', sprintf('The key lacks the scope "%s".', $scope));
+        }
+    }
+
+    /**
+     * The store of a request: the one in the path, else the key's only store.
+     *
+     * @throws ApiException 403 (store not allowed) / 400 (no store given and the key has several)
+     */
+    public function store(?string $fromPath): string
+    {
+        if ($fromPath !== null) {
+            if (!in_array($fromPath, $this->stores, true)) {
+                throw new ApiException(403, 'Forbidden', sprintf('The key has no access to the store "%s".', $fromPath));
+            }
+            return $fromPath;
+        }
+        if (count($this->stores) === 1) {
+            return $this->stores[0];
+        }
+        throw new ApiException(400, 'Store required', 'The key has access to several stores: use /v1/stores/{store}/…');
+    }
+}

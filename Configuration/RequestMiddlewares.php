@@ -2,6 +2,13 @@
 
 return [
     'frontend' => [
+        // shop API on its own site (set wapplersystems/commerce-api): answers every request there as JSON – before the
+        // frontend authentication (no session, no cookies) and before any page resolution
+        'wapplersystems/commerce/api' => [
+            'target' => \WapplerSystems\Commerce\Api\ApiMiddleware::class,
+            'after' => ['typo3/cms-frontend/site'],
+            'before' => ['typo3/cms-frontend/authentication', 'typo3/cms-frontend/base-redirect-resolver', 'typo3/cms-frontend/page-resolver', 'wapplersystems/commerce/store'],
+        ],
         // current store (site) for prices, catalog and rules: before every commerce middleware and the plugins
         'wapplersystems/commerce/store' => [
             'target' => \WapplerSystems\Commerce\Store\StoreMiddleware::class,

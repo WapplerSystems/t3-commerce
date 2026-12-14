@@ -1292,6 +1292,66 @@
 			<trans-unit id="product.qty_increments.description">
 				<source>Only multiples of this quantity (e.g. 6 for a carton); 0/1 = any.</source>
 			</trans-unit>
+			<trans-unit id="apikey">
+				<source>API key</source>
+			</trans-unit>
+			<trans-unit id="apikey.title">
+				<source>Name</source>
+			</trans-unit>
+			<trans-unit id="apikey.title.description">
+				<source>Who uses the key, e.g. “ERP Abacus”.</source>
+			</trans-unit>
+			<trans-unit id="apikey.token_prefix">
+				<source>Key starts with</source>
+			</trans-unit>
+			<trans-unit id="apikey.token_prefix.description">
+				<source>The secret itself is shown once after saving and stored as hash only.</source>
+			</trans-unit>
+			<trans-unit id="apikey.regenerate">
+				<source>Generate a new secret</source>
+			</trans-unit>
+			<trans-unit id="apikey.regenerate.description">
+				<source>Saving replaces the secret; the old one stops working at once.</source>
+			</trans-unit>
+			<trans-unit id="apikey.scopes">
+				<source>Permissions</source>
+			</trans-unit>
+			<trans-unit id="apikey.scope.orders_read">
+				<source>Read orders</source>
+			</trans-unit>
+			<trans-unit id="apikey.scope.orders_write">
+				<source>Change orders (status, shipments)</source>
+			</trans-unit>
+			<trans-unit id="apikey.scope.stock_write">
+				<source>Set stock</source>
+			</trans-unit>
+			<trans-unit id="apikey.scope.prices_write">
+				<source>Set prices</source>
+			</trans-unit>
+			<trans-unit id="apikey.scope.products_read">
+				<source>Read products</source>
+			</trans-unit>
+			<trans-unit id="apikey.scope.products_write">
+				<source>Create and change products</source>
+			</trans-unit>
+			<trans-unit id="apikey.stores">
+				<source>Stores</source>
+			</trans-unit>
+			<trans-unit id="apikey.stores.description">
+				<source>The key sees only these stores. Several: the client names the store in the path (/v1/stores/{store}/…).</source>
+			</trans-unit>
+			<trans-unit id="apikey.allowed_ips">
+				<source>Allowed addresses</source>
+			</trans-unit>
+			<trans-unit id="apikey.allowed_ips.description">
+				<source>One per line, also ranges (192.0.2.0/24) and wildcards. Empty: any address.</source>
+			</trans-unit>
+			<trans-unit id="apikey.expires">
+				<source>Valid until</source>
+			</trans-unit>
+			<trans-unit id="apikey.last_used">
+				<source>Last used</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

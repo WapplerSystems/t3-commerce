@@ -863,3 +863,38 @@ CREATE TABLE tx_wscommerce_currency_rate (
 	PRIMARY KEY (uid),
 	UNIQUE KEY currency (currency)
 );
+
+#
+# API keys (TCA, root level, administrators): a key for a client of the shop API (ERP, merchandise management). Only
+# the sha256 of the secret is stored; the secret is shown once when the key is created. Scopes and stores limit
+# what the key may do; allowed_ips (lines, CIDR or wildcards) limits where from.
+#
+CREATE TABLE tx_wscommerce_apikey (
+	title varchar(255) DEFAULT '' NOT NULL,
+	token_hash char(64) DEFAULT '' NOT NULL,
+	token_prefix varchar(16) DEFAULT '' NOT NULL,
+	scopes varchar(255) DEFAULT '' NOT NULL,
+	stores varchar(255) DEFAULT '' NOT NULL,
+	allowed_ips text,
+	expires int(11) unsigned DEFAULT '0' NOT NULL,
+	last_used int(11) unsigned DEFAULT '0' NOT NULL,
+	regenerate smallint(5) unsigned DEFAULT '0' NOT NULL,
+	KEY token_hash (token_hash)
+);
+
+#
+# API write requests with an Idempotency-Key: the answer is kept 24 hours – the same request again gets the same
+# answer instead of a second booking (runtime table).
+#
+CREATE TABLE tx_wscommerce_api_request (
+	uid int(11) unsigned NOT NULL auto_increment,
+	crdate int(11) unsigned DEFAULT '0' NOT NULL,
+	apikey int(11) unsigned DEFAULT '0' NOT NULL,
+	idempotency_key varchar(255) DEFAULT '' NOT NULL,
+	request_hash char(64) DEFAULT '' NOT NULL,
+	status_code smallint(5) unsigned DEFAULT '0' NOT NULL,
+	response mediumtext,
+	PRIMARY KEY (uid),
+	UNIQUE KEY key_idempotency (apikey,idempotency_key),
+	KEY crdate (crdate)
+);

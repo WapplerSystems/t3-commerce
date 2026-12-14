@@ -18,6 +18,9 @@ $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['proc
 $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processDatamapClass']['ws_commerce_shipping']
     = \WapplerSystems\Commerce\Hooks\ShippingMethodDataHandlerHook::class;
 // moderated reviews: average and count on the product
+// API keys: random secret on creation / regeneration, stored as hash only
+$GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processDatamapClass']['ws_commerce_apikey']
+    = \WapplerSystems\Commerce\Hooks\ApiKeyDataHandlerHook::class;
 // coupon codes: unique over rules and series, the series generator of the rule form
 $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processDatamapClass']['ws_commerce_coupon']
     = \WapplerSystems\Commerce\Hooks\PriceRuleDataHandlerHook::class;
