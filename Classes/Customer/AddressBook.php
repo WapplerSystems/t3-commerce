@@ -155,19 +155,20 @@ final readonly class AddressBook
     public static function label(array $row): string
     {
         $name = trim(($row['company'] !== '' ? $row['company'] . ', ' : '') . $row['first_name'] . ' ' . $row['last_name']);
-        return $name . ', ' . $row['street'] . ', ' . trim($row['zip'] . ' ' . $row['city']) . ($row['country'] !== '' ? ' (' . $row['country'] . ')' : '');
+        return $name . ', ' . $row['street'] . ', ' . trim($row['zip'] . ' ' . $row['city']) . (($row['region'] ?? '') !== '' ? ', ' . $row['region'] : '') . ($row['country'] !== '' ? ' (' . $row['country'] . ')' : '');
     }
 
     /** @return array<string, string> */
     private static function clean(array $address): array
     {
-        $max = ['company' => 255, 'first_name' => 100, 'last_name' => 100, 'street' => 255, 'zip' => 20, 'city' => 100, 'country' => 2];
+        $max = ['company' => 255, 'first_name' => 100, 'last_name' => 100, 'street' => 255, 'zip' => 20, 'city' => 100, 'region' => 100, 'country' => 2];
         $result = [];
         foreach (self::FIELDS as $field) {
             $value = is_scalar($address[$field] ?? null) ? (string)$address[$field] : '';
             $result[$field] = mb_substr(trim((string)preg_replace('/\p{C}/u', '', $value)), 0, $max[$field]);
         }
         $result['country'] = strtoupper($result['country']);
+        $result['region'] = \WapplerSystems\Commerce\Address\Regions::normalize($result['country'], $result['region']);
         return $result;
     }
 

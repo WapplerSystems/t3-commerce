@@ -167,13 +167,17 @@
         <label class="form-label" for="wsc-create-{prefix}-street"><f:translate key="{ll}create.field.{prefix}_street" /><f:if condition="{required}"> *</f:if></label>
         <input class="form-control" type="text" id="wsc-create-{prefix}-street" name="{prefix}[street]" value="{address.street}" />
     </div>
-    <div class="col-md-3">
+    <div class="col-md-2">
         <label class="form-label" for="wsc-create-{prefix}-zip"><f:translate key="{ll}create.field.{prefix}_zip" /><f:if condition="{required}"> *</f:if></label>
         <input class="form-control" type="text" id="wsc-create-{prefix}-zip" name="{prefix}[zip]" value="{address.zip}" />
     </div>
-    <div class="col-md-5">
+    <div class="col-md-4">
         <label class="form-label" for="wsc-create-{prefix}-city"><f:translate key="{ll}create.field.{prefix}_city" /><f:if condition="{required}"> *</f:if></label>
         <input class="form-control" type="text" id="wsc-create-{prefix}-city" name="{prefix}[city]" value="{address.city}" />
+    </div>
+    <div class="col-md-2">
+        <label class="form-label" for="wsc-create-{prefix}-region"><f:translate key="{ll}create.field.{prefix}_region" /></label>
+        <input class="form-control" type="text" id="wsc-create-{prefix}-region" name="{prefix}[region]" value="{address.region}" autocomplete="off" />
     </div>
     <div class="col-md-4">
         <label class="form-label" for="wsc-create-{prefix}-country"><f:translate key="{ll}create.field.{prefix}_country" /></label>

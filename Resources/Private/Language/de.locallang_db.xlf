@@ -1862,6 +1862,10 @@
 			<trans-unit id="product.msrp.description"><source>Shown as comparison price ("MSRP") when the price is lower.</source><target>Wird als Vergleichspreis („UVP“) gezeigt, wenn der Preis darunter liegt.</target></trans-unit>
 					<trans-unit id="shippingmethod.value_rates"><source>Prices by order value</source><target>Preise nach Bestellwert</target></trans-unit>
 			<trans-unit id="shippingmethod.value_rates.description"><source>One step per line: "from order value = price", e.g. "50 = 10.00". Below the first step the price above applies; with weight or volume rates the higher price applies.</source><target>Eine Stufe pro Zeile: „ab Bestellwert = Preis“, z. B. „50 = 10.00“. Unter der ersten Stufe gilt der Preis oben; mit Gewichts- oder Volumenstaffel gilt der höhere Preis.</target></trans-unit>
+					<trans-unit id="order.address.region"><source>State / province</source><target>Bundesstaat / Provinz</target></trans-unit>
+			<trans-unit id="address.region"><source>State / province</source><target>Bundesstaat / Provinz</target></trans-unit>
+			<trans-unit id="taxrate.region"><source>State / province</source><target>Bundesstaat / Provinz</target></trans-unit>
+			<trans-unit id="taxrate.region.description"><source>Only for addresses in this state or province (code like "MI" or name); empty = the whole country. A rate for the region wins over the country rate.</source><target>Nur für Adressen in diesem Bundesstaat bzw. dieser Provinz (Code wie „MI“ oder Name); leer = das ganze Land. Ein Satz für die Region gilt vor dem Landessatz.</target></trans-unit>
 		</body>
 	</file>
 </xliff>

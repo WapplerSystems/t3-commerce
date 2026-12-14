@@ -4,7 +4,7 @@
 # order as additional field (label + value) – add fields here or in a copy (site setting commerce.forms.checkout).
 #
 # Identifiers the shop reads: email, phone, buyer_reference, buyer_vat_id, billing_*/shipping_* (company, first_name,
-# last_name, street, zip, city, country), shipping_same, shipping_method, payment_method, coupon, comment, terms;
+# last_name, street, zip, city, region, country), shipping_same, shipping_method, payment_method, coupon, comment, terms;
 # for customer accounts billing_book / shipping_book (pick from the address book) and save_addresses.
 identifier: commerceCheckout
 type: Form
@@ -166,6 +166,28 @@ renderables:
               - identifier: StringLength
                 options:
                   maximum: 100
+          - type: Text
+            identifier: billing_region
+            label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.region'
+            properties:
+              fluidAdditionalAttributes:
+                autocomplete: 'billing address-level1'
+                maxlength: '100'
+                data-wsc-recalculate: '1'
+              elementDescription: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.region.description'
+            validators:
+              - identifier: StringLength
+                options:
+                  maximum: 100
+            # required where the country has states / provinces (Address\Regions); tax rates may depend on it
+            variants:
+              - identifier: billing-region-required
+                condition: 'traverse(formValues, "billing_country") in ["US", "CA"]'
+                validators:
+                  - identifier: NotEmpty
+                  - identifier: StringLength
+                    options:
+                      maximum: 100
           - type: SingleSelect
             identifier: billing_country
             label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.country'
@@ -269,6 +291,28 @@ renderables:
               - identifier: StringLength
                 options:
                   maximum: 100
+          - type: Text
+            identifier: shipping_region
+            label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.region'
+            properties:
+              fluidAdditionalAttributes:
+                autocomplete: 'shipping address-level1'
+                maxlength: '100'
+                data-wsc-recalculate: '1'
+              elementDescription: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.region.description'
+            validators:
+              - identifier: StringLength
+                options:
+                  maximum: 100
+            # required where the country has states / provinces (Address\Regions); tax rates may depend on it
+            variants:
+              - identifier: shipping-region-required
+                condition: 'traverse(formValues, "shipping_same") != 1 && traverse(formValues, "shipping_country") in ["US", "CA"]'
+                validators:
+                  - identifier: NotEmpty
+                  - identifier: StringLength
+                    options:
+                      maximum: 100
           - type: SingleSelect
             identifier: shipping_country
             label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.country'

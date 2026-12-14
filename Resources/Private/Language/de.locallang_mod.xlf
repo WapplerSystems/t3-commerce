@@ -1635,6 +1635,8 @@
 				<source>Download as CSV:</source>
 				<target>Als CSV herunterladen:</target>
 			</trans-unit>
+					<trans-unit id="create.field.billing_region"><source>State / province (billing)</source><target>Bundesstaat / Provinz (Rechnung)</target></trans-unit>
+			<trans-unit id="create.field.shipping_region"><source>State / province (delivery)</source><target>Bundesstaat / Provinz (Lieferung)</target></trans-unit>
 		</body>
 	</file>
 </xliff>

@@ -10,8 +10,8 @@ namespace WapplerSystems\Commerce\Checkout;
  */
 final readonly class CheckoutData
 {
-    public const ADDRESS_FIELDS = ['company', 'first_name', 'last_name', 'street', 'zip', 'city', 'country'];
-    private const MAX = ['zip' => 16, 'country' => 2, 'phone' => 64, 'comment' => 2000];
+    public const ADDRESS_FIELDS = ['company', 'first_name', 'last_name', 'street', 'zip', 'city', 'region', 'country'];
+    private const MAX = ['zip' => 16, 'region' => 100, 'country' => 2, 'phone' => 64, 'comment' => 2000];
 
     /**
      * @param array<string, string> $billing
@@ -50,6 +50,8 @@ final readonly class CheckoutData
                 $result[$field] = self::clean($raw[$field] ?? '', self::MAX[$field] ?? 255);
             }
             $result['country'] = strtoupper($result['country']);
+            // states and provinces as code ("Michigan" → "MI") where the country has a list
+            $result['region'] = \WapplerSystems\Commerce\Address\Regions::normalize($result['country'], $result['region']);
             return $result;
         };
         return new self(

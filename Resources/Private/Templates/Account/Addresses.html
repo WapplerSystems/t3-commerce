@@ -17,7 +17,7 @@
                                 <li class="wsc-addresses__item">
                                     <p class="wsc-addresses__text">
                                         <f:if condition="{address.company}">{address.company}<br></f:if>
-                                        {address.first_name} {address.last_name}<br>{address.street}<br>{address.zip} {address.city}<br>{countries.{address.country}}
+                                        {address.first_name} {address.last_name}<br>{address.street}<br>{address.zip} {address.city}<f:if condition="{address.region}">, {address.region}</f:if><br>{countries.{address.country}}
                                     </p>
                                     <p class="wsc-addresses__badges">
                                         <f:if condition="{address.default_billing}"><span class="wsc-badge wsc-badge--paid"><f:translate key="address.isDefaultBilling" extensionName="WsCommerce" /></span></f:if>

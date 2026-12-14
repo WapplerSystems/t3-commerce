@@ -1412,6 +1412,10 @@
 			<trans-unit id="product.msrp.description"><source>Shown as comparison price ("MSRP") when the price is lower.</source></trans-unit>
 					<trans-unit id="shippingmethod.value_rates"><source>Prices by order value</source></trans-unit>
 			<trans-unit id="shippingmethod.value_rates.description"><source>One step per line: "from order value = price", e.g. "50 = 10.00". Below the first step the price above applies; with weight or volume rates the higher price applies.</source></trans-unit>
+					<trans-unit id="order.address.region"><source>State / province</source></trans-unit>
+			<trans-unit id="address.region"><source>State / province</source></trans-unit>
+			<trans-unit id="taxrate.region"><source>State / province</source></trans-unit>
+			<trans-unit id="taxrate.region.description"><source>Only for addresses in this state or province (code like "MI" or name); empty = the whole country. A rate for the region wins over the country rate.</source></trans-unit>
 		</body>
 	</file>
 </xliff>

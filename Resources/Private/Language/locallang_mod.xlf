@@ -1227,6 +1227,8 @@
 			<trans-unit id="report.export">
 				<source>Download as CSV:</source>
 			</trans-unit>
+					<trans-unit id="create.field.billing_region"><source>State / province (billing)</source></trans-unit>
+			<trans-unit id="create.field.shipping_region"><source>State / province (delivery)</source></trans-unit>
 		</body>
 	</file>
 </xliff>

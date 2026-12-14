@@ -89,6 +89,7 @@ final class CheckoutCalculator
         $pickup = $shippingMethod !== null && (bool)$shippingMethod['pickup'];
         $needsShippingAddress = $needsShipping && !$pickup;
         $taxCountry = $needsShippingAddress ? $deliveryCountry : $billingCountry;
+        $taxRegion = (string)(($needsShippingAddress ? $data->deliveryAddress() : $data->billing)['region'] ?? '');
         $shippingCost = new Amount($shippingMethod['cost'] ?? '0');
 
         $paymentMethods = [];
@@ -165,8 +166,8 @@ final class CheckoutCalculator
         $taxTotal = Amount::zero();
         $this->tax->reset();
         $lineTaxes = [];
-        $add = function (Amount $amount, string $taxClass) use (&$perRate, &$taxTotal, $taxCountry, $settings, $reverseCharge, $pricesIncludeTax): array {
-            $rate = $reverseCharge ? '0' : $this->normalizeRate($this->taxRates->rate($taxClass, $taxCountry, $settings->storagePids));
+        $add = function (Amount $amount, string $taxClass) use (&$perRate, &$taxTotal, $taxCountry, $taxRegion, $settings, $reverseCharge, $pricesIncludeTax): array {
+            $rate = $reverseCharge ? '0' : $this->normalizeRate($this->taxRates->rate($taxClass, $taxCountry, $settings->storagePids, $taxRegion));
             $split = $this->tax->share($amount, $rate, $pricesIncludeTax);
             if (!$split['tax']->isZero()) {
                 $perRate[$rate] = ($perRate[$rate] ?? Amount::zero())->add($split['tax']);

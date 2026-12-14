@@ -1622,6 +1622,8 @@
 			</trans-unit>
 					<trans-unit id="product.description"><source>Description</source></trans-unit>
 					<trans-unit id="price.msrp"><source>MSRP</source></trans-unit>
+					<trans-unit id="checkout.field.region"><source>State / province</source></trans-unit>
+			<trans-unit id="checkout.field.region.description"><source>Required for the USA and Canada.</source></trans-unit>
 		</body>
 	</file>
 </xliff>

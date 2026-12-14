@@ -97,14 +97,14 @@ final readonly class EInvoiceBuilder
             ? (string)$order['billing_company']
             : trim($order['billing_first_name'] . ' ' . $order['billing_last_name']);
         $doc->setDocumentBuyer($buyerName)
-            ->setDocumentBuyerAddress((string)$order['billing_street'], trim((string)$order['billing_company']) !== '' ? trim($order['billing_first_name'] . ' ' . $order['billing_last_name']) : null, null, (string)$order['billing_zip'], (string)$order['billing_city'], (string)$order['billing_country'])
+            ->setDocumentBuyerAddress((string)$order['billing_street'], trim((string)$order['billing_company']) !== '' ? trim($order['billing_first_name'] . ' ' . $order['billing_last_name']) : null, null, (string)$order['billing_zip'], (string)$order['billing_city'], (string)$order['billing_country'], ((string)($order['billing_region'] ?? '')) ?: null)
             ->setDocumentBuyerCommunication('EM', (string)$order['email']);
         if (trim((string)($order['buyer_vat_id'] ?? '')) !== '') {
             $doc->addDocumentBuyerTaxRegistration('VA', (string)$order['buyer_vat_id']);
         }
         if ((string)$order['shipping_last_name'] !== '') {
             $doc->setDocumentShipTo(trim(((string)$order['shipping_company'] !== '' ? $order['shipping_company'] . ', ' : '') . $order['shipping_first_name'] . ' ' . $order['shipping_last_name']))
-                ->setDocumentShipToAddress((string)$order['shipping_street'], null, null, (string)$order['shipping_zip'], (string)$order['shipping_city'], (string)$order['shipping_country']);
+                ->setDocumentShipToAddress((string)$order['shipping_street'], null, null, (string)$order['shipping_zip'], (string)$order['shipping_city'], (string)$order['shipping_country'], ((string)($order['shipping_region'] ?? '')) ?: null);
         }
         // BT-72 delivery date: shipped date, else the order date
         $doc->setDocumentSupplyChainEvent((new \DateTimeImmutable())->setTimestamp((int)($order['shipped_at'] ?? 0) ?: (int)$order['crdate']));

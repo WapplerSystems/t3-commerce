@@ -15,7 +15,7 @@ $amount = static fn(string $field): array => [
 ];
 $address = [];
 foreach (['billing', 'shipping'] as $type) {
-    foreach (['company', 'first_name', 'last_name', 'street', 'zip', 'city', 'country'] as $field) {
+    foreach (['company', 'first_name', 'last_name', 'street', 'zip', 'city', 'region', 'country'] as $field) {
         $address[$type . '_' . $field] = [
             'label' => $ll . '.address.' . $field,
             'config' => ['type' => 'input', 'size' => $field === 'zip' || $field === 'country' ? 8 : 30, 'readOnly' => true],
@@ -124,8 +124,8 @@ return [
     'palettes' => [
         'head' => ['showitem' => 'order_number, crdate, --linebreak--, status, payment_status'],
         'totals' => ['showitem' => 'subtotal, discount_total, coupon_code, --linebreak--, shipping_total, payment_fee, --linebreak--, tax_total, grand_total, currency'],
-        'billing' => ['showitem' => 'billing_company, --linebreak--, billing_first_name, billing_last_name, --linebreak--, billing_street, --linebreak--, billing_zip, billing_city, billing_country'],
-        'shipping' => ['showitem' => 'shipping_company, --linebreak--, shipping_first_name, shipping_last_name, --linebreak--, shipping_street, --linebreak--, shipping_zip, shipping_city, shipping_country'],
+        'billing' => ['showitem' => 'billing_company, --linebreak--, billing_first_name, billing_last_name, --linebreak--, billing_street, --linebreak--, billing_zip, billing_city, billing_region, billing_country'],
+        'shipping' => ['showitem' => 'shipping_company, --linebreak--, shipping_first_name, shipping_last_name, --linebreak--, shipping_street, --linebreak--, shipping_zip, shipping_city, shipping_region, shipping_country'],
         'payment' => ['showitem' => 'payment_title, payment_provider'],
         'dates' => ['showitem' => 'paid_at, shipped_at, --linebreak--, completed_at, canceled_at'],
     ],

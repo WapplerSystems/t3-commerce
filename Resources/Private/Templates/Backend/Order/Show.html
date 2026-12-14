@@ -49,13 +49,13 @@
             <div class="row g-3">
                 <div class="col-md-4">
                     <h2 class="h4"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:billing" /></h2>
-                    <p><f:if condition="{order.billing_company}">{order.billing_company}<br></f:if>{order.billing_first_name} {order.billing_last_name}<br>{order.billing_street}<br>{order.billing_zip} {order.billing_city}<br>{order.billing_country}</p>
+                    <p><f:if condition="{order.billing_company}">{order.billing_company}<br></f:if>{order.billing_first_name} {order.billing_last_name}<br>{order.billing_street}<br>{order.billing_zip} {order.billing_city}<f:if condition="{order.billing_region}">, {order.billing_region}</f:if><br>{order.billing_country}</p>
                     <p><a href="mailto:{order.email}">{order.email}</a><f:if condition="{order.phone}"><br>{order.phone}</f:if></p>
                 </div>
                 <div class="col-md-4">
                     <h2 class="h4"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:shippingAddress" /></h2>
                     <f:if condition="{order.shipping_last_name}">
-                        <f:then><p><f:if condition="{order.shipping_company}">{order.shipping_company}<br></f:if>{order.shipping_first_name} {order.shipping_last_name}<br>{order.shipping_street}<br>{order.shipping_zip} {order.shipping_city}<br>{order.shipping_country}</p></f:then>
+                        <f:then><p><f:if condition="{order.shipping_company}">{order.shipping_company}<br></f:if>{order.shipping_first_name} {order.shipping_last_name}<br>{order.shipping_street}<br>{order.shipping_zip} {order.shipping_city}<f:if condition="{order.shipping_region}">, {order.shipping_region}</f:if><br>{order.shipping_country}</p></f:then>
                         <f:else><p class="text-body-secondary"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:noShippingAddress" /></p></f:else>
                     </f:if>
                 </div>

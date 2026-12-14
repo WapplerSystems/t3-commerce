@@ -196,7 +196,12 @@ address away.
   shipping address, tax class), payment methods (provider invoice / prepayment / cash,
   fee fixed or percent, min/max total, currencies, countries, customer groups, "only with shipping methods" – e.g. cash
   only with pickup; a method restricted this way is not offered for orders without shipping) and tax rates (tax class + country,
-  "all countries" as fallback). Products have a tax class (standard, reduced, special, exempt).
+  optionally a state / province, "all countries" as fallback). Products have a tax class (standard, reduced, special,
+  exempt).
+- **States and provinces:** for the USA and Canada (`Address\Regions`) addresses have a state / province – required in
+  the checkout, the account's address book and the backend order form, stored as code ("Michigan" → `MI`). The
+  fields only appear when the shop delivers to such a country. A tax rate with a region (US sales tax) wins over the
+  country's rate; the region also goes into e-invoices, the order API and the CSV export.
 - **Shipping by size:** products have dimensions as shipped (length, width, height in cm, packaging included). The
   shippable lines form a shipment (`Shipping\Shipment`: weight, volume, longest edge, girth = longest edge + 2 × the
   others, heaviest piece). A shipping method can set limits – max. total weight, weight per piece, length, girth,

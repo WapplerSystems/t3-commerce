@@ -85,6 +85,26 @@ renderables:
           - identifier: StringLength
             options:
               maximum: 100
+      - type: Text
+        identifier: region
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.region'
+        properties:
+          fluidAdditionalAttributes:
+            autocomplete: address-level1
+            maxlength: '100'
+          elementDescription: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.region.description'
+        validators:
+          - identifier: StringLength
+            options:
+              maximum: 100
+        variants:
+          - identifier: region-required
+            condition: 'traverse(formValues, "country") in ["US", "CA"]'
+            validators:
+              - identifier: NotEmpty
+              - identifier: StringLength
+                options:
+                  maximum: 100
       - type: SingleSelect
         identifier: country
         label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.field.country'

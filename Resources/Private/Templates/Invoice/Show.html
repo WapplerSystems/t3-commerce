@@ -95,7 +95,7 @@ Swiss QR bill layout: 210 × 105 mm at the bottom of its own page, receipt 62 mm
                 <f:if condition="{order.billing_company}">{order.billing_company}<br></f:if>
                 {order.billing_first_name} {order.billing_last_name}<br>
                 {order.billing_street}<br>
-                {order.billing_zip} {order.billing_city}<br>
+                {order.billing_zip} {order.billing_city}<f:if condition="{order.billing_region}">, {order.billing_region}</f:if><br>
                 <f:variable name="country" value="{order.billing_country}" />{f:if(condition: '{countries.{country}}', then: '{countries.{country}}', else: country)}
             </div>
         </div>

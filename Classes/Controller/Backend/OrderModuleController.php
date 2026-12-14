@@ -615,6 +615,15 @@ final class OrderModuleController
         if (!in_array($form['billing']['country'] ?? '', $settings->countries, true)) {
             $missing[] = 'billing_country';
         }
+        // state / province where the country has them (USA, Canada)
+        foreach (['billing', 'shipping'] as $type) {
+            if ($type === 'shipping' && $form['shipping_same']) {
+                continue;
+            }
+            if (\WapplerSystems\Commerce\Address\Regions::has((string)($form[$type]['country'] ?? '')) && trim($form[$type]['region'] ?? '') === '') {
+                $missing[] = $type . '_region';
+            }
+        }
         return $missing;
     }
 

@@ -30,14 +30,14 @@
 <f:if condition="{order.billing_company}">{order.billing_company}
 </f:if>{order.billing_first_name} {order.billing_last_name}
 {order.billing_street}
-{order.billing_zip} {order.billing_city}, {order.billing_country}
+{order.billing_zip} {order.billing_city}<f:if condition="{order.billing_region}">, {order.billing_region}</f:if>, {order.billing_country}
 {order.email}
 <f:if condition="{order.shipping_last_name}">
 <f:translate key="checkout.shipping" extensionName="WsCommerce" languageKey="{languageKey}" />:
 <f:if condition="{order.shipping_company}">{order.shipping_company}
 </f:if>{order.shipping_first_name} {order.shipping_last_name}
 {order.shipping_street}
-{order.shipping_zip} {order.shipping_city}, {order.shipping_country}
+{order.shipping_zip} {order.shipping_city}<f:if condition="{order.shipping_region}">, {order.shipping_region}</f:if>, {order.shipping_country}
 </f:if>
 <f:translate key="checkout.methods" extensionName="WsCommerce" languageKey="{languageKey}" />: <f:if condition="{order.shipping_title}">{order.shipping_title}, </f:if>{order.payment_title}
 <f:if condition="{order.comment}">

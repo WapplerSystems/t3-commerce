@@ -49,6 +49,10 @@ class CheckoutFormFactory extends AbstractCommerceFormFactory
         if (!($context['cartReminder'] ?? false)) {
             $remove[] = 'cart_reminder';
         }
+        // state / province only where a delivery country has them (USA, Canada)
+        if (array_intersect(array_map('strval', array_keys($countries)), \WapplerSystems\Commerce\Address\Regions::countries()) === []) {
+            array_push($remove, 'billing_region', 'shipping_region');
+        }
         foreach ((array)($context['hiddenFields'] ?? []) as $identifier) {
             if (!in_array($identifier, self::ESSENTIAL, true)) {
                 $remove[] = (string)$identifier;

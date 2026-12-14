@@ -29,6 +29,10 @@ class AddressFormFactory extends AbstractCommerceFormFactory
                 return $element;
             });
         }
+        // state / province only where a country of the shop has them (USA, Canada)
+        if (array_intersect(array_map('strval', array_keys($countries)), \WapplerSystems\Commerce\Address\Regions::countries()) === []) {
+            $configuration = self::changeElement($configuration, 'region', static fn() => null);
+        }
         return self::changeElement($configuration, 'country', static function (array $element) use ($countries): array {
             $element['properties']['options'] = $countries;
             return $element;

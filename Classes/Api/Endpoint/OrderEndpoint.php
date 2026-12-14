@@ -27,7 +27,7 @@ use WapplerSystems\Commerce\Shipping\ShipmentService;
  */
 final readonly class OrderEndpoint
 {
-    private const ADDRESS = ['company', 'first_name', 'last_name', 'street', 'zip', 'city', 'country'];
+    private const ADDRESS = ['company', 'first_name', 'last_name', 'street', 'zip', 'city', 'region', 'country'];
 
     public function __construct(
         private ConnectionPool $connectionPool,

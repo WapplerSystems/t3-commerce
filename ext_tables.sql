@@ -511,6 +511,8 @@ CREATE TABLE tx_wscommerce_coupon_usage (
 CREATE TABLE tx_wscommerce_domain_model_taxrate (
 	tax_class varchar(32) DEFAULT 'standard' NOT NULL,
 	country char(2) DEFAULT '' NOT NULL,
+	# state / province (code like "MI" or name, Address\Regions); empty = the whole country
+	region varchar(100) DEFAULT '' NOT NULL,
 	rate decimal(7,4) DEFAULT '0.0000' NOT NULL,
 	KEY class_country (tax_class,country)
 );
@@ -539,6 +541,7 @@ CREATE TABLE tx_wscommerce_order (
 	billing_street varchar(255) DEFAULT '' NOT NULL,
 	billing_zip varchar(16) DEFAULT '' NOT NULL,
 	billing_city varchar(255) DEFAULT '' NOT NULL,
+	billing_region varchar(100) DEFAULT '' NOT NULL,
 	billing_country char(2) DEFAULT '' NOT NULL,
 	shipping_same smallint(5) unsigned DEFAULT '1' NOT NULL,
 	shipping_company varchar(255) DEFAULT '' NOT NULL,
@@ -547,6 +550,7 @@ CREATE TABLE tx_wscommerce_order (
 	shipping_street varchar(255) DEFAULT '' NOT NULL,
 	shipping_zip varchar(16) DEFAULT '' NOT NULL,
 	shipping_city varchar(255) DEFAULT '' NOT NULL,
+	shipping_region varchar(100) DEFAULT '' NOT NULL,
 	shipping_country char(2) DEFAULT '' NOT NULL,
 	shipping_method int(11) unsigned DEFAULT '0' NOT NULL,
 	shipping_title varchar(255) DEFAULT '' NOT NULL,
@@ -707,6 +711,7 @@ CREATE TABLE tx_wscommerce_address (
 	street varchar(255) DEFAULT '' NOT NULL,
 	zip varchar(20) DEFAULT '' NOT NULL,
 	city varchar(100) DEFAULT '' NOT NULL,
+	region varchar(100) DEFAULT '' NOT NULL,
 	country char(2) DEFAULT '' NOT NULL,
 	default_billing smallint(5) unsigned DEFAULT '0' NOT NULL,
 	default_shipping smallint(5) unsigned DEFAULT '0' NOT NULL,

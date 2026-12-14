@@ -34,12 +34,17 @@ return [
                 'sortItems' => ['label' => 'asc'],
             ],
         ],
+        'region' => [
+            'label' => $ll . '.region',
+            'description' => $ll . '.region.description',
+            'config' => ['type' => 'input', 'size' => 20, 'max' => 100, 'eval' => 'trim', 'placeholder' => 'MI'],
+        ],
         'rate' => [
             'label' => $ll . '.rate',
             'config' => ['type' => 'number', 'format' => 'decimal', 'range' => ['lower' => 0, 'upper' => 100]],
         ],
     ],
     'types' => [
-        '0' => ['showitem' => 'title, tax_class, country, rate'],
+        '0' => ['showitem' => 'title, tax_class, country, region, rate'],
     ],
 ];
