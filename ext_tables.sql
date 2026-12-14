@@ -4,6 +4,8 @@
 # Do not name an index "parent": TYPO3 adds INDEX parent (pid) to every TCA table itself.
 #
 CREATE TABLE tx_wscommerce_domain_model_product (
+	# 1 not individually, 2 catalog, 3 search, 4 catalog and search (Product\Visibility, Magento's values)
+	visibility smallint(5) unsigned DEFAULT '4' NOT NULL,
 	# manufacturer's suggested retail price (UVP / MSRP), shown as comparison when the price is lower
 	msrp decimal(12,4) DEFAULT NULL,
 	# texts: shown on the detail page (description), in listings and above the price (short_description); SEO

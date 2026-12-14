@@ -80,6 +80,10 @@ final class ProductController extends ActionController
     public function showAction(int $product = 0): ResponseInterface
     {
         $row = $product > 0 ? $this->catalog->findByUid($product) : null;
+        // parts sold only through a bundle / grouped product have no page of their own
+        if ($row !== null && (int)($row['visibility'] ?? \WapplerSystems\Commerce\Product\Visibility::CATALOG_AND_SEARCH) === \WapplerSystems\Commerce\Product\Visibility::NOT_INDIVIDUALLY) {
+            $row = null;
+        }
         if ($row === null) {
             throw new PropagateResponseException(
                 GeneralUtility::makeInstance(ErrorController::class)->pageNotFoundAction($this->request, 'Product not found'),

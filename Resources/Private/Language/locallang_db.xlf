@@ -1418,6 +1418,12 @@
 			<trans-unit id="taxrate.region.description"><source>Only for addresses in this state or province (code like "MI" or name); empty = the whole country. A rate for the region wins over the country rate.</source></trans-unit>
 					<trans-unit id="shippingmethod.regions"><source>States / provinces</source></trans-unit>
 			<trans-unit id="shippingmethod.regions.description"><source>"AK, HI": only for these; "!AK, !HI": for all but these; empty: all. Codes or names (USA, Canada).</source></trans-unit>
+					<trans-unit id="product.visibility"><source>Visibility</source></trans-unit>
+			<trans-unit id="product.visibility.description"><source>"Not individually": no listing, no search, no page – for parts of bundles and grouped products.</source></trans-unit>
+			<trans-unit id="product.visibility.1"><source>Not individually</source></trans-unit>
+			<trans-unit id="product.visibility.2"><source>Catalog</source></trans-unit>
+			<trans-unit id="product.visibility.3"><source>Search</source></trans-unit>
+			<trans-unit id="product.visibility.4"><source>Catalog and search</source></trans-unit>
 		</body>
 	</file>
 </xliff>

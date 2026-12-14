@@ -2,7 +2,7 @@
 
 $ll = 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_db.xlf:product';
 
-$general = '--div--;core.form.tabs:general, product_type, title, slug, sku, attribute_set, request_only, short_description, description';
+$general = '--div--;core.form.tabs:general, product_type, title, slug, sku, attribute_set, visibility, request_only, short_description, description';
 $seo = '--div--;' . $ll . '.tab.seo, meta_title, meta_description';
 $media = '--div--;' . $ll . '.tab.media, images';
 $links = '--div--;' . $ll . '.tab.links, links_related, links_upsell, links_crosssell';
@@ -62,6 +62,22 @@ return [
         'title' => [
             'label' => $ll . '.title',
             'config' => ['type' => 'input', 'size' => 50, 'max' => 255, 'required' => true],
+        ],
+        'visibility' => [
+            'label' => $ll . '.visibility',
+            'description' => $ll . '.visibility.description',
+            'l10n_mode' => 'exclude',
+            'config' => [
+                'type' => 'select',
+                'renderType' => 'selectSingle',
+                'default' => 4,
+                'items' => [
+                    ['label' => $ll . '.visibility.4', 'value' => 4],
+                    ['label' => $ll . '.visibility.2', 'value' => 2],
+                    ['label' => $ll . '.visibility.3', 'value' => 3],
+                    ['label' => $ll . '.visibility.1', 'value' => 1],
+                ],
+            ],
         ],
         'msrp' => [
             'label' => $ll . '.msrp',

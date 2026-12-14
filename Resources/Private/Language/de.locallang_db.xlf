@@ -1868,6 +1868,12 @@
 			<trans-unit id="taxrate.region.description"><source>Only for addresses in this state or province (code like "MI" or name); empty = the whole country. A rate for the region wins over the country rate.</source><target>Nur für Adressen in diesem Bundesstaat bzw. dieser Provinz (Code wie „MI“ oder Name); leer = das ganze Land. Ein Satz für die Region gilt vor dem Landessatz.</target></trans-unit>
 					<trans-unit id="shippingmethod.regions"><source>States / provinces</source><target>Bundesstaaten / Provinzen</target></trans-unit>
 			<trans-unit id="shippingmethod.regions.description"><source>"AK, HI": only for these; "!AK, !HI": for all but these; empty: all. Codes or names (USA, Canada).</source><target>„AK, HI“: nur für diese; „!AK, !HI“: für alle außer diesen; leer: alle. Codes oder Namen (USA, Kanada).</target></trans-unit>
+					<trans-unit id="product.visibility"><source>Visibility</source><target>Sichtbarkeit</target></trans-unit>
+			<trans-unit id="product.visibility.description"><source>"Not individually": no listing, no search, no page – for parts of bundles and grouped products.</source><target>„Nicht einzeln“: nicht in Listen, nicht in der Suche, keine eigene Seite – für Teile von Bundles und gruppierten Produkten.</target></trans-unit>
+			<trans-unit id="product.visibility.1"><source>Not individually</source><target>Nicht einzeln sichtbar</target></trans-unit>
+			<trans-unit id="product.visibility.2"><source>Catalog</source><target>Katalog</target></trans-unit>
+			<trans-unit id="product.visibility.3"><source>Search</source><target>Suche</target></trans-unit>
+			<trans-unit id="product.visibility.4"><source>Catalog and search</source><target>Katalog und Suche</target></trans-unit>
 		</body>
 	</file>
 </xliff>

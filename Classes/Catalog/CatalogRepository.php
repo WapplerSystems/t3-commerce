@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace WapplerSystems\Commerce\Catalog;
 
+use WapplerSystems\Commerce\Product\Visibility;
+
 use Doctrine\DBAL\ArrayParameterType;
 use TYPO3\CMS\Core\Context\Context;
 use TYPO3\CMS\Core\Context\LanguageAspect;
@@ -112,12 +114,18 @@ final class CatalogRepository
                 $qb->expr()->eq('l.link_type', $qb->createNamedParameter($linkType)),
             )
             ->orderBy('l.sorting');
+        if ($linkType !== 'grouped') {
+            // related / up-sell / cross-sell link to product pages; parts of a grouped product may have none
+            $qb->andWhere($qb->expr()->neq('p.visibility', Visibility::NOT_INDIVIDUALLY));
+        }
         return $this->overlay($qb->executeQuery()->fetchAllAssociative());
     }
 
     private function listingQueryBuilder(CatalogQuery $query): QueryBuilder
     {
         $qb = $this->baseQueryBuilder();
+        // listings show what is visible in the catalog (not search-only products, not bundle / grouped parts)
+        $qb->andWhere($qb->expr()->in('p.visibility', Visibility::inCatalog()));
         if ($query->storagePids !== []) {
             $qb->andWhere($qb->expr()->in('p.pid', $qb->createNamedParameter($query->storagePids, ArrayParameterType::INTEGER)));
         }

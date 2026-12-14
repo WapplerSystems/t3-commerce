@@ -242,7 +242,7 @@ final class ProductIndexer
         $qb = $this->connectionPool->getQueryBuilderForTable(ProductRowRepository::TABLE);
         $qb->getRestrictions()->removeAll()->add(new DeletedRestriction())->add(new HiddenRestriction());
         $qb->select('*')->from(ProductRowRepository::TABLE)
-            ->where($qb->expr()->in('sys_language_uid', [0, -1]), $qb->expr()->eq('parent', 0))
+            ->where($qb->expr()->in('sys_language_uid', [0, -1]), $qb->expr()->eq('parent', 0), $qb->expr()->in('visibility', \WapplerSystems\Commerce\Product\Visibility::inSearch()))
             ->orderBy('uid');
         if ($uids !== null) {
             $qb->andWhere($qb->expr()->in('uid', $qb->createNamedParameter($uids, ArrayParameterType::INTEGER)));

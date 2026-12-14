@@ -622,6 +622,7 @@ final class ProductImporter
             'stock' => preg_match('/^-?\d+$/', $value) ? null : sprintf('stock "%s" is not a whole number', $value),
             'backorders', 'request_only', 'hidden' => in_array($value, ['0', '1'], true) ? null : sprintf('%s must be 0 or 1', $field),
             'price_type' => in_array($value, ['dynamic', 'fixed'], true) ? null : 'price_type must be dynamic or fixed',
+            'visibility' => in_array($value, ['1', '2', '3', '4'], true) ? null : 'visibility must be 1 (not individually), 2 (catalog), 3 (search) or 4 (both)',
             'tax_class' => in_array($value, array_column(TaxClass::tcaItems(), 'value'), true) ? null : sprintf('unknown tax class "%s"', $value),
             'sites' => array_diff(array_map('trim', explode(',', $value)), $this->stores) === [] ? null : sprintf('unknown store in "%s"', $value),
             'title', 'meta_title' => mb_strlen($value) <= 255 ? null : sprintf('%s longer than 255 characters', $field),

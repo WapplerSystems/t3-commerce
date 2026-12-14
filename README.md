@@ -88,6 +88,10 @@ happens after payment. New types (subscription, rental, voucher) plug in without
 Content elements (group "Commerce"): **Product list**, **Product detail**, **Cart** and **Mini cart** (also as
 `lib.commerceMiniCart` for the page header of a theme: `<f:cObject typoscriptObjectPath="lib.commerceMiniCart" />`).
 
+**Visibility** per product (Magento's values): catalog and search (default), catalog only, search only, or not
+individually – no listing, no search result, no page; such products are still sold as parts of a bundle or grouped
+product. Related / up-sell / cross-sell links leave them out.
+
 1. Add the site set `wapplersystems/commerce` to the site. Site settings: currency (`commerce.currency`),
    detail page (`commerce.detailPid`), cart page (`commerce.cartPid` – without it there is no "Add to cart"),
    products per page (`commerce.itemsPerPage`).
@@ -1083,7 +1087,7 @@ vendor/bin/typo3 wscommerce:product:import --pid=<folder> products.csv [--catego
 
 - **Rows and columns:** a header row; one row per product, matched by `sku` in the folder (new SKUs are created).
   Fixed columns: `product_type`, `title`, `slug`, `price`, `special_price`, `tax_class`, `stock`, `backorders`,
-  `weight`, `length`, `width`, `height`, `request_only`, `price_type`, `sites`, `hidden`, `msrp`, `short_description`,
+  `weight`, `length`, `width`, `height`, `request_only`, `price_type`, `sites`, `hidden`, `visibility` (1–4), `msrp`, `short_description`,
   `description` (HTML of the rich text fields), `meta_title`, `meta_description`, `attribute_set` (title),
   `parent_sku`, `categories`, `images`, `related_skus`, `upsell_skus`, `crosssell_skus`, `grouped_skus`,
   `tier_prices`. Every other column is an attribute code. `;` or `,` as delimiter (detected), UTF-8.
