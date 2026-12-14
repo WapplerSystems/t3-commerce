@@ -27,6 +27,9 @@ abstract class CommerceTestCase extends FunctionalTestCase
 {
     protected array $testExtensionsToLoad = ['wapplersystems/form', 'wapplersystems/commerce'];
 
+    /** order and customer mails are built but not sent */
+    protected array $configurationToUseInTestInstance = ['MAIL' => ['transport' => 'null']];
+
     protected const SITE = 'main';
     protected const BASE = 'https://shop.example.com/';
 
@@ -95,13 +98,24 @@ abstract class CommerceTestCase extends FunctionalTestCase
         return $qb->executeQuery()->fetchAssociative();
     }
 
+    /** A further store on root page 2 (same catalog, own settings). */
+    protected function writeSecondSite(string $identifier = 'second', string $base = 'https://second.example.com/', array $settings = []): void
+    {
+        $this->writeSiteFiles($identifier, $base, 2, $settings);
+    }
+
     private function writeSite(): void
     {
-        $directory = Environment::getConfigPath() . '/sites/' . self::SITE;
+        $this->writeSiteFiles(self::SITE, self::BASE, 1, $this->siteSettings());
+    }
+
+    private function writeSiteFiles(string $identifier, string $base, int $root, array $settings): void
+    {
+        $directory = Environment::getConfigPath() . '/sites/' . $identifier;
         @mkdir($directory, 0775, true);
         file_put_contents($directory . '/config.yaml', Yaml::dump([
-            'base' => self::BASE,
-            'rootPageId' => 1,
+            'base' => $base,
+            'rootPageId' => $root,
             'dependencies' => ['wapplersystems/commerce'],
             'imports' => [['resource' => 'EXT:ws_commerce/Configuration/Routes/Default.yaml']],
             'languages' => [['title' => 'Deutsch', 'enabled' => true, 'languageId' => 0, 'base' => '/', 'locale' => 'de_DE.UTF-8', 'flag' => 'de']],
@@ -115,7 +129,7 @@ abstract class CommerceTestCase extends FunctionalTestCase
             'storagePid' => (string)self::$demo['folder'],
             'orderNumberPrefix' => 'TEST-',
             'mail' => ['from' => 'shop@example.com', 'fromName' => 'Test Shop', 'shopEmail' => 'orders@example.com'],
-        ], $this->siteSettings())], 99, 2));
+        ], $settings)], 99, 2));
         $this->get(CacheManager::class)->getCache('core')->flush();
         $this->get(SiteFinder::class)->getAllSites(false);
     }
