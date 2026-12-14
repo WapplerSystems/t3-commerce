@@ -133,7 +133,8 @@ Magento's quote model: a cart (`tx_wscommerce_cart`) with lines (`tx_wscommerce_
   On login a guest cart is merged into the customer's cart. The middleware `wapplersystems/commerce/cart` sets this
   up and touches the database only when the cookie is present.
 - **What is bought:** simple, virtual and downloadable products as they are; the chosen variant of a configurable
-  product; every part with a quantity of a grouped product as its own line. Bundles follow with stage 2.
+  product; every part with a quantity of a grouped product as its own line; a bundle with the customer's choice
+  (see "Bundles" below).
   Custom options (text, text area, date, dropdown, radio, checkbox, multiple; fixed or percentage surcharge) are
   validated and stored per line; file uploads are not supported yet.
 - **Prices are never stored:** every display calculates again – tier prices with the line quantity, customer group
@@ -426,6 +427,26 @@ Magento's base currency + display currencies. Prices are stored and every order 
   ECB reference rates, stored by `vendor/bin/typo3 wscommerce:currency:update` (scheduler, daily) and crossed over EUR
   for stores in other currencies. A currency without a rate is not offered. If the ECB cannot be reached, the stored
   rates stay.
+
+## Bundles
+
+A bundle product (Magento "bundle") has options – dropdown or radio (one choice), checkbox or multi (any number),
+required or optional – with selections: products (simple, also a variant of a configurable product, virtual,
+downloadable without extra links), a default quantity, "customer may change quantity", "selected by default" and, for
+fixed-price bundles, a surcharge (amount or percent of the bundle price, negative for cheaper choices).
+
+- **Detail page:** one field per option and quantity fields where allowed; the price is "from" the cheapest choice of
+  the required options (also in lists and the search index). A required option without an available selection makes
+  the bundle unbuyable.
+- **Price:** dynamic – the sum of the chosen products' own prices (special, tier and catalog rule prices at their total
+  quantity) × their quantities; fixed – the bundle's own price plus the surcharges × quantities.
+- **Cart, checkout, order:** one cart item with the choice; shown as the bundle and its parts. Every part is a line of
+  its own: with a dynamic price it carries its price and **its own tax class** (a box of coffee at 2.6 % and cups at
+  8.1 % is taxed per part), with a fixed price the bundle line carries the price and tax class, the parts are listed at
+  0. The parts carry stock, weight and shipping; the number of bundles is limited by the parts' stock. Order items of
+  parts get a detail line "Part of: <bundle> (n ×)", so mails, invoices and the backend show what they belong to.
+- Not yet: a live price on the detail page while choosing (the cart shows the total), reordering a bundle from the
+  account (its parts are added one by one).
 
 ## Price rules and coupons
 

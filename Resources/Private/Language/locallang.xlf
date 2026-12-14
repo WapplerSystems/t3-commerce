@@ -1593,6 +1593,21 @@
 			<trans-unit id="review.anonymous">
 				<source>Anonymous</source>
 			</trans-unit>
+			<trans-unit id="cart.bundlePartOf">
+				<source>Part of: %s (%d ×)</source>
+			</trans-unit>
+			<trans-unit id="bundle.none">
+				<source>None</source>
+			</trans-unit>
+			<trans-unit id="bundle.quantityOf">
+				<source>Quantity: %s</source>
+			</trans-unit>
+			<trans-unit id="cart.notice.bundle_option_required">
+				<source>Please choose: %s</source>
+			</trans-unit>
+			<trans-unit id="cart.bundle">
+				<source>Bundle</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

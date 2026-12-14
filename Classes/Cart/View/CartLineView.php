@@ -52,5 +52,22 @@ final readonly class CartLineView
         public string $giftRule = '',
         /** quantity steps of the product (input step) */
         public int $quantityStep = 1,
+        /**
+         * Bundles: the cart item of the bundle, its role ('head' = priced line of a fixed-price bundle, 'part' = a
+         * chosen component), title, product (for the link), number of bundles, total of one row of bundles (dynamic:
+         * the sum of its parts) and whether this part is the first of its bundle (the cart draws the bundle's head
+         * row before it for a dynamic bundle, which has no priced head line).
+         */
+        public int $bundleItem = 0,
+        public string $bundleRole = '',
+        public string $bundleTitle = '',
+        public int $bundleProduct = 0,
+        public int $bundleQty = 0,
+        public string $bundleTotal = '',
+        public string $bundleUnit = '',
+        public bool $bundleFirst = false,
+        public bool $bundleFixed = false,
+        public string $bundleOption = '',
+        public int $bundleMaxQuantity = 0,
     ) {}
 }

@@ -25,7 +25,8 @@ use WapplerSystems\Commerce\ProductType\ProductTypeRegistry;
  * - simple / virtual / downloadable: the product itself
  * - configurable: the chosen variant (must be a visible child), custom options of the parent
  * - grouped: every part with a quantity > 0 becomes its own line, all or nothing
- * - bundle: not yet (stage 2)
+ * - bundle: one cart item with the customer's choice (BundleResolver); build() shows it as its parts – each part a line
+ *   with its own price and tax class (dynamic price) or a priced head line with the parts at 0 (fixed price)
  *
  * Quantities are whole pieces, 1–9999. Products with own stock cannot be added beyond it unless backorders are allowed;
  * several lines of the same product (other options) share the stock. Prices are calculated on every build():
@@ -48,6 +49,7 @@ final class CartService
         private readonly ProductViewFactory $views,
         private readonly EventDispatcherInterface $eventDispatcher,
         private readonly HashService $hashService,
+        private readonly BundleResolver $bundles,
     ) {}
 
     /**
@@ -56,7 +58,7 @@ final class CartService
      * @param array<int|string, mixed> $links downloadable: ticked optional download links
      * @throws CartException nothing is added
      */
-    public function add(int $product, int $quantity = 1, int $variant = 0, array $parts = [], array $options = [], array $links = []): void
+    public function add(int $product, int $quantity = 1, int $variant = 0, array $parts = [], array $options = [], array $links = [], array $bundle = [], array $bundleQty = []): void
     {
         $row = $this->catalog->findByUid($product) ?? throw new CartException('product_unavailable');
         $type = (string)$row['product_type'];
@@ -65,6 +67,7 @@ final class CartService
         $lines = match (true) {
             $type === 'grouped' => $this->groupedLines($row, $parts),
             $type === 'configurable' => [$this->configurableLine($row, $variant, $quantity, $options)],
+            $type === 'bundle' => [[$row, 0, $this->quantity($quantity), [BundleResolver::OPTION_KEY => $this->bundles->normalize($row, $bundle, $bundleQty)], (string)$row['title']]],
             $this->types->has($type) && $this->types->get($type)->isDirectlyPurchasable()
                 => [[$row, 0, $this->quantity($quantity), $this->withLinks((int)$row['uid'], $this->customOptions->normalize((int)$row['uid'], $options), $links), (string)$row['title']]],
             default => throw new CartException('not_purchasable', [(string)$row['title']]),
@@ -80,6 +83,16 @@ final class CartService
             $limits = SaleQuantity::limits($bought, $parentUid > 0 ? $this->catalog->findByUid($parentUid) : null);
             if ($limits['max'] > 0 && $already + $qty > $limits['max']) {
                 throw new CartException('quantity_max', [$title, $limits['max']]);
+            }
+            if ((string)$bought['product_type'] === 'bundle') {
+                // the parts carry the stock: every chosen product times its quantity per bundle
+                foreach ($this->bundles->parts((int)$bought['uid'], $lines[0][3][BundleResolver::OPTION_KEY]) as $part) {
+                    $partStock = $this->stock($part['product']);
+                    $need = $part['qty'] * $qty + ($inCart[(int)$part['product']['uid']] ?? 0);
+                    if ($partStock !== null && $need > $partStock) {
+                        throw new CartException('stock_insufficient', [(string)$part['product']['title'], max(0, intdiv($partStock - ($inCart[(int)$part['product']['uid']] ?? 0), $part['qty']))]);
+                    }
+                }
             }
             if ($stock !== null && $already + $qty > $stock) {
                 throw new CartException('stock_insufficient', [$title, max(0, $stock - $already)]);
@@ -178,11 +191,21 @@ final class CartService
             $parent = (int)$item['parent_product'] > 0 ? $this->catalog->findByUid((int)$item['parent_product']) : null;
             $valid = $bought !== null
                 && $this->types->has((string)$bought['product_type'])
-                && $this->types->get((string)$bought['product_type'])->isDirectlyPurchasable()
+                && ($this->types->get((string)$bought['product_type'])->isDirectlyPurchasable() || (string)$bought['product_type'] === 'bundle')
                 && ((int)$item['parent_product'] === 0 ? (int)$bought['parent'] === 0 : ($parent !== null && (int)$bought['parent'] === (int)$parent['uid']));
             if (!$valid) {
                 $this->repository->removeItem($cartUid, (int)$item['uid']);
                 $notices[] = $this->notice('warning', 'line_unavailable', [$title]);
+                continue;
+            }
+
+            if ((string)$bought['product_type'] === 'bundle') {
+                $bundleLines = $this->bundleLines($cartUid, $item, $bought, $priceContext, $language, $consumed, $notices);
+                foreach ($bundleLines as $line) {
+                    $lines[] = $line;
+                    $subtotal = $subtotal->add(new Amount($line->rowTotal));
+                }
+                $count += $bundleLines === [] ? 0 : $bundleLines[0]->bundleQty;
                 continue;
             }
 
@@ -315,6 +338,121 @@ final class CartService
             // read again: the repairs above may have changed the revision
             $this->version($cartUid),
         );
+    }
+
+    /**
+     * A bundle item as lines: dynamic price – one line per chosen part with its own price and tax class (the cart
+     * draws the bundle's head row from the first part); fixed price – a priced head line in the bundle's tax class and
+     * the parts at 0. Parts carry stock, weight and shipping. The number of bundles follows the stock of the parts;
+     * a choice that is no longer valid removes the item with a notice.
+     *
+     * @param array<int, int> $consumed product uid => pieces already in earlier lines
+     * @param list<array{type: string, key: string, arguments: list<string|int>}> $notices
+     * @return list<CartLineView>
+     */
+    private function bundleLines(int $cartUid, array $item, array $bundle, PriceContext $priceContext, SiteLanguage $language, array &$consumed, array &$notices): array
+    {
+        $title = (string)$bundle['title'];
+        $stored = $item['options'] ? (array)json_decode((string)$item['options'], true) : [];
+        $choice = (array)($stored[BundleResolver::OPTION_KEY] ?? []);
+        try {
+            // checked again: an option may have become required, a selection may be gone
+            $chosen = [];
+            $quantities = [];
+            foreach ($choice as $option => $picked) {
+                foreach ((array)$picked as $pick) {
+                    $chosen[$option][] = (int)($pick['s'] ?? 0);
+                    $quantities[(int)($pick['s'] ?? 0)] = (int)($pick['q'] ?? 1);
+                }
+            }
+            $normalized = $this->bundles->normalize($bundle, $chosen, $quantities);
+            // quantities fixed by the shop win over stored ones (normalize applies default_qty where not changeable)
+        } catch (CartException) {
+            $this->repository->removeItem($cartUid, (int)$item['uid']);
+            $notices[] = $this->notice('warning', 'line_options_changed', [$title]);
+            return [];
+        }
+        $parts = $this->bundles->parts((int)$bundle['uid'], $normalized);
+        $quantity = (int)$item['quantity'];
+        $maxBundles = self::MAX_QUANTITY;
+        foreach ($parts as $part) {
+            $stock = $this->stock($part['product']);
+            if ($stock !== null) {
+                $maxBundles = min($maxBundles, intdiv(max(0, $stock - ($consumed[(int)$part['product']['uid']] ?? 0)), $part['qty']));
+            }
+        }
+        if ($maxBundles <= 0) {
+            $this->repository->removeItem($cartUid, (int)$item['uid']);
+            $notices[] = $this->notice('warning', 'line_out_of_stock', [$title]);
+            return [];
+        }
+        $limits = SaleQuantity::limits($bundle);
+        $allowed = SaleQuantity::adjust($quantity, $limits, $maxBundles);
+        if ($allowed === null) {
+            $this->repository->removeItem($cartUid, (int)$item['uid']);
+            $notices[] = $this->notice('warning', 'line_below_minimum', [$title, $limits['min']]);
+            return [];
+        }
+        if ($allowed !== $quantity) {
+            $notices[] = $this->notice('warning', $allowed < $quantity ? 'quantity_reduced' : 'quantity_raised_min', [$title, $allowed, $limits['min'], $limits['max'], $limits['step']]);
+            $quantity = $allowed;
+            $this->repository->setQuantity($cartUid, (int)$item['uid'], $quantity);
+        }
+        foreach ($parts as $part) {
+            $consumed[(int)$part['product']['uid']] = ($consumed[(int)$part['product']['uid']] ?? 0) + $part['qty'] * $quantity;
+        }
+
+        $fixed = (string)($bundle['price_type'] ?? 'dynamic') === 'fixed';
+        $price = $this->bundles->price($bundle, $parts, $priceContext, $quantity);
+        $bundleTotal = new Amount(bcmul($price['unit']->toDecimalString(2), (string)$quantity, 2));
+        $meta = [
+            'bundleItem' => (int)$item['uid'],
+            'bundleTitle' => $title,
+            'bundleProduct' => (int)$bundle['uid'],
+            'bundleQty' => $quantity,
+            'bundleTotal' => $bundleTotal->toDecimalString(2),
+            'bundleUnit' => $price['unit']->toDecimalString(2),
+            'bundleFixed' => $fixed,
+            'bundleMaxQuantity' => min($maxBundles, $limits['max'] > 0 ? $limits['max'] : self::MAX_QUANTITY),
+        ];
+        $lines = [];
+        if ($fixed) {
+            $lines[] = new CartLineView(
+                (int)$item['uid'], (int)$bundle['uid'], $title, (string)$bundle['sku'], $this->views->image($bundle), [], [],
+                $quantity, $meta['bundleMaxQuantity'],
+                $price['unit']->toDecimalString(2), $price['regular']->toDecimalString(2), $price['unit']->isLessThan($price['regular']), $bundleTotal->toDecimalString(2),
+                (int)$bundle['uid'], 0, 'bundle', (string)($bundle['tax_class'] ?? '') ?: 'standard',
+                // the parts ship (weight, dimensions); the head line only carries the price
+                false,
+                ...$meta,
+                quantityStep: $limits['step'],
+                bundleRole: 'head',
+            );
+        }
+        foreach ($parts as $index => $part) {
+            $product = $part['product'];
+            $pieces = $part['qty'] * $quantity;
+            $unit = $fixed ? Amount::zero() : $price['parts'][$index];
+            $type = (string)$product['product_type'];
+            $lines[] = new CartLineView(
+                // negative and per bundle item: never collides with a cart item or a gift line (-rule uid)
+                -(10000000 + (int)$item['uid'] * 100 + $index),
+                (int)$product['uid'], (string)$product['title'], (string)$product['sku'], $this->views->image($product), [], [],
+                $pieces, $pieces,
+                $unit->toDecimalString(2), $unit->toDecimalString(2), false,
+                (new Amount(bcmul($unit->toDecimalString(2), (string)$pieces, 2)))->toDecimalString(2),
+                (int)$product['uid'], 0, $type, (string)($product['tax_class'] ?? '') ?: 'standard',
+                $this->types->has($type) && $this->types->get($type)->isShippable(),
+                [], [],
+                (string)($product['weight'] ?? '0'), (string)($product['length'] ?? '0'), (string)($product['width'] ?? '0'), (string)($product['height'] ?? '0'),
+                false,
+                ...$meta,
+                bundleRole: 'part',
+                bundleFirst: $index === 0,
+                bundleOption: $part['option'],
+            );
+        }
+        return $lines;
     }
 
     /**

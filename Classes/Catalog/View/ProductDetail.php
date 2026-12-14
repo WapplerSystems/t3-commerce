@@ -32,5 +32,7 @@ final readonly class ProductDetail
         public array $downloadLinks = [],
         /** @var array{min: int, max: int, step: int} quantity limits for the quantity field (SaleQuantity) */
         public array $quantityLimits = ['min' => 1, 'max' => 0, 'step' => 1],
+        /** bundle: options with their selections for the choice on the detail page */
+        public array $bundleOptions = [],
     ) {}
 }

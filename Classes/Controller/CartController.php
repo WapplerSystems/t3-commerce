@@ -86,12 +86,14 @@ final class CartController extends ActionController
      * @param array<int|string, mixed> $parts
      * @param array<int|string, mixed> $options
      * @param array<int|string, mixed> $links
+     * @param array<int|string, mixed> $bundle bundle: option uid => selection uid(s)
+     * @param array<int|string, mixed> $bundleQty bundle: selection uid => quantity (where the customer may change it)
      */
-    public function addAction(int $product = 0, int $quantity = 1, int $variant = 0, array $parts = [], array $options = [], array $links = []): ResponseInterface
+    public function addAction(int $product = 0, int $quantity = 1, int $variant = 0, array $parts = [], array $options = [], array $links = [], array $bundle = [], array $bundleQty = []): ResponseInterface
     {
         if ($this->isPost()) {
             try {
-                $this->cart->add($product, $quantity, $variant, $parts, $options, $links);
+                $this->cart->add($product, $quantity, $variant, $parts, $options, $links, $bundle, $bundleQty);
             } catch (CartException $e) {
                 $this->rememberError($e);
             }

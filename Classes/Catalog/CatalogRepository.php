@@ -67,12 +67,12 @@ final class CatalogRepository
      * @param list<int> $uids
      * @return list<array<string, mixed>>
      */
-    public function findByUids(array $uids): array
+    public function findByUids(array $uids, bool $includeVariants = false): array
     {
         if ($uids === []) {
             return [];
         }
-        $qb = $this->baseQueryBuilder();
+        $qb = $this->baseQueryBuilder(variants: $includeVariants);
         $qb->select('p.*')->andWhere($qb->expr()->in('p.uid', $qb->createNamedParameter($uids, ArrayParameterType::INTEGER)));
         $rows = [];
         foreach ($this->overlay($qb->executeQuery()->fetchAllAssociative()) as $row) {

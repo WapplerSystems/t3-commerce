@@ -208,6 +208,14 @@
 .wsc-cart__totals { margin: 0 0 0 auto; min-width: min(100%, 18rem); }
 .wsc-cart__total-row { display: flex; justify-content: space-between; gap: 1rem; font-size: 1.15rem; font-weight: 700; }
 .wsc-cart__total-row dd { margin: 0; }
+.wsc-summary__line--part { padding-left: 1rem; font-size: .9rem; color: var(--wsc-muted); }
+.wsc-bundle__qty { width: auto; margin-top: .5rem; }
+.wsc-bundle__qty .wsc-input { max-width: 6.5rem; }
+.wsc-cart__bundle-head td { border-bottom: 0; }
+.wsc-cart__bundle-part td { padding-top: .2rem; padding-bottom: .2rem; font-size: .95rem; }
+.wsc-cart__product--part { padding-left: 1.25rem; gap: .5rem; }
+.wsc-cart__part-mark { color: var(--wsc-muted); }
+.wsc-cart__part-option { color: var(--wsc-muted); }
 .wsc-cart__gift-price { display: inline-flex; flex-direction: column; align-items: flex-end; }
 .wsc-badge--gift { display: inline-block; white-space: normal; margin-top: .2rem; color: var(--wsc-ok); font-weight: 600; font-size: .85rem; }
 .wsc-cart__sub-row { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: .25rem; }

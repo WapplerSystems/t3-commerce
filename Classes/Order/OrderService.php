@@ -163,12 +163,15 @@ final class OrderService
             $downloadsLabel = $languageService->sL('LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:cart.downloads') ?: 'Downloads';
             // free items: a detail line, so mails, invoices and the backend say why the price is 0
             $giftLabel = $languageService->sL('LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:cart.giftOf') ?: 'Free item: %s';
+            // bundle parts: mails, invoices and the backend show what they belong to
+            $bundleLabel = $languageService->sL('LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:cart.bundlePartOf') ?: 'Part of: %s (%d ×)';
             foreach ($summary->cart->lines as $sorting => $line) {
                 $details = array_merge(
                     array_map(static fn($axis) => $axis->label . ': ' . $axis->text, $line->variant),
                     array_map(static fn(array $option) => $option['title'] . ': ' . $option['value'], $line->options),
                     $line->linkTitles !== [] ? [$downloadsLabel . ': ' . implode(', ', $line->linkTitles)] : [],
                     $line->gift ? [sprintf($giftLabel, $line->giftRule)] : [],
+                    $line->bundleRole === 'part' ? [sprintf($bundleLabel, $line->bundleTitle, $line->bundleQty)] : [],
                 );
                 $item = [
                     'pid' => $settings->orderStoragePid,

@@ -2123,6 +2123,26 @@
 				<source>Anonymous</source>
 				<target>Anonym</target>
 			</trans-unit>
+			<trans-unit id="cart.bundlePartOf" approved="yes">
+				<source>Part of: %s (%d ×)</source>
+				<target>Teil von: %s (%d ×)</target>
+			</trans-unit>
+			<trans-unit id="bundle.none" approved="yes">
+				<source>None</source>
+				<target>Keine</target>
+			</trans-unit>
+			<trans-unit id="bundle.quantityOf" approved="yes">
+				<source>Quantity: %s</source>
+				<target>Menge: %s</target>
+			</trans-unit>
+			<trans-unit id="cart.notice.bundle_option_required" approved="yes">
+				<source>Please choose: %s</source>
+				<target>Bitte wählen Sie: %s</target>
+			</trans-unit>
+			<trans-unit id="cart.bundle" approved="yes">
+				<source>Bundle</source>
+				<target>Paket</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

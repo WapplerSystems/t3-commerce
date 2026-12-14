@@ -37,47 +37,96 @@
                     </thead>
                     <tbody>
                         <f:for each="{cart.lines}" as="line">
-                            <tr>
-                                <td>
-                                    <div class="wsc-cart__product">
-                                        <f:if condition="{line.image}">
-                                            <f:image image="{line.image}" maxWidth="120" maxHeight="120" class="wsc-cart__image" alt="" />
-                                        </f:if>
-                                        <div>
-                                            <f:if condition="{settings.detailPid}">
-                                                <f:then><f:link.action action="show" controller="Product" extensionName="WsCommerce" pluginName="ProductDetail" pageUid="{settings.detailPid}" arguments="{product: line.linkProduct}" class="wsc-cart__title">{line.title}</f:link.action></f:then>
-                                                <f:else><span class="wsc-cart__title">{line.title}</span></f:else>
+                            <f:if condition="{line.bundleRole} == 'part'">
+                                <f:then>
+                                    <f:if condition="{line.bundleFirst} && !{line.bundleFixed}">
+                                        <f:comment>dynamic bundle: no priced head line – its head row comes from the first part (quantity and remove act on the bundle)</f:comment>
+                                        <tr class="wsc-cart__bundle-head">
+                                            <td>
+                                                <div class="wsc-cart__product"><div>
+                                                    <f:if condition="{settings.detailPid}">
+                                                        <f:then><f:link.action action="show" controller="Product" extensionName="WsCommerce" pluginName="ProductDetail" pageUid="{settings.detailPid}" arguments="{product: line.bundleProduct}" class="wsc-cart__title">{line.bundleTitle}</f:link.action></f:then>
+                                                        <f:else><span class="wsc-cart__title">{line.bundleTitle}</span></f:else>
+                                                    </f:if>
+                                                    <span class="wsc-badge"><f:translate key="cart.bundle" extensionName="WsCommerce" /></span>
+                                                </div></div>
+                                            </td>
+                                            <td class="wsc-table__num" data-label="{f:translate(key: 'cart.unitPrice', extensionName: 'WsCommerce')}"><commerce:price amount="{line.bundleUnit}" currency="{currency}" /></td>
+                                            <td class="wsc-table__num" data-label="{f:translate(key: 'detail.quantity', extensionName: 'WsCommerce')}">
+                                                <label class="wsc-visually-hidden" for="wsc-line-{line.bundleItem}"><f:translate key="detail.quantity" extensionName="WsCommerce" />: {line.bundleTitle}</label>
+                                                <input class="wsc-input wsc-input--qty" type="number" id="wsc-line-{line.bundleItem}" form="wsc-cart-update" name="tx_wscommerce_cart[quantities][{line.bundleItem}]" value="{line.bundleQty}" min="0" max="{line.bundleMaxQuantity}" step="1" inputmode="numeric" />
+                                            </td>
+                                            <td class="wsc-table__num" data-label="{f:translate(key: 'cart.rowTotal', extensionName: 'WsCommerce')}"><strong><commerce:price amount="{line.bundleTotal}" currency="{currency}" /></strong></td>
+                                            <td>
+                                                <form method="post" action="{f:uri.page()}">
+                                                    <input type="hidden" name="tx_wscommerce_cart[action]" value="remove" />
+                                                    <input type="hidden" name="tx_wscommerce_cart[item]" value="{line.bundleItem}" />
+                                                    <button type="submit" class="wsc-button wsc-button--link"><f:translate key="cart.remove" extensionName="WsCommerce" /><span class="wsc-visually-hidden">: {line.bundleTitle}</span></button>
+                                                </form>
+                                            </td>
+                                        </tr>
+                                    </f:if>
+                                    <tr class="wsc-cart__bundle-part">
+                                        <td>
+                                            <div class="wsc-cart__product wsc-cart__product--part">
+                                                <span aria-hidden="true" class="wsc-cart__part-mark">└</span>
+                                                <div>
+                                                    <span class="wsc-cart__part-option">{line.bundleOption}:</span> {line.title}
+                                                    <span class="wsc-card__sku"><f:translate key="sku" extensionName="WsCommerce" /> {line.sku}</span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="wsc-table__num" data-label="{f:translate(key: 'cart.unitPrice', extensionName: 'WsCommerce')}"><f:if condition="{line.bundleFixed}"><f:then>–</f:then><f:else><commerce:price amount="{line.unitPrice}" currency="{currency}" /></f:else></f:if></td>
+                                        <td class="wsc-table__num" data-label="{f:translate(key: 'detail.quantity', extensionName: 'WsCommerce')}">{line.quantity}</td>
+                                        <td class="wsc-table__num" data-label="{f:translate(key: 'cart.rowTotal', extensionName: 'WsCommerce')}"><f:if condition="{line.bundleFixed}"><f:then>–</f:then><f:else><commerce:price amount="{line.rowTotal}" currency="{currency}" /></f:else></f:if></td>
+                                        <td></td>
+                                    </tr>
+                                </f:then>
+                                <f:else>
+                                <tr>
+                                    <td>
+                                        <div class="wsc-cart__product">
+                                            <f:if condition="{line.image}">
+                                                <f:image image="{line.image}" maxWidth="120" maxHeight="120" class="wsc-cart__image" alt="" />
                                             </f:if>
-                                            <f:if condition="{line.variant} || {line.options} || {line.linkTitles}">
-                                                <ul class="wsc-cart__details">
-                                                    <f:for each="{line.variant}" as="axis"><li>{axis.label}: {axis.text}</li></f:for>
-                                                    <f:for each="{line.options}" as="option"><li>{option.title}: {option.value}</li></f:for>
-                                                    <f:if condition="{line.linkTitles}"><li><f:translate key="cart.downloads" extensionName="WsCommerce" />: <f:for each="{line.linkTitles}" as="title" iteration="i">{title}<f:if condition="!{i.isLast}">, </f:if></f:for></li></f:if>
-                                                </ul>
-                                            </f:if>
-                                            <span class="wsc-card__sku"><f:translate key="sku" extensionName="WsCommerce" /> {line.sku}</span>
+                                            <div>
+                                                <f:if condition="{settings.detailPid}">
+                                                    <f:then><f:link.action action="show" controller="Product" extensionName="WsCommerce" pluginName="ProductDetail" pageUid="{settings.detailPid}" arguments="{product: line.linkProduct}" class="wsc-cart__title">{line.title}</f:link.action></f:then>
+                                                    <f:else><span class="wsc-cart__title">{line.title}</span></f:else>
+                                                </f:if>
+                                                <f:if condition="{line.variant} || {line.options} || {line.linkTitles}">
+                                                    <ul class="wsc-cart__details">
+                                                        <f:for each="{line.variant}" as="axis"><li>{axis.label}: {axis.text}</li></f:for>
+                                                        <f:for each="{line.options}" as="option"><li>{option.title}: {option.value}</li></f:for>
+                                                        <f:if condition="{line.linkTitles}"><li><f:translate key="cart.downloads" extensionName="WsCommerce" />: <f:for each="{line.linkTitles}" as="title" iteration="i">{title}<f:if condition="!{i.isLast}">, </f:if></f:for></li></f:if>
+                                                    </ul>
+                                                </f:if>
+                                                <f:if condition="{line.bundleRole} == 'head'"><span class="wsc-badge"><f:translate key="cart.bundle" extensionName="WsCommerce" /></span></f:if>
+                                                <span class="wsc-card__sku"><f:translate key="sku" extensionName="WsCommerce" /> {line.sku}</span>
+                                            </div>
                                         </div>
-                                    </div>
-                                </td>
-                                <td class="wsc-table__num" data-label="{f:translate(key: 'cart.unitPrice', extensionName: 'WsCommerce')}">
-                                    <f:if condition="{line.onRequest}"><f:then><span class="wsc-price__request"><f:translate key="price.requestOnly" extensionName="WsCommerce" /></span></f:then><f:else>
-                                    <span class="{f:if(condition: line.isReduced, then: 'wsc-price__current--reduced')}"><commerce:price amount="{line.unitPrice}" currency="{currency}" /></span>
-                                    </f:else></f:if>
-                                    <f:if condition="{line.isReduced}"><br><s class="wsc-price__regular"><span class="wsc-visually-hidden"><f:translate key="price.regular" extensionName="WsCommerce" />: </span><commerce:price amount="{line.regularUnitPrice}" currency="{currency}" /></s></f:if>
-                                </td>
-                                <td class="wsc-table__num" data-label="{f:translate(key: 'detail.quantity', extensionName: 'WsCommerce')}">
-                                    <label class="wsc-visually-hidden" for="wsc-line-{line.uid}"><f:translate key="detail.quantity" extensionName="WsCommerce" />: {line.title}</label>
-                                    <input class="wsc-input wsc-input--qty" type="number" id="wsc-line-{line.uid}" form="wsc-cart-update" name="tx_wscommerce_cart[quantities][{line.uid}]" value="{line.quantity}" min="0" max="{line.maxQuantity}" step="{line.quantityStep}" inputmode="numeric" />
-                                </td>
-                                <td class="wsc-table__num" data-label="{f:translate(key: 'cart.rowTotal', extensionName: 'WsCommerce')}"><strong><f:if condition="{line.onRequest}"><f:then>–</f:then><f:else><commerce:price amount="{line.rowTotal}" currency="{currency}" /></f:else></f:if></strong></td>
-                                <td>
-                                    <form method="post" action="{f:uri.page()}">
-                                        <input type="hidden" name="tx_wscommerce_cart[action]" value="remove" />
-                                        <input type="hidden" name="tx_wscommerce_cart[item]" value="{line.uid}" />
-                                        <button type="submit" class="wsc-button wsc-button--link"><f:translate key="cart.remove" extensionName="WsCommerce" /><span class="wsc-visually-hidden">: {line.title}</span></button>
-                                    </form>
-                                </td>
-                            </tr>
+                                    </td>
+                                    <td class="wsc-table__num" data-label="{f:translate(key: 'cart.unitPrice', extensionName: 'WsCommerce')}">
+                                        <f:if condition="{line.onRequest}"><f:then><span class="wsc-price__request"><f:translate key="price.requestOnly" extensionName="WsCommerce" /></span></f:then><f:else>
+                                        <span class="{f:if(condition: line.isReduced, then: 'wsc-price__current--reduced')}"><commerce:price amount="{line.unitPrice}" currency="{currency}" /></span>
+                                        </f:else></f:if>
+                                        <f:if condition="{line.isReduced}"><br><s class="wsc-price__regular"><span class="wsc-visually-hidden"><f:translate key="price.regular" extensionName="WsCommerce" />: </span><commerce:price amount="{line.regularUnitPrice}" currency="{currency}" /></s></f:if>
+                                    </td>
+                                    <td class="wsc-table__num" data-label="{f:translate(key: 'detail.quantity', extensionName: 'WsCommerce')}">
+                                        <label class="wsc-visually-hidden" for="wsc-line-{line.uid}"><f:translate key="detail.quantity" extensionName="WsCommerce" />: {line.title}</label>
+                                        <input class="wsc-input wsc-input--qty" type="number" id="wsc-line-{line.uid}" form="wsc-cart-update" name="tx_wscommerce_cart[quantities][{line.uid}]" value="{line.quantity}" min="0" max="{line.maxQuantity}" step="{line.quantityStep}" inputmode="numeric" />
+                                    </td>
+                                    <td class="wsc-table__num" data-label="{f:translate(key: 'cart.rowTotal', extensionName: 'WsCommerce')}"><strong><f:if condition="{line.onRequest}"><f:then>–</f:then><f:else><commerce:price amount="{line.rowTotal}" currency="{currency}" /></f:else></f:if></strong></td>
+                                    <td>
+                                        <form method="post" action="{f:uri.page()}">
+                                            <input type="hidden" name="tx_wscommerce_cart[action]" value="remove" />
+                                            <input type="hidden" name="tx_wscommerce_cart[item]" value="{line.uid}" />
+                                            <button type="submit" class="wsc-button wsc-button--link"><f:translate key="cart.remove" extensionName="WsCommerce" /><span class="wsc-visually-hidden">: {line.title}</span></button>
+                                        </form>
+                                    </td>
+                                </tr>
+                                </f:else>
+                            </f:if>
                         </f:for>
                         <f:comment>Free items of cart rules: come and go with the rule, cannot be changed or removed.</f:comment>
                         <f:for each="{giftLines}" as="line">

@@ -43,7 +43,42 @@ final class ProductViewFactory
         private readonly CustomOptionRepository $customOptions,
         private readonly DownloadableLinkRepository $downloadLinks,
         private readonly \WapplerSystems\Commerce\Pricing\SitePriceRepository $sitePrices,
+        private readonly \WapplerSystems\Commerce\Cart\BundleResolver $bundles,
     ) {}
+
+    /**
+     * Options of a bundle for the detail page: per selection its price label (dynamic: the product's price; fixed:
+     * the surcharge) and availability. A required option without an available selection makes the bundle unbuyable.
+     *
+     * @return list<array{uid: int, title: string, input_type: string, is_required: bool, selections: list<array<string, mixed>>}>
+     */
+    private function bundleOptions(array $row, PriceContext $priceContext): array
+    {
+        $fixed = (string)($row['price_type'] ?? 'dynamic') === 'fixed';
+        $result = [];
+        foreach ($this->bundles->options((int)$row['uid']) as $option) {
+            $selections = [];
+            foreach ($option['selections'] as $selection) {
+                $product = $selection['product'];
+                $type = (string)$product['product_type'];
+                $price = $this->bundles->price($row, [['option' => $option['title'], 'selection' => $selection, 'product' => $product, 'qty' => 1]], $priceContext);
+                $selections[] = [
+                    'uid' => $selection['uid'],
+                    'title' => (string)$product['title'],
+                    'sku' => (string)$product['sku'],
+                    'defaultQty' => $selection['default_qty'],
+                    'canChangeQty' => $selection['can_change_qty'],
+                    'isDefault' => $selection['is_default'],
+                    'inStock' => !$this->types->has($type) || !$this->types->get($type)->hasOwnStock() || self::available($product),
+                    // dynamic: price of one piece; fixed: surcharge of one piece (0 = included)
+                    'price' => $fixed ? $price['parts'][0]->toDecimalString(2) : $price['unit']->toDecimalString(2),
+                    'surcharge' => $fixed,
+                ];
+            }
+            $result[] = ['uid' => $option['uid'], 'title' => $option['title'], 'input_type' => $option['input_type'], 'is_required' => $option['is_required'], 'selections' => $selections];
+        }
+        return $result;
+    }
 
     /**
      * @param list<array<string, mixed>> $rows
@@ -108,9 +143,12 @@ final class ProductViewFactory
         $card = $this->card($row, $priceContext);
         $parts = $row['product_type'] === 'grouped' ? $this->cards($this->catalog->findLinked($uid, 'grouped'), $priceContext) : [];
         $type = (string)$row['product_type'];
+        $bundleOptions = $type === 'bundle' ? $this->bundleOptions($row, $priceContext) : [];
         $purchasable = match ($type) {
             'configurable' => array_filter($variants, static fn(VariantView $v) => $v->inStock) !== [],
             'grouped' => $parts !== [],
+            'bundle' => $bundleOptions !== [] && array_filter($bundleOptions, static fn(array $o) => $o['is_required']
+                && array_filter($o['selections'], static fn(array $s) => $s['inStock']) === []) === [],
             default => $this->types->has($type) && $this->types->get($type)->isDirectlyPurchasable() && $card->inStock,
         };
 
@@ -138,6 +176,7 @@ final class ProductViewFactory
             $purchasable,
             $type === 'downloadable' ? $this->downloadLinkViews($uid) : [],
             \WapplerSystems\Commerce\Cart\SaleQuantity::limits($row),
+            $bundleOptions,
         );
     }
 
