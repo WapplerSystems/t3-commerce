@@ -431,6 +431,18 @@ product types, SKUs – a variant counts with type, SKU and categories of its pa
   **coupon code** the rule applies only when the customer enters the code – in the cart or at checkout (case-insensitive).
   Limits: uses in total and per customer (fe_user, guests by e-mail); they are checked when the code is entered and again
   under a row lock when the order is placed. A canceled order gives its use back.
+- **Conditions (cart rules):** besides the fixed fields, a condition tree like Magento's – groups with "all/any of
+  these conditions are true/false", nested. Cart values (subtotal, total quantity, weight, delivery country and
+  postcode, shipping and payment method), "an item is (not) found in the cart with …" and "the total quantity/amount of
+  the items with … is …"; item conditions: category, SKU, product type, price, quantity, row total and every product
+  attribute (options, flags, numbers, texts; a variant also sees its parent). On the cart page delivery address and
+  methods are not known yet – conditions on them are not met there, the checkout decides.
+- **Actions:** "apply to items" (a tree of item conditions) picks the lines that get the discount. Besides percent and
+  a fixed amount for the cart: an amount per piece and "buy X get Y free" (Y of every X + Y pieces). "Every X pieces"
+  (only whole steps count) and "max. pieces per item" limit the pieces. Free shipping for the whole shipment or only for
+  the discounted items – the shipping cost is then computed for the other items (0 if none is left).
+- Both trees are stored as JSON (`conditions`, `actions`) and normalized on save (unknown or misplaced nodes are
+  dropped); the backend form shows an editor for them (`RuleConditionsElement`, `rule-conditions.js`).
 - **Coupon series:** with "generated codes" a cart rule accepts a series of single codes instead of one code (records
   "Coupon code", `tx_wscommerce_domain_model_coupon`, in the folder of the rule; each code with its own number of uses,
   default 1, on top of the rule's limits). Generate them in the rule form ("number of new codes", length, prefix, uses per

@@ -26,6 +26,12 @@ services:
     resource: '../Classes/Backend/*'
     public: true
 
+  # FormEngine elements are created via GeneralUtility::makeInstance (NodeFactory): public for DI
+  WapplerSystems\Commerce\Backend\Form\Element\:
+    resource: '../Classes/Backend/Form/Element/*'
+    public: true
+    shared: false
+
   # DataHandler hooks are created via GeneralUtility::makeInstance: must be public for DI
   WapplerSystems\Commerce\Hooks\:
     resource: '../Classes/Hooks/*'

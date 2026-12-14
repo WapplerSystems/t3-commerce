@@ -37,6 +37,12 @@ final readonly class Shipment
         return new self($pieces);
     }
 
+    /** No shippable piece (e.g. all of them ship for free under a cart rule). */
+    public function isEmpty(): bool
+    {
+        return $this->pieces === [];
+    }
+
     /** Total weight in kg. */
     public function weight(): string
     {

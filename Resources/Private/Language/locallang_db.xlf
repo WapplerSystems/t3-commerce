@@ -1208,6 +1208,48 @@
 			<trans-unit id="coupon.times_used">
 				<source>Used</source>
 			</trans-unit>
+			<trans-unit id="pricerule.free_shipping.0">
+				<source>No</source>
+			</trans-unit>
+			<trans-unit id="pricerule.free_shipping.1">
+				<source>For the whole shipment</source>
+			</trans-unit>
+			<trans-unit id="pricerule.free_shipping.2">
+				<source>Only for the items that get the discount</source>
+			</trans-unit>
+			<trans-unit id="pricerule.conditions">
+				<source>Conditions</source>
+			</trans-unit>
+			<trans-unit id="pricerule.conditions.description">
+				<source>When the rule applies: cart values, items in the cart, sums of matching items – combined with all/any and nested. In addition to the fields below (all must hold).</source>
+			</trans-unit>
+			<trans-unit id="pricerule.actions">
+				<source>Apply to items</source>
+			</trans-unit>
+			<trans-unit id="pricerule.actions.description">
+				<source>Which items get the discount. Empty = all (or those of the categories/types/SKUs in the conditions tab).</source>
+			</trans-unit>
+			<trans-unit id="pricerule.discount_step">
+				<source>Every X pieces / buy X</source>
+			</trans-unit>
+			<trans-unit id="pricerule.discount_step.description">
+				<source>Percent and amount per piece: only whole steps of X pieces count. Buy X get Y: X.</source>
+			</trans-unit>
+			<trans-unit id="pricerule.discount_qty">
+				<source>Max. pieces per item</source>
+			</trans-unit>
+			<trans-unit id="pricerule.discount_qty.description">
+				<source>At most this many pieces of an item get the discount; 0 = all.</source>
+			</trans-unit>
+			<trans-unit id="pricerule.action_type.fixed_item">
+				<source>Amount off per piece</source>
+			</trans-unit>
+			<trans-unit id="pricerule.action_type.buy_x_get_y">
+				<source>Buy X get Y free</source>
+			</trans-unit>
+			<trans-unit id="pricerule.discount.description_cart">
+				<source>Percent, amount (whole cart or per piece) – for “buy X get Y” the number Y of free pieces.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

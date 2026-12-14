@@ -1610,6 +1610,62 @@
 				<source>Used</source>
 				<target>Genutzt</target>
 			</trans-unit>
+			<trans-unit id="pricerule.free_shipping.0" approved="yes">
+				<source>No</source>
+				<target>Nein</target>
+			</trans-unit>
+			<trans-unit id="pricerule.free_shipping.1" approved="yes">
+				<source>For the whole shipment</source>
+				<target>Für die ganze Sendung</target>
+			</trans-unit>
+			<trans-unit id="pricerule.free_shipping.2" approved="yes">
+				<source>Only for the items that get the discount</source>
+				<target>Nur für die rabattierten Artikel</target>
+			</trans-unit>
+			<trans-unit id="pricerule.conditions" approved="yes">
+				<source>Conditions</source>
+				<target>Bedingungen</target>
+			</trans-unit>
+			<trans-unit id="pricerule.conditions.description" approved="yes">
+				<source>When the rule applies: cart values, items in the cart, sums of matching items – combined with all/any and nested. In addition to the fields below (all must hold).</source>
+				<target>Wann die Regel greift: Warenkorbwerte, Artikel im Warenkorb, Summen passender Artikel – mit alle/eine verknüpft und verschachtelbar. Zusätzlich zu den Feldern darunter (alle müssen erfüllt sein).</target>
+			</trans-unit>
+			<trans-unit id="pricerule.actions" approved="yes">
+				<source>Apply to items</source>
+				<target>Anwenden auf Artikel</target>
+			</trans-unit>
+			<trans-unit id="pricerule.actions.description" approved="yes">
+				<source>Which items get the discount. Empty = all (or those of the categories/types/SKUs in the conditions tab).</source>
+				<target>Welche Artikel den Rabatt bekommen. Leer = alle (bzw. die der Kategorien/Typen/Artikelnummern im Reiter Bedingungen).</target>
+			</trans-unit>
+			<trans-unit id="pricerule.discount_step" approved="yes">
+				<source>Every X pieces / buy X</source>
+				<target>Je X Stück / kaufe X</target>
+			</trans-unit>
+			<trans-unit id="pricerule.discount_step.description" approved="yes">
+				<source>Percent and amount per piece: only whole steps of X pieces count. Buy X get Y: X.</source>
+				<target>Prozent und Betrag je Stück: nur volle Schritte von X Stück zählen. Kaufe X, erhalte Y: X.</target>
+			</trans-unit>
+			<trans-unit id="pricerule.discount_qty" approved="yes">
+				<source>Max. pieces per item</source>
+				<target>Max. Stück je Artikel</target>
+			</trans-unit>
+			<trans-unit id="pricerule.discount_qty.description" approved="yes">
+				<source>At most this many pieces of an item get the discount; 0 = all.</source>
+				<target>Höchstens so viele Stück eines Artikels bekommen den Rabatt; 0 = alle.</target>
+			</trans-unit>
+			<trans-unit id="pricerule.action_type.fixed_item" approved="yes">
+				<source>Amount off per piece</source>
+				<target>Betrag je Stück</target>
+			</trans-unit>
+			<trans-unit id="pricerule.action_type.buy_x_get_y" approved="yes">
+				<source>Buy X get Y free</source>
+				<target>Kaufe X, erhalte Y gratis</target>
+			</trans-unit>
+			<trans-unit id="pricerule.discount.description_cart" approved="yes">
+				<source>Percent, amount (whole cart or per piece) – for “buy X get Y” the number Y of free pieces.</source>
+				<target>Prozent bzw. Betrag (ganzer Warenkorb oder je Stück) – bei „Kaufe X, erhalte Y“ die Anzahl Y der Gratis-Stücke.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

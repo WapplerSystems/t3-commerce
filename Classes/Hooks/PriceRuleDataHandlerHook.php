@@ -12,11 +12,12 @@ use TYPO3\CMS\Core\SysLog\Error as SystemLogErrorClassification;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use WapplerSystems\Commerce\Promotion\CartRuleEngine;
+use WapplerSystems\Commerce\Promotion\Condition\ConditionTree;
 use WapplerSystems\Commerce\Promotion\CouponGenerator;
 use WapplerSystems\Commerce\Promotion\PriceRuleRepository;
 
 /**
- * Coupon codes in the backend:
+ * Cart rules in the backend: condition trees are normalized (ConditionTree) before they are stored. Coupon codes:
  * - a code is unique over the single codes of the rules and the generated codes (each table checks only itself);
  * - saving a cart rule with "generate count" > 0 generates that many codes (CouponGenerator) and sets the count back
  *   to 0 – saving again does not generate a second series.
@@ -27,6 +28,15 @@ final class PriceRuleDataHandlerHook
 
     public function processDatamap_postProcessFieldArray(string $status, string $table, int|string $id, array &$fieldArray, DataHandler $dataHandler): void
     {
+        if ($table === PriceRuleRepository::TABLE) {
+            // condition trees: only the known shape is stored (the editor and hand-made JSON alike)
+            foreach (['conditions' => ConditionTree::MODE_CART, 'actions' => ConditionTree::MODE_ACTIONS] as $treeField => $mode) {
+                if (array_key_exists($treeField, $fieldArray)) {
+                    // JSON column: DataHandler encodes the array; [] = no conditions
+                    $fieldArray[$treeField] = ConditionTree::normalize($fieldArray[$treeField], $mode) ?? [];
+                }
+            }
+        }
         $field = match ($table) {
             PriceRuleRepository::TABLE => 'coupon_code',
             CouponGenerator::TABLE => 'code',

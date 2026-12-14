@@ -145,3 +145,10 @@ $GLOBALS['TYPO3_CONF_VARS']['FE']['cacheHash']['excludedParameters'][] = '^tx_ws
 // order mails (FluidEmail): own templates and layout; a site package overrides them with a higher key
 $GLOBALS['TYPO3_CONF_VARS']['MAIL']['templateRootPaths'][1765500] = 'EXT:ws_commerce/Resources/Private/Templates/Email/';
 $GLOBALS['TYPO3_CONF_VARS']['MAIL']['layoutRootPaths'][1765500] = 'EXT:ws_commerce/Resources/Private/Layouts/Email/';
+
+// condition trees of the cart rules (conditions / actions)
+$GLOBALS['TYPO3_CONF_VARS']['SYS']['formEngine']['nodeRegistry'][1765720001] = [
+    'nodeName' => 'wscommerceRuleConditions',
+    'priority' => 40,
+    'class' => \WapplerSystems\Commerce\Backend\Form\Element\RuleConditionsElement::class,
+];

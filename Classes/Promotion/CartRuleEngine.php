@@ -9,10 +9,13 @@ use WapplerSystems\Commerce\Pricing\Amount;
 use WapplerSystems\Commerce\Product\ProductRowRepository;
 
 /**
- * Cart price rules (concept 6a, stage 1). In list order, every rule that matches the customer group, the minimum
- * subtotal and – with a coupon code – the entered code gives a discount on the lines that match its product conditions
- * (all lines without conditions): percent of those lines, or a fixed amount spread over them, capped by "max. discount"
- * and by what is left of the lines. "Free shipping" is a flag for the shipping cost. "Stop further rules" ends the run.
+ * Cart price rules (concept 6a). In list order, every rule that matches the customer group, the minimum subtotal, its
+ * condition tree (ConditionTree: cart values, items found in the cart, sums of matching items – AND/OR, nested) and –
+ * with a coupon code – the entered code gives a discount on the lines that match its product conditions and its
+ * "actions" tree (all lines without them). Actions: percent of those lines, a fixed amount spread over them, an amount
+ * per piece, or "buy X get Y" (Y of every X + Y pieces free); "every X pieces" and "max. pieces" limit the pieces that
+ * count. Capped by "max. discount" and by what is left of the lines. Free shipping: for the whole shipment, or only for
+ * the matching items (the rest is charged). "Stop further rules" ends the run.
  *
  * Every discount is spread over its lines in proportion to their value (cents by largest remainder), so the tax base
  * of each line – and with it the tax per rate – shrinks exactly by the discount (prices incl. or excl. tax alike).
@@ -27,6 +30,7 @@ final class CartRuleEngine
         private readonly ProductFactsProvider $facts,
         private readonly ProductRowRepository $products,
         private readonly \Psr\EventDispatcher\EventDispatcherInterface $eventDispatcher,
+        private readonly Condition\ConditionEvaluator $conditions,
     ) {}
 
     /**
@@ -34,8 +38,9 @@ final class CartRuleEngine
      * @param list<int> $storagePids
      * @param list<int> $customerGroups
      */
-    public function apply(array $lines, Amount $subtotal, string $couponCode, array $storagePids, array $customerGroups, int $feUser = 0, string $email = '', string $site = ''): CartDiscountResult
+    public function apply(array $lines, Amount $subtotal, string $couponCode, array $storagePids, array $customerGroups, int $feUser = 0, string $email = '', string $site = '', ?Condition\CartRuleContext $context = null): CartDiscountResult
     {
+        $context ??= new Condition\CartRuleContext();
         $couponCode = self::normalizeCode($couponCode);
         $remaining = [];
         foreach ($lines as $line) {
@@ -45,6 +50,7 @@ final class CartRuleEngine
         $lineDiscounts = [];
         $total = Amount::zero();
         $freeShipping = false;
+        $freeShippingLines = [];
         $couponRule = null;
         $couponError = $couponCode !== '' ? 'invalid' : '';
         $generated = $this->rules->findGeneratedCoupon($couponCode);
@@ -67,7 +73,12 @@ final class CartRuleEngine
                 || ($rule->minSubtotal !== null && $subtotal->isLessThan($rule->minSubtotal))) {
                 continue;
             }
-            $matching = array_values(array_filter($lines, fn(CartLineView $line) => !$rule->hasProductConditions() || $rule->appliesToProduct($this->lineFacts($line))));
+            if (!$this->conditions->matchesCart($rule->conditions, $lines, $subtotal, $context)) {
+                continue;
+            }
+            $legacy = $rule->categories !== [] || $rule->productTypes !== [] || $rule->skus !== [];
+            $matching = array_values(array_filter($lines, fn(CartLineView $line) => (!$legacy || $rule->appliesToProduct($this->lineFacts($line)))
+                && $this->conditions->matchesLine($rule->actions, $line)));
             if ($matching === [] && !$rule->freeShipping) {
                 continue;
             }
@@ -76,12 +87,28 @@ final class CartRuleEngine
                 continue;
             }
 
+            // what each matching line offers to this rule: its remaining value for the pieces that count
+            // ("every X pieces", "max. pieces", the free pieces of "buy X get Y"); "amount per piece" at most that
+            $weights = [];
             $base = Amount::zero();
             foreach ($matching as $line) {
-                $base = $base->add($remaining[$line->uid]);
+                $pieces = $line->quantity > 0 ? $rule->discountedPieces($line->quantity) : 0;
+                if ($pieces <= 0) {
+                    continue;
+                }
+                $weight = new Amount(bcdiv(bcmul($remaining[$line->uid]->toDecimalString(2), (string)$pieces, 4), (string)$line->quantity, 2));
+                if ($rule->actionType === PriceRule::ACTION_FIXED_ITEM) {
+                    $perPieces = new Amount(bcmul($rule->discount->toDecimalString(2), (string)$pieces, 2));
+                    $weight = $perPieces->isLessThan($weight) ? $perPieces : $weight;
+                }
+                if (!$weight->isZero()) {
+                    $weights[$line->uid] = $weight;
+                    $base = $base->add($weight);
+                }
             }
             $amount = match ($rule->actionType) {
-                'fixed' => $rule->discount,
+                PriceRule::ACTION_FIXED => $rule->discount,
+                PriceRule::ACTION_FIXED_ITEM, PriceRule::ACTION_BUY_X_GET_Y => $base,
                 default => new Amount($base->multiply(bcdiv($rule->discount->toDecimalString(4), '100', 10))->toDecimalString(2)),
             };
             if ($rule->maxDiscount !== null && $rule->maxDiscount->isLessThan($amount)) {
@@ -93,7 +120,7 @@ final class CartRuleEngine
             $amount = new Amount($amount->toDecimalString(2));
 
             if (!$amount->isZero()) {
-                foreach ($this->spread($amount, $matching, $remaining) as $lineUid => $share) {
+                foreach ($this->spread($amount, $weights) as $lineUid => $share) {
                     $remaining[$lineUid] = $remaining[$lineUid]->subtract($share);
                     $lineDiscounts[$lineUid] = ($lineDiscounts[$lineUid] ?? Amount::zero())->add($share);
                 }
@@ -101,7 +128,12 @@ final class CartRuleEngine
                 $discounts[] = ['rule' => $rule->uid, 'title' => $rule->title, 'code' => $rule->generatedCodes ? $couponCode : $rule->couponCode, 'amount' => $amount->toDecimalString(2)];
             }
             $freeShipping = $freeShipping || $rule->freeShipping;
-            if ($rule->requiresCode() && (!$amount->isZero() || $rule->freeShipping)) {
+            if ($rule->freeShippingMatching) {
+                foreach ($matching as $line) {
+                    $freeShippingLines[$line->uid] = $line->uid;
+                }
+            }
+            if ($rule->requiresCode() && (!$amount->isZero() || $rule->freeShipping || ($rule->freeShippingMatching && $matching !== []))) {
                 $couponRule = $rule->uid;
                 $couponId = $rule->generatedCodes ? $generated['uid'] : null;
                 $couponError = '';
@@ -110,7 +142,7 @@ final class CartRuleEngine
                 break;
             }
         }
-        $result = new CartDiscountResult($discounts, $lineDiscounts, $total, $freeShipping, $couponRule !== null ? $couponCode : '', $couponError, $couponRule, $couponId);
+        $result = new CartDiscountResult($discounts, $lineDiscounts, $total, $freeShipping, $couponRule !== null ? $couponCode : '', $couponError, $couponRule, $couponId, $freeShipping ? [] : array_values($freeShippingLines));
         return $this->eventDispatcher->dispatch(
             new Event\ModifyCartDiscountEvent($result, $lines, $subtotal, $couponCode, $customerGroups, $feUser, $email)
         )->getResult();
@@ -135,18 +167,17 @@ final class CartRuleEngine
     }
 
     /**
-     * Amount over the lines in proportion to what is left of each, in cents; the remainder cents go to the largest
-     * fractions. The sum is exact.
+     * Amount over the lines in proportion to their weights (what each line offers to the rule), in cents; the remainder
+     * cents go to the largest fractions. The sum is exact, no line gets more than its weight (amount <= sum of weights).
      *
-     * @param list<CartLineView> $lines
-     * @param array<int, Amount> $remaining
+     * @param array<int, Amount> $weights line uid => weight
      * @return array<int, Amount>
      */
-    private function spread(Amount $amount, array $lines, array $remaining): array
+    private function spread(Amount $amount, array $weights): array
     {
         $base = '0';
-        foreach ($lines as $line) {
-            $base = bcadd($base, $remaining[$line->uid]->toDecimalString(2), 2);
+        foreach ($weights as $weight) {
+            $base = bcadd($base, $weight->toDecimalString(2), 2);
         }
         if (bccomp($base, '0', 2) <= 0) {
             return [];
@@ -155,11 +186,11 @@ final class CartRuleEngine
         $shares = [];
         $fractions = [];
         $given = 0;
-        foreach ($lines as $line) {
-            $exact = bcdiv(bcmul((string)$cents, $remaining[$line->uid]->toDecimalString(2), 10), $base, 10);
+        foreach ($weights as $uid => $weight) {
+            $exact = bcdiv(bcmul((string)$cents, $weight->toDecimalString(2), 10), $base, 10);
             $floor = (int)bcadd($exact, '0', 0);
-            $shares[$line->uid] = $floor;
-            $fractions[$line->uid] = bcsub($exact, (string)$floor, 10);
+            $shares[$uid] = $floor;
+            $fractions[$uid] = bcsub($exact, (string)$floor, 10);
             $given += $floor;
         }
         arsort($fractions, SORT_NUMERIC);

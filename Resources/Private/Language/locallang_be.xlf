@@ -96,6 +96,171 @@
 			<trans-unit id="plugin.compare.description">
 				<source>Products side by side with their comparable attributes, price and availability.</source>
 			</trans-unit>
+			<trans-unit id="conditions.op.eq">
+				<source>is</source>
+			</trans-unit>
+			<trans-unit id="conditions.op.ne">
+				<source>is not</source>
+			</trans-unit>
+			<trans-unit id="conditions.op.ge">
+				<source>at least</source>
+			</trans-unit>
+			<trans-unit id="conditions.op.le">
+				<source>at most</source>
+			</trans-unit>
+			<trans-unit id="conditions.op.gt">
+				<source>greater than</source>
+			</trans-unit>
+			<trans-unit id="conditions.op.lt">
+				<source>less than</source>
+			</trans-unit>
+			<trans-unit id="conditions.op.contains">
+				<source>contains</source>
+			</trans-unit>
+			<trans-unit id="conditions.op.ncontains">
+				<source>does not contain</source>
+			</trans-unit>
+			<trans-unit id="conditions.op.starts">
+				<source>starts with</source>
+			</trans-unit>
+			<trans-unit id="conditions.op.in">
+				<source>is one of</source>
+			</trans-unit>
+			<trans-unit id="conditions.op.nin">
+				<source>is none of</source>
+			</trans-unit>
+			<trans-unit id="conditions.product.category">
+				<source>Category</source>
+			</trans-unit>
+			<trans-unit id="conditions.product.sku">
+				<source>SKU</source>
+			</trans-unit>
+			<trans-unit id="conditions.product.type">
+				<source>Product type</source>
+			</trans-unit>
+			<trans-unit id="conditions.product.price">
+				<source>Price per piece</source>
+			</trans-unit>
+			<trans-unit id="conditions.product.qty">
+				<source>Quantity of the item</source>
+			</trans-unit>
+			<trans-unit id="conditions.product.row_total">
+				<source>Row total of the item</source>
+			</trans-unit>
+			<trans-unit id="conditions.cart.subtotal">
+				<source>Subtotal</source>
+			</trans-unit>
+			<trans-unit id="conditions.cart.qty">
+				<source>Total quantity</source>
+			</trans-unit>
+			<trans-unit id="conditions.cart.weight">
+				<source>Total weight (kg)</source>
+			</trans-unit>
+			<trans-unit id="conditions.cart.country">
+				<source>Delivery country</source>
+			</trans-unit>
+			<trans-unit id="conditions.cart.zip">
+				<source>Delivery postcode</source>
+			</trans-unit>
+			<trans-unit id="conditions.cart.shipping_method">
+				<source>Shipping method</source>
+			</trans-unit>
+			<trans-unit id="conditions.cart.payment_method">
+				<source>Payment method</source>
+			</trans-unit>
+			<trans-unit id="conditions.subselect.qty">
+				<source>total quantity</source>
+			</trans-unit>
+			<trans-unit id="conditions.subselect.row_total">
+				<source>total amount</source>
+			</trans-unit>
+			<trans-unit id="conditions.label.if">
+				<source>If</source>
+			</trans-unit>
+			<trans-unit id="conditions.label.all">
+				<source>all</source>
+			</trans-unit>
+			<trans-unit id="conditions.label.any">
+				<source>any</source>
+			</trans-unit>
+			<trans-unit id="conditions.label.ofTheseConditions">
+				<source>of these conditions are</source>
+			</trans-unit>
+			<trans-unit id="conditions.label.true">
+				<source>true</source>
+			</trans-unit>
+			<trans-unit id="conditions.label.false">
+				<source>false</source>
+			</trans-unit>
+			<trans-unit id="conditions.label.found">
+				<source>found</source>
+			</trans-unit>
+			<trans-unit id="conditions.label.notFound">
+				<source>not found</source>
+			</trans-unit>
+			<trans-unit id="conditions.label.itemFoundPrefix">
+				<source>If an item is</source>
+			</trans-unit>
+			<trans-unit id="conditions.label.itemFoundSuffix">
+				<source>in the cart for which</source>
+			</trans-unit>
+			<trans-unit id="conditions.label.subselectPrefix">
+				<source>If</source>
+			</trans-unit>
+			<trans-unit id="conditions.label.subselectMiddle">
+				<source>of the items for which</source>
+			</trans-unit>
+			<trans-unit id="conditions.label.add">
+				<source>Add condition …</source>
+			</trans-unit>
+			<trans-unit id="conditions.label.addGroup">
+				<source>Condition group (all/any)</source>
+			</trans-unit>
+			<trans-unit id="conditions.label.addFound">
+				<source>Item (not) in the cart</source>
+			</trans-unit>
+			<trans-unit id="conditions.label.addSubselect">
+				<source>Quantity/amount of matching items</source>
+			</trans-unit>
+			<trans-unit id="conditions.label.cartGroup">
+				<source>Cart</source>
+			</trans-unit>
+			<trans-unit id="conditions.label.productGroup">
+				<source>Item</source>
+			</trans-unit>
+			<trans-unit id="conditions.label.remove">
+				<source>Remove</source>
+			</trans-unit>
+			<trans-unit id="conditions.label.yes">
+				<source>yes</source>
+			</trans-unit>
+			<trans-unit id="conditions.label.no">
+				<source>no</source>
+			</trans-unit>
+			<trans-unit id="conditions.label.unknown">
+				<source>Unknown:</source>
+			</trans-unit>
+			<trans-unit id="conditions.label.empty">
+				<source>No conditions – the rule always applies.</source>
+			</trans-unit>
+			<trans-unit id="conditions.label.emptyActions">
+				<source>No conditions – all items.</source>
+			</trans-unit>
+			<trans-unit id="conditions.label.value">
+				<source>Value</source>
+			</trans-unit>
+			<trans-unit id="conditions.label.operator">
+				<source>Comparison</source>
+			</trans-unit>
+			<trans-unit id="conditions.label.attribute">
+				<source>Property</source>
+			</trans-unit>
+			<trans-unit id="conditions.label.combination">
+				<source>Combination (all/any)</source>
+			</trans-unit>
+			<trans-unit id="conditions.label.result">
+				<source>Result (true/false)</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

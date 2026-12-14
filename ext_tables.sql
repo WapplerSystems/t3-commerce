@@ -440,6 +440,11 @@ CREATE TABLE tx_wscommerce_domain_model_pricerule (
 	generate_length smallint(5) unsigned DEFAULT '10' NOT NULL,
 	generate_prefix varchar(16) DEFAULT '' NOT NULL,
 	generate_uses int(11) unsigned DEFAULT '1' NOT NULL,
+	# conditions / actions: condition trees (ConditionTree) – JSON columns generated from the TCA (type json)
+	# "every X pieces" (percent, amount per piece) or X of "buy X get Y"; 0/1 = every piece
+	discount_step int(11) unsigned DEFAULT '0' NOT NULL,
+	# at most this many pieces per item get the discount, 0 = all
+	discount_qty int(11) unsigned DEFAULT '0' NOT NULL,
 	KEY coupon_code (coupon_code),
 	KEY rule_type (rule_type)
 );

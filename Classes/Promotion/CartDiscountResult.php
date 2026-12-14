@@ -24,5 +24,7 @@ final readonly class CartDiscountResult
         public ?int $couponRule = null,
         /** generated code (coupon series) that was redeemed, null = none or the rule's single code */
         public ?int $couponId = null,
+        /** free shipping for these cart lines only (rule "free shipping for matching items"); empty if $freeShipping */
+        public array $freeShippingLines = [],
     ) {}
 }

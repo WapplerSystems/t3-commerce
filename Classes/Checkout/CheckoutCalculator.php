@@ -58,14 +58,18 @@ final class CheckoutCalculator
         // what has to be shipped: weight, dimensions, volume of the shippable lines
         $shipment = \WapplerSystems\Commerce\Shipping\Shipment::fromLines($cart->lines);
         $weight = $shipment->weight();
-        $discount = $this->cartRules->apply($cart->lines, $goods, $data->coupon, $settings->storagePids, $priceContext->customerGroups, $feUser, $data->email, $priceContext->site);
+        $discount = $this->cartRules->apply($cart->lines, $goods, $data->coupon, $settings->storagePids, $priceContext->customerGroups, $feUser, $data->email, $priceContext->site,
+            new \WapplerSystems\Commerce\Promotion\Condition\CartRuleContext($deliveryCountry, (string)($data->deliveryAddress()['zip'] ?? ''), $data->shippingMethod, $data->paymentMethod));
+        // free shipping for matching items only: the shipping cost is computed for the other items
+        $chargedShipment = $discount->freeShippingLines === [] ? $shipment
+            : \WapplerSystems\Commerce\Shipping\Shipment::fromLines(array_values(array_filter($cart->lines, static fn($line) => !in_array($line->uid, $discount->freeShippingLines, true))));
         $afterDiscount = $goods->subtract($discount->total);
 
         $shippingMethods = [];
         $shippingMethod = null;
         if ($needsShipping) {
             foreach ($this->shippingMethods->findAvailableForShipment($settings->storagePids, $deliveryCountry, $shipment) as $method) {
-                $method['cost'] = $discount->freeShipping ? '0.00' : ShippingMethodRepository::cost($method, $goods, $shipment)->toDecimalString(2);
+                $method['cost'] = $discount->freeShipping || $chargedShipment->isEmpty() ? '0.00' : ShippingMethodRepository::cost($method, $goods, $chargedShipment)->toDecimalString(2);
                 $shippingMethods[] = $method;
             }
             $shippingMethods = $this->eventDispatcher->dispatch(
@@ -125,6 +129,7 @@ final class CheckoutCalculator
                 $discount->couponError,
                 $discount->couponRule,
                 $discount->couponId,
+                $discount->freeShippingLines,
             );
             $goods = $subtotal;
             $afterDiscount = $goods->subtract($discountTotal);

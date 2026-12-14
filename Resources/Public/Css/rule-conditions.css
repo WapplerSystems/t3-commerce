@@ -1,0 +1,45 @@
+/*
+ * Condition tree editor of the cart rules (rule-conditions.js). Colours come from the backend's own variables, so the
+ * editor follows the light and dark backend theme.
+ */
+.wsc-conditions {
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+}
+.wsc-conditions__list {
+    list-style: none;
+    margin: .25rem 0 0;
+    padding: 0 0 0 1rem;
+    border-left: 2px solid var(--typo3-component-border-color, #d7d7d7);
+    display: flex;
+    flex-direction: column;
+    gap: .4rem;
+}
+.wsc-conditions__node {
+    margin: 0;
+}
+.wsc-conditions__row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: .35rem .5rem;
+}
+.wsc-conditions__row > .form-select,
+.wsc-conditions__row > .form-control {
+    width: auto;
+    max-width: 100%;
+}
+.wsc-conditions__row > .form-control {
+    min-width: 8rem;
+}
+.wsc-conditions__row > select[multiple] {
+    min-width: 14rem;
+}
+.wsc-conditions__row > .btn {
+    margin-left: auto;
+}
+.wsc-conditions__hint {
+    margin: 0;
+    color: var(--typo3-text-color-variant, inherit);
+}

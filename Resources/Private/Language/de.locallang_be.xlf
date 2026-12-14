@@ -127,6 +127,226 @@
 				<source>Products side by side with their comparable attributes, price and availability.</source>
 				<target>Produkte nebeneinander mit vergleichbaren Attributen, Preis und Verfügbarkeit.</target>
 			</trans-unit>
+			<trans-unit id="conditions.op.eq" approved="yes">
+				<source>is</source>
+				<target>ist</target>
+			</trans-unit>
+			<trans-unit id="conditions.op.ne" approved="yes">
+				<source>is not</source>
+				<target>ist nicht</target>
+			</trans-unit>
+			<trans-unit id="conditions.op.ge" approved="yes">
+				<source>at least</source>
+				<target>mindestens</target>
+			</trans-unit>
+			<trans-unit id="conditions.op.le" approved="yes">
+				<source>at most</source>
+				<target>höchstens</target>
+			</trans-unit>
+			<trans-unit id="conditions.op.gt" approved="yes">
+				<source>greater than</source>
+				<target>größer als</target>
+			</trans-unit>
+			<trans-unit id="conditions.op.lt" approved="yes">
+				<source>less than</source>
+				<target>kleiner als</target>
+			</trans-unit>
+			<trans-unit id="conditions.op.contains" approved="yes">
+				<source>contains</source>
+				<target>enthält</target>
+			</trans-unit>
+			<trans-unit id="conditions.op.ncontains" approved="yes">
+				<source>does not contain</source>
+				<target>enthält nicht</target>
+			</trans-unit>
+			<trans-unit id="conditions.op.starts" approved="yes">
+				<source>starts with</source>
+				<target>beginnt mit</target>
+			</trans-unit>
+			<trans-unit id="conditions.op.in" approved="yes">
+				<source>is one of</source>
+				<target>ist eine von</target>
+			</trans-unit>
+			<trans-unit id="conditions.op.nin" approved="yes">
+				<source>is none of</source>
+				<target>ist keine von</target>
+			</trans-unit>
+			<trans-unit id="conditions.product.category" approved="yes">
+				<source>Category</source>
+				<target>Kategorie</target>
+			</trans-unit>
+			<trans-unit id="conditions.product.sku" approved="yes">
+				<source>SKU</source>
+				<target>Artikelnummer</target>
+			</trans-unit>
+			<trans-unit id="conditions.product.type" approved="yes">
+				<source>Product type</source>
+				<target>Produkttyp</target>
+			</trans-unit>
+			<trans-unit id="conditions.product.price" approved="yes">
+				<source>Price per piece</source>
+				<target>Preis je Stück</target>
+			</trans-unit>
+			<trans-unit id="conditions.product.qty" approved="yes">
+				<source>Quantity of the item</source>
+				<target>Menge des Artikels</target>
+			</trans-unit>
+			<trans-unit id="conditions.product.row_total" approved="yes">
+				<source>Row total of the item</source>
+				<target>Zeilensumme des Artikels</target>
+			</trans-unit>
+			<trans-unit id="conditions.cart.subtotal" approved="yes">
+				<source>Subtotal</source>
+				<target>Zwischensumme</target>
+			</trans-unit>
+			<trans-unit id="conditions.cart.qty" approved="yes">
+				<source>Total quantity</source>
+				<target>Gesamtmenge</target>
+			</trans-unit>
+			<trans-unit id="conditions.cart.weight" approved="yes">
+				<source>Total weight (kg)</source>
+				<target>Gesamtgewicht (kg)</target>
+			</trans-unit>
+			<trans-unit id="conditions.cart.country" approved="yes">
+				<source>Delivery country</source>
+				<target>Lieferland</target>
+			</trans-unit>
+			<trans-unit id="conditions.cart.zip" approved="yes">
+				<source>Delivery postcode</source>
+				<target>Liefer-PLZ</target>
+			</trans-unit>
+			<trans-unit id="conditions.cart.shipping_method" approved="yes">
+				<source>Shipping method</source>
+				<target>Versandart</target>
+			</trans-unit>
+			<trans-unit id="conditions.cart.payment_method" approved="yes">
+				<source>Payment method</source>
+				<target>Zahlungsart</target>
+			</trans-unit>
+			<trans-unit id="conditions.subselect.qty" approved="yes">
+				<source>total quantity</source>
+				<target>die Gesamtmenge</target>
+			</trans-unit>
+			<trans-unit id="conditions.subselect.row_total" approved="yes">
+				<source>total amount</source>
+				<target>der Gesamtbetrag</target>
+			</trans-unit>
+			<trans-unit id="conditions.label.if" approved="yes">
+				<source>If</source>
+				<target>Wenn</target>
+			</trans-unit>
+			<trans-unit id="conditions.label.all" approved="yes">
+				<source>all</source>
+				<target>alle</target>
+			</trans-unit>
+			<trans-unit id="conditions.label.any" approved="yes">
+				<source>any</source>
+				<target>eine</target>
+			</trans-unit>
+			<trans-unit id="conditions.label.ofTheseConditions" approved="yes">
+				<source>of these conditions are</source>
+				<target>dieser Bedingungen</target>
+			</trans-unit>
+			<trans-unit id="conditions.label.true" approved="yes">
+				<source>true</source>
+				<target>zutreffen</target>
+			</trans-unit>
+			<trans-unit id="conditions.label.false" approved="yes">
+				<source>false</source>
+				<target>nicht zutreffen</target>
+			</trans-unit>
+			<trans-unit id="conditions.label.found" approved="yes">
+				<source>found</source>
+				<target>gefunden</target>
+			</trans-unit>
+			<trans-unit id="conditions.label.notFound" approved="yes">
+				<source>not found</source>
+				<target>nicht gefunden</target>
+			</trans-unit>
+			<trans-unit id="conditions.label.itemFoundPrefix" approved="yes">
+				<source>If an item is</source>
+				<target>Wenn ein Artikel</target>
+			</trans-unit>
+			<trans-unit id="conditions.label.itemFoundSuffix" approved="yes">
+				<source>in the cart for which</source>
+				<target>wird, für den</target>
+			</trans-unit>
+			<trans-unit id="conditions.label.subselectPrefix" approved="yes">
+				<source>If</source>
+				<target>Wenn</target>
+			</trans-unit>
+			<trans-unit id="conditions.label.subselectMiddle" approved="yes">
+				<source>of the items for which</source>
+				<target>der Artikel, für die</target>
+			</trans-unit>
+			<trans-unit id="conditions.label.add" approved="yes">
+				<source>Add condition …</source>
+				<target>Bedingung hinzufügen …</target>
+			</trans-unit>
+			<trans-unit id="conditions.label.addGroup" approved="yes">
+				<source>Condition group (all/any)</source>
+				<target>Bedingungsgruppe (alle/eine)</target>
+			</trans-unit>
+			<trans-unit id="conditions.label.addFound" approved="yes">
+				<source>Item (not) in the cart</source>
+				<target>Artikel (nicht) im Warenkorb</target>
+			</trans-unit>
+			<trans-unit id="conditions.label.addSubselect" approved="yes">
+				<source>Quantity/amount of matching items</source>
+				<target>Menge/Betrag passender Artikel</target>
+			</trans-unit>
+			<trans-unit id="conditions.label.cartGroup" approved="yes">
+				<source>Cart</source>
+				<target>Warenkorb</target>
+			</trans-unit>
+			<trans-unit id="conditions.label.productGroup" approved="yes">
+				<source>Item</source>
+				<target>Artikel</target>
+			</trans-unit>
+			<trans-unit id="conditions.label.remove" approved="yes">
+				<source>Remove</source>
+				<target>Entfernen</target>
+			</trans-unit>
+			<trans-unit id="conditions.label.yes" approved="yes">
+				<source>yes</source>
+				<target>ja</target>
+			</trans-unit>
+			<trans-unit id="conditions.label.no" approved="yes">
+				<source>no</source>
+				<target>nein</target>
+			</trans-unit>
+			<trans-unit id="conditions.label.unknown" approved="yes">
+				<source>Unknown:</source>
+				<target>Unbekannt:</target>
+			</trans-unit>
+			<trans-unit id="conditions.label.empty" approved="yes">
+				<source>No conditions – the rule always applies.</source>
+				<target>Keine Bedingungen – die Regel gilt immer.</target>
+			</trans-unit>
+			<trans-unit id="conditions.label.emptyActions" approved="yes">
+				<source>No conditions – all items.</source>
+				<target>Keine Bedingungen – alle Artikel.</target>
+			</trans-unit>
+			<trans-unit id="conditions.label.value" approved="yes">
+				<source>Value</source>
+				<target>Wert</target>
+			</trans-unit>
+			<trans-unit id="conditions.label.operator" approved="yes">
+				<source>Comparison</source>
+				<target>Vergleich</target>
+			</trans-unit>
+			<trans-unit id="conditions.label.attribute" approved="yes">
+				<source>Property</source>
+				<target>Merkmal</target>
+			</trans-unit>
+			<trans-unit id="conditions.label.combination" approved="yes">
+				<source>Combination (all/any)</source>
+				<target>Verknüpfung (alle/eine)</target>
+			</trans-unit>
+			<trans-unit id="conditions.label.result" approved="yes">
+				<source>Result (true/false)</source>
+				<target>Ergebnis (zutreffen/nicht zutreffen)</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

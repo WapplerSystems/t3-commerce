@@ -12,6 +12,12 @@ final readonly class PriceRule
     public const TYPE_CATALOG = 'catalog';
     public const TYPE_CART = 'cart';
     public const GUEST = -1;
+    public const FREE_SHIPPING_ALL = 1;
+    public const FREE_SHIPPING_MATCHING = 2;
+    public const ACTION_PERCENT = 'percent';
+    public const ACTION_FIXED = 'fixed';
+    public const ACTION_FIXED_ITEM = 'fixed_item';
+    public const ACTION_BUY_X_GET_Y = 'buy_x_get_y';
 
     /**
      * @param list<int> $customerGroups empty = everybody, -1 = not logged in
@@ -41,6 +47,14 @@ final readonly class PriceRule
         public array $sites = [],
         /** coupon series: the rule accepts its generated codes instead of $couponCode */
         public bool $generatedCodes = false,
+        /** cart condition tree (ConditionTree), null = always */
+        public ?array $conditions = null,
+        /** items that get the discount (ConditionTree, product leaves), null = all items */
+        public ?array $actions = null,
+        public int $discountStep = 0,
+        public int $discountQty = 0,
+        /** free shipping only for the items that get the discount (the rest of the shipment is charged) */
+        public bool $freeShippingMatching = false,
     ) {}
 
     /** @param list<int> $categories */
@@ -60,13 +74,18 @@ final readonly class PriceRule
             (string)$row['action_type'],
             $decimal($row['discount']) ?? Amount::zero(),
             ($max = $decimal($row['max_discount'] ?? null)) !== null && !$max->isZero() ? $max : null,
-            (bool)$row['free_shipping'],
+            (int)$row['free_shipping'] === self::FREE_SHIPPING_ALL,
             strtoupper(trim((string)$row['coupon_code'])),
             (int)$row['uses_total'],
             (int)$row['uses_per_customer'],
             (int)$row['times_used'],
             \WapplerSystems\Commerce\Store\StoreScope::parse($row['sites'] ?? ''),
             (bool)($row['generated_codes'] ?? false),
+            Condition\ConditionTree::normalize($row['conditions'] ?? null, Condition\ConditionTree::MODE_CART),
+            Condition\ConditionTree::normalize($row['actions'] ?? null, Condition\ConditionTree::MODE_ACTIONS),
+            (int)($row['discount_step'] ?? 0),
+            (int)($row['discount_qty'] ?? 0),
+            (int)$row['free_shipping'] === self::FREE_SHIPPING_MATCHING,
         );
     }
 
@@ -104,6 +123,22 @@ final readonly class PriceRule
 
     public function hasProductConditions(): bool
     {
-        return $this->categories !== [] || $this->productTypes !== [] || $this->skus !== [];
+        return $this->categories !== [] || $this->productTypes !== [] || $this->skus !== [] || $this->actions !== null;
+    }
+
+    /**
+     * Pieces of a line the discount counts: at most "max. pieces", in whole steps of "every X pieces". For "buy X get Y"
+     * the free pieces: of every X + Y pieces, Y are free.
+     */
+    public function discountedPieces(int $quantity): int
+    {
+        if ($this->actionType === self::ACTION_BUY_X_GET_Y) {
+            $get = (int)$this->discount->toDecimalString(0);
+            $buy = max(1, $this->discountStep);
+            $free = $get > 0 ? intdiv($quantity, $buy + $get) * $get : 0;
+            return $this->discountQty > 0 ? min($free, $this->discountQty) : $free;
+        }
+        $pieces = $this->discountQty > 0 ? min($quantity, $this->discountQty) : $quantity;
+        return $this->discountStep > 1 ? intdiv($pieces, $this->discountStep) * $this->discountStep : $pieces;
     }
 }

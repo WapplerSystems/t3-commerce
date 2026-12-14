@@ -125,7 +125,39 @@ return [
         'free_shipping' => [
             'label' => $ll . '.free_shipping',
             'l10n_mode' => 'exclude',
-            'config' => ['type' => 'check', 'renderType' => 'checkboxToggle'],
+            'config' => [
+                'type' => 'select',
+                'renderType' => 'selectSingle',
+                'items' => [
+                    ['label' => $ll . '.free_shipping.0', 'value' => 0],
+                    ['label' => $ll . '.free_shipping.1', 'value' => 1],
+                    ['label' => $ll . '.free_shipping.2', 'value' => 2],
+                ],
+            ],
+        ],
+        'conditions' => [
+            'label' => $ll . '.conditions',
+            'description' => $ll . '.conditions.description',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'json', 'renderType' => 'wscommerceRuleConditions', 'conditionMode' => 'cart'],
+        ],
+        'actions' => [
+            'label' => $ll . '.actions',
+            'description' => $ll . '.actions.description',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'json', 'renderType' => 'wscommerceRuleConditions', 'conditionMode' => 'actions'],
+        ],
+        'discount_step' => [
+            'label' => $ll . '.discount_step',
+            'description' => $ll . '.discount_step.description',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'number', 'range' => ['lower' => 0]],
+        ],
+        'discount_qty' => [
+            'label' => $ll . '.discount_qty',
+            'description' => $ll . '.discount_qty.description',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'number', 'range' => ['lower' => 0]],
         ],
         'coupon_code' => [
             'label' => $ll . '.coupon_code',
@@ -189,13 +221,16 @@ return [
     'types' => [
         'catalog' => ['showitem' => '--div--;core.form.tabs:general, rule_type, title, --palette--;;action_catalog, stop_further, --div--;' . $ll . '.tab.conditions, sites, customer_groups, categories, product_types, skus, --div--;core.form.tabs:access, hidden, --palette--;;time, --div--;core.form.tabs:language, sys_language_uid, l10n_parent'],
         'cart' => [
-            'showitem' => '--div--;core.form.tabs:general, rule_type, title, --palette--;;action_cart, free_shipping, stop_further, --div--;' . $ll . '.tab.coupon, coupon_code, generated_codes, --palette--;' . $ll . '.palette.generate;generate, --palette--;;uses, --div--;' . $ll . '.tab.conditions, sites, customer_groups, min_subtotal, categories, product_types, skus, --div--;core.form.tabs:access, hidden, --palette--;;time, --div--;core.form.tabs:language, sys_language_uid, l10n_parent',
+            'showitem' => '--div--;core.form.tabs:general, rule_type, title, --palette--;;action_cart, --palette--;;action_cart_pieces, actions, free_shipping, stop_further, --div--;' . $ll . '.tab.coupon, coupon_code, generated_codes, --palette--;' . $ll . '.palette.generate;generate, --palette--;;uses, --div--;' . $ll . '.tab.conditions, sites, customer_groups, min_subtotal, conditions, categories, product_types, skus, --div--;core.form.tabs:access, hidden, --palette--;;time, --div--;core.form.tabs:language, sys_language_uid, l10n_parent',
             // a fixed price makes no sense for a whole cart
             'columnsOverrides' => [
                 'action_type' => ['config' => ['items' => [
                     ['label' => $ll . '.action_type.percent', 'value' => 'percent'],
                     ['label' => $ll . '.action_type.fixed_cart', 'value' => 'fixed'],
+                    ['label' => $ll . '.action_type.fixed_item', 'value' => 'fixed_item'],
+                    ['label' => $ll . '.action_type.buy_x_get_y', 'value' => 'buy_x_get_y'],
                 ]]],
+                'discount' => ['description' => $ll . '.discount.description_cart'],
                 'categories' => ['description' => $ll . '.categories.description_cart'],
             ],
         ],
@@ -203,6 +238,7 @@ return [
     'palettes' => [
         'action_catalog' => ['showitem' => 'action_type, discount'],
         'action_cart' => ['showitem' => 'action_type, discount, max_discount'],
+        'action_cart_pieces' => ['showitem' => 'discount_step, discount_qty'],
         'generate' => ['showitem' => 'generate_count, generate_length, generate_prefix, generate_uses'],
         'uses' => ['showitem' => 'uses_total, uses_per_customer, times_used'],
         'time' => ['showitem' => 'starttime, endtime'],
