@@ -1,0 +1,8 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>Arguments: delta (percent string or null), locale, ll. Change against the previous period; the arrow is decoration, the text says it.</f:comment>
+<f:if condition="{delta} != ''">
+    <f:variable name="up" value="{f:if(condition: '{delta} > 0', then: 1, else: 0)}" />
+    <f:variable name="down" value="{f:if(condition: '{delta} < 0', then: 1, else: 0)}" />
+    <small class="ms-1 text-nowrap {f:if(condition: up, then: 'text-success', else: '{f:if(condition: down, then: \'text-danger\', else: \'text-body-secondary\')}')}"><span aria-hidden="true">{f:if(condition: up, then: '▲', else: '{f:if(condition: down, then: \'▼\', else: \'●\')}')}</span> {f:if(condition: up, then: '+')}<commerce:number value="{delta}" locale="{locale}" maxDecimals="1" /> %<span class="visually-hidden"> <f:translate key="{ll}report.vsPrevious" /></span></small>
+</f:if>
+</html>

@@ -36,10 +36,16 @@
                     <div class="col-md-6 col-xl-4">
                         <div class="card h-100"><div class="card-body">
                             <h2 class="h4 card-title"><f:translate key="{ll}report.revenue" /> <small class="text-body-secondary">{currency}</small></h2>
-                            <p class="display-6 mb-2"><commerce:price amount="{c.revenue}" currency="{currency}" locale="{locale}" /></p>
+                            <p class="display-6 mb-1"><commerce:price amount="{c.revenue}" currency="{currency}" locale="{locale}" /></p>
+                            <f:variable name="before" value="{previous.currencies.{currency}}" />
+                            <f:variable name="delta" value="{previous.compare.{currency}}" />
+                            <p class="text-body-secondary mb-2">
+                                <f:translate key="{ll}report.previous" arguments="{0: '{f:format.date(format: \'d.m.Y\', date: previous.from)}', 1: '{f:format.date(format: \'d.m.Y\', date: previous.to)}'}" />:
+                                <f:if condition="{before}"><f:then><commerce:price amount="{before.revenue}" currency="{currency}" locale="{locale}" /><f:render partial="Backend/ReportDelta" arguments="{delta: delta.revenue, locale: locale, ll: ll}" /></f:then><f:else><f:translate key="{ll}report.previousNone" /></f:else></f:if>
+                            </p>
                             <table class="table table-sm mb-0">
-                                <tr><th scope="row"><f:translate key="{ll}report.orders" /></th><td class="text-end">{c.orders}</td></tr>
-                                <tr><th scope="row"><f:translate key="{ll}report.average" /></th><td class="text-end"><commerce:price amount="{c.average}" currency="{currency}" locale="{locale}" /></td></tr>
+                                <tr><th scope="row"><f:translate key="{ll}report.orders" /></th><td class="text-end">{c.orders}<f:render partial="Backend/ReportDelta" arguments="{delta: delta.orders, locale: locale, ll: ll}" /></td></tr>
+                                <tr><th scope="row"><f:translate key="{ll}report.average" /></th><td class="text-end"><commerce:price amount="{c.average}" currency="{currency}" locale="{locale}" /><f:render partial="Backend/ReportDelta" arguments="{delta: delta.average, locale: locale, ll: ll}" /></td></tr>
                                 <tr><th scope="row"><f:translate key="{ll}report.discounts" /></th><td class="text-end"><commerce:price amount="{c.discounts}" currency="{currency}" locale="{locale}" /></td></tr>
                                 <tr><th scope="row"><f:translate key="{ll}report.shipping" /></th><td class="text-end"><commerce:price amount="{c.shipping}" currency="{currency}" locale="{locale}" /></td></tr>
                                 <f:if condition="{c.fees} > 0"><tr><th scope="row"><f:translate key="{ll}report.fees" /></th><td class="text-end"><commerce:price amount="{c.fees}" currency="{currency}" locale="{locale}" /></td></tr></f:if>
@@ -64,6 +70,14 @@
                 </div>
             </div>
 
+            <f:comment>CSV of the tables below: POST with the current period (the module URL carries the route token)</f:comment>
+            <form method="post" action="{formUrl}" class="d-flex flex-wrap gap-2 align-items-center mb-4">
+                <input type="hidden" name="period" value="{period}" /><input type="hidden" name="from" value="{from}" /><input type="hidden" name="to" value="{to}" />
+                <span class="me-1"><f:translate key="{ll}report.export" /></span>
+                <button type="submit" name="export" value="periods" class="btn btn-default btn-sm"><core:icon identifier="actions-download" size="small" /> <f:translate key="{f:if(condition: byMonth, then: '{ll}report.byMonth', else: '{ll}report.byDay')}" /></button>
+                <button type="submit" name="export" value="payment" class="btn btn-default btn-sm"><core:icon identifier="actions-download" size="small" /> <f:translate key="{ll}report.payment" /></button>
+                <button type="submit" name="export" value="bestsellers" class="btn btn-default btn-sm"><core:icon identifier="actions-download" size="small" /> <f:translate key="{ll}report.bestsellers" /></button>
+            </form>
             <div class="row g-4">
                 <div class="col-xl-6">
                     <h2 class="h4"><f:translate key="{f:if(condition: byMonth, then: '{ll}report.byMonth', else: '{ll}report.byDay')}" /></h2>

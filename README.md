@@ -673,6 +673,13 @@ payment fees, tax per rate, revenue by day (by month for longer periods), paymen
 sellers (pieces, orders, revenue after cart discounts). Canceled orders are listed but not counted. Amounts are summed
 with bcmath per currency, never mixed.
 
+- **Previous period:** revenue, orders and average are compared with the previous period (change in percent).
+  Running periods are compared with the same elapsed days – this month on the 14th with the 1st–14th of last month,
+  this year with the same days of last year; last month with the month before, last year with the year before, 30
+  days and from–to with the same number of days right before (in whole days, unaffected by DST).
+- **CSV:** revenue by day/month, payment methods and best sellers (up to 1000) of the period as CSV – same format as
+  the order export (UTF-8 with BOM, semicolon, amounts with a dot, one revenue column per currency).
+
 Below, for the store of the folder (`Report\InventoryReport`):
 
 - **Low stock:** products with own stock at or below a threshold (default `commerce.lowStockThreshold`, at least 5,

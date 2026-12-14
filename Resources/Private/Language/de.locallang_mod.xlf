@@ -1619,6 +1619,22 @@
 				<source>Put on hold (nothing is shipped)</source>
 				<target>Anhalten (es wird nichts versendet)</target>
 			</trans-unit>
+			<trans-unit id="report.previous" approved="yes">
+				<source>Previous period %s – %s</source>
+				<target>Vorperiode %s – %s</target>
+			</trans-unit>
+			<trans-unit id="report.previousNone" approved="yes">
+				<source>no orders</source>
+				<target>keine Bestellungen</target>
+			</trans-unit>
+			<trans-unit id="report.vsPrevious" approved="yes">
+				<source>compared with the previous period</source>
+				<target>gegenüber der Vorperiode</target>
+			</trans-unit>
+			<trans-unit id="report.export" approved="yes">
+				<source>Download as CSV:</source>
+				<target>Als CSV herunterladen:</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

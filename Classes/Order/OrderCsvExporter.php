@@ -75,6 +75,16 @@ final class OrderCsvExporter
     }
 
     /** @param list<list<string>> $lines */
+    /**
+     * Any table in the same format (reports): first line = column names.
+     *
+     * @param list<list<string>> $lines
+     */
+    public function table(array $lines): string
+    {
+        return $this->csv(array_map(static fn(array $line) => array_map('strval', $line), $lines));
+    }
+
     private function csv(array $lines): string
     {
         $handle = fopen('php://temp', 'r+');

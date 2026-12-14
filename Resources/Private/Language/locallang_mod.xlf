@@ -1215,6 +1215,18 @@
 			<trans-unit id="action.status.on_hold">
 				<source>Put on hold (nothing is shipped)</source>
 			</trans-unit>
+			<trans-unit id="report.previous">
+				<source>Previous period %s – %s</source>
+			</trans-unit>
+			<trans-unit id="report.previousNone">
+				<source>no orders</source>
+			</trans-unit>
+			<trans-unit id="report.vsPrevious">
+				<source>compared with the previous period</source>
+			</trans-unit>
+			<trans-unit id="report.export">
+				<source>Download as CSV:</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>
