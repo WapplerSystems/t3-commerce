@@ -15,7 +15,7 @@ use WapplerSystems\Commerce\Promotion\CatalogRuleApplier;
 /**
  * Unit price of a product with its own price (simple, virtual, downloadable, variant of a configurable).
  *
- * Candidates: base price, special price, every tier price that matches the customer's groups (or "all", group 0)
+ * Candidates: base price, special price (within its period), every tier price that matches the customer's groups (or "all", group 0)
  * and the quantity. The CHEAPEST wins – reductions do not stack (Magento behaviour). Tier "discount" is a
  * percentage off the base price. Catalog price rules (CatalogRuleApplier) add one more candidate (source "rule").
  *
@@ -42,7 +42,7 @@ final class PriceCalculator
         $result = new PriceResult($base, $base, 'base', $context->quantity, (int)$product['uid']);
 
         $special = $own['special_price'] ?? null;
-        if ($special !== null && $special !== '') {
+        if ($special !== null && $special !== '' && self::specialActive($product, $context)) {
             $special = new Amount((string)$special);
             if ($special->isLessThan($result->unitPrice)) {
                 $result = $result->with($special, 'special');
@@ -65,6 +65,18 @@ final class PriceCalculator
 
         $event = $this->eventDispatcher->dispatch(new ModifyCalculatedPriceEvent($product, $context, $result));
         return $event->getResult();
+    }
+
+    /**
+     * Special price period (Magento special_from/to_date): from inclusive, to exclusive, 0 = open. The dates are on the
+     * product and also govern a store's special price.
+     */
+    public static function specialActive(array $product, PriceContext $context): bool
+    {
+        $now = ($context->date ?? new \DateTimeImmutable())->getTimestamp();
+        $from = (int)($product['special_from'] ?? 0);
+        $to = (int)($product['special_to'] ?? 0);
+        return ($from === 0 || $from <= $now) && ($to === 0 || $now < $to);
     }
 
     /** @return list<array{value: string, value_type: string}> */

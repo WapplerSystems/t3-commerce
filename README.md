@@ -357,6 +357,11 @@ Records with a **"Stores"** field (empty = all sites):
   websites"). Variants follow their configurable product.
 - **Price rules** – catalog and cart rules.
 
+**Special price period** (Magento special from/to date): "Special price from/until" on the product (empty = open;
+from inclusive, until exclusive). The period also governs the store special prices. Cached pages with prices expire
+at the next start or end; CSV import/export columns `special_from` / `special_to` (`YYYY-MM-DD` or
+`YYYY-MM-DD HH:MM`, server time zone). Prices in the search index follow with the next reindex.
+
 **Prices per store** (Magento price scope "website"): tab "Store prices" of a product with an own price – one entry per
 site with price and special price, in that site's currency (`commerce.currency`). It replaces base *and* special price
 there; a missing special price means none in that store, not the general one. Sites without an entry use the general

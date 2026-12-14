@@ -1690,6 +1690,18 @@
 				<source>Quantity</source>
 				<target>Menge</target>
 			</trans-unit>
+			<trans-unit id="product.special_from" approved="yes">
+				<source>Special price from</source>
+				<target>Sonderpreis ab</target>
+			</trans-unit>
+			<trans-unit id="product.special_to" approved="yes">
+				<source>Special price until</source>
+				<target>Sonderpreis bis</target>
+			</trans-unit>
+			<trans-unit id="product.special_period.description" approved="yes">
+				<source>Empty = no limit. Applies to the store special prices too.</source>
+				<target>Leer = unbegrenzt. Gilt auch für die Sonderpreise der Stores.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

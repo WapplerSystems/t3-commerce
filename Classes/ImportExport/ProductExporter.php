@@ -61,7 +61,9 @@ final readonly class ProductExporter
             $uid = (int)$product['uid'];
             $row = ['sku' => $product['sku']];
             foreach (ProductCsv::FIELDS as $field) {
-                $row[$field] = self::scalar($product[$field] ?? '');
+                $row[$field] = in_array($field, ['special_from', 'special_to'], true)
+                    ? ((int)($product[$field] ?? 0) > 0 ? date('Y-m-d H:i', (int)$product[$field]) : '')
+                    : self::scalar($product[$field] ?? '');
             }
             $row['attribute_set'] = $sets[(int)$product['attribute_set']] ?? '';
             $row['parent_sku'] = (int)$product['parent'] > 0 ? ($bySku[(int)$product['parent']] ?? $this->skuOf((int)$product['parent'])) : '';

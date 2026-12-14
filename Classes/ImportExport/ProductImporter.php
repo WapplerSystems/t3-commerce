@@ -230,7 +230,10 @@ final class ProductImporter
                 $errors[] = $error;
                 continue;
             }
-            $record[$field] = $value ?? ($field === 'special_price' ? null : '');
+            $record[$field] = match (true) {
+                in_array($field, ['special_from', 'special_to'], true) => $value === null ? 0 : self::timestamp($value),
+                default => $value ?? ($field === 'special_price' ? null : ''),
+            };
         }
         if (($row['attribute_set'] ?? '') !== '') {
             $record['attribute_set'] = $row['attribute_set'] === ProductCsv::EMPTY ? 0 : ($this->sets[$row['attribute_set']] ?? null);
@@ -586,14 +589,27 @@ final class ProductImporter
         }
     }
 
+    /** CSV date of the special price period (server time zone, like the backend form) → timestamp */
+    private static function timestamp(string $value): ?int
+    {
+        foreach (['!Y-m-d H:i:s', '!Y-m-d H:i', '!Y-m-d'] as $format) {
+            $date = \DateTimeImmutable::createFromFormat($format, trim($value));
+            if ($date !== false && \DateTimeImmutable::getLastErrors() === false) {
+                return $date->getTimestamp();
+            }
+        }
+        return null;
+    }
+
     private function checkField(string $field, ?string $value): ?string
     {
         if ($value === null) {
-            return in_array($field, ['special_price', 'slug', 'sites'], true) ? null : sprintf('"%s" cannot be emptied', $field);
+            return in_array($field, ['special_price', 'special_from', 'special_to', 'slug', 'sites'], true) ? null : sprintf('"%s" cannot be emptied', $field);
         }
         return match ($field) {
             'product_type' => $this->types->has($value) ? null : sprintf('unknown product type "%s"', $value),
             'price', 'special_price', 'weight', 'length', 'width', 'height' => is_numeric($value) && (float)$value >= 0 ? null : sprintf('%s "%s" is not a number ≥ 0', $field, $value),
+            'special_from', 'special_to' => self::timestamp($value) !== null ? null : sprintf('%s "%s" is not a date (YYYY-MM-DD or YYYY-MM-DD HH:MM)', $field, $value),
             'stock' => preg_match('/^-?\d+$/', $value) ? null : sprintf('stock "%s" is not a whole number', $value),
             'backorders', 'request_only', 'hidden' => in_array($value, ['0', '1'], true) ? null : sprintf('%s must be 0 or 1', $field),
             'price_type' => in_array($value, ['dynamic', 'fixed'], true) ? null : 'price_type must be dynamic or fixed',

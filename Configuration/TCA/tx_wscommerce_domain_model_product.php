@@ -86,6 +86,18 @@ return [
             'l10n_mode' => 'exclude',
             'config' => ['type' => 'number', 'format' => 'decimal', 'nullable' => true, 'default' => null],
         ],
+        'special_from' => [
+            'label' => $ll . '.special_from',
+            'description' => $ll . '.special_period.description',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'datetime'],
+        ],
+        'special_to' => [
+            'label' => $ll . '.special_to',
+            'description' => $ll . '.special_period.description',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'datetime'],
+        ],
         'tax_class' => [
             'label' => $ll . '.tax_class',
             'l10n_mode' => 'exclude',
@@ -334,7 +346,7 @@ return [
         'bundle' => ['showitem' => implode(', ', [$general, 'price_type, --palette--;;prices', $sitePrices, '--div--;' . $ll . '.tab.bundle, bundle_options', $media, $options, $links, $rest])],
     ],
     'palettes' => [
-        'prices' => ['showitem' => 'price, special_price, tax_class'],
+        'prices' => ['showitem' => 'price, special_price, tax_class, --linebreak--, special_from, special_to'],
         'rating' => ['showitem' => 'rating_average, rating_count'],
         'stock' => ['showitem' => 'stock, backorders, weight'],
         'dimensions' => ['label' => $ll . '.dimensions', 'showitem' => 'length, width, height'],

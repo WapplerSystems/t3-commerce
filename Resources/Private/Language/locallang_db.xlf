@@ -1268,6 +1268,15 @@
 			<trans-unit id="pricerule.gift_qty">
 				<source>Quantity</source>
 			</trans-unit>
+			<trans-unit id="product.special_from">
+				<source>Special price from</source>
+			</trans-unit>
+			<trans-unit id="product.special_to">
+				<source>Special price until</source>
+			</trans-unit>
+			<trans-unit id="product.special_period.description">
+				<source>Empty = no limit. Applies to the store special prices too.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

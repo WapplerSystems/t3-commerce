@@ -13,6 +13,9 @@ CREATE TABLE tx_wscommerce_domain_model_product (
 	sku varchar(64) DEFAULT '' NOT NULL,
 	price decimal(12,4) DEFAULT '0.0000' NOT NULL,
 	special_price decimal(12,4) DEFAULT NULL,
+	# special price only in this period (timestamps, 0 = open); also for a store's special price
+	special_from int(11) unsigned DEFAULT '0' NOT NULL,
+	special_to int(11) unsigned DEFAULT '0' NOT NULL,
 	stock int(11) DEFAULT '0' NOT NULL,
 	# may be ordered when the stock is used up (stock goes below 0, "available with delivery time")
 	backorders smallint(5) unsigned DEFAULT '0' NOT NULL,
