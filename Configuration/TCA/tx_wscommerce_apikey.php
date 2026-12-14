@@ -16,7 +16,6 @@ return [
         'adminOnly' => true,
         'enablecolumns' => ['disabled' => 'hidden', 'endtime' => 'expires'],
         'typeicon_classes' => ['default' => 'actions-key'],
-        'searchFields' => 'title,token_prefix',
     ],
     'columns' => [
         'title' => [
@@ -74,15 +73,15 @@ return [
         'allowed_ips' => [
             'label' => $ll . '.allowed_ips',
             'description' => $ll . '.allowed_ips.description',
-            'config' => ['type' => 'text', 'rows' => 3, 'cols' => 40],
+            'config' => ['searchable' => false, 'type' => 'text', 'rows' => 3, 'cols' => 40],
         ],
         'expires' => [
             'label' => $ll . '.expires',
-            'config' => ['type' => 'datetime'],
+            'config' => ['searchable' => false, 'type' => 'datetime'],
         ],
         'last_used' => [
             'label' => $ll . '.last_used',
-            'config' => ['type' => 'datetime', 'readOnly' => true],
+            'config' => ['searchable' => false, 'type' => 'datetime', 'readOnly' => true],
         ],
     ],
     'types' => [

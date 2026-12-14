@@ -19,7 +19,6 @@ return [
         'transOrigDiffSourceField' => 'l10n_diffsource',
         'enablecolumns' => ['disabled' => 'hidden', 'starttime' => 'starttime', 'endtime' => 'endtime'],
         'typeicon_classes' => ['default' => 'actions-tag'],
-        'searchFields' => 'title,coupon_code',
     ],
     'columns' => [
         'title' => [
@@ -88,7 +87,7 @@ return [
             'label' => $ll . '.skus',
             'description' => $ll . '.skus.description',
             'l10n_mode' => 'exclude',
-            'config' => ['type' => 'text', 'rows' => 3, 'cols' => 30],
+            'config' => ['searchable' => false, 'type' => 'text', 'rows' => 3, 'cols' => 30],
         ],
         'min_subtotal' => [
             'label' => $ll . '.min_subtotal',
@@ -139,13 +138,13 @@ return [
             'label' => $ll . '.conditions',
             'description' => $ll . '.conditions.description',
             'l10n_mode' => 'exclude',
-            'config' => ['type' => 'json', 'renderType' => 'wscommerceRuleConditions', 'conditionMode' => 'cart'],
+            'config' => ['searchable' => false, 'type' => 'json', 'renderType' => 'wscommerceRuleConditions', 'conditionMode' => 'cart'],
         ],
         'actions' => [
             'label' => $ll . '.actions',
             'description' => $ll . '.actions.description',
             'l10n_mode' => 'exclude',
-            'config' => ['type' => 'json', 'renderType' => 'wscommerceRuleConditions', 'conditionMode' => 'actions'],
+            'config' => ['searchable' => false, 'type' => 'json', 'renderType' => 'wscommerceRuleConditions', 'conditionMode' => 'actions'],
         ],
         'apply_to_shipping' => [
             'label' => $ll . '.apply_to_shipping',
@@ -214,7 +213,7 @@ return [
             'description' => $ll . '.generate_prefix.description',
             'l10n_mode' => 'exclude',
             'displayCond' => 'FIELD:generated_codes:REQ:true',
-            'config' => ['type' => 'input', 'size' => 10, 'max' => 16, 'eval' => 'trim,upper,nospace'],
+            'config' => ['searchable' => false, 'type' => 'input', 'size' => 10, 'max' => 16, 'eval' => 'trim,upper,nospace'],
         ],
         'generate_uses' => [
             'label' => $ll . '.generate_uses',

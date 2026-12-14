@@ -13,7 +13,6 @@ return [
         'sortby' => 'sorting',
         'enablecolumns' => ['disabled' => 'hidden'],
         'typeicon_classes' => ['default' => 'actions-database'],
-        'searchFields' => 'title',
     ],
     'columns' => [
         'title' => [

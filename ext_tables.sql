@@ -901,3 +901,37 @@ CREATE TABLE tx_wscommerce_api_request (
 	UNIQUE KEY key_idempotency (apikey,idempotency_key),
 	KEY crdate (crdate)
 );
+
+# Outbound webhooks (root level, administrators): POST of shop events to a URL, signed (Standard Webhooks)
+CREATE TABLE tx_wscommerce_webhook (
+	title varchar(255) DEFAULT '' NOT NULL,
+	url varchar(2048) DEFAULT '' NOT NULL,
+	events text,
+	stores varchar(255) DEFAULT '' NOT NULL,
+	secret varchar(100) DEFAULT '' NOT NULL,
+	regenerate smallint(5) unsigned DEFAULT '0' NOT NULL,
+	send_test smallint(5) unsigned DEFAULT '0' NOT NULL,
+	failures int(11) unsigned DEFAULT '0' NOT NULL,
+	last_success int(11) unsigned DEFAULT '0' NOT NULL,
+	last_error varchar(1024) DEFAULT '' NOT NULL,
+	deliveries int(11) unsigned DEFAULT '0' NOT NULL
+);
+
+# One event to one webhook: retried with growing pauses until delivered or given up
+CREATE TABLE tx_wscommerce_webhook_delivery (
+	webhook int(11) unsigned DEFAULT '0' NOT NULL,
+	event_id varchar(64) DEFAULT '' NOT NULL,
+	event varchar(64) DEFAULT '' NOT NULL,
+	reference varchar(255) DEFAULT '' NOT NULL,
+	payload mediumtext,
+	status varchar(16) DEFAULT 'pending' NOT NULL,
+	attempts int(11) unsigned DEFAULT '0' NOT NULL,
+	next_attempt int(11) unsigned DEFAULT '0' NOT NULL,
+	delivered_at int(11) unsigned DEFAULT '0' NOT NULL,
+	response_code int(11) DEFAULT '0' NOT NULL,
+	response_body text,
+	duration_ms int(11) unsigned DEFAULT '0' NOT NULL,
+	send_again smallint(5) unsigned DEFAULT '0' NOT NULL,
+	KEY due (status,next_attempt),
+	KEY webhook (webhook)
+);

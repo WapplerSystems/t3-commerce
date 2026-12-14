@@ -917,6 +917,36 @@ their index; only when nothing could be written is it a 422. Stock and price wri
 and update the search index (stock only where availability flips between 0 and more). Product writes need
 "Acts as backend user" and "Product folder" on the key – permissions and history are that user's.
 
+## Webhooks
+
+Shop events as signed POST requests to other systems (ERP, warehouse, chat): records "Webhook" on the root level
+(administrators) with URL, events and stores (none = all).
+
+- **Events:** `order.placed`, `order.status_changed`, `order.payment_status_changed`, `shipment.created`,
+  `credit_memo.created`, `return.status_changed`, `product.stock_low`; `ping` from "Send test event".
+- **Body:** `{"id": "evt_…", "type", "created_at", "store", "data"}` – order events carry the order in the format of
+  `GET /v1/orders/{number}` (state after the change), status events also `from` / `to`.
+- **Signature:** [Standard Webhooks](https://www.standardwebhooks.com/) – headers `webhook-id`, `webhook-timestamp`,
+  `webhook-signature` (`v1,<base64 HMAC-SHA256 of "id.timestamp.body">`, key = the secret `whsec_…`); the libraries of
+  standardwebhooks.com verify it. Receivers should also reject old timestamps and use `webhook-id` against duplicates.
+- **Delivery:** the event is only queued in the request that caused it; `vendor/bin/typo3 wscommerce:webhooks:send`
+  (scheduler or cron, every minute) sends. Any 2xx counts as delivered; otherwise retries after 1 min, 5 min, 30 min,
+  2 h, 6 h, 12 h and 24 h, then "failed" (the webhook shows every delivery with answer; "Send again" queues it anew).
+  `410 Gone` switches the webhook off. Redirects are not followed, only `http(s)://` URLs. Delivered entries are
+  removed after 30 days, failed ones after 90 (`--keep-days`).
+
+## Tests
+
+PHPUnit with the TYPO3 testing framework (`require-dev`), run inside the ddev project the package lives in:
+
+```bash
+Build/Scripts/runTests.sh -s unit
+Build/Scripts/runTests.sh -s functional     # own databases func_* on the ddev db service
+Build/Scripts/runTests.sh -s functional --filter Webhook
+```
+
+The suites fail on deprecations, notices and warnings (also those of the core about this extension's TCA).
+
 ## Payment
 
 Payment providers implement `PaymentProviderInterface` (DI tag `ws_commerce.payment_provider`: identifier, label,

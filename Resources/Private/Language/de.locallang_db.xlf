@@ -1807,6 +1807,49 @@
 				<source>Last used</source>
 				<target>Zuletzt benutzt</target>
 			</trans-unit>
+					<trans-unit id="webhook"><source>Webhook</source><target>Webhook</target></trans-unit>
+			<trans-unit id="webhook.title"><source>Title</source><target>Titel</target></trans-unit>
+			<trans-unit id="webhook.url"><source>Receiver URL</source><target>Empfänger-URL</target></trans-unit>
+			<trans-unit id="webhook.url.description"><source>HTTPS address that receives the events as POST (JSON). Redirects are not followed.</source><target>HTTPS-Adresse, die die Ereignisse als POST (JSON) erhält. Weiterleitungen werden nicht verfolgt.</target></trans-unit>
+			<trans-unit id="webhook.events"><source>Events</source><target>Ereignisse</target></trans-unit>
+			<trans-unit id="webhook.event.order_placed"><source>Order placed</source><target>Bestellung eingegangen</target></trans-unit>
+			<trans-unit id="webhook.event.order_status_changed"><source>Order status changed</source><target>Bestellstatus geändert</target></trans-unit>
+			<trans-unit id="webhook.event.order_payment_status_changed"><source>Payment status changed</source><target>Zahlungsstatus geändert</target></trans-unit>
+			<trans-unit id="webhook.event.shipment_created"><source>Shipment created</source><target>Sendung erstellt</target></trans-unit>
+			<trans-unit id="webhook.event.credit_memo_created"><source>Credit memo created</source><target>Gutschrift erstellt</target></trans-unit>
+			<trans-unit id="webhook.event.return_status_changed"><source>Return status changed</source><target>Retourenstatus geändert</target></trans-unit>
+			<trans-unit id="webhook.event.product_stock_low"><source>Stock low</source><target>Bestand niedrig</target></trans-unit>
+			<trans-unit id="webhook.stores"><source>Stores</source><target>Stores</target></trans-unit>
+			<trans-unit id="webhook.stores.description"><source>Only events of these stores. None selected: all stores.</source><target>Nur Ereignisse dieser Stores. Keiner gewählt: alle Stores.</target></trans-unit>
+			<trans-unit id="webhook.secret"><source>Signing secret</source><target>Signatur-Schlüssel</target></trans-unit>
+			<trans-unit id="webhook.secret.description"><source>Requests carry the headers webhook-id, webhook-timestamp and webhook-signature (Standard Webhooks, HMAC-SHA256). The receiver verifies them with this secret.</source><target>Anfragen tragen die Header webhook-id, webhook-timestamp und webhook-signature (Standard Webhooks, HMAC-SHA256). Der Empfänger prüft sie mit diesem Schlüssel.</target></trans-unit>
+			<trans-unit id="webhook.regenerate"><source>Generate a new secret</source><target>Neuen Schlüssel erzeugen</target></trans-unit>
+			<trans-unit id="webhook.send_test"><source>Send test event</source><target>Testereignis senden</target></trans-unit>
+			<trans-unit id="webhook.send_test.description"><source>Queues a "ping" event to this URL when saving.</source><target>Stellt beim Speichern ein „ping“-Ereignis an diese URL in die Warteschlange.</target></trans-unit>
+			<trans-unit id="webhook.last_success"><source>Last successful delivery</source><target>Letzte erfolgreiche Zustellung</target></trans-unit>
+			<trans-unit id="webhook.failures"><source>Failed attempts in a row</source><target>Fehlversuche in Folge</target></trans-unit>
+			<trans-unit id="webhook.last_error"><source>Last error</source><target>Letzter Fehler</target></trans-unit>
+			<trans-unit id="webhook.deliveries"><source>Deliveries</source><target>Zustellungen</target></trans-unit>
+			<trans-unit id="webhook.palette.signing"><source>Signature</source><target>Signatur</target></trans-unit>
+			<trans-unit id="webhook.palette.state"><source>State</source><target>Zustand</target></trans-unit>
+			<trans-unit id="webhook_delivery"><source>Webhook delivery</source><target>Webhook-Zustellung</target></trans-unit>
+			<trans-unit id="webhook_delivery.crdate"><source>Created</source><target>Erstellt</target></trans-unit>
+			<trans-unit id="webhook_delivery.event"><source>Event</source><target>Ereignis</target></trans-unit>
+			<trans-unit id="webhook_delivery.event_id"><source>Event ID</source><target>Ereignis-ID</target></trans-unit>
+			<trans-unit id="webhook_delivery.reference"><source>Reference</source><target>Bezug</target></trans-unit>
+			<trans-unit id="webhook_delivery.status"><source>Status</source><target>Status</target></trans-unit>
+			<trans-unit id="webhook_delivery.status.pending"><source>Pending</source><target>Ausstehend</target></trans-unit>
+			<trans-unit id="webhook_delivery.status.delivered"><source>Delivered</source><target>Zugestellt</target></trans-unit>
+			<trans-unit id="webhook_delivery.status.failed"><source>Failed</source><target>Fehlgeschlagen</target></trans-unit>
+			<trans-unit id="webhook_delivery.attempts"><source>Attempts</source><target>Versuche</target></trans-unit>
+			<trans-unit id="webhook_delivery.next_attempt"><source>Next attempt</source><target>Nächster Versuch</target></trans-unit>
+			<trans-unit id="webhook_delivery.delivered_at"><source>Delivered at</source><target>Zugestellt am</target></trans-unit>
+			<trans-unit id="webhook_delivery.response_code"><source>HTTP status</source><target>HTTP-Status</target></trans-unit>
+			<trans-unit id="webhook_delivery.duration_ms"><source>Duration (ms)</source><target>Dauer (ms)</target></trans-unit>
+			<trans-unit id="webhook_delivery.response_body"><source>Response</source><target>Antwort</target></trans-unit>
+			<trans-unit id="webhook_delivery.payload"><source>Payload</source><target>Nutzdaten</target></trans-unit>
+			<trans-unit id="webhook_delivery.send_again"><source>Send again</source><target>Erneut senden</target></trans-unit>
+			<trans-unit id="webhook_delivery.send_again.description"><source>Puts the delivery back into the queue with all attempts.</source><target>Stellt die Zustellung mit allen Versuchen wieder in die Warteschlange.</target></trans-unit>
 		</body>
 	</file>
 </xliff>

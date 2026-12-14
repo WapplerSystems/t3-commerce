@@ -81,7 +81,7 @@ final readonly class OrderEndpoint
         $more = count($rows) > $limit;
         $rows = array_slice($rows, 0, $limit);
         return new JsonResponse([
-            'data' => array_map(fn(array $row) => $this->order($row, false), $rows),
+            'data' => array_map(fn(array $row) => $this->present($row, false), $rows),
             'next_cursor' => $more ? base64_encode((string)$rows[count($rows) - 1]['uid']) : null,
         ]);
     }
@@ -89,7 +89,7 @@ final readonly class OrderEndpoint
     /** GET /v1/orders/{number} – with items, discounts, taxes, addresses and shipments. */
     public function show(ApiRequest $request): ResponseInterface
     {
-        return new JsonResponse($this->order($this->find($request), true));
+        return new JsonResponse($this->present($this->find($request), true));
     }
 
     /**
@@ -119,7 +119,7 @@ final readonly class OrderEndpoint
         } catch (OrderTransitionException $e) {
             throw new ApiException($e->reason === 'changed_meanwhile' ? 409 : 422, 'Transition refused', $e->getMessage(), [$field => $e->reason]);
         }
-        $response = $this->order($this->orders->findByUid((int)$order['uid']) ?? $result['order'], true);
+        $response = $this->present($this->orders->findByUid((int)$order['uid']) ?? $result['order'], true);
         if ($result['mailError'] !== null) {
             $response['warnings'] = ['mail' => 'The customer mail could not be sent.'];
         }
@@ -172,7 +172,7 @@ final readonly class OrderEndpoint
         } catch (ShipmentException $e) {
             throw new ApiException($e->reason === 'not_found' ? 404 : 422, 'Shipment refused', $e->reason, ['items' => $e->reason]);
         }
-        $response = ['shipment' => $this->shipmentData($result['shipment'] + ['items' => $this->shipments->findItems((int)$result['shipment']['uid'])]), 'complete' => $result['complete'], 'order' => $this->order($result['order'], false)];
+        $response = ['shipment' => $this->presentShipment($result['shipment'] + ['items' => $this->shipments->findItems((int)$result['shipment']['uid'])]), 'complete' => $result['complete'], 'order' => $this->present($result['order'], false)];
         if ($result['mailError'] !== null) {
             $response['warnings'] = ['mail' => 'The customer mail could not be sent.'];
         }
@@ -192,8 +192,8 @@ final readonly class OrderEndpoint
         return $row;
     }
 
-    /** @return array<string, mixed> */
-    private function order(array $row, bool $details): array
+    /** An order as the API shows it (also the payload of webhooks). @return array<string, mixed> */
+    public function present(array $row, bool $details = true): array
     {
         $money = static fn($value): string => bcadd(is_numeric($value) ? (string)$value : '0', '0', 2);
         $time = static fn($value): ?string => (int)$value > 0 ? date('c', (int)$value) : null;
@@ -265,13 +265,13 @@ final readonly class OrderEndpoint
                     'bundle' => is_array($bundle) ? ['product_id' => (int)$bundle['product'], 'quantity' => (int)$bundle['qty'], 'group' => (int)$bundle['key'], 'role' => (string)$bundle['role']] : null,
                 ];
             }, $this->orders->findItems((int)$row['uid'])),
-            'shipments' => array_map($this->shipmentData(...), $this->shipments->findForOrder((int)$row['uid'])),
+            'shipments' => array_map($this->presentShipment(...), $this->shipments->findForOrder((int)$row['uid'])),
         ];
         return $data;
     }
 
     /** @return array<string, mixed> */
-    private function shipmentData(array $shipment): array
+    public function presentShipment(array $shipment): array
     {
         return [
             'number' => (string)$shipment['number'],

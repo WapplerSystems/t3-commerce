@@ -1,26 +1,53 @@
 {
-  "name": "wapplersystems/commerce",
-  "type": "typo3-cms-extension",
-  "description": "E-commerce for TYPO3: flexible catalog with attributes and attribute sets (EAV), Meilisearch listing, cart and checkout",
-  "license": "GPL-2.0-or-later",
-  "authors": [{"name": "Sven Wappler", "role": "Developer", "homepage": "https://wappler.systems"}],
-  "require": {
-    "php": "^8.3",
-    "ext-bcmath": "*",
-    "bacon/bacon-qr-code": "^3.0",
-    "dompdf/dompdf": "^3.1",
-    "horstoeko/zugferd": "^1.0.135",
-    "typo3/cms-core": "^14.3",
-    "typo3/cms-backend": "^14.3",
-    "typo3/cms-extbase": "^14.3",
-    "typo3/cms-fluid": "^14.3",
-    "typo3/cms-frontend": "^14.3",
-    "wapplersystems/form": "^14.3.25"
-  },
-  "suggest": {
-    "wapplersystems/meilisearch": "Product listing and faceted search",
-    "typo3/cms-scheduler": "Expire the attribute value history with the \"Table garbage collection\" task"
-  },
-  "autoload": {"psr-4": {"WapplerSystems\\Commerce\\": "Classes/"}},
-  "extra": {"typo3/cms": {"extension-key": "ws_commerce"}}
+    "name": "wapplersystems/commerce",
+    "type": "typo3-cms-extension",
+    "description": "E-commerce for TYPO3: flexible catalog with attributes and attribute sets (EAV), Meilisearch listing, cart and checkout",
+    "license": "GPL-2.0-or-later",
+    "authors": [
+        {
+            "name": "Sven Wappler",
+            "role": "Developer",
+            "homepage": "https://wappler.systems"
+        }
+    ],
+    "require": {
+        "php": "^8.3",
+        "ext-bcmath": "*",
+        "bacon/bacon-qr-code": "^3.0",
+        "dompdf/dompdf": "^3.1",
+        "horstoeko/zugferd": "^1.0.135",
+        "typo3/cms-core": "^14.3",
+        "typo3/cms-backend": "^14.3",
+        "typo3/cms-extbase": "^14.3",
+        "typo3/cms-fluid": "^14.3",
+        "typo3/cms-frontend": "^14.3",
+        "wapplersystems/form": "^14.3.25"
+    },
+    "suggest": {
+        "wapplersystems/meilisearch": "Product listing and faceted search",
+        "typo3/cms-scheduler": "Expire the attribute value history with the \"Table garbage collection\" task"
+    },
+    "autoload": {
+        "psr-4": {
+            "WapplerSystems\\Commerce\\": "Classes/"
+        }
+    },
+    "extra": {
+        "typo3/cms": {
+            "extension-key": "ws_commerce",
+            "version": "0.1.0",
+            "Package": {
+                "providesPackages": {}
+            }
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "WapplerSystems\\Commerce\\Tests\\": "Tests/"
+        }
+    },
+    "require-dev": {
+        "typo3/testing-framework": "^9.2",
+        "phpunit/phpunit": "^11.5 || ^12"
+    }
 }

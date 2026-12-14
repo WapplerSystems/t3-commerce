@@ -16,7 +16,6 @@ return [
         'default_sortby' => 'crdate DESC',
         'enablecolumns' => ['disabled' => 'hidden'],
         'typeicon_classes' => ['default' => 'actions-star'],
-        'searchFields' => 'title,text,author',
     ],
     'columns' => [
         'product' => [
@@ -65,7 +64,7 @@ return [
         'answer' => [
             'label' => $ll . '.answer',
             'description' => $ll . '.answer.description',
-            'config' => ['type' => 'text', 'rows' => 3, 'cols' => 40, 'max' => 2000],
+            'config' => ['searchable' => false, 'type' => 'text', 'rows' => 3, 'cols' => 40, 'max' => 2000],
         ],
     ],
     'types' => [

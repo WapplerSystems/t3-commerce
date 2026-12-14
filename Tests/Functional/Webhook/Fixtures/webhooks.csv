@@ -1,0 +1,9 @@
+"tx_wscommerce_webhook"
+,"uid","pid","title","url","events","stores","secret","hidden","deleted","failures"
+,1,0,"ERP orders","https://erp.example.com/hook","order.placed,order.status_changed","","whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw",0,0,0
+,2,0,"Store B only","https://b.example.com/hook","order.placed","store-b","whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw",0,0,0
+,3,0,"Disabled","https://off.example.com/hook","order.placed","","whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw",1,0,0
+,4,0,"Deleted","https://gone.example.com/hook","order.placed","","whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw",0,1,0
+"be_users"
+,"uid","pid","username","password","admin","deleted","disable"
+,1,0,"admin","$1$tCrlLajZ$C0sikFQQ3SWaFAZ1Me0Z/1",1,0,0

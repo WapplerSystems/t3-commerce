@@ -14,7 +14,6 @@ return [
         'default_sortby' => 'crdate DESC, uid DESC',
         'enablecolumns' => ['disabled' => 'hidden'],
         'typeicon_classes' => ['default' => 'actions-tag'],
-        'searchFields' => 'code',
     ],
     'columns' => [
         'rule' => [
