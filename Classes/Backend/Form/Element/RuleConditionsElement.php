@@ -85,6 +85,8 @@ final class RuleConditionsElement extends AbstractFormElement
                 ['value' => 'zip', 'label' => $ll('cart.zip'), 'kind' => 'text'],
                 ['value' => 'shipping_method', 'label' => $ll('cart.shipping_method'), 'kind' => 'list', 'choices' => $this->methods('tx_wscommerce_domain_model_shippingmethod', $pid)],
                 ['value' => 'payment_method', 'label' => $ll('cart.payment_method'), 'kind' => 'list', 'choices' => $this->methods('tx_wscommerce_domain_model_paymentmethod', $pid)],
+                ['value' => 'customer_orders', 'label' => $ll('cart.customer_orders'), 'kind' => 'number'],
+                ['value' => 'customer_revenue', 'label' => $ll('cart.customer_revenue'), 'kind' => 'number'],
             ];
             $options['subselectAttributes'] = [
                 ['value' => 'qty', 'label' => $ll('subselect.qty')],

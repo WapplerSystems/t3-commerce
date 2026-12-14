@@ -347,6 +347,14 @@
 				<source>Result (true/false)</source>
 				<target>Ergebnis (zutreffen/nicht zutreffen)</target>
 			</trans-unit>
+			<trans-unit id="conditions.cart.customer_orders" approved="yes">
+				<source>Customer: number of earlier orders</source>
+				<target>Kunde: Anzahl bisheriger Bestellungen</target>
+			</trans-unit>
+			<trans-unit id="conditions.cart.customer_revenue" approved="yes">
+				<source>Customer: revenue of earlier orders</source>
+				<target>Kunde: Umsatz bisheriger Bestellungen</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

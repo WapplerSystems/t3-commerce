@@ -15,5 +15,14 @@ final readonly class CartRuleContext
         public string $zip = '',
         public int $shippingMethod = 0,
         public int $paymentMethod = 0,
+        /** customer for "number of orders" / "revenue" (set by the engine) */
+        public int $feUser = 0,
+        public string $email = '',
+        public string $site = '',
     ) {}
+
+    public function withCustomer(int $feUser, string $email, string $site): self
+    {
+        return new self($this->country, $this->zip, $this->shippingMethod, $this->paymentMethod, $feUser, $email, $site);
+    }
 }

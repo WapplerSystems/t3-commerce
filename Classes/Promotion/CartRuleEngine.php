@@ -40,7 +40,7 @@ final class CartRuleEngine
      */
     public function apply(array $lines, Amount $subtotal, string $couponCode, array $storagePids, array $customerGroups, int $feUser = 0, string $email = '', string $site = '', ?Condition\CartRuleContext $context = null): CartDiscountResult
     {
-        $context ??= new Condition\CartRuleContext();
+        $context = ($context ?? new Condition\CartRuleContext())->withCustomer($feUser, $email, $site);
         $couponCode = self::normalizeCode($couponCode);
         $remaining = [];
         foreach ($lines as $line) {

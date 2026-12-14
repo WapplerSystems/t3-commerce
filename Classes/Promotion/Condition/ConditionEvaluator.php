@@ -28,6 +28,7 @@ final class ConditionEvaluator
         private readonly ProductRowRepository $products,
         private readonly ValueRepository $values,
         private readonly \WapplerSystems\Commerce\Attribute\AttributeDefinitionRepository $attributeDefinitions,
+        private readonly CustomerHistory $history,
     ) {}
 
     /** @param list<CartLineView> $lines */
@@ -45,6 +46,9 @@ final class ConditionEvaluator
             'shipping_method' => [(string)$context->shippingMethod],
             'payment_method' => [(string)$context->paymentMethod],
         ];
+        // earlier orders only when a condition asks (one query per customer and request)
+        $cart['customer_orders'] = fn(): string => (string)$this->history->stats($context->feUser, $context->email, $context->site)['orders'];
+        $cart['customer_revenue'] = fn(): string => $this->history->stats($context->feUser, $context->email, $context->site)['revenue'];
         return $this->group($tree, fn(array $node) => $this->cartNode($node, $cart, $lines));
     }
 
@@ -71,7 +75,7 @@ final class ConditionEvaluator
     }
 
     /**
-     * @param array<string, string|list<string>> $cart
+     * @param array<string, string|list<string>|\Closure> $cart
      * @param list<CartLineView> $lines
      */
     private function cartNode(array $node, array $cart, array $lines): bool
@@ -81,7 +85,8 @@ final class ConditionEvaluator
                 return $this->group($node, fn(array $n) => $this->cartNode($n, $cart, $lines));
             case 'cart':
                 $kind = ConditionTree::kind('cart', $node['attribute']);
-                return $this->compare($kind, $cart[$node['attribute']], $node['operator'], $node['value']);
+                $actual = $cart[$node['attribute']];
+                return $this->compare($kind, $actual instanceof \Closure ? $actual() : $actual, $node['operator'], $node['value']);
             case 'found':
                 $inner = ['type' => 'group', 'aggregator' => $node['aggregator'], 'value' => true, 'conditions' => $node['conditions']];
                 $found = false;

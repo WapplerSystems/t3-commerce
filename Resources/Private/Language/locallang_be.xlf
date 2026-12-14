@@ -261,6 +261,12 @@
 			<trans-unit id="conditions.label.result">
 				<source>Result (true/false)</source>
 			</trans-unit>
+			<trans-unit id="conditions.cart.customer_orders">
+				<source>Customer: number of earlier orders</source>
+			</trans-unit>
+			<trans-unit id="conditions.cart.customer_revenue">
+				<source>Customer: revenue of earlier orders</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

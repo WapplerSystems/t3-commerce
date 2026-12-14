@@ -9,7 +9,8 @@ namespace WapplerSystems\Commerce\Promotion\Condition;
  * in `conditions` / `actions`. The backend editor (rule-conditions.js) writes the same structure:
  *
  *   group:     {type: group, aggregator: all|any, value: bool, conditions: [...]}
- *   cart:      {type: cart, attribute, operator, value}             – subtotal, qty, weight, country, zip, methods
+ *   cart:      {type: cart, attribute, operator, value}             – subtotal, qty, weight, country, zip, methods,
+ *                                                                    customer_orders / customer_revenue (earlier orders)
  *   found:     {type: found, value: bool, aggregator, conditions}  – an item (not) in the cart with these conditions
  *   subselect: {type: subselect, attribute: qty|row_total, operator, value, aggregator, conditions}
  *   product:   {type: product, attribute, operator, value}          – category, sku, type, price, qty, row_total, attr:<uid>
@@ -22,7 +23,7 @@ final class ConditionTree
     public const MODE_CART = 'cart';
     public const MODE_ACTIONS = 'actions';
 
-    public const CART_ATTRIBUTES = ['subtotal', 'qty', 'weight', 'country', 'zip', 'shipping_method', 'payment_method'];
+    public const CART_ATTRIBUTES = ['subtotal', 'qty', 'weight', 'country', 'zip', 'shipping_method', 'payment_method', 'customer_orders', 'customer_revenue'];
     public const PRODUCT_ATTRIBUTES = ['category', 'sku', 'type', 'price', 'qty', 'row_total'];
     public const SUBSELECT_ATTRIBUTES = ['qty', 'row_total'];
 
@@ -156,7 +157,7 @@ final class ConditionTree
     {
         if ($type === 'cart') {
             return match ($attribute) {
-                'subtotal', 'qty', 'weight' => 'number',
+                'subtotal', 'qty', 'weight', 'customer_orders', 'customer_revenue' => 'number',
                 'zip' => 'text',
                 'country', 'shipping_method', 'payment_method' => 'list',
                 default => null,

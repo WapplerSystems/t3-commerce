@@ -433,10 +433,13 @@ product types, SKUs – a variant counts with type, SKU and categories of its pa
   under a row lock when the order is placed. A canceled order gives its use back.
 - **Conditions (cart rules):** besides the fixed fields, a condition tree like Magento's – groups with "all/any of
   these conditions are true/false", nested. Cart values (subtotal, total quantity, weight, delivery country and
-  postcode, shipping and payment method), "an item is (not) found in the cart with …" and "the total quantity/amount of
+  postcode, shipping and payment method, the customer's number of earlier orders and their revenue – e.g. a first-order
+  coupon with "orders = 0"), "an item is (not) found in the cart with …" and "the total quantity/amount of
   the items with … is …"; item conditions: category, SKU, product type, price, quantity, row total and every product
   attribute (options, flags, numbers, texts; a variant also sees its parent). On the cart page delivery address and
   methods are not known yet – conditions on them are not met there, the checkout decides.
+  Earlier orders: by account and e-mail for logged-in customers (guest orders with the same e-mail count), by e-mail for
+  guests; canceled orders do not count, refunds are taken off the revenue, only orders of the same store.
 - **Actions:** "apply to items" (a tree of item conditions) picks the lines that get the discount. Besides percent and
   a fixed amount for the cart: an amount per piece and "buy X get Y free" (Y of every X + Y pieces). "Every X pieces"
   (only whole steps count) and "max. pieces per item" limit the pieces. Free shipping for the whole shipment or only for
