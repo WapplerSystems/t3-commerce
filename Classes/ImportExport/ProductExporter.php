@@ -35,29 +35,66 @@ final readonly class ProductExporter
     public function export(int $pid, $stream, string $delimiter = ';'): int
     {
         $products = $this->products($pid);
+        $context = $this->context($products);
+        $header = [...ProductCsv::fixedColumns(), ...array_values($context['codes'])];
+        fwrite($stream, "\xEF\xBB\xBF");
+        fputcsv($stream, $header, $delimiter, '"', '');
+        $write = function (array $row) use ($stream, $header, $delimiter): void {
+            fputcsv($stream, array_map(static fn(string $c) => ProductCsv::cell((string)($row[$c] ?? '')), $header), $delimiter, '"', '');
+        };
+        foreach ($products as $product) {
+            $record = $this->record($product, $context);
+            $write($record['main']);
+            array_map($write, $record['stores']);
+            array_map($write, $record['languages']);
+        }
+        return count($products);
+    }
+
+    /**
+     * Products in the import format (the CSV columns as keys, values as in the file): the main row, the store rows
+     * and the language rows – what the API returns and takes.
+     *
+     * @param list<array<string, mixed>> $products default-language product rows
+     * @return \Generator<int, array{main: array<string, string>, stores: array<string, array<string, string>>, languages: array<int, array<string, string>>}>
+     */
+    public function records(array $products): \Generator
+    {
+        $context = $this->context($products);
+        foreach ($products as $product) {
+            yield (int)$product['uid'] => $this->record($product, $context);
+        }
+    }
+
+    /** What every row of these products needs: attribute columns, titles, category paths, option labels. */
+    private function context(array $products): array
+    {
         $bySku = array_column($products, 'sku', 'uid');
         $definitions = array_filter($this->attributes->findAll(), fn(AttributeDefinition $a) => $this->isUsed($a, array_keys($bySku)));
         $codes = array_map(static fn(AttributeDefinition $a) => $a->code, $definitions);
         // attribute codes that collide with fixed columns cannot be exported unambiguously
         $codes = array_diff($codes, ProductCsv::fixedColumns());
-        $header = [...ProductCsv::fixedColumns(), ...array_values($codes)];
-        fwrite($stream, "\xEF\xBB\xBF");
-        fputcsv($stream, $header, $delimiter, '"', '');
-
-        $sets = $this->titles('tx_wscommerce_domain_model_attributeset');
-        $groups = $this->titles('fe_groups');
-        $categoryPaths = $this->categoryPaths();
         $labels = [];
         foreach ($definitions as $definition) {
             if ($definition->backendType === BackendType::Option) {
                 $labels[$definition->uid] = $this->optionLabels($definition->uid);
             }
         }
-        $write = function (array $row) use ($stream, $header, $delimiter): void {
-            fputcsv($stream, array_map(static fn(string $c) => ProductCsv::cell((string)($row[$c] ?? '')), $header), $delimiter, '"', '');
-        };
+        return [
+            'bySku' => $bySku,
+            'definitions' => $definitions,
+            'codes' => $codes,
+            'labels' => $labels,
+            'sets' => $this->titles('tx_wscommerce_domain_model_attributeset'),
+            'groups' => $this->titles('fe_groups'),
+            'categoryPaths' => $this->categoryPaths(),
+        ];
+    }
 
-        foreach ($products as $product) {
+    /** @return array{main: array<string, string>, stores: array<string, array<string, string>>, languages: array<int, array<string, string>>} */
+    private function record(array $product, array $context): array
+    {
+        ['bySku' => $bySku, 'definitions' => $definitions, 'codes' => $codes, 'labels' => $labels, 'sets' => $sets, 'groups' => $groups, 'categoryPaths' => $categoryPaths] = $context;
             $uid = (int)$product['uid'];
             $row = ['sku' => $product['sku']];
             foreach (ProductCsv::FIELDS as $field) {
@@ -89,7 +126,7 @@ final readonly class ProductExporter
                     $row[$codes[$attributeUid]] = $this->format($definitions[$attributeUid], $value, $labels[$attributeUid] ?? []);
                 }
             }
-            $write($row);
+            $record = ['main' => $row, 'stores' => [], 'languages' => []];
 
             // store rows: store prices and store values
             $stores = [];
@@ -106,7 +143,7 @@ final readonly class ProductExporter
             }
             ksort($stores);
             foreach ($stores as $site => $storeRow) {
-                $write(['sku' => $product['sku'], 'store' => $site] + $storeRow);
+                $record['stores'][$site] = ['sku' => $product['sku'], 'store' => $site] + $storeRow;
             }
 
             // language rows: translated record and translated values
@@ -118,10 +155,9 @@ final readonly class ProductExporter
                         $languageRow[$codes[$attributeUid]] = $this->format($definitions[$attributeUid], $value, []);
                     }
                 }
-                $write($languageRow);
+                $record['languages'][$language] = $languageRow;
             }
-        }
-        return count($products);
+        return $record;
     }
 
     /** Parents before their variants, otherwise in backend order. @return list<array<string, mixed>> */

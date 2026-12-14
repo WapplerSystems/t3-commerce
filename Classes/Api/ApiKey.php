@@ -18,6 +18,9 @@ final readonly class ApiKey
         public string $title,
         public array $scopes,
         public array $stores,
+        /** product writes: backend user the key acts as, product folder */
+        public int $backendUser = 0,
+        public int $productFolder = 0,
     ) {}
 
     /** @throws ApiException 403 */

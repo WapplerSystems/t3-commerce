@@ -37,12 +37,21 @@ final class ApiMiddleware implements MiddlewareInterface
         private readonly ConnectionPool $connectionPool,
         private readonly LoggerInterface $logger,
         Endpoint\OrderEndpoint $orders,
+        Endpoint\StockEndpoint $stock,
+        Endpoint\PriceEndpoint $prices,
+        Endpoint\ProductEndpoint $products,
     ) {
         $this->routes = [
             ['GET', '#^orders$#', 'orders:read', $orders->list(...)],
             ['GET', '#^orders/(?<number>[^/]{1,64})$#', 'orders:read', $orders->show(...)],
             ['POST', '#^orders/(?<number>[^/]{1,64})/status$#', 'orders:write', $orders->status(...)],
             ['POST', '#^orders/(?<number>[^/]{1,64})/shipments$#', 'orders:write', $orders->shipment(...)],
+            ['PATCH', '#^stock$#', 'stock:write', $stock->update(...)],
+            ['PATCH', '#^prices$#', 'prices:write', $prices->update(...)],
+            ['GET', '#^products$#', 'products:read', $products->list(...)],
+            ['PUT', '#^products$#', 'products:write', $products->put(...)],
+            ['GET', '#^products/(?<sku>[^/]{1,64})$#', 'products:read', $products->show(...)],
+            ['PUT', '#^products/(?<sku>[^/]{1,64})$#', 'products:write', $products->put(...)],
         ];
     }
 

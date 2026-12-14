@@ -907,6 +907,15 @@ host can be protected on its own – firewall / IP allowlist, VPN, client certif
 | `GET /v1/orders/{number}` | orders:read | addresses, methods, items (bundle group, gift), discounts, taxes, shipments |
 | `POST /v1/orders/{number}/status` | orders:write | `{"field": "status"\|"payment_status", "value", "comment", "notify", "expected"}` – 422 not allowed, 409 if `expected` is outdated |
 | `POST /v1/orders/{number}/shipments` | orders:write | `{"items": [{"id"\|"sku", "quantity"}], "carrier", "tracking", "notify"}`; without items: everything still open |
+| `PATCH /v1/stock` | stock:write | `{"items": [{"sku", "quantity"} \| {"sku", "adjust"}]}` up to 1000 – the store's warehouse (the product's own stock without one) |
+| `PATCH /v1/prices` | prices:write | `{"items": [{"sku", "price", "special_price", "special_from", "special_to", "scope": "global"\|"store"}]}` – only given fields change, `null` empties; `store` = the store price |
+| `GET /v1/products`, `/v1/products/{sku}` | products:read | products of the store in the CSV import format plus `stores`, `translations`, `store_stock`; `updated_since`, `type`, `limit`, `cursor` |
+| `PUT /v1/products/{sku}`, `PUT /v1/products` | products:write | the same format (batch up to 200); runs the CSV importer as the key's backend user into its product folder |
+
+Batch writes handle every item on its own: the answer lists what was written and, in `errors`, the failed items with
+their index; only when nothing could be written is it a 422. Stock and price writes flush the products' cached pages
+and update the search index (stock only where availability flips between 0 and more). Product writes need
+"Acts as backend user" and "Product folder" on the key – permissions and history are that user's.
 
 ## Payment
 

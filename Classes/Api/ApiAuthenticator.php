@@ -49,6 +49,8 @@ final readonly class ApiAuthenticator
             (string)$row['title'],
             array_values(array_intersect(ApiKey::SCOPES, GeneralUtility::trimExplode(',', (string)$row['scopes'], true))),
             GeneralUtility::trimExplode(',', (string)$row['stores'], true),
+            (int)($row['be_user'] ?? 0),
+            (int)($row['product_folder'] ?? 0),
         );
     }
 

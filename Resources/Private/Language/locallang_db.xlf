@@ -1340,6 +1340,11 @@
 			<trans-unit id="apikey.stores.description">
 				<source>The key sees only these stores. Several: the client names the store in the path (/v1/stores/{store}/…).</source>
 			</trans-unit>
+			<trans-unit id="apikey.be_user"><source>Acts as backend user</source></trans-unit>
+			<trans-unit id="apikey.be_user.description"><source>Product writes run as this user: their permissions on the product folder apply, the history names them.</source></trans-unit>
+			<trans-unit id="apikey.product_folder"><source>Product folder</source></trans-unit>
+			<trans-unit id="apikey.product_folder.description"><source>Products written through the API are found by SKU in this folder and created there.</source></trans-unit>
+			<trans-unit id="apikey.palette.products"><source>Product writes</source></trans-unit>
 			<trans-unit id="apikey.allowed_ips">
 				<source>Allowed addresses</source>
 			</trans-unit>

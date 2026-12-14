@@ -153,6 +153,33 @@ final class StockRepository
         $connection->executeStatement('UPDATE ' . self::ITEM_TABLE . ' SET qty = qty + ? WHERE uid = ?', [$quantity, (int)$item['uid']], [Connection::PARAM_INT, Connection::PARAM_INT]);
     }
 
+    /**
+     * Sets the quantity (absolute, an ERP's count) or changes it by $delta. Inside the caller's transaction.
+     *
+     * @return int the new quantity
+     */
+    public function set(Connection $connection, int $product, int $stock, ?int $quantity, int $delta = 0): int
+    {
+        if ($stock === 0) {
+            $connection->executeStatement(
+                $quantity !== null
+                    ? 'UPDATE ' . ProductRowRepository::TABLE . ' SET stock = ? WHERE uid = ?'
+                    : 'UPDATE ' . ProductRowRepository::TABLE . ' SET stock = stock + ? WHERE uid = ?',
+                [$quantity ?? $delta, $product],
+                [Connection::PARAM_INT, Connection::PARAM_INT]
+            );
+            return (int)$connection->executeQuery('SELECT stock FROM ' . ProductRowRepository::TABLE . ' WHERE uid = ?', [$product], [Connection::PARAM_INT])->fetchOne();
+        }
+        $item = $this->lockItem($connection, $product, $stock);
+        $new = $quantity ?? (($item['qty'] ?? 0) + $delta);
+        if ($item === null) {
+            $this->insertItem($connection, $product, $stock, $new);
+        } else {
+            $connection->executeStatement('UPDATE ' . self::ITEM_TABLE . ' SET qty = ?, tstamp = ? WHERE uid = ?', [$new, time(), $item['uid']], [Connection::PARAM_INT, Connection::PARAM_INT, Connection::PARAM_INT]);
+        }
+        return $new;
+    }
+
     public function reset(): void
     {
         $this->bySite = null;

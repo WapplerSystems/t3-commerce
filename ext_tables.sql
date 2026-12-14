@@ -879,6 +879,9 @@ CREATE TABLE tx_wscommerce_apikey (
 	expires int(11) unsigned DEFAULT '0' NOT NULL,
 	last_used int(11) unsigned DEFAULT '0' NOT NULL,
 	regenerate smallint(5) unsigned DEFAULT '0' NOT NULL,
+	# product writes: the backend user the key acts as (permissions, history) and the product folder
+	be_user int(11) unsigned DEFAULT '0' NOT NULL,
+	product_folder int(11) unsigned DEFAULT '0' NOT NULL,
 	KEY token_hash (token_hash)
 );
 

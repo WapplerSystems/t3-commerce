@@ -55,6 +55,22 @@ return [
                 'itemsProcFunc' => \WapplerSystems\Commerce\Tca\SiteItems::class . '->addItems',
             ],
         ],
+        'be_user' => [
+            'label' => $ll . '.be_user',
+            'description' => $ll . '.be_user.description',
+            'config' => [
+                'type' => 'select',
+                'renderType' => 'selectSingle',
+                'foreign_table' => 'be_users',
+                'foreign_table_where' => 'AND {#be_users}.{#username} NOT LIKE \'\\_cli\\_%\' ORDER BY {#be_users}.{#username}',
+                'items' => [['label' => '', 'value' => 0]],
+            ],
+        ],
+        'product_folder' => [
+            'label' => $ll . '.product_folder',
+            'description' => $ll . '.product_folder.description',
+            'config' => ['type' => 'group', 'allowed' => 'pages', 'size' => 1, 'maxitems' => 1, 'relationship' => 'manyToOne'],
+        ],
         'allowed_ips' => [
             'label' => $ll . '.allowed_ips',
             'description' => $ll . '.allowed_ips.description',
@@ -70,9 +86,10 @@ return [
         ],
     ],
     'types' => [
-        '0' => ['showitem' => 'title, --palette--;;token, scopes, stores, allowed_ips, --div--;core.form.tabs:access, hidden, expires, last_used'],
+        '0' => ['showitem' => 'title, --palette--;;token, scopes, stores, --palette--;' . $ll . '.palette.products;products, allowed_ips, --div--;core.form.tabs:access, hidden, expires, last_used'],
     ],
     'palettes' => [
         'token' => ['showitem' => 'token_prefix, regenerate'],
+        'products' => ['showitem' => 'be_user, product_folder'],
     ],
 ];

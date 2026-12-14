@@ -1786,6 +1786,11 @@
 				<source>The key sees only these stores. Several: the client names the store in the path (/v1/stores/{store}/…).</source>
 				<target>Der Schlüssel sieht nur diese Shops. Mehrere: Der Shop steht im Pfad (/v1/stores/{store}/…).</target>
 			</trans-unit>
+			<trans-unit id="apikey.be_user"><source>Handelt als Backend-Benutzer</source><target>Handelt als Backend-Benutzer</target></trans-unit>
+			<trans-unit id="apikey.be_user.description"><source>Produktänderungen laufen unter diesem Benutzer: seine Rechte am Produktordner gelten, die Historie nennt ihn.</source><target>Produktänderungen laufen unter diesem Benutzer: seine Rechte am Produktordner gelten, die Historie nennt ihn.</target></trans-unit>
+			<trans-unit id="apikey.product_folder"><source>Produktordner</source><target>Produktordner</target></trans-unit>
+			<trans-unit id="apikey.product_folder.description"><source>Über die API geschriebene Produkte werden per SKU in diesem Ordner gesucht und dort angelegt.</source><target>Über die API geschriebene Produkte werden per SKU in diesem Ordner gesucht und dort angelegt.</target></trans-unit>
+			<trans-unit id="apikey.palette.products"><source>Produkte schreiben</source><target>Produkte schreiben</target></trans-unit>
 			<trans-unit id="apikey.allowed_ips" approved="yes">
 				<source>Allowed addresses</source>
 				<target>Erlaubte Adressen</target>
