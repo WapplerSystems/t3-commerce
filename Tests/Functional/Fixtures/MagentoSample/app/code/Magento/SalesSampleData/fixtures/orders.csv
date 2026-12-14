@@ -1,0 +1,2 @@
+customer_email,currency,shipping_method,payment,product,refund
+roni_cost@example.com,USD,flatrate_flatrate,checkmo,"{""sku"":""MH01"",""qty"":""1"",""configurable_options"":{""size"":""XS"",""color"":""Black""}}",yes

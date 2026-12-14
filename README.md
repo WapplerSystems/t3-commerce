@@ -1110,6 +1110,32 @@ vendor/bin/typo3 wscommerce:product:import --pid=<folder> products.csv [--catego
 Services for own feeds: `ImportExport\ProductImporter::import($file, $pid, $dryRun, $behavior)` and
 `ImportExport\ProductExporter::export($pid, $stream)` (public).
 
+## Magento 2 sample data ("Luma")
+
+`wscommerce:magento:sample` imports the Magento 2 sample data – about 2000 products (configurable clothing with size
+and colour, simple gear, a bundle, a grouped product, training video downloads), 725 images, attributes with options
+and colour swatches, attribute sets, categories, related / up-sell / cross-sell links, 500 reviews, a catalog rule
+and four cart rules (one with coupon `H20`), the Michigan sales tax, flat rate and table rate shipping (order value
+steps, own steps for Alaska and Hawaii), check / money order, the sample customer `roni_cost@example.com` with
+address and wish list, and her two orders (one refunded). The data is not part of the extension (OSL 3.0 / AFL 3.0,
+size); get it first:
+
+```bash
+git clone --depth 1 https://github.com/magento/magento2-sample-data.git /path/to/magento2-sample-data
+# new English store: root page, a page per category, product / cart / checkout / account / search page, site (USD, USA)
+vendor/bin/typo3 wscommerce:magento:sample /path/to/magento2-sample-data --create-site=luma \
+  --base=https://luma.example.com/ --sets=my/theme-set --download-storage=2
+# or into a folder of an existing store
+vendor/bin/typo3 wscommerce:magento:sample /path/to/magento2-sample-data --folder=123 --site=main
+```
+
+Products go through the CSV import (`ProductImporter`), so they are validated and indexed like any import; Magento's
+export rows (`additional_attributes`, `configurable_variations`, `base_image` …) are converted by
+`Magento\MagentoSampleImporter`, rule conditions by `Magento\MagentoRuleConverter` (Magento's condition JSON →
+the shop's condition trees). Categories get their products also in the parent categories (Magento "anchor"). An
+attribute that already exists with another type gets its own code (e.g. `material_1`); the command lists such
+problems at the end. A run takes a few minutes.
+
 ## Product reviews
 
 With `commerce.reviews.enabled` the detail page shows the reviews (average, distribution, list with "verified
