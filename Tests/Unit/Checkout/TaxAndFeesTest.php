@@ -64,4 +64,18 @@ final class TaxAndFeesTest extends UnitTestCase
         self::assertSame('19.0000', (string)ShippingMethodRepository::cost($method + ['weight_rates' => '5 = 19'], new Amount('250'), '3'), 'with weight rates the higher price');
         self::assertNull(ShippingMethodRepository::parseRates('50 € = 10', ''), 'unreadable line');
     }
+
+    #[Test]
+    public function shippingRestrictedByRegion(): void
+    {
+        $mainland = ['regions' => '!AK, !HI'];
+        $remote = ['regions' => 'AK, Hawaii'];
+        self::assertTrue(ShippingMethodRepository::allowsRegion($mainland, 'US', 'Michigan'));
+        self::assertFalse(ShippingMethodRepository::allowsRegion($mainland, 'US', 'ak'));
+        self::assertTrue(ShippingMethodRepository::allowsRegion($remote, 'US', 'HI'), 'name in the list, code in the address');
+        self::assertFalse(ShippingMethodRepository::allowsRegion($remote, 'US', 'MI'));
+        self::assertFalse(ShippingMethodRepository::allowsRegion($remote, 'US', ''), 'positive list: an address without region does not match');
+        self::assertTrue(ShippingMethodRepository::allowsRegion($mainland, 'US', ''));
+        self::assertTrue(ShippingMethodRepository::allowsRegion([], 'US', 'AK'), 'no list: all');
+    }
 }

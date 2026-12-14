@@ -76,7 +76,7 @@ final class CheckoutCalculator
         $shippingMethods = [];
         $shippingMethod = null;
         if ($needsShipping) {
-            foreach ($this->shippingMethods->findAvailableForShipment($settings->storagePids, $deliveryCountry, $shipment) as $method) {
+            foreach ($this->shippingMethods->findAvailableForShipment($settings->storagePids, $deliveryCountry, $shipment, (string)($data->deliveryAddress()['region'] ?? '')) as $method) {
                 $method['cost'] = $discount->freeShipping || $chargedShipment->isEmpty() ? '0.00'
                     : $discount->reduceShipping(ShippingMethodRepository::cost($method, $goods, $chargedShipment))->toDecimalString(2);
                 $shippingMethods[] = $method;

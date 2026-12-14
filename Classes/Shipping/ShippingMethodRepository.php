@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace WapplerSystems\Commerce\Shipping;
 
+use WapplerSystems\Commerce\Address\Regions;
+
 use WapplerSystems\Commerce\Checkout\MethodRecordRepository;
 use WapplerSystems\Commerce\Pricing\Amount;
 
@@ -17,12 +19,32 @@ final class ShippingMethodRepository extends MethodRecordRepository
      * @param list<int> $storagePids
      * @return list<array<string, mixed>>
      */
-    public function findAvailable(array $storagePids, string $country): array
+    public function findAvailable(array $storagePids, string $country, string $region = ''): array
     {
         return array_values(array_filter(
             $this->findVisible(self::TABLE, $storagePids),
-            static fn(array $row) => (bool)$row['pickup'] || self::allowsCountry($row, $country)
+            static fn(array $row) => (bool)$row['pickup'] || (self::allowsCountry($row, $country) && self::allowsRegion($row, $country, $region))
         ));
+    }
+
+    /**
+     * States / provinces of the method ("regions"): "AK, HI" = only these, "!AK, !HI" = all but these, empty = all.
+     * Codes or names (Address\Regions); an address without region only gets methods without a positive list.
+     */
+    public static function allowsRegion(array $row, string $country, string $region): bool
+    {
+        $only = [];
+        $except = [];
+        foreach (array_filter(array_map('trim', explode(',', (string)($row['regions'] ?? '')))) as $entry) {
+            $negated = str_starts_with($entry, '!');
+            $code = mb_strtoupper(Regions::normalize($country, ltrim($entry, '! ')));
+            $negated ? $except[] = $code : $only[] = $code;
+        }
+        $region = mb_strtoupper(Regions::normalize($country, $region));
+        if ($only !== []) {
+            return in_array($region, $only, true);
+        }
+        return !in_array($region, $except, true);
     }
 
     /**
@@ -32,10 +54,10 @@ final class ShippingMethodRepository extends MethodRecordRepository
      * @param list<int> $storagePids
      * @return list<array<string, mixed>>
      */
-    public function findAvailableForWeight(array $storagePids, string $country, string $weight): array
+    public function findAvailableForWeight(array $storagePids, string $country, string $weight, string $region = ''): array
     {
         return array_values(array_filter(
-            $this->findAvailable($storagePids, $country),
+            $this->findAvailable($storagePids, $country, $region),
             static fn(array $row) => (bool)$row['pickup'] || self::weightPrice($row, $weight) !== false
         ));
     }
@@ -47,10 +69,10 @@ final class ShippingMethodRepository extends MethodRecordRepository
      * @param list<int> $storagePids
      * @return list<array<string, mixed>>
      */
-    public function findAvailableForShipment(array $storagePids, string $country, Shipment $shipment): array
+    public function findAvailableForShipment(array $storagePids, string $country, Shipment $shipment, string $region = ''): array
     {
         return array_values(array_filter(
-            $this->findAvailable($storagePids, $country),
+            $this->findAvailable($storagePids, $country, $region),
             static fn(array $row) => (bool)$row['pickup'] || self::carries($row, $shipment)
         ));
     }

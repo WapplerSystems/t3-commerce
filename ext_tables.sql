@@ -415,6 +415,8 @@ CREATE TABLE tx_wscommerce_domain_model_shippingmethod (
 	weight_rates text,
 	# order value steps "from value = price" (Magento table rate by subtotal): the step reached by the goods
 	value_rates text,
+	# states / provinces: "AK, HI" only these, "!AK, !HI" all but these, empty = all
+	regions varchar(255) DEFAULT '' NOT NULL,
 	# volume steps "up to m³ = price" (freight, pallets); with weight rates too, the higher price applies
 	volume_rates text,
 	# volumetric weight = length × width × height (cm) / divisor, used for the weight rates; 0 = real weight

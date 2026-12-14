@@ -1416,6 +1416,8 @@
 			<trans-unit id="address.region"><source>State / province</source></trans-unit>
 			<trans-unit id="taxrate.region"><source>State / province</source></trans-unit>
 			<trans-unit id="taxrate.region.description"><source>Only for addresses in this state or province (code like "MI" or name); empty = the whole country. A rate for the region wins over the country rate.</source></trans-unit>
+					<trans-unit id="shippingmethod.regions"><source>States / provinces</source></trans-unit>
+			<trans-unit id="shippingmethod.regions.description"><source>"AK, HI": only for these; "!AK, !HI": for all but these; empty: all. Codes or names (USA, Canada).</source></trans-unit>
 		</body>
 	</file>
 </xliff>

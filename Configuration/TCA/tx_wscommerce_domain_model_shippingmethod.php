@@ -98,6 +98,12 @@ return [
             'l10n_mode' => 'exclude',
             'config' => ['type' => 'select', 'renderType' => 'selectSingle', 'items' => \WapplerSystems\Commerce\Tax\TaxClass::tcaItems(), 'default' => 'standard'],
         ],
+        'regions' => [
+            'label' => $ll . '.regions',
+            'description' => $ll . '.regions.description',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'input', 'size' => 30, 'max' => 255, 'eval' => 'trim', 'placeholder' => '!AK, !HI'],
+        ],
         'countries' => [
             'label' => 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_db.xlf:paymentmethod.countries',
             'description' => 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_db.xlf:paymentmethod.empty_all',
@@ -112,7 +118,7 @@ return [
         ],
     ],
     'types' => [
-        '0' => ['showitem' => '--div--;core.form.tabs:general, title, description, pickup, --palette--;;price, value_rates, weight_rates, tax_class, countries, --div--;' . $ll . '.tab.limits, --palette--;;limits, --palette--;;volume, --div--;core.form.tabs:access, hidden, --div--;core.form.tabs:language, sys_language_uid, l10n_parent'],
+        '0' => ['showitem' => '--div--;core.form.tabs:general, title, description, pickup, --palette--;;price, value_rates, weight_rates, tax_class, countries, regions, --div--;' . $ll . '.tab.limits, --palette--;;limits, --palette--;;volume, --div--;core.form.tabs:access, hidden, --div--;core.form.tabs:language, sys_language_uid, l10n_parent'],
     ],
     'palettes' => [
         'price' => ['showitem' => 'price, free_from'],
