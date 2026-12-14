@@ -66,7 +66,7 @@ final class ProductIndexer
                 $next = $live . '_next';
                 $this->dropIndex($client, $next);
                 $client->waitForTask($client->createIndex($next, ['primaryKey' => 'id'])['taskUid'], self::WAIT_MS);
-                $this->wait($client, $client->index($next)->updateSettings($this->indexSettings()));
+                $this->wait($client, $client->index($next)->updateSettings($this->indexSettings($site, $language)));
                 $count += $this->inStore($site, $language, function () use ($client, $next, $language, $settings, $site) {
                     $written = 0;
                     foreach (array_chunk($this->loadRows($settings, null, $site), self::BATCH) as $rows) {
@@ -129,7 +129,7 @@ final class ProductIndexer
      *
      * @return array<string, mixed>
      */
-    public function indexSettings(): array
+    public function indexSettings(?Site $site = null, ?\TYPO3\CMS\Core\Site\Entity\SiteLanguage $language = null): array
     {
         $filterable = ['categories', 'pid', 'product_type', 'in_stock', 'starttime', 'endtime', 'id'];
         $sortable = ['title', 'sorting', 'crdate'];
@@ -156,7 +156,51 @@ final class ProductIndexer
             'searchableAttributes' => $searchable,
             'faceting' => ['maxValuesPerFacet' => 200, 'sortFacetValuesBy' => ['*' => 'alpha']],
             'pagination' => ['maxTotalHits' => 10000],
+            ...$this->vocabulary($site, $language),
         ];
+    }
+
+    /**
+     * Synonyms and stop words of the site for one language index (SearchVocabulary). Empty lists reset them.
+     *
+     * @return array{synonyms?: array<string, list<string>>, stopWords?: list<string>}
+     */
+    private function vocabulary(?Site $site, ?\TYPO3\CMS\Core\Site\Entity\SiteLanguage $language): array
+    {
+        if ($site === null || $language === null) {
+            return [];
+        }
+        $code = $language->getLocale()->getLanguageCode();
+        $settings = $site->getSettings();
+        $synonyms = SearchVocabulary::synonyms((string)$settings->get('commerce.search.synonyms', ''), $code);
+        return [
+            // Meilisearch wants an object, also when empty
+            'synonyms' => $synonyms === [] ? new \stdClass() : $synonyms,
+            'stopWords' => SearchVocabulary::stopWords((string)$settings->get('commerce.search.stopWords', ''), $code),
+        ];
+    }
+
+    /**
+     * Only the index settings (synonyms, stop words, attribute roles) of every language index – after changing the
+     * synonyms or stop words, no documents need to be written again.
+     *
+     * @return int indexes updated
+     */
+    public function updateSettings(?Site $only = null): int
+    {
+        $count = 0;
+        foreach ($only !== null ? [$only] : $this->sites() as $site) {
+            $settings = SearchSettings::fromSite($site);
+            $client = $this->clients->client($settings);
+            foreach ($site->getLanguages() as $language) {
+                $index = $settings->indexName($site, $language->getLanguageId());
+                if ($this->exists($client, $index)) {
+                    $this->wait($client, $client->index($index)->updateSettings($this->indexSettings($site, $language)));
+                    $count++;
+                }
+            }
+        }
+        return $count;
     }
 
     /** Customer groups with own prices (tier prices, rules) plus 0 for everybody else. @return list<int> */

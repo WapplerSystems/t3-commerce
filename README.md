@@ -1026,8 +1026,14 @@ those of ws_meilisearch, `meilisearch.url` / `meilisearch.apiKey`), index prefix
 - **Updates** run as `Search\Message\ReindexProductsMessage` on the message bus – asynchronous with the queue routing
   of the shop messages: saving products, tier prices (those products), price rules, attributes, options, categories
   (everything), attribute values via the service, orders and cancellations (availability).
-- `vendor/bin/typo3 wscommerce:search:index [--site=…] [--product=1,2]`: full rebuild into a second index, swapped with
-  the live one (no gap) – nightly in the scheduler, and after changing attribute flags.
+- `vendor/bin/typo3 wscommerce:search:index [--site=…] [--product=1,2] [--settings]`: full rebuild into a second index,
+  swapped with the live one (no gap) – nightly in the scheduler, and after changing attribute flags. `--settings` only
+  sends the index settings (after changing synonyms or stop words), no documents.
+- **Synonyms and stop words** (site settings `commerce.search.synonyms` / `commerce.search.stopWords`, multi-line):
+  synonyms one rule per line – `Grinder, Handmühle, Kaffeemühle` (all mean the same) or `Barista => Profi, Gastro`
+  (one way); stop words separated by comma or line break. A line starting with a language code (`en: mug, cup`) only
+  applies to that language's index; `#` starts a comment. Synonyms match whole words of the products: `Mühle` does not
+  reach `Handmühle`, list the compound itself.
 - **Category facet**: the categories of the hits with counts, disjunctive (`c[]`); the plugin's own categories are the
   frame and not offered, so the facet shows their sub categories and neighbours.
 - **Price range** (`pmin` / `pmax`): filters the customer's price (the same price field as the sorting); the inputs show

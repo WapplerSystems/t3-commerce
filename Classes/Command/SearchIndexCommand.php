@@ -28,6 +28,7 @@ final class SearchIndexCommand extends Command
     {
         $this->addOption('site', null, InputOption::VALUE_REQUIRED, 'Only this site (identifier)');
         $this->addOption('product', null, InputOption::VALUE_REQUIRED, 'Only these products (uids, comma separated)');
+        $this->addOption('settings', null, InputOption::VALUE_NONE, 'Only the index settings (after changing synonyms or stop words), no documents');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -38,6 +39,11 @@ final class SearchIndexCommand extends Command
             return Command::SUCCESS;
         }
         $start = microtime(true);
+        if ($input->getOption('settings')) {
+            $site = $input->getOption('site') ? $this->siteFinder->getSiteByIdentifier((string)$input->getOption('site')) : null;
+            $output->writeln(sprintf('Settings of %d index(es) updated in %.1f s.', $this->indexer->updateSettings($site), microtime(true) - $start));
+            return Command::SUCCESS;
+        }
         if ($input->getOption('product')) {
             $count = $this->indexer->update(GeneralUtility::intExplode(',', (string)$input->getOption('product'), true));
         } else {

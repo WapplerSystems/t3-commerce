@@ -704,6 +704,18 @@ settings:
     category: commerce
     type: string
     default: ''
+  commerce.search.synonyms:
+    label: 'Search: synonyms'
+    description: 'One rule per line. "Grinder, Handmühle, Kaffeemühle" = all mean the same; "Barista => Profi, Gastro" = one way. Synonyms match whole words of the products ("Mühle" does not reach "Handmühle" – list the compound). "en: mug, cup" only for English. Then: wscommerce:search:index --settings.'
+    category: commerce
+    type: text
+    default: ''
+  commerce.search.stopWords:
+    label: 'Search: stop words'
+    description: 'Words the search ignores, separated by comma or line break ("der, die, das, und"). "en: the, a, of" only for English. Then: wscommerce:search:index --settings.'
+    category: commerce
+    type: text
+    default: ''
   commerce.search.productPids:
     label: 'Search: product folders'
     description: 'Folder uid(s), comma separated, with subfolders. Empty: all products.'
