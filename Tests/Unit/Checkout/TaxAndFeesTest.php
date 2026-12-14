@@ -50,4 +50,18 @@ final class TaxAndFeesTest extends UnitTestCase
     {
         self::assertSame('2.4700', (string)PaymentMethodRepository::fee(['fee' => '2', 'fee_type' => 'percent'], new Amount('123.45')));
     }
+
+    #[Test]
+    public function shippingByOrderValue(): void
+    {
+        // Magento sample table rate: from 0 → 15, from 50 → 10, from 100 → 5
+        $method = ['price' => '20', 'value_rates' => "0 = 15\n100 = 5\n50,00 = 10"];
+        self::assertSame('15.0000', (string)ShippingMethodRepository::cost($method, new Amount('49.99')));
+        self::assertSame('10.0000', (string)ShippingMethodRepository::cost($method, new Amount('50')), 'step reached exactly');
+        self::assertSame('5.0000', (string)ShippingMethodRepository::cost($method, new Amount('250')));
+        self::assertSame('20.0000', (string)ShippingMethodRepository::cost(['price' => '20', 'value_rates' => '30 = 5'], new Amount('10')), 'below the first step: flat price');
+        self::assertSame('0.0000', (string)ShippingMethodRepository::cost($method + ['free_from' => '200'], new Amount('250')), 'free from still wins');
+        self::assertSame('19.0000', (string)ShippingMethodRepository::cost($method + ['weight_rates' => '5 = 19'], new Amount('250'), '3'), 'with weight rates the higher price');
+        self::assertNull(ShippingMethodRepository::parseRates('50 € = 10', ''), 'unreadable line');
+    }
 }

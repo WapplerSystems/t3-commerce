@@ -42,6 +42,12 @@ return [
             'l10n_mode' => 'exclude',
             'config' => ['type' => 'text', 'rows' => 5, 'cols' => 20, 'placeholder' => "2 = 9.00\n10 = 14.50\n30 = 24.00"],
         ],
+        'value_rates' => [
+            'label' => $ll . '.value_rates',
+            'description' => $ll . '.value_rates.description',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'text', 'rows' => 4, 'cols' => 20, 'placeholder' => "0 = 15.00\n50 = 10.00\n100 = 5.00"],
+        ],
         'volume_rates' => [
             'label' => $ll . '.volume_rates',
             'description' => $ll . '.volume_rates.description',
@@ -106,7 +112,7 @@ return [
         ],
     ],
     'types' => [
-        '0' => ['showitem' => '--div--;core.form.tabs:general, title, description, pickup, --palette--;;price, weight_rates, tax_class, countries, --div--;' . $ll . '.tab.limits, --palette--;;limits, --palette--;;volume, --div--;core.form.tabs:access, hidden, --div--;core.form.tabs:language, sys_language_uid, l10n_parent'],
+        '0' => ['showitem' => '--div--;core.form.tabs:general, title, description, pickup, --palette--;;price, value_rates, weight_rates, tax_class, countries, --div--;' . $ll . '.tab.limits, --palette--;;limits, --palette--;;volume, --div--;core.form.tabs:access, hidden, --div--;core.form.tabs:language, sys_language_uid, l10n_parent'],
     ],
     'palettes' => [
         'price' => ['showitem' => 'price, free_from'],

@@ -191,7 +191,8 @@ button); `checkout.js` recalculates on every change of country or method, EXT:fo
 address away.
 
 - **Configuration records** in a folder (site setting `commerce.storagePid`): shipping methods (flat price or weight
-  steps "up to kg = price" – heavier parcels do not get the method –, free from a goods value, countries, pickup without
+  steps "up to kg = price" – heavier parcels do not get the method –, order value steps "from value = price", free from
+  a goods value, countries, pickup without
   shipping address, tax class), payment methods (provider invoice / prepayment / cash,
   fee fixed or percent, min/max total, currencies, countries, customer groups, "only with shipping methods" – e.g. cash
   only with pickup; a method restricted this way is not offered for orders without shipping) and tax rates (tax class + country,

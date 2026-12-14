@@ -93,12 +93,28 @@ final class ShippingMethodRepository extends MethodRecordRepository
             $byWeight = self::weightPrice($method, $shipment->chargeableWeight((int)($method['volumetric_divisor'] ?? 0)));
             $byVolume = self::volumePrice($method, $shipment->volume());
         }
-        $prices = array_filter([$byWeight, $byVolume], 'is_string');
+        $prices = array_filter([$byWeight, $byVolume, self::valuePrice($method, $goods)], 'is_string');
         if ($prices === []) {
             return new Amount((string)($method['price'] ?? '0'));
         }
         usort($prices, static fn(string $a, string $b) => bccomp($b, $a, 4));
         return new Amount($prices[0]);
+    }
+
+    /**
+     * Price of the highest order value step reached ("from value = price"); null = no value rates or the goods are
+     * below the first step (then the flat price applies).
+     */
+    public static function valuePrice(array $method, Amount $goods): ?string
+    {
+        $rates = self::parseRates((string)($method['value_rates'] ?? ''), '');
+        $price = null;
+        foreach ($rates ?? [] as [$from, $ratePrice]) {
+            if (!$goods->isLessThan(new Amount($from))) {
+                $price = $ratePrice;
+            }
+        }
+        return $price;
     }
 
     /** Price of the first volume step ("up to m³ = price") not exceeded; null = no volume rates, false = too big. */

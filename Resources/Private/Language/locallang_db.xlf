@@ -1410,6 +1410,8 @@
 			<trans-unit id="product.tab.seo"><source>SEO</source></trans-unit>
 					<trans-unit id="product.msrp"><source>Suggested retail price (MSRP)</source></trans-unit>
 			<trans-unit id="product.msrp.description"><source>Shown as comparison price ("MSRP") when the price is lower.</source></trans-unit>
+					<trans-unit id="shippingmethod.value_rates"><source>Prices by order value</source></trans-unit>
+			<trans-unit id="shippingmethod.value_rates.description"><source>One step per line: "from order value = price", e.g. "50 = 10.00". Below the first step the price above applies; with weight or volume rates the higher price applies.</source></trans-unit>
 		</body>
 	</file>
 </xliff>
