@@ -69,5 +69,7 @@ final readonly class CartLineView
         public bool $bundleFixed = false,
         public string $bundleOption = '',
         public int $bundleMaxQuantity = 0,
+        /** @var array<string, list<array{s: int, q: int}>> the bundle's normalized choice (BundleResolver) */
+        public array $bundleChoice = [],
     ) {}
 }

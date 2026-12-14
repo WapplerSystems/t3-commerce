@@ -184,6 +184,31 @@ final class AccountController extends ActionController
             return $this->redirect('list');
         }
         $items = $this->orders->findItems((int)$row['uid']);
+        // bundles: their head and parts become one bundle again, with the choice of then (checked like a new choice)
+        $bundles = [];
+        foreach ($items as $index => $item) {
+            $bundle = json_decode((string)($item['bundle'] ?? ''), true);
+            if (is_array($bundle) && (int)($bundle['product'] ?? 0) > 0) {
+                $bundles[(string)$bundle['key']] ??= $bundle + ['title' => (string)$item['title']];
+                unset($items[$index]);
+            }
+        }
+        $items = array_values($items);
+        foreach ($bundles as $bundle) {
+            $chosen = [];
+            $quantities = [];
+            foreach ((array)($bundle['choice'] ?? []) as $option => $picks) {
+                foreach ((array)$picks as $pick) {
+                    $chosen[$option][] = (int)($pick['s'] ?? 0);
+                    $quantities[(int)($pick['s'] ?? 0)] = (int)($pick['q'] ?? 1);
+                }
+            }
+            try {
+                $this->cart->add((int)$bundle['product'], max(1, (int)$bundle['qty']), 0, [], [], [], $chosen, $quantities);
+            } catch (CartException $e) {
+                $this->cart->addNotice('error', $e->reason, $e->arguments !== [] ? $e->arguments : [$bundle['title']]);
+            }
+        }
         $reorderable = $this->reorderable($items);
         foreach ($items as $item) {
             if (!in_array($item, $reorderable, true)) {

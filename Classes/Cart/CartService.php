@@ -414,6 +414,7 @@ final class CartService
             'bundleUnit' => $price['unit']->toDecimalString(2),
             'bundleFixed' => $fixed,
             'bundleMaxQuantity' => min($maxBundles, $limits['max'] > 0 ? $limits['max'] : self::MAX_QUANTITY),
+            'bundleChoice' => $normalized,
         ];
         $lines = [];
         if ($fixed) {

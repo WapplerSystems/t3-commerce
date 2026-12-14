@@ -447,7 +447,9 @@ fixed-price bundles, a surcharge (amount or percent of the bundle price, negativ
   8.1 % is taxed per part), with a fixed price the bundle line carries the price and tax class, the parts are listed at
   0. The parts carry stock, weight and shipping; the number of bundles is limited by the parts' stock. Order items of
   parts get a detail line "Part of: <bundle> (n ×)", so mails, invoices and the backend show what they belong to.
-- Not yet: reordering a bundle from the account (its parts are added one by one).
+- **Reorder** from the account puts a bundle together again: its order items keep the choice (`bundle` JSON), the
+  cart gets the bundle with the same choice and number, checked like a new choice (a selection no longer sold is
+  reported, not silently left out).
 
 ## Price rules and coupons
 

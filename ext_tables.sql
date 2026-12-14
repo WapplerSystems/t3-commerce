@@ -607,6 +607,8 @@ CREATE TABLE tx_wscommerce_order_item (
 	discount_amount decimal(12,4) DEFAULT '0.0000' NOT NULL,
 	# free item of a cart rule (price 0)
 	gift smallint(5) unsigned DEFAULT '0' NOT NULL,
+	# bundle head or part: JSON {product, qty, key, choice} – reorder puts the bundle together again
+	bundle text,
 	KEY order_uid (order_uid),
 	KEY product (product)
 );

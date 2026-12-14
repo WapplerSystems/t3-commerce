@@ -195,6 +195,7 @@ final class OrderService
                     'tax_amount' => $summary->lineTaxes[$line->uid]['tax'] ?? '0',
                     'discount_amount' => isset($summary->discount->lineDiscounts[$line->uid]) ? $summary->discount->lineDiscounts[$line->uid]->toDecimalString(2) : '0',
                     'gift' => (int)$line->gift,
+                    'bundle' => $line->bundleRole === '' ? '' : (string)json_encode(['product' => $line->bundleProduct, 'qty' => $line->bundleQty, 'key' => $line->bundleItem, 'role' => $line->bundleRole, 'choice' => $line->bundleChoice]),
                 ];
                 $connection->insert(OrderRepository::ITEM_TABLE, $item);
                 $item['uid'] = (int)$connection->lastInsertId();
