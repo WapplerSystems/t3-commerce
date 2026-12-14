@@ -6,7 +6,7 @@
 </f:comment>
 <f:variable name="product" value="{detail.product}" />
 <f:if condition="{settings.cartPid} && {detail.purchasable}">
-    <form method="post" action="{f:uri.page(pageUid: settings.cartPid)}" class="wsc-buy" id="wsc-buy-{product.uid}">
+    <form method="post" action="{f:uri.page(pageUid: settings.cartPid)}" class="wsc-buy" id="wsc-buy-{product.uid}"{f:if(condition: detail.bundleOptions, then: ' data-wsc-bundle="{detail.bundlePriceType}" data-wsc-bundle-base="{detail.bundleBase}" data-wsc-price-format="{commerce:price(amount: \'1234567.89\', currency: currency) -> f:format.htmlspecialchars()}"')}>
         <input type="hidden" name="tx_wscommerce_cart[action]" value="add" />
         <input type="hidden" name="tx_wscommerce_cart[product]" value="{product.uid}" />
 
@@ -55,7 +55,7 @@
                         <select class="wsc-input" id="wsc-bundle-{option.uid}" name="tx_wscommerce_cart[bundle][{option.uid}]" {f:if(condition: option.is_required, then: 'required')}>
                             <option value=""><f:translate key="{f:if(condition: option.is_required, then: 'cart.form.choose', else: 'bundle.none')}" extensionName="WsCommerce" /></option>
                             <f:for each="{option.selections}" as="selection">
-                                <option value="{selection.uid}" {f:if(condition: selection.isDefault, then: 'selected')} {f:if(condition: selection.inStock, else: 'disabled')}><f:if condition="{selection.defaultQty} > 1 && !{selection.canChangeQty}">{selection.defaultQty} × </f:if>{selection.title}<f:render section="BundlePrice" arguments="{selection: selection, currency: currency, separator: ' – '}" /><f:if condition="!{selection.inStock}"> – <f:translate key="stock.out" extensionName="WsCommerce" /></f:if></option>
+                                <option value="{selection.uid}" data-wsc-price="{selection.price}" data-wsc-qty="{selection.defaultQty}" data-wsc-selection="{selection.uid}" {f:if(condition: selection.isDefault, then: 'selected')} {f:if(condition: selection.inStock, else: 'disabled')}><f:if condition="{selection.defaultQty} > 1 && !{selection.canChangeQty}">{selection.defaultQty} × </f:if>{selection.title}<f:render section="BundlePrice" arguments="{selection: selection, currency: currency, separator: ' – '}" /><f:if condition="!{selection.inStock}"> – <f:translate key="stock.out" extensionName="WsCommerce" /></f:if></option>
                             </f:for>
                         </select>
                     </f:case>
@@ -67,8 +67,8 @@
                         <f:for each="{option.selections}" as="selection">
                             <label class="wsc-check{f:if(condition: selection.inStock, else: ' wsc-check--disabled')}">
                                 <f:if condition="{multiple}">
-                                    <f:then><input type="checkbox" name="tx_wscommerce_cart[bundle][{option.uid}][]" value="{selection.uid}" {f:if(condition: selection.isDefault, then: 'checked')} {f:if(condition: selection.inStock, else: 'disabled')} /></f:then>
-                                    <f:else><input type="radio" name="tx_wscommerce_cart[bundle][{option.uid}]" value="{selection.uid}" {f:if(condition: selection.isDefault, then: 'checked')} {f:if(condition: selection.inStock, else: 'disabled')} {f:if(condition: option.is_required, then: 'required')} /></f:else>
+                                    <f:then><input type="checkbox" name="tx_wscommerce_cart[bundle][{option.uid}][]" value="{selection.uid}" data-wsc-price="{selection.price}" data-wsc-qty="{selection.defaultQty}" data-wsc-selection="{selection.uid}" {f:if(condition: selection.isDefault, then: 'checked')} {f:if(condition: selection.inStock, else: 'disabled')} /></f:then>
+                                    <f:else><input type="radio" name="tx_wscommerce_cart[bundle][{option.uid}]" value="{selection.uid}" data-wsc-price="{selection.price}" data-wsc-qty="{selection.defaultQty}" data-wsc-selection="{selection.uid}" {f:if(condition: selection.isDefault, then: 'checked')} {f:if(condition: selection.inStock, else: 'disabled')} {f:if(condition: option.is_required, then: 'required')} /></f:else>
                                 </f:if>
                                 <span><f:if condition="{selection.defaultQty} > 1 && !{selection.canChangeQty}">{selection.defaultQty} × </f:if>{selection.title}<f:render section="BundlePrice" arguments="{selection: selection, currency: currency, separator: ' '}" /><f:if condition="!{selection.inStock}"> – <f:translate key="stock.out" extensionName="WsCommerce" /></f:if></span>
                             </label>
@@ -79,7 +79,7 @@
                     <f:if condition="{selection.canChangeQty} && {selection.inStock}">
                         <div class="wsc-field wsc-field--quantity wsc-bundle__qty">
                             <label class="wsc-field__label" for="wsc-bundle-qty-{selection.uid}"><f:translate key="bundle.quantityOf" extensionName="WsCommerce" arguments="{0: selection.title}" /></label>
-                            <input class="wsc-input" type="number" id="wsc-bundle-qty-{selection.uid}" name="tx_wscommerce_cart[bundleQty][{selection.uid}]" value="{selection.defaultQty}" min="1" max="999" step="1" inputmode="numeric" />
+                            <input class="wsc-input" type="number" id="wsc-bundle-qty-{selection.uid}"  name="tx_wscommerce_cart[bundleQty][{selection.uid}]" data-wsc-qty-for="{selection.uid}" value="{selection.defaultQty}" min="1" max="999" step="1" inputmode="numeric" />
                         </div>
                     </f:if>
                 </f:for>
@@ -135,6 +135,11 @@
             </div>
         </f:for>
 
+        <f:if condition="{detail.bundleOptions}">
+            <f:asset.script identifier="ws-commerce-bundle-price" src="EXT:ws_commerce/Resources/Public/JavaScript/bundle-price.js" defer="1" />
+            <f:comment>filled by bundle-price.js; the cart calculates the binding price (tier prices at larger quantities)</f:comment>
+            <p class="wsc-bundle__total" data-wsc-bundle-total="" hidden="hidden"><f:translate key="bundle.total" extensionName="WsCommerce" /> <strong data-wsc-bundle-amount="" aria-live="polite"></strong></p>
+        </f:if>
         <div class="wsc-buy__row">
             <f:if condition="{product.type} != 'grouped'">
                 <div class="wsc-field wsc-field--quantity">

@@ -177,6 +177,8 @@ final class ProductViewFactory
             $type === 'downloadable' ? $this->downloadLinkViews($uid) : [],
             \WapplerSystems\Commerce\Cart\SaleQuantity::limits($row),
             $bundleOptions,
+            $type === 'bundle' ? ((string)($row['price_type'] ?? 'dynamic') === 'fixed' ? 'fixed' : 'dynamic') : '',
+            $type === 'bundle' ? $this->bundles->price($row, [], $priceContext)['unit']->toDecimalString(2) : '0.00',
         );
     }
 

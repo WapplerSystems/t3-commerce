@@ -1608,6 +1608,9 @@
 			<trans-unit id="cart.bundle">
 				<source>Bundle</source>
 			</trans-unit>
+			<trans-unit id="bundle.total">
+				<source>Your choice:</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

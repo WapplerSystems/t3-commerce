@@ -2143,6 +2143,10 @@
 				<source>Bundle</source>
 				<target>Paket</target>
 			</trans-unit>
+			<trans-unit id="bundle.total" approved="yes">
+				<source>Your choice:</source>
+				<target>Ihre Auswahl:</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

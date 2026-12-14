@@ -34,5 +34,8 @@ final readonly class ProductDetail
         public array $quantityLimits = ['min' => 1, 'max' => 0, 'step' => 1],
         /** bundle: options with their selections for the choice on the detail page */
         public array $bundleOptions = [],
+        /** bundle: price type and the bundle's own price per piece (fixed price; dynamic: 0) for the live price */
+        public string $bundlePriceType = '',
+        public string $bundleBase = '0.00',
     ) {}
 }

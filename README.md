@@ -437,7 +437,9 @@ fixed-price bundles, a surcharge (amount or percent of the bundle price, negativ
 
 - **Detail page:** one field per option and quantity fields where allowed; the price is "from" the cheapest choice of
   the required options (also in lists and the search index). A required option without an available selection makes
-  the bundle unbuyable.
+  the bundle unbuyable. "Your choice: …" shows the price of the current choice × number of bundles while choosing
+  (`bundle-price.js`, prices of one piece – the cart calculates the binding price, e.g. with tier prices; the number
+  format follows a price formatted by the server).
 - **Price:** dynamic – the sum of the chosen products' own prices (special, tier and catalog rule prices at their total
   quantity) × their quantities; fixed – the bundle's own price plus the surcharges × quantities.
 - **Cart, checkout, order:** one cart item with the choice; shown as the bundle and its parts. Every part is a line of
@@ -445,8 +447,7 @@ fixed-price bundles, a surcharge (amount or percent of the bundle price, negativ
   8.1 % is taxed per part), with a fixed price the bundle line carries the price and tax class, the parts are listed at
   0. The parts carry stock, weight and shipping; the number of bundles is limited by the parts' stock. Order items of
   parts get a detail line "Part of: <bundle> (n ×)", so mails, invoices and the backend show what they belong to.
-- Not yet: a live price on the detail page while choosing (the cart shows the total), reordering a bundle from the
-  account (its parts are added one by one).
+- Not yet: reordering a bundle from the account (its parts are added one by one).
 
 ## Price rules and coupons
 
