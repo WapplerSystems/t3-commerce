@@ -2,6 +2,7 @@
 
 use TYPO3\CMS\Core\Imaging\IconProvider\SvgIconProvider;
 
+// Module icons in the v14 style (accent outline, details in currentColor, secondary parts at 40 %).
 return [
     'module-commerce' => [
         'provider' => SvgIconProvider::class,

@@ -46,11 +46,12 @@
                             <label class="form-check-label" for="wsc-import-delete"><f:translate key="{ll}import.behavior.delete" /></label>
                         </div>
                     </fieldset>
-                    <div class="form-check mb-3">
+                    <div class="form-check mb-2">
                         <input class="form-check-input" type="checkbox" id="wsc-import-dry" name="dryRun" value="1" {f:if(condition: '{result} && !{dryRun}', else: 'checked')} aria-describedby="wsc-import-dry-hint" />
                         <label class="form-check-label" for="wsc-import-dry"><f:translate key="{ll}import.dryRun" /></label>
-                        <div class="form-text" id="wsc-import-dry-hint"><f:translate key="{ll}import.dryRunHint" /></div>
                     </div>
+                    <f:comment>outside .form-check: in v14 it is a flex row and would put the hint beside the label</f:comment>
+                    <div class="form-text mb-3" id="wsc-import-dry-hint"><f:translate key="{ll}import.dryRunHint" /></div>
                     <button type="submit" class="btn btn-primary"><core:icon identifier="actions-upload" size="small" /> <f:translate key="{ll}import.submit" /></button>
                 </div>
             </form>

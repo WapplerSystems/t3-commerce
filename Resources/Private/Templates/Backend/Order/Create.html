@@ -38,7 +38,7 @@
 
                 <fieldset class="card mb-4">
                     <legend class="card-header h5 mb-0 w-100"><f:translate key="{ll}create.customer" /></legend>
-                    <div class="card-body row g-3">
+                    <div class="card-body"><div class="row g-3">
                         <div class="col-md-6">
                             <label class="form-label" for="wsc-create-email"><f:translate key="{ll}create.field.email" /> *</label>
                             <input class="form-control" type="email" id="wsc-create-email" name="email" value="{form.email}" required aria-describedby="wsc-create-email-hint" />
@@ -67,15 +67,15 @@
                             <input class="form-check-input" type="checkbox" id="wsc-create-same" name="shipping_same" value="1" {f:if(condition: form.shipping_same, then: 'checked')} />
                             <label class="form-check-label" for="wsc-create-same"><f:translate key="{ll}create.shippingSame" /></label>
                         </div>
-                    </div>
+                    </div></div>
                 </fieldset>
 
                 <fieldset class="card mb-4">
                     <legend class="card-header h5 mb-0 w-100"><f:translate key="{ll}shippingAddress" /></legend>
-                    <div class="card-body row g-3">
+                    <div class="card-body"><div class="row g-3">
                         <p class="col-12 form-text mt-0"><f:translate key="{ll}create.shippingHint" /></p>
                         <f:render section="Address" arguments="{prefix: 'shipping', address: form.shipping, countries: countries, ll: ll, required: 0}" />
-                    </div>
+                    </div></div>
                 </fieldset>
             </div>
 
