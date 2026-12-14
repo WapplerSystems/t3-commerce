@@ -947,6 +947,12 @@ Build/Scripts/runTests.sh -s functional --filter Webhook
 
 The suites fail on deprecations, notices and warnings (also those of the core about this extension's TCA).
 
+Functional tests extend `Tests/Functional/CommerceTestCase`: it creates the demo catalog of `wscommerce:demo` once per
+test class (database snapshot, restored before every test) below a root page with the site `main`, and offers
+`placeOrder()` (cart → checkout → OrderService like the shop), `frontendRequest()`, `backendUser('de')`,
+`changeSiteSettings()` / `siteSettings()` / `siteLanguages()`, `writeSecondSite()` and `sentMails()` /
+`mailSubjects()` (a recording mail transport, Bcc included). `Fixtures/product_types.csv` adds one product per type.
+
 ## Payment
 
 Payment providers implement `PaymentProviderInterface` (DI tag `ws_commerce.payment_provider`: identifier, label,

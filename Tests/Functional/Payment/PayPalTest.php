@@ -1,0 +1,351 @@
+<?php
+
+declare(strict_types=1);
+
+namespace WapplerSystems\Commerce\Tests\Functional\Payment;
+
+use PHPUnit\Framework\Attributes\Test;
+use Psr\Log\NullLogger;
+use TYPO3\CMS\Core\Http\RequestFactory;
+use TYPO3\CMS\Core\Http\ServerRequest;
+use TYPO3\CMS\Core\Http\StreamFactory;
+use TYPO3\CMS\Core\Site\Entity\Site;
+use TYPO3\CMS\Core\Site\Entity\SiteSettings;
+use TYPO3\CMS\Core\Site\SiteFinder;
+use WapplerSystems\Commerce\Payment\PaymentRequest;
+use WapplerSystems\Commerce\Payment\Provider\PaypalProvider;
+use WapplerSystems\Commerce\Tests\Functional\CommerceTestCase;
+
+/**
+ * PaypalProvider against a simulated PayPal REST API (no network): order creation, capture, webhook
+ * signature verification, refunds and configuration/live host handling.
+ */
+final class PayPalTest extends CommerceTestCase
+{
+    private PayPalSimulator $api;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->api = new PayPalSimulator();
+        $GLOBALS['TYPO3_CONF_VARS']['HTTP']['handler'] = [
+            fn(callable $next) => function (\Psr\Http\Message\RequestInterface $request, array $options): \GuzzleHttp\Promise\PromiseInterface {
+                return \GuzzleHttp\Promise\Create::promiseFor($this->api->handle($request));
+            }
+        ];
+    }
+
+    private function siteWithPaypal(array $paypal): Site
+    {
+        $real = $this->site();
+        $settings = $real->getSettings()->getAll();
+        $settings['commerce']['paypal'] = $paypal;
+        return new Site(
+            $real->getIdentifier(),
+            $real->getRootPageId(),
+            $real->getConfiguration(),
+            SiteSettings::createFromSettingsTree($settings)
+        );
+    }
+
+    private function providerForSite(Site $site): PaypalProvider
+    {
+        // SiteFinder is a readonly class in v14: the stand-in returning the site with other PayPal settings is too
+        $finder = new readonly class($site) extends SiteFinder {
+            public function __construct(private Site $site) {}
+            public function getSiteByIdentifier(string $identifier): Site
+            {
+                return $this->site;
+            }
+        };
+        return new PaypalProvider($this->get(RequestFactory::class), $finder, new NullLogger());
+    }
+
+    private function paymentRequest(string $amount, string $currency = 'CHF', int $tx = 7): PaymentRequest
+    {
+        return new PaymentRequest(
+            ['site' => 'main'],
+            $tx,
+            $amount,
+            $currency,
+            'DEMO-1',
+            'a@b.c',
+            'de',
+            'https://shop/return/x',
+            'https://shop/cancel/x',
+            'https://shop/webhook/paypal'
+        );
+    }
+
+    #[Test]
+    public function paymentStartAndVerifyStates(): void
+    {
+        $site = $this->siteWithPaypal(['clientId' => 'cid', 'secret' => 'good', 'sandbox' => true, 'webhookId' => 'WH1', 'brandName' => 'Demo']);
+        $p = $this->providerForSite($site);
+
+        $r = $p->start($this->paymentRequest('49.90'));
+        self::assertSame(
+            ['https://www.sandbox.paypal.com/checkoutnow?token=PP0', 'PP0', 'pending'],
+            [$r->redirectUrl, $r->reference, $r->paymentStatus],
+            'start: redirect to payer-action, reference = PayPal order id'
+        );
+
+        $body = $this->api->orders['PP0']['body'];
+        self::assertSame(
+            ['CAPTURE', ['currency_code' => 'CHF', 'value' => '49.90'], 'DEMO-1-7', 'https://shop/return/x', 'de-DE', 'NO_SHIPPING'],
+            [
+                $body['intent'],
+                $body['purchase_units'][0]['amount'],
+                $body['purchase_units'][0]['invoice_id'],
+                $body['payment_source']['paypal']['experience_context']['return_url'],
+                $body['payment_source']['paypal']['experience_context']['locale'],
+                $body['payment_source']['paypal']['experience_context']['shipping_preference'],
+            ],
+            'order body: capture, amount, invoice id, urls, locale, no shipping'
+        );
+
+        self::assertSame(
+            ['wsc-order-7', true],
+            [$this->api->calls[1][2], $this->api->calls[1][3]],
+            'idempotency key on create, sandbox host'
+        );
+
+        $siteReq = (new ServerRequest('https://shop/return/x'))->withAttribute('site', $site);
+        self::assertSame('pending', $p->verify(['reference' => 'PP0', 'amount' => '49.9000', 'currency' => 'CHF'], $siteReq), 'not approved yet → pending');
+
+        $this->api->orders['PP0']['status'] = 'APPROVED';
+        self::assertSame('paid', $p->verify(['reference' => 'PP0', 'amount' => '49.9000', 'currency' => 'CHF'], $siteReq), 'approved → captured → paid');
+
+        $captureCalls = array_values(array_filter($this->api->calls, fn($c) => str_ends_with($c[1], '/capture')));
+        self::assertSame('wsc-capture-PP0', $captureCalls[0][2], 'capture with idempotency key');
+
+        self::assertSame('paid', $p->verify(['reference' => 'PP0', 'amount' => '49.9000', 'currency' => 'CHF'], $siteReq), 'completed order checked again: still paid');
+
+        $p->start($this->paymentRequest('10.00'));
+        $this->api->orders['PP1']['status'] = 'APPROVED';
+        $this->api->orders['PP1']['captureOverride'] = ['value' => '1.00', 'currency_code' => 'CHF'];
+        self::assertSame('failed', $p->verify(['reference' => 'PP1', 'amount' => '10.0000', 'currency' => 'CHF'], $siteReq), 'captured amount differs → failed');
+
+        $p->start($this->paymentRequest('5.00'));
+        $this->api->orders['PP2']['status'] = 'VOIDED';
+        self::assertSame('failed', $p->verify(['reference' => 'PP2', 'amount' => '5.0000', 'currency' => 'CHF'], $siteReq), 'voided → failed');
+
+        $p->start($this->paymentRequest('5.00'));
+        $this->api->orders['PP3']['status'] = 'APPROVED';
+        $this->api->alreadyCaptured = true;
+        self::assertSame('paid', $p->verify(['reference' => 'PP3', 'amount' => '5.0000', 'currency' => 'CHF'], $siteReq), 'capture answered "already captured" (parallel webhook) → reads state → paid');
+
+        $this->api->alreadyCaptured = false;
+        $p->start($this->paymentRequest('5.00'));
+        $this->api->orders['PP4']['status'] = 'APPROVED';
+        $this->api->orders['PP4']['captureStatus'] = 'PENDING';
+        self::assertSame('pending', $p->verify(['reference' => 'PP4', 'amount' => '5.0000', 'currency' => 'CHF'], $siteReq), 'capture pending (e-check) → pending');
+
+        $p->start($this->paymentRequest('1200.00', 'JPY'));
+        self::assertSame('1200', $this->api->orders['PP5']['amount']['value'], 'JPY without decimals');
+
+        $oauthCalls = count(array_filter($this->api->calls, fn($c) => $c[1] === '/v1/oauth2/token'));
+        self::assertSame(1, $oauthCalls, 'token reused: one oauth call for all requests of the provider');
+    }
+
+    #[Test]
+    public function webhookHandling(): void
+    {
+        $site = $this->siteWithPaypal(['clientId' => 'cid', 'secret' => 'good', 'sandbox' => true, 'webhookId' => 'WH1', 'brandName' => 'Demo']);
+        $p = $this->providerForSite($site);
+
+        $hook = fn(array $event) => (new ServerRequest('https://shop/_commerce/payment/webhook/paypal', 'POST'))
+            ->withAttribute('site', $site)
+            ->withHeader('PAYPAL-TRANSMISSION-ID', 't1')
+            ->withBody((new StreamFactory())->createStream(json_encode($event)));
+
+        $n = $p->parseWebhook($hook(['id' => 'WH-EV-1', 'event_type' => 'PAYMENT.CAPTURE.COMPLETED', 'resource' => ['id' => 'CAP1', 'supplementary_data' => ['related_ids' => ['order_id' => 'PP0']]]]));
+        self::assertSame(['WH-EV-1', 'PP0', 'paid'], [$n?->eventId, $n?->reference, $n?->status], 'webhook capture completed → paid for the PayPal order');
+
+        $n = $p->parseWebhook($hook(['id' => 'WH-EV-2', 'event_type' => 'PAYMENT.CAPTURE.DENIED', 'resource' => ['supplementary_data' => ['related_ids' => ['order_id' => 'PP0']]]]));
+        self::assertSame('failed', $n?->status, 'webhook capture denied → failed');
+
+        // Seed dummy orders so the next created order gets the id PP6 (as in the original flow).
+        for ($i = 0; $i < 6; $i++) {
+            $this->api->orders['PP' . $i] = [
+                'status' => 'VOIDED',
+                'amount' => ['value' => '0.00', 'currency_code' => 'CHF'],
+                'capture' => ['value' => '0.00', 'currency_code' => 'CHF'],
+            ];
+        }
+        $p->start($this->paymentRequest('8.00'));
+        $this->api->orders['PP6']['status'] = 'APPROVED';
+        $n = $p->parseWebhook($hook(['id' => 'WH-EV-3', 'event_type' => 'CHECKOUT.ORDER.APPROVED', 'resource' => ['id' => 'PP6']]));
+        self::assertSame(['PP6', 'paid', 'COMPLETED'], [$n?->reference, $n?->status, $this->api->orders['PP6']['status']], 'webhook order approved (customer did not return) → captured → paid');
+
+        self::assertSame(null, $p->parseWebhook($hook(['id' => 'X', 'event_type' => 'BILLING.SUBSCRIPTION.CREATED', 'resource' => []])), 'other events ignored');
+
+        $this->api->verify = 'FAILURE';
+        $e = null;
+        try {
+            $p->parseWebhook($hook(['id' => 'Y', 'event_type' => 'PAYMENT.CAPTURE.COMPLETED', 'resource' => []]));
+        } catch (\RuntimeException $ex) {
+            $e = $ex->getMessage();
+        }
+        self::assertSame('PayPal webhook signature not verified', $e, 'forged webhook refused');
+
+        $noWebhookSite = $this->siteWithPaypal(['clientId' => 'cid', 'secret' => 'good']);
+        $noHookProvider = $this->providerForSite($noWebhookSite);
+        $noHookHook = fn(array $event) => (new ServerRequest('https://shop/_commerce/payment/webhook/paypal', 'POST'))
+            ->withAttribute('site', $noWebhookSite)
+            ->withHeader('PAYPAL-TRANSMISSION-ID', 't1')
+            ->withBody((new StreamFactory())->createStream(json_encode($event)));
+        $e = null;
+        try {
+            $noHookProvider->parseWebhook($noHookHook(['id' => 'Z']));
+        } catch (\RuntimeException $ex) {
+            $e = $ex->getMessage();
+        }
+        self::assertTrue(str_contains((string)$e, 'webhookId'), 'webhook without webhookId refused');
+    }
+
+    #[Test]
+    public function refundHandling(): void
+    {
+        $site = $this->siteWithPaypal(['clientId' => 'cid', 'secret' => 'good', 'sandbox' => true, 'webhookId' => 'WH1', 'brandName' => 'Demo']);
+        $p = $this->providerForSite($site);
+
+        // Seed captured order PP0 (49.90 CHF) and voided PP2 for later checks.
+        $this->api->orders['PP0'] = [
+            'status' => 'COMPLETED',
+            'amount' => ['value' => '49.90', 'currency_code' => 'CHF'],
+            'capture' => ['value' => '49.90', 'currency_code' => 'CHF'],
+        ];
+        $this->api->orders['PP2'] = [
+            'status' => 'VOIDED',
+            'amount' => ['value' => '5.00', 'currency_code' => 'CHF'],
+        ];
+
+        $ord = ['site' => 'main', 'order_number' => 'DEMO-1'];
+        $sale = ['status' => 'paid', 'reference' => 'PP0'];
+
+        self::assertSame(
+            [true, false, false],
+            [
+                $p->canRefund($ord, $sale),
+                $p->canRefund($ord, ['status' => 'pending', 'reference' => 'PP0']),
+                $p->canRefund($ord, ['status' => 'paid', 'reference' => '']),
+            ],
+            'canRefund: paid + configured'
+        );
+
+        $rr = $p->refund($ord, $sale, '10.5', 'CHF', 'wsc-refund-1-GS-1-10.50', 'Credit memo GS-1');
+        self::assertSame(['refunded', 'RF0'], [$rr->status, $rr->reference], 'partial refund → refunded, refund id');
+
+        $rb = $this->api->refunds['wsc-refund-1-GS-1-10.50']['body'];
+        self::assertSame([['value' => '10.50', 'currency_code' => 'CHF'], 'Credit memo GS-1'], [$rb['amount'], $rb['note_to_payer']], 'refund body: amount, note, on the capture of the order');
+
+        $rr2 = $p->refund($ord, $sale, '10.5', 'CHF', 'wsc-refund-1-GS-1-10.50', 'Credit memo GS-1');
+        self::assertSame(['RF0', 1], [$rr2->reference, count($this->api->refunds)], 'same request id → same refund, no second payout');
+
+        $rr = $p->refund($ord, $sale, '40.00', 'CHF', 'wsc-refund-1-GS-2-40.00', 'x');
+        self::assertSame(['failed', true], [$rr->status, str_contains($rr->message, 'REFUND_AMOUNT_EXCEEDED')], 'more than left → failed with PayPal issue');
+
+        $this->api->refundStatus = 'PENDING';
+        $rr = $p->refund($ord, $sale, '5.00', 'CHF', 'wsc-refund-1-GS-3-5.00', 'x');
+        self::assertSame(['pending', 'RF1'], [$rr->status, $rr->reference], 'pending refund');
+
+        $this->api->refundStatus = 'COMPLETED';
+        $rr = $p->refund($ord, ['status' => 'paid', 'reference' => 'PP2'], '1.00', 'CHF', 'r', 'x');
+        self::assertSame(['failed', true], [$rr->status, str_contains($rr->message, 'no refundable capture')], 'voided order: no capture → failed');
+    }
+
+    #[Test]
+    public function configurationCurrencyAndLiveHost(): void
+    {
+        $unconfSite = $this->siteWithPaypal([]);
+        $unconf = $this->providerForSite($unconfSite);
+        self::assertSame('failed', $unconf->start($this->paymentRequest('1.00'))->paymentStatus, 'not configured → start failed');
+
+        $badSite = $this->siteWithPaypal(['clientId' => 'cid', 'secret' => 'wrong']);
+        $bad = $this->providerForSite($badSite);
+        $e = null;
+        try {
+            $bad->start($this->paymentRequest('1.00'));
+        } catch (\RuntimeException $ex) {
+            $e = $ex->getMessage();
+        }
+        self::assertTrue(str_contains((string)$e, 'authentication failed'), 'wrong secret → clear error');
+
+        $site = $this->siteWithPaypal(['clientId' => 'cid', 'secret' => 'good', 'sandbox' => true, 'webhookId' => 'WH1']);
+        $p = $this->providerForSite($site);
+        self::assertSame([true, true, false], [$p->isAvailable('CHF'), $p->isAvailable('EUR'), $p->isAvailable('XYZ')], 'currency check');
+
+        $liveSite = $this->siteWithPaypal(['clientId' => 'cid', 'secret' => 'good', 'sandbox' => false]);
+        $live = $this->providerForSite($liveSite);
+        $live->start($this->paymentRequest('1.00'));
+        $lastCall = end($this->api->calls);
+        self::assertFalse($lastCall[3], 'live host when sandbox off');
+    }
+}
+
+final class PayPalSimulator
+{
+    public array $calls = [];
+    public array $orders = [];
+    public string $verify = 'SUCCESS';
+    public bool $alreadyCaptured = false;
+    public array $refunds = [];
+    public string $refundStatus = 'COMPLETED';
+
+    public function handle(\Psr\Http\Message\RequestInterface $r): \Psr\Http\Message\ResponseInterface
+    {
+        $path = $r->getUri()->getPath();
+        $method = $r->getMethod();
+        $this->calls[] = [$method, $path, $r->getHeaderLine('PayPal-Request-Id'), str_contains($r->getUri()->getHost(), 'sandbox')];
+        $json = fn(int $s, array $d) => new \TYPO3\CMS\Core\Http\Response(
+            (new \TYPO3\CMS\Core\Http\StreamFactory())->createStream(json_encode($d)),
+            $s
+        );
+        if ($path === '/v1/oauth2/token') {
+            return $r->getHeaderLine('Authorization') === 'Basic ' . base64_encode('cid:good')
+                ? $json(200, ['access_token' => 'tok', 'expires_in' => 3600])
+                : $json(401, ['error' => 'invalid_client']);
+        }
+        if ($path === '/v2/checkout/orders' && $method === 'POST') {
+            $b = json_decode((string)$r->getBody(), true);
+            $id = 'PP' . count($this->orders);
+            $this->orders[$id] = ['status' => 'PAYER_ACTION_REQUIRED', 'amount' => $b['purchase_units'][0]['amount'], 'body' => $b];
+            return $json(201, ['id' => $id, 'status' => 'PAYER_ACTION_REQUIRED', 'links' => [['rel' => 'payer-action', 'href' => 'https://www.sandbox.paypal.com/checkoutnow?token=' . $id]]]);
+        }
+        if (preg_match('#^/v2/checkout/orders/([^/]+)(/capture)?$#', $path, $m)) {
+            $o = &$this->orders[$m[1]];
+            if (($m[2] ?? '') === '/capture') {
+                if ($this->alreadyCaptured) {
+                    $o['status'] = 'COMPLETED';
+                    $o['capture'] = $o['amount'];
+                    return $json(422, ['name' => 'UNPROCESSABLE_ENTITY', 'details' => [['issue' => 'ORDER_ALREADY_CAPTURED']]]);
+                }
+                $o['status'] = 'COMPLETED';
+                $o['capture'] = $o['captureOverride'] ?? $o['amount'];
+            }
+            $out = ['id' => $m[1], 'status' => $o['status']];
+            if ($o['status'] === 'COMPLETED') {
+                $out['purchase_units'] = [['payments' => ['captures' => [['id' => 'CAP-' . $m[1], 'status' => $o['captureStatus'] ?? 'COMPLETED', 'amount' => ['value' => $o['capture']['value'], 'currency_code' => $o['capture']['currency_code']]]]]]];
+            }
+            return $json(200, $out);
+        }
+        if (preg_match('#^/v2/payments/captures/CAP-([^/]+)/refund$#', $path, $m)) {
+            $b = json_decode((string)$r->getBody(), true);
+            $o = $this->orders[$m[1]] ?? null;
+            $done = array_sum(array_column(array_filter($this->refunds, fn($x) => $x['order'] === $m[1]), 'value'));
+            if ($o === null || $b['amount']['value'] + $done > $o['capture']['value'] + 0.001) {
+                return $json(422, ['name' => 'UNPROCESSABLE_ENTITY', 'details' => [['issue' => 'REFUND_AMOUNT_EXCEEDED']]]);
+            }
+            $rid = $r->getHeaderLine('PayPal-Request-Id');
+            if (!isset($this->refunds[$rid])) {
+                $this->refunds[$rid] = ['order' => $m[1], 'value' => (float)$b['amount']['value'], 'body' => $b, 'id' => 'RF' . count($this->refunds)];
+            }
+            return $json(201, ['id' => $this->refunds[$rid]['id'], 'status' => $this->refundStatus, 'status_details' => $this->refundStatus === 'PENDING' ? ['reason' => 'ECHECK'] : null]);
+        }
+        if ($path === '/v1/notifications/verify-webhook-signature') {
+            return $json(200, ['verification_status' => $this->verify]);
+        }
+        return $json(404, ['name' => 'NOT_FOUND']);
+    }
+}

@@ -27,14 +27,20 @@ abstract class CommerceTestCase extends FunctionalTestCase
 {
     protected array $testExtensionsToLoad = ['wapplersystems/form', 'wapplersystems/commerce'];
 
-    /** order and customer mails go into a mbox file of the test instance (mailSubjects() reads them) */
-    protected array $configurationToUseInTestInstance = ['MAIL' => ['transport' => 'mbox', 'transport_mbox_file' => 'mails.mbox']];
+    /** order and customer mails are recorded in a file of the test instance (sentMails() / mailSubjects() read them) */
+    protected array $configurationToUseInTestInstance = ['MAIL' => ['transport' => Fixtures\RecordingMailTransport::class, 'transport_mbox_file' => 'mails.jsonl']];
 
     protected const SITE = 'main';
     protected const BASE = 'https://shop.example.com/';
 
     /** @var array{folder: int, detail: int, cart: int, checkout: int, account: int} */
     protected static array $demo = [];
+
+    /** Languages of the site "main" (a test class adds more, e.g. for translations). */
+    protected function siteLanguages(): array
+    {
+        return [['title' => 'Deutsch', 'enabled' => true, 'languageId' => 0, 'base' => '/', 'locale' => 'de_DE.UTF-8', 'flag' => 'de']];
+    }
 
     /** Site settings on top of what the demo needs (merged per test class). */
     protected function siteSettings(): array
@@ -56,24 +62,36 @@ abstract class CommerceTestCase extends FunctionalTestCase
         });
         $this->writeSite();
         // absolute path in the instance, emptied for every test (the services read MAIL when they send)
-        $GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport_mbox_file'] = Environment::getVarPath() . '/mails.mbox';
+        $GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport_mbox_file'] = Environment::getVarPath() . '/mails.jsonl';
         @unlink($GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport_mbox_file']);
     }
 
-    /** @return list<string> decoded subjects of the mails sent in this test, oldest first */
-    protected function mailSubjects(): array
+    /**
+     * The mails sent in this test, oldest first.
+     *
+     * @return list<array{subject: string, to: list<string>, recipients: list<string>, raw: string}> recipients = envelope (incl. Bcc)
+     */
+    protected function sentMails(): array
     {
         $file = $GLOBALS['TYPO3_CONF_VARS']['MAIL']['transport_mbox_file'];
         if (!is_file($file)) {
             return [];
         }
-        preg_match_all('/^Subject: (.*(?:\r?\n[ \t].*)*)/m', (string)file_get_contents($file), $matches);
-        return array_map(static fn(string $s) => iconv_mime_decode(trim(preg_replace('/\r?\n[ \t]/', ' ', $s)), 0, 'UTF-8'), $matches[1]);
+        return array_map(static fn(string $line) => json_decode($line, true, 512, JSON_THROW_ON_ERROR), file($file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES));
     }
 
-    protected function backendUser(): void
+    /** @return list<string> subjects of the mails sent in this test, oldest first */
+    protected function mailSubjects(): array
     {
-        $GLOBALS['LANG'] = $this->get(LanguageServiceFactory::class)->createFromUserPreferences($this->setUpBackendUser(1));
+        return array_column($this->sentMails(), 'subject');
+    }
+
+    /** Admin as $GLOBALS['BE_USER'], $GLOBALS['LANG'] in its language ('de' for tests of German module texts). */
+    protected function backendUser(string $language = 'default'): void
+    {
+        $user = $this->setUpBackendUser(1);
+        $user->user['lang'] = $language;
+        $GLOBALS['LANG'] = $this->get(LanguageServiceFactory::class)->createFromUserPreferences($user);
     }
 
     protected function site(): Site
@@ -172,7 +190,7 @@ abstract class CommerceTestCase extends FunctionalTestCase
             'rootPageId' => $root,
             'dependencies' => ['wapplersystems/commerce'],
             'imports' => [['resource' => 'EXT:ws_commerce/Configuration/Routes/Default.yaml']],
-            'languages' => [['title' => 'Deutsch', 'enabled' => true, 'languageId' => 0, 'base' => '/', 'locale' => 'de_DE.UTF-8', 'flag' => 'de']],
+            'languages' => $this->siteLanguages(),
         ], 99, 2));
         file_put_contents($directory . '/settings.yaml', Yaml::dump(['commerce' => array_replace_recursive([
             'currency' => 'CHF',
@@ -184,7 +202,10 @@ abstract class CommerceTestCase extends FunctionalTestCase
             'orderNumberPrefix' => 'TEST-',
             'mail' => ['from' => 'shop@example.com', 'fromName' => 'Test Shop', 'shopEmail' => 'orders@example.com'],
         ], $settings)], 99, 2));
-        $this->get(CacheManager::class)->getCache('core')->flush();
+        // site configuration, and the page → site lookups made before the site existed
+        foreach (['core', 'rootline', 'runtime'] as $cache) {
+            $this->get(CacheManager::class)->getCache($cache)->flush();
+        }
         $this->get(SiteFinder::class)->getAllSites(false);
     }
 }
