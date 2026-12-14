@@ -3,7 +3,11 @@
 <f:section name="Main">
     <f:render partial="Currency/Switcher" arguments="{currencies: currencies}" />
     <f:variable name="product" value="{detail.product}" />
-    <article class="wsc-detail">
+    <f:if condition="{settings.recentlyViewed}">
+        <f:comment>remembers this product for the plugin "Recently viewed products" (site setting commerce.recentlyViewed)</f:comment>
+        <f:asset.script identifier="ws-commerce-recently-viewed" src="EXT:ws_commerce/Resources/Public/JavaScript/recently-viewed.js" defer="1" />
+    </f:if>
+    <article class="wsc-detail"{f:if(condition: settings.recentlyViewed, then: ' data-wsc-recent-product="{product.uid}"')}>
         <div class="wsc-detail__top">
             <div class="wsc-detail__gallery">
                 <f:if condition="{detail.images}">

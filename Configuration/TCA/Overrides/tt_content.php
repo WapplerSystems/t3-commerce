@@ -54,6 +54,15 @@ $searchType = \TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
 
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
     'WsCommerce',
+    'RecentlyViewed',
+    $ll . 'plugin.recent.title',
+    'actions-history',
+    'commerce',
+    $ll . 'plugin.recent.description',
+);
+
+\TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
+    'WsCommerce',
     'ProductCompare',
     $ll . 'plugin.compare.title',
     'actions-viewmode-list',

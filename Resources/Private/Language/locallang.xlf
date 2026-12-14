@@ -1551,6 +1551,9 @@
 			<trans-unit id="detail.quantityLimits">
 				<source>Minimum %1$s, maximum %2$s, in steps of %3$s</source>
 			</trans-unit>
+			<trans-unit id="recent.title">
+				<source>Recently viewed</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

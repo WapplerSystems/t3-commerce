@@ -267,6 +267,12 @@
 			<trans-unit id="conditions.cart.customer_revenue">
 				<source>Customer: revenue of earlier orders</source>
 			</trans-unit>
+			<trans-unit id="plugin.recent.title">
+				<source>Recently viewed products</source>
+			</trans-unit>
+			<trans-unit id="plugin.recent.description">
+				<source>The products the visitor looked at last (needs the site setting “Recently viewed products”).</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

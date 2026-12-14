@@ -82,6 +82,14 @@ $GLOBALS['TYPO3_CONF_VARS']['FE']['cacheHash']['excludedParameters'][] = '^tx_ws
     [\WapplerSystems\Commerce\Controller\QuoteController::class => 'form'],
     \TYPO3\CMS\Extbase\Utility\ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT
 );
+// recently viewed: not cached (the list lives in a cookie of the visitor)
+\TYPO3\CMS\Extbase\Utility\ExtensionUtility::configurePlugin(
+    'WsCommerce',
+    'RecentlyViewed',
+    [\WapplerSystems\Commerce\Controller\RecentlyViewedController::class => 'show'],
+    [\WapplerSystems\Commerce\Controller\RecentlyViewedController::class => 'show'],
+    \TYPO3\CMS\Extbase\Utility\ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT
+);
 // withdrawal function (EU directive 2023/2673): never cached
 // compare list: not cached (the list lives in a cookie of the visitor)
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::configurePlugin(

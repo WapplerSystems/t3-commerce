@@ -737,6 +737,15 @@ cHash). The page shows up to 4 products side by side: price, availability and ev
 of the visitor (`wsc_compare`, product uids, 30 days) – no login, no server state; a fifth product replaces the
 oldest. "Remove" per product and "Clear comparison" post to the page as well.
 
+### Recently viewed products
+
+Magento's "recently viewed": site setting `commerce.recentlyViewed` (default off – it stores something on the
+visitor's device, mention it in the privacy policy). Product pages then add their product to a cookie of the visitor
+(`wsc_recent`, product uids newest first, at most 12, 30 days) with a small script, so the detail page stays cached for
+everybody. The content element **Recently viewed products** (plugin `RecentlyViewed`, not cached) shows them as product
+cards (4 by default, `plugin.tx_wscommerce.settings.limit`), leaves out the product of the current detail page and
+renders nothing when the list is empty.
+
 ### Wishlist
 
 Magento's wishlist (site setting `commerce.wishlist`, default on; needs `commerce.accountPid`). Product pages show

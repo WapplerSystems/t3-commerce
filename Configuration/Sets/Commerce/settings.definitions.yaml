@@ -82,6 +82,12 @@ settings:
     category: commerce
     type: page
     default: 0
+  commerce.recentlyViewed:
+    label: 'Recently viewed products'
+    description: 'Product pages remember the products a visitor looked at (cookie "wsc_recent" on the visitor''s device, 30 days); the content element "Recently viewed products" shows them. Mention it in the privacy policy.'
+    category: commerce
+    type: bool
+    default: false
   commerce.comparePid:
     label: 'Compare page'
     description: 'Page with the "Compare products" content element. Product pages then show "Compare"; attributes with the flag "comparable" are compared.'

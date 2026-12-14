@@ -355,6 +355,14 @@
 				<source>Customer: revenue of earlier orders</source>
 				<target>Kunde: Umsatz bisheriger Bestellungen</target>
 			</trans-unit>
+			<trans-unit id="plugin.recent.title" approved="yes">
+				<source>Recently viewed products</source>
+				<target>Zuletzt angesehene Produkte</target>
+			</trans-unit>
+			<trans-unit id="plugin.recent.description" approved="yes">
+				<source>The products the visitor looked at last (needs the site setting “Recently viewed products”).</source>
+				<target>Die zuletzt angesehenen Produkte der Besucherin (braucht die Site-Einstellung „Recently viewed products“).</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

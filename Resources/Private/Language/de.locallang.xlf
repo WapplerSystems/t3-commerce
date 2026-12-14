@@ -2067,6 +2067,10 @@
 				<source>Minimum %1$s, maximum %2$s, in steps of %3$s</source>
 				<target>Mindestens %1$s, höchstens %2$s, in Schritten von %3$s</target>
 			</trans-unit>
+			<trans-unit id="recent.title" approved="yes">
+				<source>Recently viewed</source>
+				<target>Zuletzt angesehen</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

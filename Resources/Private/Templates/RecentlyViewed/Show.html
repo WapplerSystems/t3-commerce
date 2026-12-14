@@ -1,0 +1,16 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:layout name="Default" />
+<f:section name="Main">
+    <f:comment>Nothing at all without products: the content element must not leave an empty heading on the page.</f:comment>
+    <f:if condition="{cards}">
+        <section class="wsc-recent" aria-labelledby="wsc-recent-title-{data.uid}">
+            <h2 class="wsc-section__title" id="wsc-recent-title-{data.uid}"><f:translate key="recent.title" extensionName="WsCommerce" /></h2>
+            <ul class="wsc-grid">
+                <f:for each="{cards}" as="product">
+                    <li class="wsc-grid__item"><f:render partial="Product/Card" arguments="{product: product, currency: currency, settings: settings}" /></li>
+                </f:for>
+            </ul>
+        </section>
+    </f:if>
+</f:section>
+</html>
