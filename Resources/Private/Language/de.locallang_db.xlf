@@ -1679,8 +1679,8 @@
 				<target>Gratisartikel</target>
 			</trans-unit>
 			<trans-unit id="pricerule.gift_product" approved="yes">
-				<source>Free item</source>
-				<target>Gratisartikel</target>
+				<source>Product</source>
+				<target>Produkt</target>
 			</trans-unit>
 			<trans-unit id="pricerule.gift_product.description" approved="yes">
 				<source>Added to the cart at price 0 while the rule applies (a variant, not the configurable product). Left out without stock or with required options.</source>

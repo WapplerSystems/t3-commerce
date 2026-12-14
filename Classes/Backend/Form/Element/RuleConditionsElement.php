@@ -50,7 +50,8 @@ final class RuleConditionsElement extends AbstractFormElement
         );
         $fieldInformation = $this->renderFieldInformation();
         $result = $this->mergeChildReturnIntoExistingResult($result, $fieldInformation, false);
-        $result['html'] = $fieldInformation['html'] . $container;
+        // several controls, no single input: legend + description like the core's multi-control elements
+        $result['html'] = $this->wrapWithFieldsetAndLegend($fieldInformation['html'] . $container);
         $result['javaScriptModules'][] = JavaScriptModuleInstruction::create('@wapplersystems/commerce/rule-conditions.js');
         $result['stylesheetFiles'][] = 'EXT:ws_commerce/Resources/Public/Css/rule-conditions.css';
         return $result;

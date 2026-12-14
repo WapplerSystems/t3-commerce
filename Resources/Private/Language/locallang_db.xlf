@@ -1260,7 +1260,7 @@
 				<source>Free item</source>
 			</trans-unit>
 			<trans-unit id="pricerule.gift_product">
-				<source>Free item</source>
+				<source>Product</source>
 			</trans-unit>
 			<trans-unit id="pricerule.gift_product.description">
 				<source>Added to the cart at price 0 while the rule applies (a variant, not the configurable product). Left out without stock or with required options.</source>
