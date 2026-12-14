@@ -146,6 +146,12 @@ abstract class CommerceTestCase extends FunctionalTestCase
         return $qb->executeQuery()->fetchAssociative();
     }
 
+    /** Changes settings of the site "main" (below "commerce") for the rest of the test; services see them at once. */
+    protected function changeSiteSettings(array $commerce): void
+    {
+        $this->writeSiteFiles(self::SITE, self::BASE, 1, array_replace_recursive($this->siteSettings(), $commerce));
+    }
+
     /** A further store on root page 2 (same catalog, own settings). */
     protected function writeSecondSite(string $identifier = 'second', string $base = 'https://second.example.com/', array $settings = []): void
     {
