@@ -80,6 +80,40 @@ abstract class CommerceTestCase extends FunctionalTestCase
         return $request;
     }
 
+    /**
+     * Places an order like the checkout does: cart of a fresh guest session → summary → OrderService.
+     *
+     * @param array<string, int> $items SKU => quantity
+     * @return array<string, mixed> the order row
+     */
+    protected function placeOrder(array $items, string $country = 'CH', string $shipping = 'Paket Economy', string $payment = 'Vorkasse', array $data = []): array
+    {
+        $session = $this->get(\WapplerSystems\Commerce\Cart\CartSession::class);
+        $session->initialize($this->frontendRequest('kasse'));
+        $cart = $this->get(\WapplerSystems\Commerce\Cart\CartService::class);
+        foreach ($items as $sku => $quantity) {
+            $cart->add($this->productUid($sku), $quantity);
+        }
+        $checkout = \WapplerSystems\Commerce\Checkout\CheckoutData::fromArray($data + [
+            'email' => 'buyer@example.org', 'terms' => 1, 'shipping_same' => 1,
+            'shipping_method' => $this->methodUid('tx_wscommerce_domain_model_shippingmethod', $shipping),
+            'payment_method' => $this->methodUid('tx_wscommerce_domain_model_paymentmethod', $payment),
+            'billing' => ['first_name' => 'Max', 'last_name' => 'Test', 'street' => 'Weg 1', 'zip' => '8000', 'city' => 'Zürich', 'country' => $country],
+        ]);
+        $settings = \WapplerSystems\Commerce\Checkout\CheckoutSettings::fromSite($this->site());
+        $language = $this->site()->getDefaultLanguage();
+        $summary = $this->get(\WapplerSystems\Commerce\Checkout\CheckoutCalculator::class)
+            ->calculate($checkout, $settings, new \WapplerSystems\Commerce\Pricing\PriceContext(), $language, false);
+        return $this->get(\WapplerSystems\Commerce\Order\OrderService::class)->place($checkout, $summary, $settings, $this->site(), $language, 0)['order'];
+    }
+
+    /** Shipping / payment method of the demo folder by title. */
+    protected function methodUid(string $table, string $title): int
+    {
+        return (int)$this->getConnectionPool()->getConnectionForTable($table)
+            ->select(['uid'], $table, ['pid' => self::$demo['folder'], 'title' => $title])->fetchOne();
+    }
+
     protected function productUid(string $sku): int
     {
         return (int)$this->getConnectionPool()->getConnectionForTable('tx_wscommerce_domain_model_product')
