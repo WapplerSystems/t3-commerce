@@ -1533,6 +1533,24 @@
 			<trans-unit id="cart.giftOf">
 				<source>Free item: %s</source>
 			</trans-unit>
+			<trans-unit id="cart.notice.quantity_max">
+				<source>At most %2$d pieces of “%1$s” can be ordered.</source>
+			</trans-unit>
+			<trans-unit id="cart.notice.quantity_raised_min">
+				<source>The quantity of “%1$s” was raised to %2$d (minimum quantity %3$d).</source>
+			</trans-unit>
+			<trans-unit id="cart.notice.quantity_reduced_max">
+				<source>The quantity of “%1$s” was reduced to %2$d (maximum quantity %4$d).</source>
+			</trans-unit>
+			<trans-unit id="cart.notice.quantity_step">
+				<source>The quantity of “%1$s” was changed to %2$d: available in steps of %5$d.</source>
+			</trans-unit>
+			<trans-unit id="cart.notice.line_below_minimum">
+				<source>“%1$s” was removed: the minimum quantity of %2$d is not available.</source>
+			</trans-unit>
+			<trans-unit id="detail.quantityLimits">
+				<source>Minimum %1$s, maximum %2$s, in steps of %3$s</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

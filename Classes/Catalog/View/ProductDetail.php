@@ -30,5 +30,7 @@ final readonly class ProductDetail
         public bool $purchasable = false,
         /** downloadable: link rows with "optional" and "sampleUrl" */
         public array $downloadLinks = [],
+        /** @var array{min: int, max: int, step: int} quantity limits for the quantity field (SaleQuantity) */
+        public array $quantityLimits = ['min' => 1, 'max' => 0, 'step' => 1],
     ) {}
 }

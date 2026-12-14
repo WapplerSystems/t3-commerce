@@ -23,7 +23,7 @@ final class ProductCsv
     public const LIST = '|';
 
     /** product record fields written as they are (scalar columns of the product table) */
-    public const FIELDS = ['product_type', 'title', 'slug', 'price', 'special_price', 'special_from', 'special_to', 'tax_class', 'stock', 'backorders', 'weight', 'length', 'width', 'height', 'request_only', 'price_type', 'sites', 'hidden'];
+    public const FIELDS = ['product_type', 'title', 'slug', 'price', 'special_price', 'special_from', 'special_to', 'tax_class', 'stock', 'min_sale_qty', 'max_sale_qty', 'qty_increments', 'backorders', 'weight', 'length', 'width', 'height', 'request_only', 'price_type', 'sites', 'hidden'];
 
     /** columns resolved by the importer */
     public const RELATIONS = ['attribute_set', 'parent_sku', 'categories', 'images', 'related_skus', 'upsell_skus', 'crosssell_skus', 'grouped_skus', 'tier_prices'];

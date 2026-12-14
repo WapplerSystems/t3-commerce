@@ -71,12 +71,33 @@ class ProductOptionsFormFactory extends AbstractCommerceFormFactory
                 $elements[] = $element;
             }
         }
-        return self::changeElement($configuration, 'choices', static function (array $fieldset) use ($elements): ?array {
+        $configuration = self::changeElement($configuration, 'choices', static function (array $fieldset) use ($elements): ?array {
             if ($elements === []) {
                 return null;
             }
             $fieldset['renderables'] = [...$elements, ...($fieldset['renderables'] ?? [])];
             return $fieldset;
+        });
+        // quantity limits of the product (SaleQuantity): start value, min/max/step and the range check
+        $limits = is_array($context['quantityLimits'] ?? null) ? $context['quantityLimits'] : null;
+        if ($limits === null) {
+            return $configuration;
+        }
+        return self::changeElement($configuration, 'quantity', static function (array $field) use ($limits): array {
+            $max = (int)$limits['max'] > 0 ? (int)$limits['max'] : 9999;
+            $field['defaultValue'] = (string)$limits['min'];
+            $field['properties']['fluidAdditionalAttributes']['min'] = (string)$limits['min'];
+            $field['properties']['fluidAdditionalAttributes']['max'] = (string)$max;
+            $field['properties']['fluidAdditionalAttributes']['step'] = (string)$limits['step'];
+            foreach ($field['validators'] ?? [] as $i => $validator) {
+                if (($validator['identifier'] ?? '') === 'NumberRange') {
+                    $field['validators'][$i]['options'] = ['minimum' => (int)$limits['min'], 'maximum' => $max];
+                }
+            }
+            if (!empty($limits['hint'])) {
+                $field['properties']['elementDescription'] = (string)$limits['hint'];
+            }
+            return $field;
         });
     }
 

@@ -2043,6 +2043,30 @@
 				<source>Free item: %s</source>
 				<target>Gratisartikel: %s</target>
 			</trans-unit>
+			<trans-unit id="cart.notice.quantity_max" approved="yes">
+				<source>At most %2$d pieces of “%1$s” can be ordered.</source>
+				<target>Von „%1$s“ können höchstens %2$d Stück bestellt werden.</target>
+			</trans-unit>
+			<trans-unit id="cart.notice.quantity_raised_min" approved="yes">
+				<source>The quantity of “%1$s” was raised to %2$d (minimum quantity %3$d).</source>
+				<target>Die Menge von „%1$s“ wurde auf %2$d erhöht (Mindestmenge %3$d).</target>
+			</trans-unit>
+			<trans-unit id="cart.notice.quantity_reduced_max" approved="yes">
+				<source>The quantity of “%1$s” was reduced to %2$d (maximum quantity %4$d).</source>
+				<target>Die Menge von „%1$s“ wurde auf %2$d reduziert (Höchstmenge %4$d).</target>
+			</trans-unit>
+			<trans-unit id="cart.notice.quantity_step" approved="yes">
+				<source>The quantity of “%1$s” was changed to %2$d: available in steps of %5$d.</source>
+				<target>Die Menge von „%1$s“ wurde auf %2$d angepasst: erhältlich in Schritten von %5$d.</target>
+			</trans-unit>
+			<trans-unit id="cart.notice.line_below_minimum" approved="yes">
+				<source>“%1$s” was removed: the minimum quantity of %2$d is not available.</source>
+				<target>„%1$s“ wurde entfernt: Die Mindestmenge von %2$d ist nicht verfügbar.</target>
+			</trans-unit>
+			<trans-unit id="detail.quantityLimits" approved="yes">
+				<source>Minimum %1$s, maximum %2$s, in steps of %3$s</source>
+				<target>Mindestens %1$s, höchstens %2$s, in Schritten von %3$s</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

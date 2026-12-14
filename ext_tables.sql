@@ -17,6 +17,10 @@ CREATE TABLE tx_wscommerce_domain_model_product (
 	special_from int(11) unsigned DEFAULT '0' NOT NULL,
 	special_to int(11) unsigned DEFAULT '0' NOT NULL,
 	stock int(11) DEFAULT '0' NOT NULL,
+	# quantity limits per cart line (0 = none / 1); a variant without own values uses its parent's
+	min_sale_qty int(11) unsigned DEFAULT '0' NOT NULL,
+	max_sale_qty int(11) unsigned DEFAULT '0' NOT NULL,
+	qty_increments int(11) unsigned DEFAULT '0' NOT NULL,
 	# may be ordered when the stock is used up (stock goes below 0, "available with delivery time")
 	backorders smallint(5) unsigned DEFAULT '0' NOT NULL,
 	weight decimal(12,4) DEFAULT '0.0000' NOT NULL,

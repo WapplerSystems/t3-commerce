@@ -137,6 +137,7 @@ final class ProductViewFactory
             $customOptions,
             $purchasable,
             $type === 'downloadable' ? $this->downloadLinkViews($uid) : [],
+            \WapplerSystems\Commerce\Cart\SaleQuantity::limits($row),
         );
     }
 

@@ -1277,6 +1277,21 @@
 			<trans-unit id="product.special_period.description">
 				<source>Empty = no limit. Applies to the store special prices too.</source>
 			</trans-unit>
+			<trans-unit id="product.min_sale_qty">
+				<source>Minimum quantity</source>
+			</trans-unit>
+			<trans-unit id="product.max_sale_qty">
+				<source>Maximum quantity</source>
+			</trans-unit>
+			<trans-unit id="product.sale_qty.description">
+				<source>Per cart line; 0 = no limit. A variant without its own value uses the configurable product's.</source>
+			</trans-unit>
+			<trans-unit id="product.qty_increments">
+				<source>Quantity steps</source>
+			</trans-unit>
+			<trans-unit id="product.qty_increments.description">
+				<source>Only multiples of this quantity (e.g. 6 for a carton); 0/1 = any.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

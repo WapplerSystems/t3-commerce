@@ -98,7 +98,10 @@
             <f:if condition="{product.type} != 'grouped'">
                 <div class="wsc-field wsc-field--quantity">
                     <label class="wsc-field__label" for="wsc-qty-{product.uid}"><f:translate key="detail.quantity" extensionName="WsCommerce" /></label>
-                    <input class="wsc-input" type="number" id="wsc-qty-{product.uid}" name="tx_wscommerce_cart[quantity]" value="1" min="1" max="9999" step="1" inputmode="numeric" required="required" />
+                    <input class="wsc-input" type="number" id="wsc-qty-{product.uid}" name="tx_wscommerce_cart[quantity]" value="{detail.quantityLimits.min}" min="{detail.quantityLimits.min}" max="{f:if(condition: detail.quantityLimits.max, then: detail.quantityLimits.max, else: 9999)}" step="{detail.quantityLimits.step}" inputmode="numeric" required="required"{f:if(condition: '{detail.quantityLimits.min} > 1 || {detail.quantityLimits.step} > 1 || {detail.quantityLimits.max}', then: ' aria-describedby="wsc-qty-hint-{product.uid}"')} />
+                    <f:if condition="{detail.quantityLimits.min} > 1 || {detail.quantityLimits.step} > 1 || {detail.quantityLimits.max}">
+                        <p class="wsc-field__hint" id="wsc-qty-hint-{product.uid}"><f:translate key="detail.quantityLimits" extensionName="WsCommerce" arguments="{0: detail.quantityLimits.min, 1: '{f:if(condition: detail.quantityLimits.max, then: detail.quantityLimits.max, else: \'–\')}', 2: detail.quantityLimits.step}" /></p>
+                    </f:if>
                 </div>
             </f:if>
             <button type="submit" class="wsc-button"><f:translate key="cart.form.add" extensionName="WsCommerce" /></button>

@@ -1702,6 +1702,26 @@
 				<source>Empty = no limit. Applies to the store special prices too.</source>
 				<target>Leer = unbegrenzt. Gilt auch für die Sonderpreise der Stores.</target>
 			</trans-unit>
+			<trans-unit id="product.min_sale_qty" approved="yes">
+				<source>Minimum quantity</source>
+				<target>Mindestmenge</target>
+			</trans-unit>
+			<trans-unit id="product.max_sale_qty" approved="yes">
+				<source>Maximum quantity</source>
+				<target>Höchstmenge</target>
+			</trans-unit>
+			<trans-unit id="product.sale_qty.description" approved="yes">
+				<source>Per cart line; 0 = no limit. A variant without its own value uses the configurable product's.</source>
+				<target>Je Warenkorbzeile; 0 = keine Grenze. Eine Variante ohne eigenen Wert nutzt den des konfigurierbaren Produkts.</target>
+			</trans-unit>
+			<trans-unit id="product.qty_increments" approved="yes">
+				<source>Quantity steps</source>
+				<target>Mengenschritte</target>
+			</trans-unit>
+			<trans-unit id="product.qty_increments.description" approved="yes">
+				<source>Only multiples of this quantity (e.g. 6 for a carton); 0/1 = any.</source>
+				<target>Nur Vielfache dieser Menge (z. B. 6 für einen Karton); 0/1 = beliebig.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

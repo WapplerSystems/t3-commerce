@@ -113,6 +113,24 @@ return [
             'l10n_mode' => 'exclude',
             'config' => ['type' => 'number'],
         ],
+        'min_sale_qty' => [
+            'label' => $ll . '.min_sale_qty',
+            'description' => $ll . '.sale_qty.description',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'number', 'range' => ['lower' => 0]],
+        ],
+        'max_sale_qty' => [
+            'label' => $ll . '.max_sale_qty',
+            'description' => $ll . '.sale_qty.description',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'number', 'range' => ['lower' => 0]],
+        ],
+        'qty_increments' => [
+            'label' => $ll . '.qty_increments',
+            'description' => $ll . '.qty_increments.description',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'number', 'range' => ['lower' => 0]],
+        ],
         'backorders' => [
             'label' => $ll . '.backorders',
             'description' => $ll . '.backorders.description',
@@ -348,7 +366,7 @@ return [
     'palettes' => [
         'prices' => ['showitem' => 'price, special_price, tax_class, --linebreak--, special_from, special_to'],
         'rating' => ['showitem' => 'rating_average, rating_count'],
-        'stock' => ['showitem' => 'stock, backorders, weight'],
+        'stock' => ['showitem' => 'stock, backorders, weight, --linebreak--, min_sale_qty, max_sale_qty, qty_increments'],
         'dimensions' => ['label' => $ll . '.dimensions', 'showitem' => 'length, width, height'],
     ],
 ];

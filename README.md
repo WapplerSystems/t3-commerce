@@ -357,6 +357,13 @@ Records with a **"Stores"** field (empty = all sites):
   websites"). Variants follow their configurable product.
 - **Price rules** – catalog and cart rules.
 
+**Quantity limits** (Magento "minimum/maximum qty allowed in shopping cart", "qty increments"): minimum, maximum and
+quantity steps on the product, per cart line; a variant without own values uses its configurable product's. Adding
+more than the maximum is refused; otherwise the cart adjusts to the nearest allowed quantity with a notice (raised to
+the minimum, up to the next step, down to the maximum or the stock), and removes a line whose minimum is not in stock.
+The quantity fields (detail page, options form, cart) carry min/max/step and a hint. CSV columns `min_sale_qty`,
+`max_sale_qty`, `qty_increments`.
+
 **Special price period** (Magento special from/to date): "Special price from/until" on the product (empty = open;
 from inclusive, until exclusive). The period also governs the store special prices. Cached pages with prices expire
 at the next start or end; CSV import/export columns `special_from` / `special_to` (`YYYY-MM-DD` or

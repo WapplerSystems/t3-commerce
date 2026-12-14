@@ -610,6 +610,7 @@ final class ProductImporter
             'product_type' => $this->types->has($value) ? null : sprintf('unknown product type "%s"', $value),
             'price', 'special_price', 'weight', 'length', 'width', 'height' => is_numeric($value) && (float)$value >= 0 ? null : sprintf('%s "%s" is not a number ≥ 0', $field, $value),
             'special_from', 'special_to' => self::timestamp($value) !== null ? null : sprintf('%s "%s" is not a date (YYYY-MM-DD or YYYY-MM-DD HH:MM)', $field, $value),
+            'min_sale_qty', 'max_sale_qty', 'qty_increments' => preg_match('/^\d+$/', $value) ? null : sprintf('%s "%s" is not a whole number ≥ 0', $field, $value),
             'stock' => preg_match('/^-?\d+$/', $value) ? null : sprintf('stock "%s" is not a whole number', $value),
             'backorders', 'request_only', 'hidden' => in_array($value, ['0', '1'], true) ? null : sprintf('%s must be 0 or 1', $field),
             'price_type' => in_array($value, ['dynamic', 'fixed'], true) ? null : 'price_type must be dynamic or fixed',

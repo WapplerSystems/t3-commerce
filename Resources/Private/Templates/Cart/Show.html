@@ -67,7 +67,7 @@
                                 </td>
                                 <td class="wsc-table__num" data-label="{f:translate(key: 'detail.quantity', extensionName: 'WsCommerce')}">
                                     <label class="wsc-visually-hidden" for="wsc-line-{line.uid}"><f:translate key="detail.quantity" extensionName="WsCommerce" />: {line.title}</label>
-                                    <input class="wsc-input wsc-input--qty" type="number" id="wsc-line-{line.uid}" form="wsc-cart-update" name="tx_wscommerce_cart[quantities][{line.uid}]" value="{line.quantity}" min="0" max="{line.maxQuantity}" step="1" inputmode="numeric" />
+                                    <input class="wsc-input wsc-input--qty" type="number" id="wsc-line-{line.uid}" form="wsc-cart-update" name="tx_wscommerce_cart[quantities][{line.uid}]" value="{line.quantity}" min="0" max="{line.maxQuantity}" step="{line.quantityStep}" inputmode="numeric" />
                                 </td>
                                 <td class="wsc-table__num" data-label="{f:translate(key: 'cart.rowTotal', extensionName: 'WsCommerce')}"><strong><f:if condition="{line.onRequest}"><f:then>–</f:then><f:else><commerce:price amount="{line.rowTotal}" currency="{currency}" /></f:else></f:if></strong></td>
                                 <td>

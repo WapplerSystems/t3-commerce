@@ -68,6 +68,9 @@ final class ProductOptionsController extends ActionController
                         'variants' => $variants,
                         'downloadLinks' => $links,
                         'customOptions' => $options,
+                        'quantityLimits' => $detail->quantityLimits + ['hint' => $detail->quantityLimits['min'] > 1 || $detail->quantityLimits['step'] > 1 || $detail->quantityLimits['max'] > 0
+                            ? (\TYPO3\CMS\Extbase\Utility\LocalizationUtility::translate('detail.quantityLimits', 'WsCommerce', [$detail->quantityLimits['min'], $detail->quantityLimits['max'] ?: '–', $detail->quantityLimits['step']]) ?? '')
+                            : ''],
                         'cartUrl' => $this->uriBuilder->reset()->setCreateAbsoluteUri(true)->setTargetPageUid($cartPid)->build(),
                         'redirect' => (string)$this->request->getAttribute('normalizedParams')?->getRequestUrl(),
                         'flashQueue' => $this->getFlashMessageQueue()->getIdentifier(),

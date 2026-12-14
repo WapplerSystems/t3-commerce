@@ -50,5 +50,7 @@ final readonly class CartLineView
         /** free item of a cart rule (added automatically, price 0, not editable); the rule's title */
         public bool $gift = false,
         public string $giftRule = '',
+        /** quantity steps of the product (input step) */
+        public int $quantityStep = 1,
     ) {}
 }

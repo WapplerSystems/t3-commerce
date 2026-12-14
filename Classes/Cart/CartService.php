@@ -73,9 +73,14 @@ final class CartService
         $cart = $this->session->getOrCreateCart();
         $cartUid = (int)$cart['uid'];
         $inCart = $this->quantitiesByProduct($cartUid);
-        foreach ($lines as [$bought, , $qty, , $title]) {
+        foreach ($lines as [$bought, $parentUid, $qty, , $title]) {
             $stock = $this->stock($bought);
             $already = $inCart[(int)$bought['uid']] ?? 0;
+            // more than the product allows per order: refused here, min and steps are adjusted in build()
+            $limits = SaleQuantity::limits($bought, $parentUid > 0 ? $this->catalog->findByUid($parentUid) : null);
+            if ($limits['max'] > 0 && $already + $qty > $limits['max']) {
+                throw new CartException('quantity_max', [$title, $limits['max']]);
+            }
             if ($stock !== null && $already + $qty > $stock) {
                 throw new CartException('stock_insufficient', [$title, max(0, $stock - $already)]);
             }
@@ -199,6 +204,13 @@ final class CartService
             $quantity = (int)$item['quantity'];
             $stock = $this->stock($bought);
             $maxQuantity = self::MAX_QUANTITY;
+            $limits = SaleQuantity::limits($bought, $parent);
+            if ($stock !== null && $limits['min'] > 1 && $stock - ($consumed[(int)$bought['uid']] ?? 0) < $limits['min']) {
+                // less stock than the minimum: one notice that says so, not "reduced" and then "removed"
+                $this->repository->removeItem($cartUid, (int)$item['uid']);
+                $notices[] = $this->notice('warning', 'line_below_minimum', [$title, $limits['min']]);
+                continue;
+            }
             if ($stock !== null) {
                 $available = $stock - ($consumed[(int)$bought['uid']] ?? 0);
                 if ($available <= 0) {
@@ -212,6 +224,26 @@ final class CartService
                     $notices[] = $this->notice('warning', 'quantity_reduced', [$title, $quantity]);
                 }
                 $maxQuantity = min($maxQuantity, $available);
+            }
+            // minimum, maximum and steps of the product: the nearest allowed quantity, with a notice
+            $allowed = SaleQuantity::adjust($quantity, $limits, $stock !== null ? $stock - ($consumed[(int)$bought['uid']] ?? 0) : null);
+            if ($allowed === null) {
+                $this->repository->removeItem($cartUid, (int)$item['uid']);
+                $notices[] = $this->notice('warning', 'line_below_minimum', [$title, $limits['min']]);
+                continue;
+            }
+            if ($allowed !== $quantity) {
+                $notices[] = $this->notice('warning', match (true) {
+                    $quantity < $limits['min'] => 'quantity_raised_min',
+                    $limits['max'] > 0 && $quantity > $limits['max'] => 'quantity_reduced_max',
+                    $stock !== null && $allowed < $quantity => 'quantity_reduced',
+                    default => 'quantity_step',
+                }, [$title, $allowed, $limits['min'], $limits['max'], $limits['step']]);
+                $quantity = $allowed;
+                $this->repository->setQuantity($cartUid, (int)$item['uid'], $quantity);
+            }
+            if ($limits['max'] > 0) {
+                $maxQuantity = min($maxQuantity, $limits['max']);
             }
             $consumed[(int)$bought['uid']] = ($consumed[(int)$bought['uid']] ?? 0) + $quantity;
 
@@ -264,6 +296,7 @@ final class CartService
                 (string)($bought['width'] ?? '0'),
                 (string)($bought['height'] ?? '0'),
                 $onRequest,
+                quantityStep: $limits['step'],
             );
         }
 
