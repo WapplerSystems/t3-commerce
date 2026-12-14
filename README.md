@@ -146,6 +146,8 @@ Magento's quote model: a cart (`tx_wscommerce_cart`) with lines (`tx_wscommerce_
   unsaved quantities only shows a hint. When a tab becomes visible again it asks
   `<site base>_commerce/cart/summary` (not cached, own cart only), which also catches changes from another device.
   The mini cart stays in the page cache and is filled from that endpoint.
+- `vendor/bin/typo3 wscommerce:coupon:generate --rule=<uid> --count=<n> [--length=10] [--prefix=] [--uses=1]` generates a
+  coupon series for a cart rule and prints the codes;
 - `vendor/bin/typo3 wscommerce:cart:cleanup [--guest-days=30] [--customer-days=180]` deletes abandoned carts;
   run it daily. PSR-14: `CartChangedEvent` (add, update, remove, merge).
 
@@ -426,9 +428,17 @@ product types, SKUs – a variant counts with type, SKU and categories of its pa
   refreshes them; a rule's start/end time limits the page cache lifetime.
 - **Cart rules** (from the configuration folder of the site) give a discount on the cart: percent or amount, on the lines
   that match the product conditions, optionally with a minimum subtotal, a maximum discount and free shipping. With a
-  **coupon code** the rule applies only when the customer enters the code at checkout (case-insensitive). Limits: uses in
-  total and per customer (fe_user, guests by e-mail); they are checked when the code is entered and again under a row lock
-  when the order is placed. A canceled order gives its use back.
+  **coupon code** the rule applies only when the customer enters the code – in the cart or at checkout (case-insensitive).
+  Limits: uses in total and per customer (fe_user, guests by e-mail); they are checked when the code is entered and again
+  under a row lock when the order is placed. A canceled order gives its use back.
+- **Coupon series:** with "generated codes" a cart rule accepts a series of single codes instead of one code (records
+  "Coupon code", `tx_wscommerce_domain_model_coupon`, in the folder of the rule; each code with its own number of uses,
+  default 1, on top of the rule's limits). Generate them in the rule form ("number of new codes", length, prefix, uses per
+  code – saving creates them) or with `wscommerce:coupon:generate --rule=12 --count=500 --prefix=XMAS-`, which prints the
+  codes. The list module shows and exports them; single codes can be added, disabled or deleted. A code is unique over all
+  rules and series.
+- **Cart page:** a coupon field (redeem/remove). An accepted code is kept for the checkout; unknown or used-up codes are
+  only reported. The cart shows the discounts of all cart rules and the subtotal after discount.
 - **Tax:** each discount is spread over its lines in proportion to their value (cents by largest remainder), so the tax
   base of each line shrinks by its share – the tax per rate stays exact, with prices including or excluding tax.
   "Free from" of a shipping method looks at the goods before cart discounts.

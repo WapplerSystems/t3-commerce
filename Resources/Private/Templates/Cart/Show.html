@@ -84,11 +84,37 @@
             </div>
             <div class="wsc-cart__footer">
                 <button type="submit" form="wsc-cart-update" class="wsc-button wsc-button--secondary"><f:translate key="cart.update" extensionName="WsCommerce" /></button>
+                <f:if condition="{discount}">
+                    <f:comment>Coupon: an accepted code is stored for the checkout; the hint says whether it gives a discount now.</f:comment>
+                    <form method="post" action="{f:uri.page()}" class="wsc-cart__coupon">
+                        <input type="hidden" name="tx_wscommerce_cart[action]" value="coupon" />
+                        <label class="wsc-cart__coupon-label" for="wsc-cart-coupon"><f:translate key="checkout.coupon.label" extensionName="WsCommerce" /></label>
+                        <div class="wsc-cart__coupon-row">
+                            <input class="wsc-input" type="text" id="wsc-cart-coupon" name="tx_wscommerce_cart[code]" value="{coupon}" maxlength="64" autocomplete="off" autocapitalize="characters" spellcheck="false"{f:if(condition: couponMessage, then: ' aria-describedby="wsc-cart-coupon-hint"')} />
+                            <button type="submit" class="wsc-button wsc-button--secondary"><f:translate key="checkout.coupon.apply" extensionName="WsCommerce" /></button>
+                            <f:if condition="{coupon}">
+                                <button type="submit" name="tx_wscommerce_cart[remove]" value="1" class="wsc-button wsc-button--link"><f:translate key="cart.coupon.remove" extensionName="WsCommerce" /><span class="wsc-visually-hidden">: {coupon}</span></button>
+                            </f:if>
+                        </div>
+                        <f:if condition="{couponMessage}">
+                            <p class="wsc-field__hint wsc-cart__coupon-hint{f:if(condition: couponApplied, then: ' wsc-cart__coupon-hint--ok', else: ' wsc-cart__coupon-hint--warning')}" id="wsc-cart-coupon-hint">{couponMessage}</p>
+                        </f:if>
+                    </form>
+                </f:if>
                 <dl class="wsc-cart__totals">
-                    <div class="wsc-cart__total-row">
+                    <div class="{f:if(condition: afterDiscount, then: 'wsc-cart__sub-row', else: 'wsc-cart__total-row')}">
                         <dt><f:translate key="cart.subtotal" extensionName="WsCommerce" /> (<f:translate key="cart.pieces" extensionName="WsCommerce" arguments="{0: cart.itemCount}" />)</dt>
                         <dd><commerce:price amount="{cart.subtotal}" currency="{currency}" /></dd>
                     </div>
+                    <f:if condition="{afterDiscount}">
+                        <f:for each="{discount.discounts}" as="row">
+                            <div class="wsc-cart__sub-row wsc-cart__discount"><dt>{row.title}<f:if condition="{row.code}"> ({row.code})</f:if></dt><dd>−<commerce:price amount="{row.amount}" currency="{currency}" /></dd></div>
+                        </f:for>
+                        <div class="wsc-cart__total-row">
+                            <dt><f:translate key="cart.afterDiscount" extensionName="WsCommerce" /></dt>
+                            <dd><commerce:price amount="{afterDiscount}" currency="{currency}" /></dd>
+                        </div>
+                    </f:if>
                 </dl>
                 <p class="wsc-field__hint wsc-cart__hint"><f:translate key="cart.taxShippingHint" extensionName="WsCommerce" /></p>
                 <f:if condition="{belowMinimum}">

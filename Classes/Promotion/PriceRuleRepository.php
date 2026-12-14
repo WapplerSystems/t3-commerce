@@ -53,6 +53,34 @@ final class PriceRuleRepository extends MethodRecordRepository
     }
 
     /**
+     * A generated code (coupon series), not disabled; the rule it belongs to is checked by the caller.
+     *
+     * @return array{uid: int, rule: int, uses_total: int}|null
+     */
+    public function findGeneratedCoupon(string $code): ?array
+    {
+        if ($code === '') {
+            return null;
+        }
+        $qb = $this->connectionPool->getQueryBuilderForTable(CouponGenerator::TABLE);
+        $row = $qb->select('uid', 'rule', 'uses_total')->from(CouponGenerator::TABLE)
+            ->where($qb->expr()->eq('code', $qb->createNamedParameter($code)))
+            ->setMaxResults(1)
+            ->executeQuery()->fetchAssociative();
+        return $row === false ? null : ['uid' => (int)$row['uid'], 'rule' => (int)$row['rule'], 'uses_total' => (int)$row['uses_total']];
+    }
+
+    /** Usages of one generated code that count (not released). */
+    public function countCouponUsages(int $coupon): int
+    {
+        $qb = $this->connectionPool->getQueryBuilderForTable(self::USAGE_TABLE);
+        return (int)$qb->count('uid')->from(self::USAGE_TABLE)->where(
+            $qb->expr()->eq('coupon', $qb->createNamedParameter($coupon, Connection::PARAM_INT)),
+            $qb->expr()->eq('released', 0),
+        )->executeQuery()->fetchOne();
+    }
+
+    /**
      * @param list<int> $rules
      * @return array<int, list<int>> rule uid => sys_category uids
      */

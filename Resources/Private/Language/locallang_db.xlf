@@ -1157,6 +1157,57 @@
 			<trans-unit id="orderstatus.frontend_label.description">
 				<source>Shown in the customer account. Empty: customers see "processing" – the step stays internal.</source>
 			</trans-unit>
+			<trans-unit id="pricerule.generated_codes">
+				<source>Generated codes (coupon series)</source>
+			</trans-unit>
+			<trans-unit id="pricerule.generated_codes.description">
+				<source>Instead of one code, the rule accepts a series of single codes, e.g. one per customer in a mailing. Codes are listed in the list module (table “Coupon codes”), where they can also be exported as CSV.</source>
+			</trans-unit>
+			<trans-unit id="pricerule.palette.generate">
+				<source>Generate codes</source>
+			</trans-unit>
+			<trans-unit id="pricerule.generate_count">
+				<source>Number of new codes</source>
+			</trans-unit>
+			<trans-unit id="pricerule.generate_count.description">
+				<source>Saving generates this many new codes (max. 10,000), then the field goes back to 0. Existing codes stay.</source>
+			</trans-unit>
+			<trans-unit id="pricerule.generate_length">
+				<source>Code length</source>
+			</trans-unit>
+			<trans-unit id="pricerule.generate_prefix">
+				<source>Prefix</source>
+			</trans-unit>
+			<trans-unit id="pricerule.generate_prefix.description">
+				<source>Fixed start of every code, e.g. XMAS-</source>
+			</trans-unit>
+			<trans-unit id="pricerule.generate_uses">
+				<source>Uses per code</source>
+			</trans-unit>
+			<trans-unit id="pricerule.generate_uses.description">
+				<source>How often each new code can be redeemed; 0 = only the limits of the rule.</source>
+			</trans-unit>
+			<trans-unit id="coupon">
+				<source>Coupon code</source>
+			</trans-unit>
+			<trans-unit id="coupon.rule">
+				<source>Cart rule</source>
+			</trans-unit>
+			<trans-unit id="coupon.code">
+				<source>Code</source>
+			</trans-unit>
+			<trans-unit id="coupon.code.description">
+				<source>Unique over all rules; upper and lower case do not matter.</source>
+			</trans-unit>
+			<trans-unit id="coupon.uses_total">
+				<source>Uses allowed</source>
+			</trans-unit>
+			<trans-unit id="coupon.uses_total.description">
+				<source>0 = only the limits of the rule</source>
+			</trans-unit>
+			<trans-unit id="coupon.times_used">
+				<source>Used</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

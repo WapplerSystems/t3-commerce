@@ -18,6 +18,9 @@ $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['proc
 $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processDatamapClass']['ws_commerce_shipping']
     = \WapplerSystems\Commerce\Hooks\ShippingMethodDataHandlerHook::class;
 // moderated reviews: average and count on the product
+// coupon codes: unique over rules and series, the series generator of the rule form
+$GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processDatamapClass']['ws_commerce_coupon']
+    = \WapplerSystems\Commerce\Hooks\PriceRuleDataHandlerHook::class;
 $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processDatamapClass']['ws_commerce_review']
     = \WapplerSystems\Commerce\Hooks\ReviewDataHandlerHook::class;
 $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processCmdmapClass']['ws_commerce_review']
@@ -66,8 +69,8 @@ $GLOBALS['TYPO3_CONF_VARS']['FE']['cacheHash']['excludedParameters'][] = '^tx_ws
 \TYPO3\CMS\Extbase\Utility\ExtensionUtility::configurePlugin(
     'WsCommerce',
     'Cart',
-    [\WapplerSystems\Commerce\Controller\CartController::class => 'show,add,update,remove'],
-    [\WapplerSystems\Commerce\Controller\CartController::class => 'show,add,update,remove'],
+    [\WapplerSystems\Commerce\Controller\CartController::class => 'show,add,update,remove,coupon'],
+    [\WapplerSystems\Commerce\Controller\CartController::class => 'show,add,update,remove,coupon'],
     \TYPO3\CMS\Extbase\Utility\ExtensionUtility::PLUGIN_TYPE_CONTENT_ELEMENT
 );
 // mini cart for the page header: cached, filled by cart-sync.js

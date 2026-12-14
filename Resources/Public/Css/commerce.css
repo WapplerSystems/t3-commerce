@@ -204,6 +204,14 @@
 .wsc-cart__totals { margin: 0 0 0 auto; min-width: min(100%, 18rem); }
 .wsc-cart__total-row { display: flex; justify-content: space-between; gap: 1rem; font-size: 1.15rem; font-weight: 700; }
 .wsc-cart__total-row dd { margin: 0; }
+.wsc-cart__sub-row { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: .25rem; }
+.wsc-cart__sub-row dd { margin: 0; white-space: nowrap; }
+.wsc-cart__coupon { display: flex; flex-direction: column; gap: .3rem; flex: 1 1 18rem; max-width: 26rem; }
+.wsc-cart__coupon-label { font-weight: 600; }
+.wsc-cart__coupon-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+.wsc-cart__coupon-row .wsc-input { flex: 1 1 10rem; min-width: 0; text-transform: uppercase; }
+.wsc-cart__coupon-hint--warning { border-left: 3px solid var(--wsc-warning); padding-left: .5rem; }
+.wsc-cart__coupon-hint--ok { border-left: 3px solid var(--wsc-ok); padding-left: .5rem; }
 .wsc-cart__hint { width: 100%; text-align: right; }
 .wsc-cart__checkout { width: 100%; margin: 0; text-align: right; }
 a.wsc-button { text-decoration: none; }

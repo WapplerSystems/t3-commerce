@@ -2015,6 +2015,26 @@
 				<source>Converted prices are a guide – you pay in %s.</source>
 				<target>Umgerechnete Preise sind Richtwerte – bezahlt wird in %s.</target>
 			</trans-unit>
+			<trans-unit id="cart.coupon.remove" approved="yes">
+				<source>Remove</source>
+				<target>Entfernen</target>
+			</trans-unit>
+			<trans-unit id="cart.afterDiscount" approved="yes">
+				<source>Subtotal after discount</source>
+				<target>Zwischensumme nach Rabatt</target>
+			</trans-unit>
+			<trans-unit id="cart.notice.coupon_invalid" approved="yes">
+				<source>The coupon code “%s” is not valid.</source>
+				<target>Der Gutscheincode „%s“ ist nicht gültig.</target>
+			</trans-unit>
+			<trans-unit id="cart.notice.coupon_used_up" approved="yes">
+				<source>The coupon “%s” has already been redeemed.</source>
+				<target>Der Gutschein „%s“ wurde bereits eingelöst.</target>
+			</trans-unit>
+			<trans-unit id="cart.notice.coupon_removed" approved="yes">
+				<source>The coupon has been removed.</source>
+				<target>Der Gutschein wurde entfernt.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

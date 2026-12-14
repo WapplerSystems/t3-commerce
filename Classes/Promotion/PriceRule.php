@@ -39,6 +39,8 @@ final readonly class PriceRule
         public int $usesPerCustomer,
         public int $timesUsed,
         public array $sites = [],
+        /** coupon series: the rule accepts its generated codes instead of $couponCode */
+        public bool $generatedCodes = false,
     ) {}
 
     /** @param list<int> $categories */
@@ -64,7 +66,14 @@ final readonly class PriceRule
             (int)$row['uses_per_customer'],
             (int)$row['times_used'],
             \WapplerSystems\Commerce\Store\StoreScope::parse($row['sites'] ?? ''),
+            (bool)($row['generated_codes'] ?? false),
         );
+    }
+
+    /** A coupon rule: applies only with its code (or one of its generated codes). */
+    public function requiresCode(): bool
+    {
+        return $this->generatedCodes || $this->couponCode !== '';
     }
 
     /** Store condition: no sites = all; no current store ('' – backend, CLI) = applies. */

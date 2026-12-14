@@ -433,8 +433,29 @@ CREATE TABLE tx_wscommerce_domain_model_pricerule (
 	times_used int(11) unsigned DEFAULT '0' NOT NULL,
 	# stores (site identifiers, CSV) the rule applies in, empty = all
 	sites varchar(255) DEFAULT '' NOT NULL,
+	# coupon series: instead of the one coupon_code, the rule accepts its generated codes (tx_wscommerce_domain_model_coupon)
+	generated_codes smallint(5) unsigned DEFAULT '0' NOT NULL,
+	# generator input in the rule form: saving with a count > 0 generates that many codes, the count goes back to 0
+	generate_count int(11) unsigned DEFAULT '0' NOT NULL,
+	generate_length smallint(5) unsigned DEFAULT '10' NOT NULL,
+	generate_prefix varchar(16) DEFAULT '' NOT NULL,
+	generate_uses int(11) unsigned DEFAULT '1' NOT NULL,
 	KEY coupon_code (coupon_code),
 	KEY rule_type (rule_type)
+);
+
+#
+# Generated coupon codes of a cart rule (TCA, in the folder of the rule). A code is unique over all rules; uses_total
+# limits the uses of this one code (0 = only the limits of the rule). Deleting a code removes it (no soft delete, so
+# the unique key holds).
+#
+CREATE TABLE tx_wscommerce_domain_model_coupon (
+	rule int(11) unsigned DEFAULT '0' NOT NULL,
+	code varchar(64) DEFAULT '' NOT NULL,
+	uses_total int(11) unsigned DEFAULT '1' NOT NULL,
+	times_used int(11) unsigned DEFAULT '0' NOT NULL,
+	UNIQUE KEY code (code),
+	KEY rule (rule)
 );
 
 #
@@ -449,9 +470,12 @@ CREATE TABLE tx_wscommerce_coupon_usage (
 	fe_user int(11) unsigned DEFAULT '0' NOT NULL,
 	email varchar(255) DEFAULT '' NOT NULL,
 	coupon_code varchar(64) DEFAULT '' NOT NULL,
+	# generated code (tx_wscommerce_domain_model_coupon) that was used, 0 = the rule's own coupon_code
+	coupon int(11) unsigned DEFAULT '0' NOT NULL,
 	released smallint(5) unsigned DEFAULT '0' NOT NULL,
 	PRIMARY KEY (uid),
 	KEY rule (rule,released),
+	KEY coupon (coupon,released),
 	KEY order_uid (order_uid)
 );
 

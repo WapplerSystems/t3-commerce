@@ -131,7 +131,42 @@ return [
             'label' => $ll . '.coupon_code',
             'description' => $ll . '.coupon_code.description',
             'l10n_mode' => 'exclude',
-            'config' => ['type' => 'input', 'size' => 20, 'max' => 64, 'eval' => 'trim,upper,unique'],
+            'config' => ['type' => 'input', 'size' => 20, 'max' => 64, 'eval' => 'trim,upper,nospace,unique'],
+            'displayCond' => 'FIELD:generated_codes:REQ:false',
+        ],
+        'generated_codes' => [
+            'label' => $ll . '.generated_codes',
+            'description' => $ll . '.generated_codes.description',
+            'l10n_mode' => 'exclude',
+            'onChange' => 'reload',
+            'config' => ['type' => 'check', 'renderType' => 'checkboxToggle'],
+        ],
+        'generate_count' => [
+            'label' => $ll . '.generate_count',
+            'description' => $ll . '.generate_count.description',
+            'l10n_mode' => 'exclude',
+            'displayCond' => 'FIELD:generated_codes:REQ:true',
+            'config' => ['type' => 'number', 'range' => ['lower' => 0, 'upper' => 10000], 'default' => 0],
+        ],
+        'generate_length' => [
+            'label' => $ll . '.generate_length',
+            'l10n_mode' => 'exclude',
+            'displayCond' => 'FIELD:generated_codes:REQ:true',
+            'config' => ['type' => 'number', 'range' => ['lower' => 6, 'upper' => 32], 'default' => 10],
+        ],
+        'generate_prefix' => [
+            'label' => $ll . '.generate_prefix',
+            'description' => $ll . '.generate_prefix.description',
+            'l10n_mode' => 'exclude',
+            'displayCond' => 'FIELD:generated_codes:REQ:true',
+            'config' => ['type' => 'input', 'size' => 10, 'max' => 16, 'eval' => 'trim,upper,nospace'],
+        ],
+        'generate_uses' => [
+            'label' => $ll . '.generate_uses',
+            'description' => $ll . '.generate_uses.description',
+            'l10n_mode' => 'exclude',
+            'displayCond' => 'FIELD:generated_codes:REQ:true',
+            'config' => ['type' => 'number', 'range' => ['lower' => 0], 'default' => 1],
         ],
         'uses_total' => [
             'label' => $ll . '.uses_total',
@@ -154,7 +189,7 @@ return [
     'types' => [
         'catalog' => ['showitem' => '--div--;core.form.tabs:general, rule_type, title, --palette--;;action_catalog, stop_further, --div--;' . $ll . '.tab.conditions, sites, customer_groups, categories, product_types, skus, --div--;core.form.tabs:access, hidden, --palette--;;time, --div--;core.form.tabs:language, sys_language_uid, l10n_parent'],
         'cart' => [
-            'showitem' => '--div--;core.form.tabs:general, rule_type, title, --palette--;;action_cart, free_shipping, stop_further, --div--;' . $ll . '.tab.coupon, coupon_code, --palette--;;uses, --div--;' . $ll . '.tab.conditions, sites, customer_groups, min_subtotal, categories, product_types, skus, --div--;core.form.tabs:access, hidden, --palette--;;time, --div--;core.form.tabs:language, sys_language_uid, l10n_parent',
+            'showitem' => '--div--;core.form.tabs:general, rule_type, title, --palette--;;action_cart, free_shipping, stop_further, --div--;' . $ll . '.tab.coupon, coupon_code, generated_codes, --palette--;' . $ll . '.palette.generate;generate, --palette--;;uses, --div--;' . $ll . '.tab.conditions, sites, customer_groups, min_subtotal, categories, product_types, skus, --div--;core.form.tabs:access, hidden, --palette--;;time, --div--;core.form.tabs:language, sys_language_uid, l10n_parent',
             // a fixed price makes no sense for a whole cart
             'columnsOverrides' => [
                 'action_type' => ['config' => ['items' => [
@@ -168,6 +203,7 @@ return [
     'palettes' => [
         'action_catalog' => ['showitem' => 'action_type, discount'],
         'action_cart' => ['showitem' => 'action_type, discount, max_discount'],
+        'generate' => ['showitem' => 'generate_count, generate_length, generate_prefix, generate_uses'],
         'uses' => ['showitem' => 'uses_total, uses_per_customer, times_used'],
         'time' => ['showitem' => 'starttime, endtime'],
     ],

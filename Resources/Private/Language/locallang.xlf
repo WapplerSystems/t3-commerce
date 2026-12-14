@@ -1512,6 +1512,21 @@
 			<trans-unit id="currency.note">
 				<source>Converted prices are a guide – you pay in %s.</source>
 			</trans-unit>
+			<trans-unit id="cart.coupon.remove">
+				<source>Remove</source>
+			</trans-unit>
+			<trans-unit id="cart.afterDiscount">
+				<source>Subtotal after discount</source>
+			</trans-unit>
+			<trans-unit id="cart.notice.coupon_invalid">
+				<source>The coupon code “%s” is not valid.</source>
+			</trans-unit>
+			<trans-unit id="cart.notice.coupon_used_up">
+				<source>The coupon “%s” has already been redeemed.</source>
+			</trans-unit>
+			<trans-unit id="cart.notice.coupon_removed">
+				<source>The coupon has been removed.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

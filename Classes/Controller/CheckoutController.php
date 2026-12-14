@@ -58,6 +58,10 @@ final class CheckoutController extends ActionController
             $this->rememberConsent((int)$cart['uid'], $submitted);
         }
         $data = isset($state['data']) ? CheckoutData::fromArray($state['data']) : $this->prefill($settings);
+        if (!isset($state['data']) && ($state['coupon'] ?? '') !== '') {
+            // redeemed on the cart page
+            $data = CheckoutData::fromArray(['coupon' => (string)$state['coupon']] + $data->toArray());
+        }
         $summary = $this->calculator->calculate($data, $settings, PriceContext::fromContext($this->context), $this->language(), true, $this->feUser());
         $this->view->assignMultiple([
             'summary' => $summary,

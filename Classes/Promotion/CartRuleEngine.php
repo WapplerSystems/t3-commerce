@@ -16,7 +16,8 @@ use WapplerSystems\Commerce\Product\ProductRowRepository;
  *
  * Every discount is spread over its lines in proportion to their value (cents by largest remainder), so the tax base
  * of each line – and with it the tax per rate – shrinks exactly by the discount (prices incl. or excl. tax alike).
- * Only one coupon code per order. Usage limits are checked here for the display and again, under a row lock, when the
+ * A coupon rule has either one code or a series of generated codes (CouponGenerator), each with its own usage limit
+ * on top of the rule's limits. Only one coupon code per order. Usage limits are checked here for the display and again, under a row lock, when the
  * order is placed (CouponUsageService).
  */
 final class CartRuleEngine
@@ -46,13 +47,18 @@ final class CartRuleEngine
         $freeShipping = false;
         $couponRule = null;
         $couponError = $couponCode !== '' ? 'invalid' : '';
+        $generated = $this->rules->findGeneratedCoupon($couponCode);
+        $couponId = null;
 
         foreach ($this->rules->findActive(PriceRule::TYPE_CART, $storagePids) as $rule) {
             if (!$rule->appliesToSite($site)) {
                 continue; // a coupon of another store is "invalid" here, not "not applicable"
             }
-            if ($rule->couponCode !== '') {
-                if ($rule->couponCode !== $couponCode) {
+            if ($rule->requiresCode()) {
+                $matches = $rule->generatedCodes
+                    ? $generated !== null && $generated['rule'] === $rule->uid
+                    : $rule->couponCode === $couponCode;
+                if (!$matches) {
                     continue;
                 }
                 $couponError = 'not_applicable';
@@ -65,7 +71,7 @@ final class CartRuleEngine
             if ($matching === [] && !$rule->freeShipping) {
                 continue;
             }
-            if ($rule->couponCode !== '' && !$this->hasUsesLeft($rule, $feUser, $email)) {
+            if ($rule->requiresCode() && !$this->hasUsesLeft($rule, $rule->generatedCodes ? $generated : null, $feUser, $email)) {
                 $couponError = 'used_up';
                 continue;
             }
@@ -92,18 +98,19 @@ final class CartRuleEngine
                     $lineDiscounts[$lineUid] = ($lineDiscounts[$lineUid] ?? Amount::zero())->add($share);
                 }
                 $total = $total->add($amount);
-                $discounts[] = ['rule' => $rule->uid, 'title' => $rule->title, 'code' => $rule->couponCode, 'amount' => $amount->toDecimalString(2)];
+                $discounts[] = ['rule' => $rule->uid, 'title' => $rule->title, 'code' => $rule->generatedCodes ? $couponCode : $rule->couponCode, 'amount' => $amount->toDecimalString(2)];
             }
             $freeShipping = $freeShipping || $rule->freeShipping;
-            if ($rule->couponCode !== '' && (!$amount->isZero() || $rule->freeShipping)) {
+            if ($rule->requiresCode() && (!$amount->isZero() || $rule->freeShipping)) {
                 $couponRule = $rule->uid;
+                $couponId = $rule->generatedCodes ? $generated['uid'] : null;
                 $couponError = '';
             }
             if ($rule->stopFurther) {
                 break;
             }
         }
-        $result = new CartDiscountResult($discounts, $lineDiscounts, $total, $freeShipping, $couponRule !== null ? $couponCode : '', $couponError, $couponRule);
+        $result = new CartDiscountResult($discounts, $lineDiscounts, $total, $freeShipping, $couponRule !== null ? $couponCode : '', $couponError, $couponRule, $couponId);
         return $this->eventDispatcher->dispatch(
             new Event\ModifyCartDiscountEvent($result, $lines, $subtotal, $couponCode, $customerGroups, $feUser, $email)
         )->getResult();
@@ -114,8 +121,12 @@ final class CartRuleEngine
         return mb_substr(strtoupper(trim($code)), 0, 64);
     }
 
-    private function hasUsesLeft(PriceRule $rule, int $feUser, string $email): bool
+    /** @param array{uid: int, rule: int, uses_total: int}|null $generated the generated code, if the rule uses a series */
+    private function hasUsesLeft(PriceRule $rule, ?array $generated, int $feUser, string $email): bool
     {
+        if ($generated !== null && $generated['uses_total'] > 0 && $this->rules->countCouponUsages($generated['uid']) >= $generated['uses_total']) {
+            return false;
+        }
         if ($rule->usesTotal > 0 && $this->rules->countUsages($rule->uid) >= $rule->usesTotal) {
             return false;
         }

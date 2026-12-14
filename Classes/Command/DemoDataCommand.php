@@ -604,6 +604,7 @@ final class DemoDataCommand extends Command
             if ($rules !== []) {
                 $connection->executeStatement('DELETE FROM sys_category_record_mm WHERE tablenames = \'tx_wscommerce_domain_model_pricerule\' AND uid_foreign IN (' . implode(',', array_map('intval', $rules)) . ')');
                 $connection->executeStatement('DELETE FROM tx_wscommerce_coupon_usage WHERE rule IN (' . implode(',', array_map('intval', $rules)) . ')');
+                $connection->executeStatement('DELETE FROM tx_wscommerce_domain_model_coupon WHERE rule IN (' . implode(',', array_map('intval', $rules)) . ')');
             }
             $categories = $uids('sys_category');
             if ($categories !== []) {

@@ -195,7 +195,7 @@ final class OrderService
             }
 
             if ($summary->discount->couponRule !== null) {
-                $this->coupons->book($connection, $summary->discount->couponRule, $order['uid'], $feUser, $data->email, $summary->discount->couponCode, $now);
+                $this->coupons->book($connection, $summary->discount->couponRule, $order['uid'], $feUser, $data->email, $summary->discount->couponCode, $now, $summary->discount->couponId);
             }
 
             $this->carts->delete((int)$cart['uid']);

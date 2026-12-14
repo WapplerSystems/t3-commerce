@@ -22,5 +22,7 @@ final readonly class CartDiscountResult
         public string $couponCode = '',
         public string $couponError = '',
         public ?int $couponRule = null,
+        /** generated code (coupon series) that was redeemed, null = none or the rule's single code */
+        public ?int $couponId = null,
     ) {}
 }

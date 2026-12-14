@@ -124,6 +124,7 @@ final class CheckoutCalculator
                 $discount->couponCode,
                 $discount->couponError,
                 $discount->couponRule,
+                $discount->couponId,
             );
             $goods = $subtotal;
             $afterDiscount = $goods->subtract($discountTotal);

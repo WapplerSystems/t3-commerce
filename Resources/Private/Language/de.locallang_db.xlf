@@ -1542,6 +1542,74 @@
 				<source>Shown in the customer account. Empty: customers see "processing" – the step stays internal.</source>
 				<target>Erscheint im Kundenkonto. Leer: Kundinnen und Kunden sehen „In Bearbeitung“ – der Schritt bleibt intern.</target>
 			</trans-unit>
+			<trans-unit id="pricerule.generated_codes" approved="yes">
+				<source>Generated codes (coupon series)</source>
+				<target>Generierte Codes (Gutscheinserie)</target>
+			</trans-unit>
+			<trans-unit id="pricerule.generated_codes.description" approved="yes">
+				<source>Instead of one code, the rule accepts a series of single codes, e.g. one per customer in a mailing. Codes are listed in the list module (table “Coupon codes”), where they can also be exported as CSV.</source>
+				<target>Statt eines Codes gilt die Regel für eine Serie einzelner Codes, z. B. einen je Kundin in einem Mailing. Die Codes stehen im Listenmodul (Tabelle „Gutscheincodes“) und lassen sich dort als CSV exportieren.</target>
+			</trans-unit>
+			<trans-unit id="pricerule.palette.generate" approved="yes">
+				<source>Generate codes</source>
+				<target>Codes generieren</target>
+			</trans-unit>
+			<trans-unit id="pricerule.generate_count" approved="yes">
+				<source>Number of new codes</source>
+				<target>Anzahl neuer Codes</target>
+			</trans-unit>
+			<trans-unit id="pricerule.generate_count.description" approved="yes">
+				<source>Saving generates this many new codes (max. 10,000), then the field goes back to 0. Existing codes stay.</source>
+				<target>Beim Speichern werden so viele neue Codes erzeugt (max. 10.000), danach steht das Feld wieder auf 0. Vorhandene Codes bleiben.</target>
+			</trans-unit>
+			<trans-unit id="pricerule.generate_length" approved="yes">
+				<source>Code length</source>
+				<target>Code-Länge</target>
+			</trans-unit>
+			<trans-unit id="pricerule.generate_prefix" approved="yes">
+				<source>Prefix</source>
+				<target>Präfix</target>
+			</trans-unit>
+			<trans-unit id="pricerule.generate_prefix.description" approved="yes">
+				<source>Fixed start of every code, e.g. XMAS-</source>
+				<target>Fester Anfang jedes Codes, z. B. XMAS-</target>
+			</trans-unit>
+			<trans-unit id="pricerule.generate_uses" approved="yes">
+				<source>Uses per code</source>
+				<target>Nutzungen je Code</target>
+			</trans-unit>
+			<trans-unit id="pricerule.generate_uses.description" approved="yes">
+				<source>How often each new code can be redeemed; 0 = only the limits of the rule.</source>
+				<target>Wie oft jeder neue Code eingelöst werden kann; 0 = nur die Grenzen der Regel.</target>
+			</trans-unit>
+			<trans-unit id="coupon" approved="yes">
+				<source>Coupon code</source>
+				<target>Gutscheincode</target>
+			</trans-unit>
+			<trans-unit id="coupon.rule" approved="yes">
+				<source>Cart rule</source>
+				<target>Warenkorbregel</target>
+			</trans-unit>
+			<trans-unit id="coupon.code" approved="yes">
+				<source>Code</source>
+				<target>Code</target>
+			</trans-unit>
+			<trans-unit id="coupon.code.description" approved="yes">
+				<source>Unique over all rules; upper and lower case do not matter.</source>
+				<target>Eindeutig über alle Regeln; Groß-/Kleinschreibung spielt keine Rolle.</target>
+			</trans-unit>
+			<trans-unit id="coupon.uses_total" approved="yes">
+				<source>Uses allowed</source>
+				<target>Erlaubte Nutzungen</target>
+			</trans-unit>
+			<trans-unit id="coupon.uses_total.description" approved="yes">
+				<source>0 = only the limits of the rule</source>
+				<target>0 = nur die Grenzen der Regel</target>
+			</trans-unit>
+			<trans-unit id="coupon.times_used" approved="yes">
+				<source>Used</source>
+				<target>Genutzt</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>
