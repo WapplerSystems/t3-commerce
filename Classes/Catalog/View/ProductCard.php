@@ -36,6 +36,8 @@ final readonly class ProductCard
         /** rich text (RTE) of the product: next to the price / own section on the detail page */
         public string $shortDescription = '',
         public string $description = '',
+        /** suggested retail price (2 decimals) when it is above the price shown, else '' */
+        public string $msrp = '',
     ) {}
 
     /** Width of the filled stars in percent (for the star display). */

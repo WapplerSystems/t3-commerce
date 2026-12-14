@@ -36,7 +36,7 @@
                 <f:if condition="{product.sku}">
                     <p class="wsc-card__sku"><f:translate key="sku" extensionName="WsCommerce" /> {product.sku}</p>
                 </f:if>
-                <f:render partial="Product/Price" arguments="{price: product.price, currency: currency, onRequest: product.onRequest}" />
+                <f:render partial="Product/Price" arguments="{price: product.price, currency: currency, onRequest: product.onRequest, msrp: product.msrp}" />
                 <f:if condition="{product.shortDescription}">
                     <div class="wsc-detail__short-description"><f:format.html>{product.shortDescription}</f:format.html></div>
                 </f:if>

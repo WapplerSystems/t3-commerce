@@ -1621,6 +1621,7 @@
 				<source>Attached you will find the invoice for your order %s as PDF.</source>
 			</trans-unit>
 					<trans-unit id="product.description"><source>Description</source></trans-unit>
+					<trans-unit id="price.msrp"><source>MSRP</source></trans-unit>
 		</body>
 	</file>
 </xliff>

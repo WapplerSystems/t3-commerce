@@ -232,7 +232,7 @@ final class ProductImporter
             }
             $record[$field] = match (true) {
                 in_array($field, ['special_from', 'special_to'], true) => $value === null ? 0 : self::timestamp($value),
-                default => $value ?? ($field === 'special_price' ? null : ''),
+                default => $value ?? (in_array($field, ['special_price', 'msrp'], true) ? null : ''),
             };
         }
         if (($row['attribute_set'] ?? '') !== '') {
@@ -612,11 +612,11 @@ final class ProductImporter
     private function checkField(string $field, ?string $value): ?string
     {
         if ($value === null) {
-            return in_array($field, ['special_price', 'special_from', 'special_to', 'slug', 'sites', 'short_description', 'description', 'meta_title', 'meta_description'], true) ? null : sprintf('"%s" cannot be emptied', $field);
+            return in_array($field, ['special_price', 'msrp', 'special_from', 'special_to', 'slug', 'sites', 'short_description', 'description', 'meta_title', 'meta_description'], true) ? null : sprintf('"%s" cannot be emptied', $field);
         }
         return match ($field) {
             'product_type' => $this->types->has($value) ? null : sprintf('unknown product type "%s"', $value),
-            'price', 'special_price', 'weight', 'length', 'width', 'height' => is_numeric($value) && (float)$value >= 0 ? null : sprintf('%s "%s" is not a number ≥ 0', $field, $value),
+            'price', 'special_price', 'msrp', 'weight', 'length', 'width', 'height' => is_numeric($value) && (float)$value >= 0 ? null : sprintf('%s "%s" is not a number ≥ 0', $field, $value),
             'special_from', 'special_to' => self::timestamp($value) !== null ? null : sprintf('%s "%s" is not a date (YYYY-MM-DD or YYYY-MM-DD HH:MM)', $field, $value),
             'min_sale_qty', 'max_sale_qty', 'qty_increments' => preg_match('/^\d+$/', $value) ? null : sprintf('%s "%s" is not a whole number ≥ 0', $field, $value),
             'stock' => preg_match('/^-?\d+$/', $value) ? null : sprintf('stock "%s" is not a whole number', $value),

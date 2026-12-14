@@ -93,6 +93,7 @@
 .wsc-price__current { font-size: 1.15rem; font-weight: 700; }
 .wsc-price__current--reduced { color: var(--wsc-sale); }
 .wsc-price__regular { color: var(--wsc-muted); font-size: .9rem; }
+.wsc-price__msrp { color: var(--wsc-muted); font-size: .9rem; }
 .wsc-price__request { color: var(--wsc-muted); font-size: .95rem; }
 .wsc-table .wsc-price { margin: 0; padding: 0; justify-content: flex-end; }
 .wsc-table .wsc-price__current { font-size: 1rem; }

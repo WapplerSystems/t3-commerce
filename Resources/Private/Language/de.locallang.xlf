@@ -2160,6 +2160,7 @@
 				<target>Im Anhang finden Sie die Rechnung zu Ihrer Bestellung %s als PDF.</target>
 			</trans-unit>
 					<trans-unit id="product.description"><source>Description</source><target>Beschreibung</target></trans-unit>
+					<trans-unit id="price.msrp"><source>MSRP</source><target>UVP</target></trans-unit>
 		</body>
 	</file>
 </xliff>

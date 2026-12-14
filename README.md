@@ -1077,7 +1077,7 @@ vendor/bin/typo3 wscommerce:product:import --pid=<folder> products.csv [--catego
 
 - **Rows and columns:** a header row; one row per product, matched by `sku` in the folder (new SKUs are created).
   Fixed columns: `product_type`, `title`, `slug`, `price`, `special_price`, `tax_class`, `stock`, `backorders`,
-  `weight`, `length`, `width`, `height`, `request_only`, `price_type`, `sites`, `hidden`, `short_description`,
+  `weight`, `length`, `width`, `height`, `request_only`, `price_type`, `sites`, `hidden`, `msrp`, `short_description`,
   `description` (HTML of the rich text fields), `meta_title`, `meta_description`, `attribute_set` (title),
   `parent_sku`, `categories`, `images`, `related_skus`, `upsell_skus`, `crosssell_skus`, `grouped_skus`,
   `tier_prices`. Every other column is an attribute code. `;` or `,` as delimiter (detected), UTF-8.

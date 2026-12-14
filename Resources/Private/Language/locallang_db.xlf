@@ -1408,6 +1408,8 @@
 			<trans-unit id="product.meta_description"><source>Meta description (SEO)</source></trans-unit>
 			<trans-unit id="product.meta_description.description"><source>Text in search results (about 150 characters). Empty: the start of the short description or description.</source></trans-unit>
 			<trans-unit id="product.tab.seo"><source>SEO</source></trans-unit>
+					<trans-unit id="product.msrp"><source>Suggested retail price (MSRP)</source></trans-unit>
+			<trans-unit id="product.msrp.description"><source>Shown as comparison price ("MSRP") when the price is lower.</source></trans-unit>
 		</body>
 	</file>
 </xliff>

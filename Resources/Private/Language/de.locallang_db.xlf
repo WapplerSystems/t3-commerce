@@ -1858,6 +1858,8 @@
 			<trans-unit id="product.meta_description"><source>Meta description (SEO)</source><target>Meta-Beschreibung (SEO)</target></trans-unit>
 			<trans-unit id="product.meta_description.description"><source>Text in search results (about 150 characters). Empty: the start of the short description or description.</source><target>Text in Suchergebnissen (etwa 150 Zeichen). Leer: der Anfang der Kurzbeschreibung oder Beschreibung.</target></trans-unit>
 			<trans-unit id="product.tab.seo"><source>SEO</source><target>SEO</target></trans-unit>
+					<trans-unit id="product.msrp"><source>Suggested retail price (MSRP)</source><target>Unverbindliche Preisempfehlung (UVP)</target></trans-unit>
+			<trans-unit id="product.msrp.description"><source>Shown as comparison price ("MSRP") when the price is lower.</source><target>Wird als Vergleichspreis („UVP“) gezeigt, wenn der Preis darunter liegt.</target></trans-unit>
 		</body>
 	</file>
 </xliff>

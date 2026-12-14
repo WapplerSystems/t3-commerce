@@ -249,13 +249,16 @@ final class ProductViewFactory
         }
         $images = $this->images($row);
         $tracksStock = $type === 'configurable' || ($this->types->has($type) && $this->types->get($type)->hasOwnStock());
+        $price = $this->displayPrice($row, $priceContext);
+        $msrp = $row['msrp'] ?? null;
+        $msrp = $msrp !== null && $price !== null && bccomp((string)$msrp, $price->price, 2) > 0 ? bcadd((string)$msrp, '0', 2) : '';
         return new ProductCard(
             (int)$row['uid'],
             $type,
             (string)$row['title'],
             (string)$row['sku'],
             $images[0] ?? null,
-            $this->displayPrice($row, $priceContext),
+            $price,
             $inStock,
             $swatches,
             $variantCount,
@@ -267,6 +270,7 @@ final class ProductViewFactory
             (bool)($row['request_only'] ?? false),
             (string)($row['short_description'] ?? ''),
             (string)($row['description'] ?? ''),
+            $msrp,
         );
     }
 
