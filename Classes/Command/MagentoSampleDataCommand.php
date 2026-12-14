@@ -89,11 +89,12 @@ final class MagentoSampleDataCommand extends Command
 
         $problems = $stats['problems'] ?? [];
         $output->writeln(sprintf('Done in %d s. %d problems%s', (int)(microtime(true) - $started), count($problems), $problems === [] ? '' : ':'));
-        foreach (array_slice($problems, 0, 40) as $problem) {
+        $shown = $output->isVerbose() ? $problems : array_slice($problems, 0, 40);
+        foreach ($shown as $problem) {
             $output->writeln('  - ' . $problem);
         }
-        if (count($problems) > 40) {
-            $output->writeln(sprintf('  … and %d more', count($problems) - 40));
+        if (count($problems) > count($shown)) {
+            $output->writeln(sprintf('  … and %d more (all with -v)', count($problems) - count($shown)));
         }
         return Command::SUCCESS;
     }

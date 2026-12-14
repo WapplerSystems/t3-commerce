@@ -15,6 +15,7 @@ use WapplerSystems\Commerce\Attribute\AttributeDefinitionRepository;
 use WapplerSystems\Commerce\Customer\AddressBook;
 use WapplerSystems\Commerce\ImportExport\ProductCsv;
 use WapplerSystems\Commerce\ImportExport\ProductImporter;
+use WapplerSystems\Commerce\Product\Visibility;
 use WapplerSystems\Commerce\Promotion\Condition\ConditionTree;
 use WapplerSystems\Commerce\Wishlist\WishlistRepository;
 
@@ -57,6 +58,8 @@ final class MagentoSampleImporter
     private array $categoryPaths = [];
     /** @var array<string, int> */
     private array $skus = [];
+    /** @var array<string, array{uid: int, attributes: list<int>}> set name => its group and attributes */
+    private array $groups = [];
     private array $stats = [];
 
     public function __construct(
@@ -206,8 +209,9 @@ final class MagentoSampleImporter
         $ids = $this->process($datamap);
         $sets = [];
         $i = 0;
-        foreach (array_keys($members) as $set) {
+        foreach ($members as $set => $uids) {
             $sets[$set] = (int)$ids['NEWset' . ++$i];
+            $this->groups[$set] = ['uid' => (int)$ids['NEWgroup' . $i], 'attributes' => array_values(array_unique($uids))];
         }
         $this->stats['attribute_sets'] = count($sets);
         ($this->log)(sprintf('attribute sets: %d', count($sets)));
@@ -306,10 +310,24 @@ final class MagentoSampleImporter
                 $rows[] = $this->sampleRow($row, $type, $images, $sampleImages[$row['sku']] ?? []);
             }
         }
+        // links to SKUs that are not in the data (the sample has a few) are dropped – the CSV import would refuse the row
+        $known = array_flip(array_column($rows, 'sku'));
+        $attributeCodes = array_column($this->attributes, 'uid', 'code');
+        $needed = [];
         foreach ($rows as $i => $row) {
             $rows[$i]['msrp'] = isset($msrp[$row['sku']]) ? (string)$msrp[$row['sku']] : '';
             foreach (['related', 'upsell', 'crosssell'] as $type) {
-                $rows[$i][$type . '_skus'] = implode(ProductCsv::LIST, $links[$type][$row['sku']] ?? []);
+                $targets = $links[$type][$row['sku']] ?? [];
+                foreach (array_diff($targets, array_keys($known)) as $unknown) {
+                    $this->stats['problems'][] = sprintf('%s: %s link to unknown SKU %s dropped', $row['sku'], $type, $unknown);
+                }
+                $rows[$i][$type . '_skus'] = implode(ProductCsv::LIST, array_values(array_intersect($targets, array_keys($known))));
+            }
+            // attributes a product has a value for belong to its set (Magento's installer adds them as well)
+            foreach ($row as $column => $value) {
+                if ($value !== '' && isset($attributeCodes[$column]) && isset($this->groups[$row['attribute_set']])) {
+                    $needed[$row['attribute_set']][$attributeCodes[$column]] = true;
+                }
             }
             if (!isset($sets[$row['attribute_set']]) && $row['attribute_set'] !== '') {
                 $this->stats['problems'][] = sprintf('%s: attribute set "%s" unknown', $row['sku'], $row['attribute_set']);
@@ -317,6 +335,17 @@ final class MagentoSampleImporter
             }
         }
 
+        $groups = [];
+        foreach ($needed as $set => $uids) {
+            $missing = array_diff(array_keys($uids), $this->groups[$set]['attributes']);
+            if ($missing !== []) {
+                $this->groups[$set]['attributes'] = [...$this->groups[$set]['attributes'], ...$missing];
+                $groups[$this->groups[$set]['uid']] = ['attributes' => implode(',', $this->groups[$set]['attributes'])];
+            }
+        }
+        if ($groups !== []) {
+            $this->process(['tx_wscommerce_domain_model_attributegroup' => $groups]);
+        }
         $file = GeneralUtility::tempnam('wsc_magento_', '.csv');
         $this->writeCsv($file, $rows);
         ($this->log)(sprintf('products: importing %d rows …', count($rows)));
@@ -358,6 +387,7 @@ final class MagentoSampleImporter
             'weight' => (string)$row['weight'],
             'stock' => (string)(int)$row['qty'],
             'hidden' => (string)$row['product_online'] === '2' ? '1' : '0',
+            'visibility' => (string)Visibility::fromMagento((string)$row['visibility']),
             'description' => (string)$row['description'],
             'short_description' => (string)$row['short_description'],
             'meta_title' => (string)$row['meta_title'],
@@ -388,6 +418,8 @@ final class MagentoSampleImporter
             'special_price' => (string)($row['special_price'] ?? ''),
             'stock' => isset($row['qty']) && $type !== 'downloadable' ? (string)(int)$row['qty'] : '',
             'hidden' => '0',
+            // the parts of the bundle and the grouped product are "not visible individually"
+            'visibility' => (string)Visibility::fromMagento((string)($row['visibility'] ?? '')),
             'description' => (string)($row['description'] ?? ''),
             'short_description' => (string)($row['short_description'] ?? ''),
             'meta_description' => (string)($row['meta_description'] ?? ''),
@@ -531,9 +563,11 @@ final class MagentoSampleImporter
     private function importReviews(): void
     {
         $datamap = [];
+        $skipped = [];
         foreach ($this->csv('ReviewSampleData/fixtures/products_reviews.csv') as $i => $row) {
             $product = $this->skus[$row['sku']] ?? 0;
             if ($product === 0) {
+                $skipped[$row['sku']] = true;
                 continue;
             }
             $datamap['tx_wscommerce_domain_model_review']['NEW' . $i] = [
@@ -551,6 +585,9 @@ final class MagentoSampleImporter
             $this->process(['tx_wscommerce_domain_model_review' => $chunk]);
         }
         $this->stats['reviews'] = count($datamap['tx_wscommerce_domain_model_review'] ?? []);
+        if ($skipped !== []) {
+            $this->stats['problems'][] = sprintf('reviews of %d SKUs not in the data skipped (%s …)', count($skipped), implode(', ', array_slice(array_keys($skipped), 0, 5)));
+        }
         ($this->log)(sprintf('reviews: %d', $this->stats['reviews']));
     }
 

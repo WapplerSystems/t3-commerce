@@ -73,6 +73,7 @@ final class MagentoSampleImporterTest extends CommerceTestCase
         self::assertGreaterThan(0, $this->rowCount('sys_file_reference', ['tablenames' => 'tx_wscommerce_domain_model_product', 'fieldname' => 'images', 'uid_foreign' => (int)$bag['uid']]), 'image copied and referenced');
         self::assertFileExists(Environment::getPublicPath() . '/fileadmin/' . MagentoSampleImporter::IMAGE_FOLDER . '/catalog/product/m/b/mb01-blue-0.jpg');
         self::assertSame(2, $this->rowCount('tx_wscommerce_domain_model_productlink', ['product' => (int)$hoodie['uid'], 'link_type' => 'related']));
+        self::assertContains('MH01: related link to unknown SKU XX-404 dropped', $this->stats['problems'], 'the row is imported nevertheless');
         // categories with their ancestors, like Magento's anchor categories
         $titles = $this->getConnectionPool()->getConnectionForTable('sys_category')->select(['title'], 'sys_category', ['pid' => $this->folder, 'deleted' => 0])->fetchFirstColumn();
         foreach (['Men', 'Tops', 'Hoodies & Sweatshirts', 'Gear', 'Bags'] as $title) {
