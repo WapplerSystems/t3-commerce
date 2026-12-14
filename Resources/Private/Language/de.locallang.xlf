@@ -2159,6 +2159,7 @@
 				<source>Attached you will find the invoice for your order %s as PDF.</source>
 				<target>Im Anhang finden Sie die Rechnung zu Ihrer Bestellung %s als PDF.</target>
 			</trans-unit>
+					<trans-unit id="product.description"><source>Description</source><target>Beschreibung</target></trans-unit>
 		</body>
 	</file>
 </xliff>

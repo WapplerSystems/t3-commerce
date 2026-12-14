@@ -494,7 +494,15 @@ final class ProductImporter
 
     private function translation(int $line, int $uid, int $language, array $row): bool
     {
-        $fields = array_filter(['title' => $row['title'] ?? '', 'slug' => $row['slug'] ?? ''], static fn(string $v) => $v !== '' && $v !== ProductCsv::EMPTY);
+        $fields = [];
+        foreach (ProductCsv::LANGUAGE_FIELDS as $field) {
+            $cell = (string)($row[$field] ?? '');
+            if ($cell === ProductCsv::EMPTY && !in_array($field, ['title', 'slug'], true)) {
+                $fields[$field] = '';
+            } elseif ($cell !== '' && $cell !== ProductCsv::EMPTY) {
+                $fields[$field] = $cell;
+            }
+        }
         if ($this->result->dryRun || $uid < 0) {
             return true;
         }
@@ -604,7 +612,7 @@ final class ProductImporter
     private function checkField(string $field, ?string $value): ?string
     {
         if ($value === null) {
-            return in_array($field, ['special_price', 'special_from', 'special_to', 'slug', 'sites'], true) ? null : sprintf('"%s" cannot be emptied', $field);
+            return in_array($field, ['special_price', 'special_from', 'special_to', 'slug', 'sites', 'short_description', 'description', 'meta_title', 'meta_description'], true) ? null : sprintf('"%s" cannot be emptied', $field);
         }
         return match ($field) {
             'product_type' => $this->types->has($value) ? null : sprintf('unknown product type "%s"', $value),
@@ -616,7 +624,7 @@ final class ProductImporter
             'price_type' => in_array($value, ['dynamic', 'fixed'], true) ? null : 'price_type must be dynamic or fixed',
             'tax_class' => in_array($value, array_column(TaxClass::tcaItems(), 'value'), true) ? null : sprintf('unknown tax class "%s"', $value),
             'sites' => array_diff(array_map('trim', explode(',', $value)), $this->stores) === [] ? null : sprintf('unknown store in "%s"', $value),
-            'title' => mb_strlen($value) <= 255 ? null : 'title longer than 255 characters',
+            'title', 'meta_title' => mb_strlen($value) <= 255 ? null : sprintf('%s longer than 255 characters', $field),
             default => null,
         };
     }

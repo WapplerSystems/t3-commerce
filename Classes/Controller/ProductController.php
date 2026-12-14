@@ -87,7 +87,8 @@ final class ProductController extends ActionController
             );
         }
         $this->addCacheTags([ProductRowRepository::TABLE . '_' . (int)$row['uid'], PriceRuleRepository::TABLE]);
-        $this->titleProvider->setTitle((string)$row['title']);
+        $this->titleProvider->setTitle(trim((string)($row['meta_title'] ?? '')) ?: (string)$row['title']);
+        $this->setMetaDescription($row);
 
         $detail = $this->views->detail($row, PriceContext::fromContext($this->context), $this->siteLanguage());
         $reviewSettings = \WapplerSystems\Commerce\Review\ReviewSettings::fromSite($this->request->getAttribute('site'));
@@ -206,5 +207,21 @@ final class ProductController extends ActionController
     private function siteLanguage(): SiteLanguage
     {
         return $this->request->getAttribute('language');
+    }
+
+    /** Meta and Open Graph description: the SEO field, else the start of the short description or description. */
+    private function setMetaDescription(array $row): void
+    {
+        $text = trim((string)($row['meta_description'] ?? ''));
+        if ($text === '') {
+            $plain = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string)(($row['short_description'] ?? '') ?: ($row['description'] ?? ''))), ENT_QUOTES | ENT_HTML5)));
+            $text = mb_strlen($plain) > 160 ? rtrim(mb_substr($plain, 0, 157)) . '…' : $plain;
+        }
+        if ($text === '') {
+            return;
+        }
+        $registry = GeneralUtility::makeInstance(\TYPO3\CMS\Core\MetaTag\MetaTagManagerRegistry::class);
+        $registry->getManagerForProperty('description')->addProperty('description', $text, [], true);
+        $registry->getManagerForProperty('og:description')->addProperty('og:description', $text, [], true);
     }
 }

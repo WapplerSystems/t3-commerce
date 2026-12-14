@@ -88,6 +88,8 @@ final readonly class ProductDocumentBuilder
                 'endtime' => (int)$row['endtime'],
                 'categories' => array_keys($categories[$uid] ?? []),
                 'category_titles' => array_values($categories[$uid] ?? []),
+                // plain text of short description and description (searchable with the lowest weight)
+                'description' => trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags(($row['short_description'] ?? '') . ' ' . ($row['description'] ?? '')), ENT_QUOTES | ENT_HTML5))),
             ] + ($prices[$uid] ?? ['in_stock' => false]);
             foreach ($attributes as $attributeUid => $code) {
                 $collected = [];

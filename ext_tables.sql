@@ -4,6 +4,11 @@
 # Do not name an index "parent": TYPO3 adds INDEX parent (pid) to every TCA table itself.
 #
 CREATE TABLE tx_wscommerce_domain_model_product (
+	# texts: shown on the detail page (description), in listings and above the price (short_description); SEO
+	short_description text,
+	description mediumtext,
+	meta_title varchar(255) DEFAULT '' NOT NULL,
+	meta_description text,
 	# approved reviews: average (1–5) and number, kept by ReviewRepository::recalculate()
 	rating_average decimal(3,2) DEFAULT '0.00' NOT NULL,
 	rating_count int(11) unsigned DEFAULT '0' NOT NULL,

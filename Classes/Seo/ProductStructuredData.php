@@ -39,7 +39,12 @@ final class ProductStructuredData
         if ($images !== []) {
             $data['image'] = $images;
         }
-        if (($description = $this->attribute($detail, self::DESCRIPTION_CODES)) !== '') {
+        // the product's own text fields first, attributes with these codes for older catalogs
+        $description = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags($card->shortDescription ?: $card->description), ENT_QUOTES | ENT_HTML5)));
+        if ($description === '') {
+            $description = $this->attribute($detail, self::DESCRIPTION_CODES);
+        }
+        if ($description !== '') {
             $data['description'] = mb_substr($description, 0, 5000);
         }
         if (($brand = $this->attribute($detail, self::BRAND_CODES)) !== '') {

@@ -265,6 +265,8 @@ final class ProductViewFactory
             (float)($row['rating_average'] ?? 0),
             (int)($row['rating_count'] ?? 0),
             (bool)($row['request_only'] ?? false),
+            (string)($row['short_description'] ?? ''),
+            (string)($row['description'] ?? ''),
         );
     }
 

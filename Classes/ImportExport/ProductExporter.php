@@ -149,7 +149,10 @@ final readonly class ProductExporter
             // language rows: translated record and translated values
             foreach ($this->translations($uid) as $translation) {
                 $language = (int)$translation['sys_language_uid'];
-                $languageRow = ['sku' => $product['sku'], 'language' => (string)$language, 'title' => $translation['title'], 'slug' => $translation['slug']];
+                $languageRow = ['sku' => $product['sku'], 'language' => (string)$language];
+                foreach (ProductCsv::LANGUAGE_FIELDS as $field) {
+                    $languageRow[$field] = (string)($translation[$field] ?? '');
+                }
                 foreach ($this->values->findExact($uid, $language) as $attributeUid => $value) {
                     if (isset($codes[$attributeUid])) {
                         $languageRow[$codes[$attributeUid]] = $this->format($definitions[$attributeUid], $value, []);

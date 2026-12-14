@@ -1850,6 +1850,14 @@
 			<trans-unit id="webhook_delivery.payload"><source>Payload</source><target>Nutzdaten</target></trans-unit>
 			<trans-unit id="webhook_delivery.send_again"><source>Send again</source><target>Erneut senden</target></trans-unit>
 			<trans-unit id="webhook_delivery.send_again.description"><source>Puts the delivery back into the queue with all attempts.</source><target>Stellt die Zustellung mit allen Versuchen wieder in die Warteschlange.</target></trans-unit>
+					<trans-unit id="product.short_description"><source>Short description</source><target>Kurzbeschreibung</target></trans-unit>
+			<trans-unit id="product.short_description.description"><source>Next to the price on the product page and in listings.</source><target>Neben dem Preis auf der Produktseite und in Listen.</target></trans-unit>
+			<trans-unit id="product.description"><source>Description</source><target>Beschreibung</target></trans-unit>
+			<trans-unit id="product.meta_title"><source>Page title (SEO)</source><target>Seitentitel (SEO)</target></trans-unit>
+			<trans-unit id="product.meta_title.description"><source>Title in search results and the browser tab. Empty: the product title.</source><target>Titel in Suchergebnissen und im Browser-Tab. Leer: der Produkttitel.</target></trans-unit>
+			<trans-unit id="product.meta_description"><source>Meta description (SEO)</source><target>Meta-Beschreibung (SEO)</target></trans-unit>
+			<trans-unit id="product.meta_description.description"><source>Text in search results (about 150 characters). Empty: the start of the short description or description.</source><target>Text in Suchergebnissen (etwa 150 Zeichen). Leer: der Anfang der Kurzbeschreibung oder Beschreibung.</target></trans-unit>
+			<trans-unit id="product.tab.seo"><source>SEO</source><target>SEO</target></trans-unit>
 		</body>
 	</file>
 </xliff>

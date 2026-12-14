@@ -2,13 +2,14 @@
 
 $ll = 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_db.xlf:product';
 
-$general = '--div--;core.form.tabs:general, product_type, title, slug, sku, attribute_set, request_only';
+$general = '--div--;core.form.tabs:general, product_type, title, slug, sku, attribute_set, request_only, short_description, description';
+$seo = '--div--;' . $ll . '.tab.seo, meta_title, meta_description';
 $media = '--div--;' . $ll . '.tab.media, images';
 $links = '--div--;' . $ll . '.tab.links, links_related, links_upsell, links_crosssell';
 $options = '--div--;' . $ll . '.tab.custom_options, custom_options';
 $tier = '--div--;' . $ll . '.tab.tier_prices, tier_prices';
 $sitePrices = '--div--;' . $ll . '.tab.site_prices, site_prices';
-$rest = '--div--;' . $ll . '.tab.reviews, --palette--;;rating, reviews, --div--;core.form.tabs:categories, categories, --div--;' . $ll . '.tab.sites, sites, --div--;core.form.tabs:access, hidden, starttime, endtime, --div--;core.form.tabs:language, sys_language_uid, l10n_parent';
+$rest = $seo . ', --div--;' . $ll . '.tab.reviews, --palette--;;rating, reviews, --div--;core.form.tabs:categories, categories, --div--;' . $ll . '.tab.sites, sites, --div--;core.form.tabs:access, hidden, starttime, endtime, --div--;core.form.tabs:language, sys_language_uid, l10n_parent';
 
 return [
     'ctrl' => [
@@ -61,6 +62,25 @@ return [
         'title' => [
             'label' => $ll . '.title',
             'config' => ['type' => 'input', 'size' => 50, 'max' => 255, 'required' => true],
+        ],
+        'short_description' => [
+            'label' => $ll . '.short_description',
+            'description' => $ll . '.short_description.description',
+            'config' => ['type' => 'text', 'enableRichtext' => true, 'rows' => 4],
+        ],
+        'description' => [
+            'label' => $ll . '.description',
+            'config' => ['type' => 'text', 'enableRichtext' => true, 'rows' => 12],
+        ],
+        'meta_title' => [
+            'label' => $ll . '.meta_title',
+            'description' => $ll . '.meta_title.description',
+            'config' => ['type' => 'input', 'size' => 60, 'max' => 255, 'searchable' => false],
+        ],
+        'meta_description' => [
+            'label' => $ll . '.meta_description',
+            'description' => $ll . '.meta_description.description',
+            'config' => ['type' => 'text', 'rows' => 3, 'max' => 300, 'searchable' => false],
         ],
         'slug' => [
             'label' => $ll . '.slug',

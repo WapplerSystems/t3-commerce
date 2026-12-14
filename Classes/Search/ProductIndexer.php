@@ -153,7 +153,8 @@ final class ProductIndexer
         return [
             'filterableAttributes' => $filterable,
             'sortableAttributes' => $sortable,
-            'searchableAttributes' => $searchable,
+            // attribute fields first, the long description text last (lowest weight)
+            'searchableAttributes' => [...$searchable, 'description'],
             'faceting' => ['maxValuesPerFacet' => 200, 'sortFacetValuesBy' => ['*' => 'alpha']],
             'pagination' => ['maxTotalHits' => 10000],
             ...$this->vocabulary($site, $language),

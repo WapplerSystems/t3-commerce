@@ -1620,6 +1620,7 @@
 			<trans-unit id="mail.invoice.text">
 				<source>Attached you will find the invoice for your order %s as PDF.</source>
 			</trans-unit>
+					<trans-unit id="product.description"><source>Description</source></trans-unit>
 		</body>
 	</file>
 </xliff>

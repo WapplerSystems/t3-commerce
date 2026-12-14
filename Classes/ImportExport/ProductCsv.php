@@ -23,7 +23,7 @@ final class ProductCsv
     public const LIST = '|';
 
     /** product record fields written as they are (scalar columns of the product table) */
-    public const FIELDS = ['product_type', 'title', 'slug', 'price', 'special_price', 'special_from', 'special_to', 'tax_class', 'stock', 'min_sale_qty', 'max_sale_qty', 'qty_increments', 'backorders', 'weight', 'length', 'width', 'height', 'request_only', 'price_type', 'sites', 'hidden'];
+    public const FIELDS = ['product_type', 'title', 'slug', 'price', 'special_price', 'special_from', 'special_to', 'tax_class', 'stock', 'min_sale_qty', 'max_sale_qty', 'qty_increments', 'backorders', 'weight', 'length', 'width', 'height', 'request_only', 'price_type', 'sites', 'hidden', 'short_description', 'description', 'meta_title', 'meta_description'];
 
     /** columns resolved by the importer */
     public const RELATIONS = ['attribute_set', 'parent_sku', 'categories', 'images', 'related_skus', 'upsell_skus', 'crosssell_skus', 'grouped_skus', 'tier_prices'];
@@ -32,7 +32,7 @@ final class ProductCsv
 
     /** columns allowed in a store row / a language row besides sku and the scope */
     public const STORE_FIELDS = ['price', 'special_price'];
-    public const LANGUAGE_FIELDS = ['title', 'slug'];
+    public const LANGUAGE_FIELDS = ['title', 'slug', 'short_description', 'description', 'meta_title', 'meta_description'];
 
     /** link columns → link_type of tx_wscommerce_domain_model_productlink */
     public const LINKS = ['related_skus' => 'related', 'upsell_skus' => 'upsell', 'crosssell_skus' => 'crosssell', 'grouped_skus' => 'grouped'];

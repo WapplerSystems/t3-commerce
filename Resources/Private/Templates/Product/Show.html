@@ -37,6 +37,9 @@
                     <p class="wsc-card__sku"><f:translate key="sku" extensionName="WsCommerce" /> {product.sku}</p>
                 </f:if>
                 <f:render partial="Product/Price" arguments="{price: product.price, currency: currency, onRequest: product.onRequest}" />
+                <f:if condition="{product.shortDescription}">
+                    <div class="wsc-detail__short-description"><f:format.html>{product.shortDescription}</f:format.html></div>
+                </f:if>
                 <f:if condition="{product.tracksStock}">
                     <f:render partial="Product/Stock" arguments="{inStock: product.inStock, backorder: product.backorder}" />
                 </f:if>
@@ -144,6 +147,13 @@
                         </tbody>
                     </table>
                 </div>
+            </section>
+        </f:if>
+
+        <f:if condition="{product.description}">
+            <section class="wsc-section wsc-detail__description">
+                <h2 class="wsc-section__title"><f:translate key="product.description" extensionName="WsCommerce" /></h2>
+                <f:format.html>{product.description}</f:format.html>
             </section>
         </f:if>
 

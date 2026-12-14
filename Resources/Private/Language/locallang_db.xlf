@@ -1400,6 +1400,14 @@
 			<trans-unit id="webhook_delivery.payload"><source>Payload</source></trans-unit>
 			<trans-unit id="webhook_delivery.send_again"><source>Send again</source></trans-unit>
 			<trans-unit id="webhook_delivery.send_again.description"><source>Puts the delivery back into the queue with all attempts.</source></trans-unit>
+					<trans-unit id="product.short_description"><source>Short description</source></trans-unit>
+			<trans-unit id="product.short_description.description"><source>Next to the price on the product page and in listings.</source></trans-unit>
+			<trans-unit id="product.description"><source>Description</source></trans-unit>
+			<trans-unit id="product.meta_title"><source>Page title (SEO)</source></trans-unit>
+			<trans-unit id="product.meta_title.description"><source>Title in search results and the browser tab. Empty: the product title.</source></trans-unit>
+			<trans-unit id="product.meta_description"><source>Meta description (SEO)</source></trans-unit>
+			<trans-unit id="product.meta_description.description"><source>Text in search results (about 150 characters). Empty: the start of the short description or description.</source></trans-unit>
+			<trans-unit id="product.tab.seo"><source>SEO</source></trans-unit>
 		</body>
 	</file>
 </xliff>
