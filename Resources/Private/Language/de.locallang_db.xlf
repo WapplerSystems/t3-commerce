@@ -1666,6 +1666,14 @@
 				<source>Percent, amount (whole cart or per piece) – for “buy X get Y” the number Y of free pieces.</source>
 				<target>Prozent bzw. Betrag (ganzer Warenkorb oder je Stück) – bei „Kaufe X, erhalte Y“ die Anzahl Y der Gratis-Stücke.</target>
 			</trans-unit>
+			<trans-unit id="pricerule.apply_to_shipping" approved="yes">
+				<source>Also on shipping</source>
+				<target>Auch auf Versandkosten</target>
+			</trans-unit>
+			<trans-unit id="pricerule.apply_to_shipping.description" approved="yes">
+				<source>Percent: the shipping cost is reduced by the same percent. Fixed amount (cart): what the items cannot take reduces the shipping cost.</source>
+				<target>Prozent: Die Versandkosten sinken um denselben Prozentsatz. Betrag (Warenkorb): Was die Artikel nicht aufnehmen können, mindert die Versandkosten.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

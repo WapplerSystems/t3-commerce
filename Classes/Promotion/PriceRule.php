@@ -55,6 +55,8 @@ final readonly class PriceRule
         public int $discountQty = 0,
         /** free shipping only for the items that get the discount (the rest of the shipment is charged) */
         public bool $freeShippingMatching = false,
+        /** percent / fixed cart amount also on the shipping cost */
+        public bool $applyToShipping = false,
     ) {}
 
     /** @param list<int> $categories */
@@ -86,6 +88,7 @@ final readonly class PriceRule
             (int)($row['discount_step'] ?? 0),
             (int)($row['discount_qty'] ?? 0),
             (int)$row['free_shipping'] === self::FREE_SHIPPING_MATCHING,
+            (bool)($row['apply_to_shipping'] ?? false),
         );
     }
 

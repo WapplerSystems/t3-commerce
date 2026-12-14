@@ -445,6 +445,8 @@ CREATE TABLE tx_wscommerce_domain_model_pricerule (
 	discount_step int(11) unsigned DEFAULT '0' NOT NULL,
 	# at most this many pieces per item get the discount, 0 = all
 	discount_qty int(11) unsigned DEFAULT '0' NOT NULL,
+	# percent / fixed cart amount also reduces the shipping cost
+	apply_to_shipping smallint(5) unsigned DEFAULT '0' NOT NULL,
 	KEY coupon_code (coupon_code),
 	KEY rule_type (rule_type)
 );

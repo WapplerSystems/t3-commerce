@@ -69,7 +69,8 @@ final class CheckoutCalculator
         $shippingMethod = null;
         if ($needsShipping) {
             foreach ($this->shippingMethods->findAvailableForShipment($settings->storagePids, $deliveryCountry, $shipment) as $method) {
-                $method['cost'] = $discount->freeShipping || $chargedShipment->isEmpty() ? '0.00' : ShippingMethodRepository::cost($method, $goods, $chargedShipment)->toDecimalString(2);
+                $method['cost'] = $discount->freeShipping || $chargedShipment->isEmpty() ? '0.00'
+                    : $discount->reduceShipping(ShippingMethodRepository::cost($method, $goods, $chargedShipment))->toDecimalString(2);
                 $shippingMethods[] = $method;
             }
             $shippingMethods = $this->eventDispatcher->dispatch(
@@ -130,6 +131,8 @@ final class CheckoutCalculator
                 $discount->couponRule,
                 $discount->couponId,
                 $discount->freeShippingLines,
+                $discount->shippingPercents,
+                $discount->shippingFixed,
             );
             $goods = $subtotal;
             $afterDiscount = $goods->subtract($discountTotal);

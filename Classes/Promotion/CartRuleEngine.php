@@ -51,6 +51,8 @@ final class CartRuleEngine
         $total = Amount::zero();
         $freeShipping = false;
         $freeShippingLines = [];
+        $shippingPercents = [];
+        $shippingFixed = Amount::zero();
         $couponRule = null;
         $couponError = $couponCode !== '' ? 'invalid' : '';
         $generated = $this->rules->findGeneratedCoupon($couponCode);
@@ -79,7 +81,8 @@ final class CartRuleEngine
             $legacy = $rule->categories !== [] || $rule->productTypes !== [] || $rule->skus !== [];
             $matching = array_values(array_filter($lines, fn(CartLineView $line) => (!$legacy || $rule->appliesToProduct($this->lineFacts($line)))
                 && $this->conditions->matchesLine($rule->actions, $line)));
-            if ($matching === [] && !$rule->freeShipping) {
+            $toShipping = $rule->applyToShipping && in_array($rule->actionType, [PriceRule::ACTION_PERCENT, PriceRule::ACTION_FIXED], true);
+            if ($matching === [] && !$rule->freeShipping && !$toShipping) {
                 continue;
             }
             if ($rule->requiresCode() && !$this->hasUsesLeft($rule, $rule->generatedCodes ? $generated : null, $feUser, $email)) {
@@ -114,10 +117,23 @@ final class CartRuleEngine
             if ($rule->maxDiscount !== null && $rule->maxDiscount->isLessThan($amount)) {
                 $amount = $rule->maxDiscount;
             }
+            $intended = $amount;
             if ($base->isLessThan($amount)) {
                 $amount = $base;
             }
             $amount = new Amount($amount->toDecimalString(2));
+            // "also on shipping": percent reduces the shipping cost by the same percent, a fixed amount gives what the
+            // items could not take (Magento "apply to shipping amount")
+            $shippingShare = false;
+            if ($toShipping) {
+                if ($rule->actionType === PriceRule::ACTION_PERCENT && !$rule->discount->isZero()) {
+                    $shippingPercents[] = $rule->discount->toDecimalString(4);
+                    $shippingShare = true;
+                } elseif ($amount->isLessThan($intended)) {
+                    $shippingFixed = $shippingFixed->add($intended->subtract($amount));
+                    $shippingShare = true;
+                }
+            }
 
             if (!$amount->isZero()) {
                 foreach ($this->spread($amount, $weights) as $lineUid => $share) {
@@ -133,7 +149,7 @@ final class CartRuleEngine
                     $freeShippingLines[$line->uid] = $line->uid;
                 }
             }
-            if ($rule->requiresCode() && (!$amount->isZero() || $rule->freeShipping || ($rule->freeShippingMatching && $matching !== []))) {
+            if ($rule->requiresCode() && (!$amount->isZero() || $rule->freeShipping || $shippingShare || ($rule->freeShippingMatching && $matching !== []))) {
                 $couponRule = $rule->uid;
                 $couponId = $rule->generatedCodes ? $generated['uid'] : null;
                 $couponError = '';
@@ -142,7 +158,7 @@ final class CartRuleEngine
                 break;
             }
         }
-        $result = new CartDiscountResult($discounts, $lineDiscounts, $total, $freeShipping, $couponRule !== null ? $couponCode : '', $couponError, $couponRule, $couponId, $freeShipping ? [] : array_values($freeShippingLines));
+        $result = new CartDiscountResult($discounts, $lineDiscounts, $total, $freeShipping, $couponRule !== null ? $couponCode : '', $couponError, $couponRule, $couponId, $freeShipping ? [] : array_values($freeShippingLines), $shippingPercents, new Amount($shippingFixed->toDecimalString(2)));
         return $this->eventDispatcher->dispatch(
             new Event\ModifyCartDiscountEvent($result, $lines, $subtotal, $couponCode, $customerGroups, $feUser, $email)
         )->getResult();

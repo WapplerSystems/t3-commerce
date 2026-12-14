@@ -441,6 +441,9 @@ product types, SKUs – a variant counts with type, SKU and categories of its pa
   a fixed amount for the cart: an amount per piece and "buy X get Y free" (Y of every X + Y pieces). "Every X pieces"
   (only whole steps count) and "max. pieces per item" limit the pieces. Free shipping for the whole shipment or only for
   the discounted items – the shipping cost is then computed for the other items (0 if none is left).
+  "Also on shipping" (Magento "apply to shipping amount"): a percent rule reduces the shipping cost by the same percent,
+  a fixed cart amount gives what the items could not take to the shipping cost (never below 0). The shipping methods
+  show the reduced cost; "max. discount" limits the fixed part, not the percent.
 - Both trees are stored as JSON (`conditions`, `actions`) and normalized on save (unknown or misplaced nodes are
   dropped); the backend form shows an editor for them (`RuleConditionsElement`, `rule-conditions.js`).
 - **Coupon series:** with "generated codes" a cart rule accepts a series of single codes instead of one code (records

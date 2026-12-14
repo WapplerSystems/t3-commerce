@@ -26,5 +26,26 @@ final readonly class CartDiscountResult
         public ?int $couponId = null,
         /** free shipping for these cart lines only (rule "free shipping for matching items"); empty if $freeShipping */
         public array $freeShippingLines = [],
+        /** @var list<string> rules "also on shipping": percents, applied one after the other */
+        public array $shippingPercents = [],
+        /** rules "also on shipping": fixed amounts the items could not take */
+        public Amount $shippingFixed = new Amount(0),
     ) {}
+
+    /** Shipping cost after the "also on shipping" rules (percents first, then fixed amounts; never below 0). */
+    public function reduceShipping(Amount $cost): Amount
+    {
+        $value = $cost->toDecimalString(2);
+        foreach ($this->shippingPercents as $percent) {
+            $value = bcsub($value, bcdiv(bcmul($value, $percent, 6), '100', 6), 6);
+        }
+        $value = bcsub($value, $this->shippingFixed->toDecimalString(2), 6);
+        $reduced = new Amount((new Amount($value))->toDecimalString(2));
+        return $reduced->isLessThan(Amount::zero()) ? Amount::zero() : $reduced;
+    }
+
+    public function reducesShipping(): bool
+    {
+        return $this->shippingPercents !== [] || !$this->shippingFixed->isZero();
+    }
 }

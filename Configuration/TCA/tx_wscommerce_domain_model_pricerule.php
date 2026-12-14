@@ -147,6 +147,12 @@ return [
             'l10n_mode' => 'exclude',
             'config' => ['type' => 'json', 'renderType' => 'wscommerceRuleConditions', 'conditionMode' => 'actions'],
         ],
+        'apply_to_shipping' => [
+            'label' => $ll . '.apply_to_shipping',
+            'description' => $ll . '.apply_to_shipping.description',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'check', 'renderType' => 'checkboxToggle'],
+        ],
         'discount_step' => [
             'label' => $ll . '.discount_step',
             'description' => $ll . '.discount_step.description',
@@ -238,7 +244,7 @@ return [
     'palettes' => [
         'action_catalog' => ['showitem' => 'action_type, discount'],
         'action_cart' => ['showitem' => 'action_type, discount, max_discount'],
-        'action_cart_pieces' => ['showitem' => 'discount_step, discount_qty'],
+        'action_cart_pieces' => ['showitem' => 'discount_step, discount_qty, apply_to_shipping'],
         'generate' => ['showitem' => 'generate_count, generate_length, generate_prefix, generate_uses'],
         'uses' => ['showitem' => 'uses_total, uses_per_customer, times_used'],
         'time' => ['showitem' => 'starttime, endtime'],

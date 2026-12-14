@@ -1250,6 +1250,12 @@
 			<trans-unit id="pricerule.discount.description_cart">
 				<source>Percent, amount (whole cart or per piece) – for “buy X get Y” the number Y of free pieces.</source>
 			</trans-unit>
+			<trans-unit id="pricerule.apply_to_shipping">
+				<source>Also on shipping</source>
+			</trans-unit>
+			<trans-unit id="pricerule.apply_to_shipping.description">
+				<source>Percent: the shipping cost is reduced by the same percent. Fixed amount (cart): what the items cannot take reduces the shipping cost.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>
