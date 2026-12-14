@@ -1,0 +1,15 @@
+"tx_wscommerce_domain_model_product"
+,"uid","pid","sku","title","slug","product_type","price","parent","tax_class","stock","hidden","deleted","sys_language_uid","price_type"
+,9001,1,"T-SIMPLE","Test simple","test-simple","simple","89.9000",9002,"standard",0,0,0,0,"dynamic"
+,9002,1,"T-CONF","Test configurable","test-configurable","configurable","0.0000",0,"standard",0,0,0,0,"dynamic"
+,9003,1,"T-VIRT","Test virtual","test-virtual","virtual","45.0000",0,"standard",0,0,0,0,"dynamic"
+,9004,1,"T-DL","Test download","test-download","downloadable","12.0000",0,"standard",0,0,0,0,"dynamic"
+,9005,1,"T-GRP","Test grouped","test-grouped","grouped","0.0000",0,"standard",0,0,0,0,"dynamic"
+,9006,1,"T-BUN","Test bundle","test-bundle","bundle","0.0000",0,"standard",0,0,0,0,"dynamic"
+"tx_wscommerce_domain_model_tierprice"
+,"uid","pid","product","customer_group","min_qty","value","value_type","site","deleted"
+,9001,1,9001,0,"10.0000","79.0000","fixed","",0
+"tx_wscommerce_domain_model_productlink"
+,"uid","pid","product","linked_product","link_type","deleted"
+,9001,1,9001,9003,"related",0
+,9002,1,9005,9001,"grouped",0

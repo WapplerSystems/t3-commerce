@@ -1,0 +1,122 @@
+<?php
+
+declare(strict_types=1);
+
+namespace WapplerSystems\Commerce\Tests\Functional;
+
+use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\Yaml\Yaml;
+use TYPO3\CMS\Core\Cache\CacheManager;
+use TYPO3\CMS\Core\Core\Environment;
+use TYPO3\CMS\Core\Core\SystemEnvironmentBuilder;
+use TYPO3\CMS\Core\Database\ConnectionPool;
+use TYPO3\CMS\Core\Http\NormalizedParams;
+use TYPO3\CMS\Core\Http\ServerRequest;
+use TYPO3\CMS\Core\Localization\LanguageServiceFactory;
+use TYPO3\CMS\Core\Site\Entity\Site;
+use TYPO3\CMS\Core\Site\SiteFinder;
+use TYPO3\TestingFramework\Core\Functional\FunctionalTestCase;
+use WapplerSystems\Commerce\Command\DemoDataCommand;
+
+/**
+ * Base of the shop's functional tests: the demo catalog of "wscommerce:demo" (every product type, tax rates,
+ * shipping and payment methods, price rules) below a root page with the site "main". The catalog is created once per
+ * test class and restored from a database snapshot before every test.
+ */
+abstract class CommerceTestCase extends FunctionalTestCase
+{
+    protected array $testExtensionsToLoad = ['wapplersystems/form', 'wapplersystems/commerce'];
+
+    protected const SITE = 'main';
+    protected const BASE = 'https://shop.example.com/';
+
+    /** @var array{folder: int, detail: int, cart: int, checkout: int, account: int} */
+    protected static array $demo = [];
+
+    /** Site settings on top of what the demo needs (merged per test class). */
+    protected function siteSettings(): array
+    {
+        return [];
+    }
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withDatabaseSnapshot(function (): void {
+            $this->importCSVDataSet(__DIR__ . '/Fixtures/root.csv');
+            $this->backendUser();
+            $tester = new CommandTester($this->get(DemoDataCommand::class));
+            self::assertSame(0, $tester->execute(['--pid' => 1]), $tester->getDisplay());
+            preg_match('/Demo folder: page (\d+)/', $tester->getDisplay(), $folder);
+            preg_match('/detailPid: (\d+)\s+cartPid: (\d+)\s+checkoutPid: (\d+)\s+accountPid: (\d+)/', $tester->getDisplay(), $pages);
+            self::$demo = ['folder' => (int)$folder[1], 'detail' => (int)$pages[1], 'cart' => (int)$pages[2], 'checkout' => (int)$pages[3], 'account' => (int)$pages[4]];
+        });
+        $this->writeSite();
+    }
+
+    protected function backendUser(): void
+    {
+        $GLOBALS['LANG'] = $this->get(LanguageServiceFactory::class)->createFromUserPreferences($this->setUpBackendUser(1));
+    }
+
+    protected function site(): Site
+    {
+        return $this->get(SiteFinder::class)->getSiteByIdentifier(self::SITE);
+    }
+
+    /** A frontend request on the site (cart and checkout services read site, language and the session from it). */
+    protected function frontendRequest(string $path = ''): ServerRequest
+    {
+        $site = $this->site();
+        $request = (new ServerRequest(self::BASE . ltrim($path, '/')))
+            ->withAttribute('site', $site)
+            ->withAttribute('language', $site->getDefaultLanguage())
+            ->withAttribute('applicationType', SystemEnvironmentBuilder::REQUESTTYPE_FE)
+            ->withAttribute('normalizedParams', NormalizedParams::createFromServerParams(['HTTPS' => 'on', 'HTTP_HOST' => parse_url(self::BASE, PHP_URL_HOST), 'SCRIPT_NAME' => '/index.php']));
+        $GLOBALS['TYPO3_REQUEST'] = $request;
+        return $request;
+    }
+
+    protected function productUid(string $sku): int
+    {
+        return (int)$this->getConnectionPool()->getConnectionForTable('tx_wscommerce_domain_model_product')
+            ->select(['uid'], 'tx_wscommerce_domain_model_product', ['sku' => $sku, 'sys_language_uid' => 0])->fetchOne();
+    }
+
+    /** @return array<string, mixed>|false */
+    protected function row(string $table, array $where): array|false
+    {
+        $qb = $this->getConnectionPool()->getQueryBuilderForTable($table);
+        $qb->getRestrictions()->removeAll();
+        $qb->select('*')->from($table);
+        foreach ($where as $field => $value) {
+            $qb->andWhere($qb->expr()->eq($field, $qb->createNamedParameter($value)));
+        }
+        return $qb->executeQuery()->fetchAssociative();
+    }
+
+    private function writeSite(): void
+    {
+        $directory = Environment::getConfigPath() . '/sites/' . self::SITE;
+        @mkdir($directory, 0775, true);
+        file_put_contents($directory . '/config.yaml', Yaml::dump([
+            'base' => self::BASE,
+            'rootPageId' => 1,
+            'dependencies' => ['wapplersystems/commerce'],
+            'imports' => [['resource' => 'EXT:ws_commerce/Configuration/Routes/Default.yaml']],
+            'languages' => [['title' => 'Deutsch', 'enabled' => true, 'languageId' => 0, 'base' => '/', 'locale' => 'de_DE.UTF-8', 'flag' => 'de']],
+        ], 99, 2));
+        file_put_contents($directory . '/settings.yaml', Yaml::dump(['commerce' => array_replace_recursive([
+            'currency' => 'CHF',
+            'detailPid' => self::$demo['detail'],
+            'cartPid' => self::$demo['cart'],
+            'checkoutPid' => self::$demo['checkout'],
+            'accountPid' => self::$demo['account'],
+            'storagePid' => (string)self::$demo['folder'],
+            'orderNumberPrefix' => 'TEST-',
+            'mail' => ['from' => 'shop@example.com', 'fromName' => 'Test Shop', 'shopEmail' => 'orders@example.com'],
+        ], $this->siteSettings())], 99, 2));
+        $this->get(CacheManager::class)->getCache('core')->flush();
+        $this->get(SiteFinder::class)->getAllSites(false);
+    }
+}
