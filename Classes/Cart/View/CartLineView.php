@@ -47,5 +47,8 @@ final readonly class CartLineView
         public string $height = '0',
         /** price on request: no price, the cart can only be sent as a quote request */
         public bool $onRequest = false,
+        /** free item of a cart rule (added automatically, price 0, not editable); the rule's title */
+        public bool $gift = false,
+        public string $giftRule = '',
     ) {}
 }

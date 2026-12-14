@@ -447,6 +447,11 @@ product types, SKUs – a variant counts with type, SKU and categories of its pa
   "Also on shipping" (Magento "apply to shipping amount"): a percent rule reduces the shipping cost by the same percent,
   a fixed cart amount gives what the items could not take to the shipping cost (never below 0). The shipping methods
   show the reduced cost; "max. discount" limits the fixed part, not the percent.
+- **Free items:** a cart rule can add a product (a simple product or a variant) with a quantity at price 0 while it
+  applies – automatically, as an extra line in cart, checkout and order (order item `gift` = 1, detail line
+  "Free item: <rule>", stock booked; a cancel gives it back). The customer cannot change or remove it; it disappears
+  when the rule no longer applies. Without stock (beside what the cart holds of it) or with required options the gift is
+  left out instead of failing the order. Gifts weigh in the shipment, cost nothing and carry no tax.
 - Both trees are stored as JSON (`conditions`, `actions`) and normalized on save (unknown or misplaced nodes are
   dropped); the backend form shows an editor for them (`RuleConditionsElement`, `rule-conditions.js`).
 - **Coupon series:** with "generated codes" a cart rule accepts a series of single codes instead of one code (records

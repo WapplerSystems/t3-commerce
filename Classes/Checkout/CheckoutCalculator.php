@@ -60,6 +60,14 @@ final class CheckoutCalculator
         $weight = $shipment->weight();
         $discount = $this->cartRules->apply($cart->lines, $goods, $data->coupon, $settings->storagePids, $priceContext->customerGroups, $feUser, $data->email, $priceContext->site,
             new \WapplerSystems\Commerce\Promotion\Condition\CartRuleContext($deliveryCountry, (string)($data->deliveryAddress()['zip'] ?? ''), $data->shippingMethod, $data->paymentMethod));
+        // free items of the applied rules: extra lines at price 0 – they ship (weight, shipping needed), cost nothing
+        $giftLines = $this->cart->giftLines($discount->gifts, $cart, $priceContext, $language);
+        if ($giftLines !== []) {
+            $cart = new \WapplerSystems\Commerce\Cart\View\CartView([...$cart->lines, ...$giftLines], $cart->subtotal, $cart->itemCount, $cart->notices, $cart->version);
+            $needsShipping = array_filter($cart->lines, static fn($line) => $line->shippable) !== [];
+            $shipment = \WapplerSystems\Commerce\Shipping\Shipment::fromLines($cart->lines);
+            $weight = $shipment->weight();
+        }
         // free shipping for matching items only: the shipping cost is computed for the other items
         $chargedShipment = $discount->freeShippingLines === [] ? $shipment
             : \WapplerSystems\Commerce\Shipping\Shipment::fromLines(array_values(array_filter($cart->lines, static fn($line) => !in_array($line->uid, $discount->freeShippingLines, true))));
@@ -133,6 +141,7 @@ final class CheckoutCalculator
                 $discount->freeShippingLines,
                 $discount->shippingPercents,
                 $discount->shippingFixed,
+                $discount->gifts,
             );
             $goods = $subtotal;
             $afterDiscount = $goods->subtract($discountTotal);

@@ -57,6 +57,9 @@ final readonly class PriceRule
         public bool $freeShippingMatching = false,
         /** percent / fixed cart amount also on the shipping cost */
         public bool $applyToShipping = false,
+        /** free item while the rule applies (product/variant uid, 0 = none) */
+        public int $giftProduct = 0,
+        public int $giftQty = 1,
     ) {}
 
     /** @param list<int> $categories */
@@ -89,6 +92,8 @@ final readonly class PriceRule
             (int)($row['discount_qty'] ?? 0),
             (int)$row['free_shipping'] === self::FREE_SHIPPING_MATCHING,
             (bool)($row['apply_to_shipping'] ?? false),
+            (int)($row['gift_product'] ?? 0),
+            max(1, (int)($row['gift_qty'] ?? 1)),
         );
     }
 

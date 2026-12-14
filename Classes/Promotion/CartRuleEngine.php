@@ -53,6 +53,7 @@ final class CartRuleEngine
         $freeShippingLines = [];
         $shippingPercents = [];
         $shippingFixed = Amount::zero();
+        $gifts = [];
         $couponRule = null;
         $couponError = $couponCode !== '' ? 'invalid' : '';
         $generated = $this->rules->findGeneratedCoupon($couponCode);
@@ -82,7 +83,7 @@ final class CartRuleEngine
             $matching = array_values(array_filter($lines, fn(CartLineView $line) => (!$legacy || $rule->appliesToProduct($this->lineFacts($line)))
                 && $this->conditions->matchesLine($rule->actions, $line)));
             $toShipping = $rule->applyToShipping && in_array($rule->actionType, [PriceRule::ACTION_PERCENT, PriceRule::ACTION_FIXED], true);
-            if ($matching === [] && !$rule->freeShipping && !$toShipping) {
+            if ($matching === [] && !$rule->freeShipping && !$toShipping && $rule->giftProduct === 0) {
                 continue;
             }
             if ($rule->requiresCode() && !$this->hasUsesLeft($rule, $rule->generatedCodes ? $generated : null, $feUser, $email)) {
@@ -144,12 +145,15 @@ final class CartRuleEngine
                 $discounts[] = ['rule' => $rule->uid, 'title' => $rule->title, 'code' => $rule->generatedCodes ? $couponCode : $rule->couponCode, 'amount' => $amount->toDecimalString(2)];
             }
             $freeShipping = $freeShipping || $rule->freeShipping;
+            if ($rule->giftProduct > 0) {
+                $gifts[] = ['rule' => $rule->uid, 'title' => $rule->title, 'product' => $rule->giftProduct, 'quantity' => $rule->giftQty];
+            }
             if ($rule->freeShippingMatching) {
                 foreach ($matching as $line) {
                     $freeShippingLines[$line->uid] = $line->uid;
                 }
             }
-            if ($rule->requiresCode() && (!$amount->isZero() || $rule->freeShipping || $shippingShare || ($rule->freeShippingMatching && $matching !== []))) {
+            if ($rule->requiresCode() && (!$amount->isZero() || $rule->freeShipping || $shippingShare || $rule->giftProduct > 0 || ($rule->freeShippingMatching && $matching !== []))) {
                 $couponRule = $rule->uid;
                 $couponId = $rule->generatedCodes ? $generated['uid'] : null;
                 $couponError = '';
@@ -158,7 +162,7 @@ final class CartRuleEngine
                 break;
             }
         }
-        $result = new CartDiscountResult($discounts, $lineDiscounts, $total, $freeShipping, $couponRule !== null ? $couponCode : '', $couponError, $couponRule, $couponId, $freeShipping ? [] : array_values($freeShippingLines), $shippingPercents, new Amount($shippingFixed->toDecimalString(2)));
+        $result = new CartDiscountResult($discounts, $lineDiscounts, $total, $freeShipping, $couponRule !== null ? $couponCode : '', $couponError, $couponRule, $couponId, $freeShipping ? [] : array_values($freeShippingLines), $shippingPercents, new Amount($shippingFixed->toDecimalString(2)), $gifts);
         return $this->eventDispatcher->dispatch(
             new Event\ModifyCartDiscountEvent($result, $lines, $subtotal, $couponCode, $customerGroups, $feUser, $email)
         )->getResult();

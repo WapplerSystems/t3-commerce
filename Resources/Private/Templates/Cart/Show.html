@@ -79,6 +79,36 @@
                                 </td>
                             </tr>
                         </f:for>
+                        <f:comment>Free items of cart rules: come and go with the rule, cannot be changed or removed.</f:comment>
+                        <f:for each="{giftLines}" as="line">
+                            <tr class="wsc-cart__gift">
+                                <td>
+                                    <div class="wsc-cart__product">
+                                        <f:if condition="{line.image}">
+                                            <f:image image="{line.image}" maxWidth="120" maxHeight="120" class="wsc-cart__image" alt="" />
+                                        </f:if>
+                                        <div>
+                                            <span class="wsc-cart__title">{line.title}</span>
+                                            <f:if condition="{line.variant}">
+                                                <ul class="wsc-cart__details">
+                                                    <f:for each="{line.variant}" as="axis"><li>{axis.label}: {axis.text}</li></f:for>
+                                                </ul>
+                                            </f:if>
+                                            <span class="wsc-badge wsc-badge--gift"><f:translate key="cart.giftOf" extensionName="WsCommerce" arguments="{0: line.giftRule}" /></span>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td class="wsc-table__num" data-label="{f:translate(key: 'cart.unitPrice', extensionName: 'WsCommerce')}">
+                                    <span class="wsc-cart__gift-price">
+                                        <strong><f:translate key="cart.gift" extensionName="WsCommerce" /></strong>
+                                        <f:if condition="{line.isReduced}"><s class="wsc-price__regular"><span class="wsc-visually-hidden"><f:translate key="price.regular" extensionName="WsCommerce" />: </span><commerce:price amount="{line.regularUnitPrice}" currency="{currency}" /></s></f:if>
+                                    </span>
+                                </td>
+                                <td class="wsc-table__num" data-label="{f:translate(key: 'detail.quantity', extensionName: 'WsCommerce')}">{line.quantity}</td>
+                                <td class="wsc-table__num" data-label="{f:translate(key: 'cart.rowTotal', extensionName: 'WsCommerce')}"><strong><commerce:price amount="{line.rowTotal}" currency="{currency}" /></strong></td>
+                                <td></td>
+                            </tr>
+                        </f:for>
                     </tbody>
                 </table>
             </div>

@@ -447,6 +447,9 @@ CREATE TABLE tx_wscommerce_domain_model_pricerule (
 	discount_qty int(11) unsigned DEFAULT '0' NOT NULL,
 	# percent / fixed cart amount also reduces the shipping cost
 	apply_to_shipping smallint(5) unsigned DEFAULT '0' NOT NULL,
+	# free item added to the cart while the rule applies (product or variant uid), quantity
+	gift_product int(11) unsigned DEFAULT '0' NOT NULL,
+	gift_qty int(11) unsigned DEFAULT '1' NOT NULL,
 	KEY coupon_code (coupon_code),
 	KEY rule_type (rule_type)
 );
@@ -595,6 +598,8 @@ CREATE TABLE tx_wscommerce_order_item (
 	tax_amount decimal(12,4) DEFAULT '0.0000' NOT NULL,
 	# share of the cart discounts in this line (row_total is before, tax_amount after the discount)
 	discount_amount decimal(12,4) DEFAULT '0.0000' NOT NULL,
+	# free item of a cart rule (price 0)
+	gift smallint(5) unsigned DEFAULT '0' NOT NULL,
 	KEY order_uid (order_uid),
 	KEY product (product)
 );

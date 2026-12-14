@@ -204,6 +204,8 @@
 .wsc-cart__totals { margin: 0 0 0 auto; min-width: min(100%, 18rem); }
 .wsc-cart__total-row { display: flex; justify-content: space-between; gap: 1rem; font-size: 1.15rem; font-weight: 700; }
 .wsc-cart__total-row dd { margin: 0; }
+.wsc-cart__gift-price { display: inline-flex; flex-direction: column; align-items: flex-end; }
+.wsc-badge--gift { display: inline-block; white-space: normal; margin-top: .2rem; color: var(--wsc-ok); font-weight: 600; font-size: .85rem; }
 .wsc-cart__sub-row { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: .25rem; }
 .wsc-cart__sub-row dd { margin: 0; white-space: nowrap; }
 .wsc-cart__coupon { display: flex; flex-direction: column; gap: .3rem; flex: 1 1 18rem; max-width: 26rem; }

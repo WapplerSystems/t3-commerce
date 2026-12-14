@@ -159,13 +159,16 @@ final class OrderService
             $order['uid'] = (int)$connection->lastInsertId();
 
             $items = [];
-            $downloadsLabel = $this->languageServiceFactory->createFromSiteLanguage($language)
-                ->sL('LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:cart.downloads') ?: 'Downloads';
+            $languageService = $this->languageServiceFactory->createFromSiteLanguage($language);
+            $downloadsLabel = $languageService->sL('LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:cart.downloads') ?: 'Downloads';
+            // free items: a detail line, so mails, invoices and the backend say why the price is 0
+            $giftLabel = $languageService->sL('LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:cart.giftOf') ?: 'Free item: %s';
             foreach ($summary->cart->lines as $sorting => $line) {
                 $details = array_merge(
                     array_map(static fn($axis) => $axis->label . ': ' . $axis->text, $line->variant),
                     array_map(static fn(array $option) => $option['title'] . ': ' . $option['value'], $line->options),
                     $line->linkTitles !== [] ? [$downloadsLabel . ': ' . implode(', ', $line->linkTitles)] : [],
+                    $line->gift ? [sprintf($giftLabel, $line->giftRule)] : [],
                 );
                 $item = [
                     'pid' => $settings->orderStoragePid,
@@ -188,6 +191,7 @@ final class OrderService
                     'tax_rate' => $summary->lineTaxes[$line->uid]['rate'] ?? '0',
                     'tax_amount' => $summary->lineTaxes[$line->uid]['tax'] ?? '0',
                     'discount_amount' => isset($summary->discount->lineDiscounts[$line->uid]) ? $summary->discount->lineDiscounts[$line->uid]->toDecimalString(2) : '0',
+                    'gift' => (int)$line->gift,
                 ];
                 $connection->insert(OrderRepository::ITEM_TABLE, $item);
                 $item['uid'] = (int)$connection->lastInsertId();

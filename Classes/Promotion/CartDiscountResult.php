@@ -30,6 +30,8 @@ final readonly class CartDiscountResult
         public array $shippingPercents = [],
         /** rules "also on shipping": fixed amounts the items could not take */
         public Amount $shippingFixed = new Amount(0),
+        /** @var list<array{rule: int, title: string, product: int, quantity: int}> free items of the applied rules */
+        public array $gifts = [],
     ) {}
 
     /** Shipping cost after the "also on shipping" rules (percents first, then fixed amounts; never below 0). */

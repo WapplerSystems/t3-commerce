@@ -1527,6 +1527,12 @@
 			<trans-unit id="cart.notice.coupon_removed">
 				<source>The coupon has been removed.</source>
 			</trans-unit>
+			<trans-unit id="cart.gift">
+				<source>Free</source>
+			</trans-unit>
+			<trans-unit id="cart.giftOf">
+				<source>Free item: %s</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

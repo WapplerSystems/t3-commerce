@@ -1674,6 +1674,22 @@
 				<source>Percent: the shipping cost is reduced by the same percent. Fixed amount (cart): what the items cannot take reduces the shipping cost.</source>
 				<target>Prozent: Die Versandkosten sinken um denselben Prozentsatz. Betrag (Warenkorb): Was die Artikel nicht aufnehmen können, mindert die Versandkosten.</target>
 			</trans-unit>
+			<trans-unit id="pricerule.palette.gift" approved="yes">
+				<source>Free item</source>
+				<target>Gratisartikel</target>
+			</trans-unit>
+			<trans-unit id="pricerule.gift_product" approved="yes">
+				<source>Free item</source>
+				<target>Gratisartikel</target>
+			</trans-unit>
+			<trans-unit id="pricerule.gift_product.description" approved="yes">
+				<source>Added to the cart at price 0 while the rule applies (a variant, not the configurable product). Left out without stock or with required options.</source>
+				<target>Wird zum Preis 0 in den Warenkorb gelegt, solange die Regel greift (eine Variante, nicht das konfigurierbare Produkt). Entfällt ohne Bestand oder bei Pflicht-Optionen.</target>
+			</trans-unit>
+			<trans-unit id="pricerule.gift_qty" approved="yes">
+				<source>Quantity</source>
+				<target>Menge</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

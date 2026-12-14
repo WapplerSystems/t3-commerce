@@ -1256,6 +1256,18 @@
 			<trans-unit id="pricerule.apply_to_shipping.description">
 				<source>Percent: the shipping cost is reduced by the same percent. Fixed amount (cart): what the items cannot take reduces the shipping cost.</source>
 			</trans-unit>
+			<trans-unit id="pricerule.palette.gift">
+				<source>Free item</source>
+			</trans-unit>
+			<trans-unit id="pricerule.gift_product">
+				<source>Free item</source>
+			</trans-unit>
+			<trans-unit id="pricerule.gift_product.description">
+				<source>Added to the cart at price 0 while the rule applies (a variant, not the configurable product). Left out without stock or with required options.</source>
+			</trans-unit>
+			<trans-unit id="pricerule.gift_qty">
+				<source>Quantity</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

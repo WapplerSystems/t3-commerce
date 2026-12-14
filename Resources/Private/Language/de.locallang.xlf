@@ -2035,6 +2035,14 @@
 				<source>The coupon has been removed.</source>
 				<target>Der Gutschein wurde entfernt.</target>
 			</trans-unit>
+			<trans-unit id="cart.gift" approved="yes">
+				<source>Free</source>
+				<target>Gratis</target>
+			</trans-unit>
+			<trans-unit id="cart.giftOf" approved="yes">
+				<source>Free item: %s</source>
+				<target>Gratisartikel: %s</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

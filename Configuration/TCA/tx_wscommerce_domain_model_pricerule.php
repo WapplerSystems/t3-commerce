@@ -153,6 +153,23 @@ return [
             'l10n_mode' => 'exclude',
             'config' => ['type' => 'check', 'renderType' => 'checkboxToggle'],
         ],
+        'gift_product' => [
+            'label' => $ll . '.gift_product',
+            'description' => $ll . '.gift_product.description',
+            'l10n_mode' => 'exclude',
+            'config' => [
+                'type' => 'group',
+                'allowed' => 'tx_wscommerce_domain_model_product',
+                'maxitems' => 1,
+                'size' => 1,
+                'fieldControl' => ['addRecord' => ['disabled' => true]],
+            ],
+        ],
+        'gift_qty' => [
+            'label' => $ll . '.gift_qty',
+            'l10n_mode' => 'exclude',
+            'config' => ['type' => 'number', 'range' => ['lower' => 1, 'upper' => 99], 'default' => 1],
+        ],
         'discount_step' => [
             'label' => $ll . '.discount_step',
             'description' => $ll . '.discount_step.description',
@@ -227,7 +244,7 @@ return [
     'types' => [
         'catalog' => ['showitem' => '--div--;core.form.tabs:general, rule_type, title, --palette--;;action_catalog, stop_further, --div--;' . $ll . '.tab.conditions, sites, customer_groups, categories, product_types, skus, --div--;core.form.tabs:access, hidden, --palette--;;time, --div--;core.form.tabs:language, sys_language_uid, l10n_parent'],
         'cart' => [
-            'showitem' => '--div--;core.form.tabs:general, rule_type, title, --palette--;;action_cart, --palette--;;action_cart_pieces, actions, free_shipping, stop_further, --div--;' . $ll . '.tab.coupon, coupon_code, generated_codes, --palette--;' . $ll . '.palette.generate;generate, --palette--;;uses, --div--;' . $ll . '.tab.conditions, sites, customer_groups, min_subtotal, conditions, categories, product_types, skus, --div--;core.form.tabs:access, hidden, --palette--;;time, --div--;core.form.tabs:language, sys_language_uid, l10n_parent',
+            'showitem' => '--div--;core.form.tabs:general, rule_type, title, --palette--;;action_cart, --palette--;;action_cart_pieces, actions, --palette--;' . $ll . '.palette.gift;gift, free_shipping, stop_further, --div--;' . $ll . '.tab.coupon, coupon_code, generated_codes, --palette--;' . $ll . '.palette.generate;generate, --palette--;;uses, --div--;' . $ll . '.tab.conditions, sites, customer_groups, min_subtotal, conditions, categories, product_types, skus, --div--;core.form.tabs:access, hidden, --palette--;;time, --div--;core.form.tabs:language, sys_language_uid, l10n_parent',
             // a fixed price makes no sense for a whole cart
             'columnsOverrides' => [
                 'action_type' => ['config' => ['items' => [
@@ -245,6 +262,7 @@ return [
         'action_catalog' => ['showitem' => 'action_type, discount'],
         'action_cart' => ['showitem' => 'action_type, discount, max_discount'],
         'action_cart_pieces' => ['showitem' => 'discount_step, discount_qty, apply_to_shipping'],
+        'gift' => ['showitem' => 'gift_product, gift_qty'],
         'generate' => ['showitem' => 'generate_count, generate_length, generate_prefix, generate_uses'],
         'uses' => ['showitem' => 'uses_total, uses_per_customer, times_used'],
         'time' => ['showitem' => 'starttime, endtime'],

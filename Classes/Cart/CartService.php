@@ -285,6 +285,83 @@ final class CartService
     }
 
     /**
+     * Free items of the applied cart rules as extra lines (price 0, not stored in the cart: they come and go with the
+     * rule). A gift needs a purchasable product without required options and enough stock beside what the cart already
+     * holds of it – else it is left out, the order must not fail over a present.
+     *
+     * @param list<array{rule: int, title: string, product: int, quantity: int}> $gifts
+     * @return list<CartLineView>
+     */
+    public function giftLines(array $gifts, CartView $cart, PriceContext $priceContext, SiteLanguage $language): array
+    {
+        $consumed = [];
+        foreach ($cart->lines as $line) {
+            $consumed[$line->productUid] = ($consumed[$line->productUid] ?? 0) + $line->quantity;
+        }
+        $lines = [];
+        foreach ($gifts as $gift) {
+            $bought = $this->catalog->findByUid($gift['product'], true);
+            if ($bought === null || !$this->types->has((string)$bought['product_type']) || !$this->types->get((string)$bought['product_type'])->isDirectlyPurchasable()) {
+                continue;
+            }
+            $parent = (int)$bought['parent'] > 0 ? $this->catalog->findByUid((int)$bought['parent']) : null;
+            if ((int)$bought['parent'] > 0 && $parent === null) {
+                continue;
+            }
+            try {
+                $this->customOptions->normalize($parent !== null ? (int)$parent['uid'] : (int)$bought['uid'], []);
+            } catch (CartException) {
+                continue; // required options: nobody chose them
+            }
+            $quantity = $gift['quantity'];
+            $stock = $this->stock($bought);
+            if ($stock !== null) {
+                $quantity = min($quantity, $stock - ($consumed[(int)$bought['uid']] ?? 0));
+            }
+            if ($quantity <= 0) {
+                continue;
+            }
+            $consumed[(int)$bought['uid']] = ($consumed[(int)$bought['uid']] ?? 0) + $quantity;
+            try {
+                $regular = $this->types->get((string)$bought['product_type'])->calculatePrice($bought, $priceContext->withQuantity($quantity))->unitPrice;
+            } catch (NotPriceableException|SelectionRequiredException) {
+                $regular = Amount::zero();
+            }
+            $lines[] = new CartLineView(
+                // negative: never collides with a cart item, and stays the same for the same rule
+                -$gift['rule'],
+                $parent !== null ? (int)$parent['uid'] : (int)$bought['uid'],
+                $parent !== null ? (string)$parent['title'] : (string)$bought['title'],
+                (string)$bought['sku'],
+                $this->views->image($bought) ?? ($parent !== null ? $this->views->image($parent) : null),
+                $parent !== null ? $this->views->variantValues($parent, $bought, $language) : [],
+                [],
+                $quantity,
+                $quantity,
+                '0.00',
+                $regular->toDecimalString(2),
+                !$regular->isZero(),
+                '0.00',
+                (int)$bought['uid'],
+                $parent !== null ? (int)$parent['uid'] : 0,
+                (string)$bought['product_type'],
+                (string)($bought['tax_class'] ?? '') ?: 'standard',
+                $this->types->get((string)$bought['product_type'])->isShippable(),
+                [],
+                [],
+                (string)($bought['weight'] ?? '0'),
+                (string)($bought['length'] ?? '0'),
+                (string)($bought['width'] ?? '0'),
+                (string)($bought['height'] ?? '0'),
+                false,
+                true,
+                $gift['title'],
+            );
+        }
+        return $lines;
+    }
+
+    /**
      * Custom options plus the bought download links (only for products with links).
      *
      * @param array<string, string|list<int>> $options

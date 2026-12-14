@@ -44,14 +44,17 @@ final class CartController extends ActionController
         $minimum = $checkout->minimumOrderTotal;
         $coupon = '';
         $discount = null;
+        $giftLines = [];
         if ($cart->lines !== [] && !$cart->hasLinesOnRequest()) {
             $state = $this->checkoutState();
             $coupon = self::storedCoupon($state);
             $discount = $this->discount($cart, $coupon, $checkout, (string)($state['data']['email'] ?? ''));
+            $giftLines = $this->cart->giftLines($discount->gifts, $cart, PriceContext::fromContext($this->context), $this->request->getAttribute('language'));
         }
         $label = static fn(string $key, array $arguments = []): string => \TYPO3\CMS\Extbase\Utility\LocalizationUtility::translate($key, 'WsCommerce', $arguments) ?? $key;
         $this->view->assignMultiple([
             'discount' => $discount,
+            'giftLines' => $giftLines,
             'afterDiscount' => $discount !== null && !$discount->total->isZero() ? (new Amount($cart->subtotal))->subtract($discount->total)->toDecimalString(2) : '',
             'coupon' => $coupon,
             'couponApplied' => $coupon !== '' && $discount !== null && $discount->couponError === '',
