@@ -953,3 +953,26 @@ CREATE TABLE tx_wscommerce_webhook_delivery (
 	KEY due (status,next_attempt),
 	KEY webhook (webhook)
 );
+
+# Price index: what a product card shows, computed once per change instead of on every request – the display price
+# per store and customer group (0 = guests), availability, swatches. valid_until = next time the values change
+# (special price, rule period, start / end time); 0 = no change ahead. A missing row means "compute live".
+CREATE TABLE tx_wscommerce_price_index (
+	uid int(11) unsigned NOT NULL auto_increment,
+	product int(11) unsigned DEFAULT '0' NOT NULL,
+	site varchar(64) DEFAULT '' NOT NULL,
+	customer_group int(11) unsigned DEFAULT '0' NOT NULL,
+	has_price smallint(5) unsigned DEFAULT '0' NOT NULL,
+	price decimal(12,4) DEFAULT '0.0000' NOT NULL,
+	regular decimal(12,4) DEFAULT '0.0000' NOT NULL,
+	is_from smallint(5) unsigned DEFAULT '0' NOT NULL,
+	in_stock smallint(5) unsigned DEFAULT '0' NOT NULL,
+	backorder smallint(5) unsigned DEFAULT '0' NOT NULL,
+	variant_count int(11) unsigned DEFAULT '0' NOT NULL,
+	swatches varchar(1024) DEFAULT '' NOT NULL,
+	valid_until int(11) unsigned DEFAULT '0' NOT NULL,
+	tstamp int(11) unsigned DEFAULT '0' NOT NULL,
+	PRIMARY KEY (uid),
+	UNIQUE KEY product_site_group (product,site,customer_group),
+	KEY valid_until (valid_until)
+);

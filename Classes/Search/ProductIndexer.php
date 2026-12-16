@@ -46,6 +46,7 @@ final class ProductIndexer
         private readonly Context $context,
         private readonly LoggerInterface $logger,
         private readonly \WapplerSystems\Commerce\Inventory\StockRepository $stocks,
+        private readonly \WapplerSystems\Commerce\Pricing\PriceGroups $priceGroups,
     ) {}
 
     /** @return list<Site> sites with product search */
@@ -204,30 +205,10 @@ final class ProductIndexer
         return $count;
     }
 
-    /** Customer groups with own prices (tier prices, rules) plus 0 for everybody else. @return list<int> */
+    /** @return list<int> customer groups with own prices (0 = guests), see PriceGroups */
     public function priceGroups(): array
     {
-        $groups = [0];
-        $qb = $this->connectionPool->getQueryBuilderForTable('tx_wscommerce_domain_model_tierprice');
-        $qb->getRestrictions()->removeAll()->add(new DeletedRestriction());
-        foreach ($qb->selectLiteral('DISTINCT ' . $qb->quoteIdentifier('customer_group'))->from('tx_wscommerce_domain_model_tierprice')
-            ->where($qb->expr()->gt('customer_group', 0))->executeQuery()->fetchFirstColumn() as $group) {
-            $groups[] = (int)$group;
-        }
-        $qb = $this->connectionPool->getQueryBuilderForTable(PriceRuleRepository::TABLE);
-        $qb->getRestrictions()->removeAll()->add(new DeletedRestriction());
-        foreach ($qb->select('customer_groups')->from(PriceRuleRepository::TABLE)
-            ->where($qb->expr()->eq('rule_type', $qb->createNamedParameter('catalog')), $qb->expr()->neq('customer_groups', $qb->createNamedParameter('')))
-            ->executeQuery()->fetchFirstColumn() as $csv) {
-            foreach (GeneralUtility::intExplode(',', (string)$csv, true) as $group) {
-                if ($group > 0) {
-                    $groups[] = $group;
-                }
-            }
-        }
-        $groups = array_values(array_unique($groups));
-        sort($groups);
-        return $groups;
+        return $this->priceGroups->all();
     }
 
     /**

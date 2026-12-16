@@ -61,7 +61,8 @@ final readonly class ProductDocumentBuilder
 
         $prices = [];
         foreach ($groups as $group) {
-            foreach ($this->views->cards($rows, new PriceContext($group > 0 ? [$group] : [])) as $card) {
+            // computed live: the price index may be updated after the search index by the same message
+            foreach ($this->views->cards($rows, new PriceContext($group > 0 ? [$group] : []), true) as $card) {
                 $prices[$card->uid]['price_g' . $group] = $card->price !== null ? (float)$card->price->amount->toDecimalString(2) : null;
                 $prices[$card->uid]['in_stock'] = $card->inStock;
             }

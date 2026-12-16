@@ -9,8 +9,9 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use WapplerSystems\Commerce\Search\Message\ReindexProductsMessage;
 
 /**
- * Sends reindex messages – only when a site uses the product search; errors never break the caller (the next
- * rebuild repairs the index).
+ * Product changes for the indexes: the price index rows of the products are removed at once (listings compute those
+ * products live until they are indexed again), then a ReindexProductsMessage goes out – handled by the price index
+ * and, where a site uses the product search, the search index. Errors never break the caller.
  */
 final readonly class SearchIndexQueue
 {
@@ -18,6 +19,7 @@ final readonly class SearchIndexQueue
         private MessageBusInterface $bus,
         private ProductIndexer $indexer,
         private LoggerInterface $logger,
+        private \WapplerSystems\Commerce\Pricing\PriceIndex\PriceIndexRepository $priceIndex,
     ) {}
 
     /** @param list<int> $uids */
@@ -25,21 +27,22 @@ final readonly class SearchIndexQueue
     {
         $uids = array_values(array_unique(array_filter(array_map('intval', $uids))));
         if ($uids !== []) {
+            $this->priceIndex->invalidate($uids);
             $this->send(new ReindexProductsMessage($uids));
         }
     }
 
+    /** A global change (rules, attributes, categories): the price index is emptied and refilled by the scheduler. */
     public function everything(): void
     {
+        $this->priceIndex->invalidate(null);
         $this->send(new ReindexProductsMessage([]));
     }
 
     private function send(ReindexProductsMessage $message): void
     {
         try {
-            if ($this->indexer->sites() !== []) {
-                $this->bus->dispatch($message);
-            }
+            $this->bus->dispatch($message);
         } catch (\Throwable $e) {
             $this->logger->error('Search reindex failed: {message}', ['message' => $e->getMessage()]);
         }

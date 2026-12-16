@@ -9,30 +9,44 @@ use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Frontend\Event\ModifyCacheLifetimeForPageEvent;
 
 /**
- * A special price starts or ends at a set time: cached pages with prices must not outlive the next such time. Only
- * products with a special price and a time in the future count, so without periods nothing changes.
+ * A special price starts or ends at a set time, a product enters or leaves the range (start / end time): cached pages
+ * with prices and listings must not outlive the next such time. Only times in the future count, so without periods
+ * nothing changes. Computed once per request (the event fires for every cached element of a page).
  */
 #[AsEventListener(identifier: 'ws-commerce/limit-cache-lifetime-by-special-prices')]
-final readonly class LimitCacheLifetimeBySpecialPrices
+final class LimitCacheLifetimeBySpecialPrices
 {
     private const TABLE = 'tx_wscommerce_domain_model_product';
 
-    public function __construct(private ConnectionPool $connectionPool) {}
+    /** @var array<int, int> now => next time, 0 = none (once per request: the event fires per cached element) */
+    private array $next = [];
+
+    public function __construct(private readonly ConnectionPool $connectionPool) {}
 
     public function __invoke(ModifyCacheLifetimeForPageEvent $event): void
     {
         $now = (int)$event->getContext()->getPropertyFromAspect('date', 'timestamp');
-        $qb = $this->connectionPool->getQueryBuilderForTable(self::TABLE);
-        $qb->getRestrictions()->removeAll();
-        $from = $qb->quoteIdentifier('special_from');
-        $to = $qb->quoteIdentifier('special_to');
-        $next = $qb->selectLiteral("MIN(CASE WHEN $from > $now THEN $from WHEN $to > $now THEN $to END)")
-            ->from(self::TABLE)
-            ->where($qb->expr()->eq('deleted', 0), $qb->expr()->or($qb->expr()->gt('special_from', $now), $qb->expr()->gt('special_to', $now)))
-            ->executeQuery()
-            ->fetchOne();
-        if ($next !== null && $next !== false && (int)$next > $now) {
-            $event->setCacheLifetime(max(1, min($event->getCacheLifetime(), (int)$next - $now)));
+        // 0 = nothing ahead (a null would make ??= ask again on every call)
+        $next = $this->next[$now] ??= $this->nextChange($now) ?? 0;
+        if ($next > $now) {
+            $event->setCacheLifetime(max(1, min($event->getCacheLifetime(), $next - $now)));
         }
+    }
+
+    private function nextChange(int $now): ?int
+    {
+        $next = null;
+        foreach (['special_from', 'special_to', 'starttime', 'endtime'] as $field) {
+            $qb = $this->connectionPool->getQueryBuilderForTable(self::TABLE);
+            $qb->getRestrictions()->removeAll();
+            $value = $qb->selectLiteral('MIN(' . $qb->quoteIdentifier($field) . ')')
+                ->from(self::TABLE)
+                ->where($qb->expr()->eq('deleted', 0), $qb->expr()->gt($field, $now))
+                ->executeQuery()->fetchOne();
+            if ($value !== null && $value !== false && (int)$value > $now) {
+                $next = $next === null ? (int)$value : min($next, (int)$value);
+            }
+        }
+        return $next;
     }
 }

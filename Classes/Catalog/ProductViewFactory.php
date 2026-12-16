@@ -44,7 +44,13 @@ final class ProductViewFactory
         private readonly DownloadableLinkRepository $downloadLinks,
         private readonly \WapplerSystems\Commerce\Pricing\SitePriceRepository $sitePrices,
         private readonly \WapplerSystems\Commerce\Cart\BundleResolver $bundles,
+        private readonly \WapplerSystems\Commerce\Pricing\PriceIndex\PriceIndexRepository $priceIndex,
+        private readonly \TYPO3\CMS\Core\Database\ConnectionPool $connectionPool,
+        private readonly \TYPO3\CMS\Core\Resource\ResourceFactory $resourceFactory,
     ) {}
+
+    /** @var array<int, FileReference|null> product uid => first image of the listing being built */
+    private array $cardImages = [];
 
     /**
      * Options of a bundle for the detail page: per selection its price label (dynamic: the product's price; fixed:
@@ -84,11 +90,73 @@ final class ProductViewFactory
      * @param list<array<string, mixed>> $rows
      * @return list<ProductCard>
      */
-    public function cards(array $rows, PriceContext $priceContext): array
+    public function cards(array $rows, PriceContext $priceContext, bool $live = false): array
     {
-        // store prices of the whole listing in one query
-        $this->sitePrices->prime(array_map(static fn(array $row) => (int)$row['uid'], $rows), $priceContext->site);
-        return array_map(fn(array $row) => $this->card($row, $priceContext), $rows);
+        $uids = array_map(static fn(array $row) => (int)$row['uid'], $rows);
+        if ($live) {
+            // store prices of the whole listing in one query
+            $this->sitePrices->prime($uids, $priceContext->site);
+        } else {
+            // the price index answers for the whole listing in one query; products without a row are priced live
+            $this->priceIndex->prime($uids, $priceContext->site, $priceContext->customerGroups, (int)$this->context->getPropertyFromAspect('date', 'timestamp'));
+        }
+        $this->primeImages($rows);
+        try {
+            return array_map(fn(array $row) => $this->card($row, $priceContext, $live), $rows);
+        } finally {
+            $this->cardImages = [];
+        }
+    }
+
+    /**
+     * The first image of every card in two queries (references, files) instead of a few per card. As images(): the
+     * translation's own images win, otherwise those of the default-language record.
+     */
+    private function primeImages(array $rows): void
+    {
+        $this->cardImages = [];
+        $uids = [];
+        foreach ($rows as $row) {
+            $uids[] = (int)($row['_LOCALIZED_UID'] ?? 0);
+            $uids[] = (int)$row['uid'];
+        }
+        $uids = array_values(array_unique(array_filter($uids)));
+        if ($uids === []) {
+            return;
+        }
+        $qb = $this->connectionPool->getQueryBuilderForTable('sys_file_reference');
+        $references = $qb->select('*')->from('sys_file_reference')
+            ->where(
+                $qb->expr()->in('uid_foreign', $qb->createNamedParameter($uids, \Doctrine\DBAL\ArrayParameterType::INTEGER)),
+                $qb->expr()->eq('tablenames', $qb->createNamedParameter(ProductRowRepository::TABLE)),
+                $qb->expr()->eq('fieldname', $qb->createNamedParameter('images')),
+            )
+            ->orderBy('uid_foreign')->addOrderBy('sorting_foreign')
+            ->executeQuery()->fetchAllAssociative();
+        $first = [];
+        foreach ($references as $reference) {
+            $first[(int)$reference['uid_foreign']] ??= $reference;
+        }
+        if ($first !== []) {
+            $fq = $this->connectionPool->getQueryBuilderForTable('sys_file');
+            $fq->getRestrictions()->removeAll();
+            $files = $fq->select('*')->from('sys_file')
+                ->where($fq->expr()->in('uid', $fq->createNamedParameter(array_values(array_unique(array_map(static fn(array $r) => (int)$r['uid_local'], $first))), \Doctrine\DBAL\ArrayParameterType::INTEGER)))
+                ->executeQuery()->fetchAllAssociative();
+            foreach ($files as $file) {
+                // known to the factory: the references below need no query for their file
+                $this->resourceFactory->getFileObject((int)$file['uid'], $file);
+            }
+        }
+        foreach ($rows as $row) {
+            $reference = $first[(int)($row['_LOCALIZED_UID'] ?? 0)] ?? $first[(int)$row['uid']] ?? null;
+            try {
+                $this->cardImages[(int)$row['uid']] = $reference !== null ? $this->resourceFactory->getFileReferenceObject((int)$reference['uid'], $reference) : null;
+            } catch (\Throwable) {
+                // missing file: the card shows the placeholder
+                $this->cardImages[(int)$row['uid']] = null;
+            }
+        }
     }
 
     public function detail(array $row, PriceContext $priceContext, SiteLanguage $language): ProductDetail
@@ -228,14 +296,30 @@ final class ProductViewFactory
     }
 
     /** @param array<string, mixed> $row */
-    private function card(array $row, PriceContext $priceContext): ProductCard
+    private function card(array $row, PriceContext $priceContext, bool $live = true): ProductCard
     {
         $type = (string)$row['product_type'];
         $swatches = [];
         $variantCount = 0;
         $inStock = self::available($row);
         $backorder = $inStock && (int)$row['stock'] <= 0;
-        if ($type === 'configurable') {
+        $indexed = $live ? null : $this->priceIndex->find((int)$row['uid']);
+        $price = null;
+        if ($indexed !== null) {
+            // what the price index computed for this store and customer group (no variant queries, no pricing)
+            $variantCount = (int)$indexed['variant_count'];
+            $inStock = (bool)$indexed['in_stock'];
+            $backorder = (bool)$indexed['backorder'];
+            foreach (array_filter(explode(',', (string)$indexed['swatches'])) as $option) {
+                $view = $this->presenter->option((int)$option);
+                if ($view?->swatch !== null) {
+                    $swatches[] = $view;
+                }
+            }
+            $price = (int)$indexed['has_price'] === 1
+                ? new DisplayPrice(new \WapplerSystems\Commerce\Pricing\Amount((string)$indexed['price']), new \WapplerSystems\Commerce\Pricing\Amount((string)$indexed['regular']), (bool)$indexed['is_from'])
+                : null;
+        } elseif ($type === 'configurable') {
             $variants = $this->catalog->findVariants((int)$row['uid']);
             $variantCount = count($variants);
             $inStock = array_filter($variants, self::available(...)) !== [];
@@ -247,9 +331,11 @@ final class ProductViewFactory
             $inStock = true;
             $backorder = false;
         }
-        $images = $this->images($row);
+        $images = array_key_exists((int)$row['uid'], $this->cardImages) ? array_filter([$this->cardImages[(int)$row['uid']]]) : $this->images($row);
         $tracksStock = $type === 'configurable' || ($this->types->has($type) && $this->types->get($type)->hasOwnStock());
-        $price = $this->displayPrice($row, $priceContext);
+        if ($indexed === null) {
+            $price = $this->displayPrice($row, $priceContext);
+        }
         $msrp = $row['msrp'] ?? null;
         $msrp = $msrp !== null && $price !== null && bccomp((string)$msrp, $price->price, 2) > 0 ? bcadd((string)$msrp, '0', 2) : '';
         return new ProductCard(

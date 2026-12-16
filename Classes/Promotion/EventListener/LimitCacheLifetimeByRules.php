@@ -15,13 +15,23 @@ use WapplerSystems\Commerce\Promotion\PriceRuleRepository;
  * future count, so without timed rules nothing changes.
  */
 #[AsEventListener(identifier: 'ws-commerce/limit-cache-lifetime-by-rules')]
-final readonly class LimitCacheLifetimeByRules
+final class LimitCacheLifetimeByRules
 {
-    public function __construct(private ConnectionPool $connectionPool) {}
+    /** @var array<int, int|false|null> now => next time (once per request: the event fires per cached element) */
+    private array $next = [];
+
+    public function __construct(private readonly ConnectionPool $connectionPool) {}
 
     public function __invoke(ModifyCacheLifetimeForPageEvent $event): void
     {
         $now = (int)$event->getContext()->getPropertyFromAspect('date', 'timestamp');
+        if (array_key_exists($now, $this->next)) {
+            $next = $this->next[$now];
+            if ($next !== null && $next !== false && (int)$next > $now) {
+                $event->setCacheLifetime(max(1, min($event->getCacheLifetime(), (int)$next - $now)));
+            }
+            return;
+        }
         $qb = $this->connectionPool->getQueryBuilderForTable(PriceRuleRepository::TABLE);
         $qb->getRestrictions()->removeAll();
         $next = $qb->selectLiteral(
@@ -36,6 +46,7 @@ final readonly class LimitCacheLifetimeByRules
             )
             ->executeQuery()
             ->fetchOne();
+        $this->next[$now] = $next;
         if ($next !== null && $next !== false && (int)$next > $now) {
             $event->setCacheLifetime(max(1, min($event->getCacheLifetime(), (int)$next - $now)));
         }

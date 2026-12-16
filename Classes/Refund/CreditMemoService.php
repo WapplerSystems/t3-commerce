@@ -54,6 +54,7 @@ final readonly class CreditMemoService
         private \WapplerSystems\Commerce\Invoice\ZugferdPdfGenerator $pdfs,
         private \WapplerSystems\Commerce\Inventory\StockRepository $stocks,
         private \WapplerSystems\Commerce\Payment\OnlineRefundService $onlineRefunds,
+        private readonly \WapplerSystems\Commerce\Search\SearchIndexQueue $indexQueue,
     ) {}
 
     /**
@@ -258,6 +259,7 @@ final readonly class CreditMemoService
         if ($restocked !== []) {
             $tags = array_map(static fn(int $uid) => ProductRowRepository::TABLE . '_' . $uid, array_unique($restocked));
             $this->cacheManager->flushCachesInGroupByTags('pages', [...$tags, ProductRowRepository::TABLE]);
+            $this->indexQueue->products(array_values(array_unique($restocked)));
         }
         foreach ($lines as $line) {
             if ($line['fully']) {

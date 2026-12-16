@@ -60,6 +60,7 @@ final class OrderWorkflow
         private readonly Context $context,
         private readonly LoggerInterface $logger,
         private readonly \WapplerSystems\Commerce\Inventory\StockRepository $stocks,
+        private readonly \WapplerSystems\Commerce\Search\SearchIndexQueue $indexQueue,
     ) {}
 
     /** Is there a customer mail for this change? (the module offers the checkbox only then) */
@@ -149,6 +150,8 @@ final class OrderWorkflow
             // stock back above 0: detail pages and listings may show "in stock" again
             $tags = array_map(static fn(int $uid) => ProductRowRepository::TABLE . '_' . $uid, $restocked);
             $this->cacheManager->flushCachesInGroupByTags('pages', [...$tags, ProductRowRepository::TABLE]);
+            // availability in the price and search index
+            $this->indexQueue->products($restocked);
         }
         $user?->writelog(
             SystemLogType::DB,

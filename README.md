@@ -1157,6 +1157,28 @@ per customer and product.
   with flushing the product's pages.
 - **Structured data**: `aggregateRating` and the latest reviews in the product's JSON-LD (stars in search results).
 
+## Price index (performance)
+
+Listings do not price products on every request. `tx_wscommerce_price_index` holds per product, store and customer
+group with own prices (0 = guests) what a card shows: display price ("from" price of configurable products and
+bundles, with special prices, tier prices from 1 piece and catalog rules), availability, swatches, number of variants
+(Magento: `catalog_product_index_price`). A listing reads it in one query; its card images in two more.
+Measured with the Magento sample data (11 configurable jackets, 15 variants each, page cache empty): 924 → 122
+queries, 534 → 169 ms.
+
+- **Changes** reach the index at once: saving a product, variant, tier price or value, the REST API, orders that sell
+  the last piece, cancellations and credit memos that restock (`SearchIndexQueue` removes the rows, the
+  `ReindexProductsMessage` recomputes them – synchronously, or by the worker when the shop messages go to a queue).
+  Global changes (price rules, attributes, categories) empty the index.
+- **A product without a row** – new, after a global change, not yet indexed – is priced live like before: slower,
+  never wrong. A row is also used only until `valid_until`, the next moment its values change by time (special price
+  from / to, start / end time of the product or a variant, start / end of a catalog rule).
+- **Scheduler, every minute:** `vendor/bin/typo3 wscommerce:price:index` recomputes the rows that ran out (and updates
+  search index and cached pages of these products) and fills missing rows in portions (`--limit`, default 500).
+  `--rebuild` recomputes everything, `--product=1,2` single products.
+- Cached pages expire at the next special price, rule or product start / end time; listings are flushed when a
+  product changes. The detail page and the cart always price live (variant table, quantities, options).
+
 ## Product search (Meilisearch)
 
 Content element **Product search** (`wscommerce_productsearch`, not cached): text search with typo tolerance, filters

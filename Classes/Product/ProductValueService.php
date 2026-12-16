@@ -93,7 +93,8 @@ final class ProductValueService
         });
 
         if ($changes !== []) {
-            $this->cacheManager->flushCachesInGroupByTags('pages', [self::PRODUCT_TABLE . '_' . $product]);
+            // the product's pages and the listings (swatches and values on the cards)
+            $this->cacheManager->flushCachesInGroupByTags('pages', [self::PRODUCT_TABLE . '_' . $product, self::PRODUCT_TABLE]);
             $this->writeLog($row, $language, $changes);
             $this->eventDispatcher->dispatch(new ProductValuesChangedEvent($product, $language, $changes, $site));
         }
