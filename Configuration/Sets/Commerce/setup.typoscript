@@ -39,6 +39,19 @@ lib.commerceReviewForm {
     pluginName = ReviewForm
 }
 
+# the review form alone (page type 1797440): the cached detail page loads it when the reviews come into view
+# (review-form.js), so the per-visitor form costs no uncached work on every product view; the URL carries the product
+# (tx_wscommerce_reviewform[product], with cHash). Without JavaScript the detail page links here.
+wscommerceReviewForm = PAGE
+wscommerceReviewForm {
+    typeNum = 1797440
+    # a whole document: its head carries the scripts the form registers (spam shield, conditions); review-form.js
+    # takes the body and loads those scripts once, and without JavaScript it is a page of its own
+    config.additionalHeaders.20.header = X-Robots-Tag: noindex
+    meta.robots = noindex
+    10 < lib.commerceReviewForm
+}
+
 # mini cart for the page header of a theme: lib.commerceMiniCart (<f:cObject typoscriptObjectPath="lib.commerceMiniCart" />)
 lib.commerceMiniCart = EXTBASEPLUGIN
 lib.commerceMiniCart {

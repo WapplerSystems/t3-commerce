@@ -29,13 +29,18 @@ final class ReviewFormController extends ActionController
     {
         $site = $this->request->getAttribute('site');
         $settings = ReviewSettings::fromSite($site);
-        $uid = (int)($this->request->getAttribute('currentContentObject')?->data['product'] ?? 0);
+        // in the detail page: data "product"; loaded on its own (page type 1797440): the plugin argument
+        $uid = (int)($this->request->getAttribute('currentContentObject')?->data['product'] ?? 0)
+            ?: ($this->request->hasArgument('product') ? (int)$this->request->getArgument('product') : 0);
         $row = $uid > 0 && $settings->enabled ? $this->catalog->findByUid($uid) : null;
         if ($row === null) {
             return $this->htmlResponse('');
         }
         // reviews belong to the default language product
         $product = (int)($row['l10n_parent'] ?? 0) ?: (int)$row['uid'];
+        // back to the product page (also when the form came through its own page type)
+        $redirect = (string)$this->uriBuilder->reset()->setCreateAbsoluteUri(true)->setTargetPageType(0)
+            ->uriFor('show', ['product' => (int)$row['uid']], 'Product', 'WsCommerce', 'ProductDetail');
         $user = $this->request->getAttribute('frontend.user');
         $userRow = $user instanceof FrontendUserAuthentication && is_array($user->user) ? $user->user : [];
         $feUser = (int)($userRow['uid'] ?? 0);
@@ -55,6 +60,8 @@ final class ReviewFormController extends ActionController
                 'persistenceIdentifier' => (string)\WapplerSystems\Commerce\Store\StoreSettings::of($site)->get('commerce.forms.review', 'EXT:ws_commerce/Resources/Private/Forms/Review.form.yaml'),
                 'factory' => ReviewFormFactory::class,
                 'override' => [
+                    // post back to the URL the form came from (page type 1797440 with the product), not the bare page
+                    'renderingOptions' => ['addQueryString' => 'untrusted', 'argumentsToBeExcludedFromQueryString' => ['cHash']],
                     AbstractCommerceFormFactory::CONTEXT => [
                         'product' => $product,
                         'productTitle' => (string)$row['title'],
@@ -62,7 +69,7 @@ final class ReviewFormController extends ActionController
                         'loggedIn' => $feUser > 0,
                         'author' => $author,
                         'verified' => $bought,
-                        'redirect' => (string)$this->request->getAttribute('normalizedParams')?->getRequestUrl() . '#reviews',
+                        'redirect' => $redirect . '#reviews',
                         'flashQueue' => $this->getFlashMessageQueue()->getIdentifier(),
                     ],
                 ],

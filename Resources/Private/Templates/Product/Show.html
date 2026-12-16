@@ -213,7 +213,12 @@
                     </f:then>
                     <f:else><p class="wsc-empty"><f:translate key="review.none" extensionName="WsCommerce" /></p></f:else>
                 </f:if>
-                <f:cObject typoscriptObjectPath="lib.commerceReviewForm" data="{product: detail.product.uid}" />
+                <f:comment>The form differs per visitor: loaded when the reviews come into view (review-form.js, page type 1797440), so this page stays fully cached</f:comment>
+                <f:variable name="reviewFormUrl"><f:uri.page pageType="1797440" additionalParams="{tx_wscommerce_reviewform: {product: detail.product.uid}}" /></f:variable>
+                <div class="wsc-review-slot" data-wsc-review-form="{reviewFormUrl}" data-wsc-review-label="{f:translate(key: 'review.write', extensionName: 'WsCommerce')}" aria-live="polite">
+                    <noscript><a class="wsc-button wsc-button--secondary" href="{reviewFormUrl}" rel="nofollow"><f:translate key="review.write" extensionName="WsCommerce" /></a></noscript>
+                </div>
+                <f:asset.script identifier="ws-commerce-review-form" src="EXT:ws_commerce/Resources/Public/JavaScript/review-form.js" defer="1" />
             </section>
         </f:if>
 

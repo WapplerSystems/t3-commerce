@@ -1166,8 +1166,12 @@ purchase" and the shop's answer) and a "Write a review" block; listings show the
 `customers` (any logged-in customer) or `everyone` (guests with name field and the fork's spam protection). One review
 per customer and product.
 
-- **Form**: EXT:form (`Review.form.yaml`, site setting `commerce.forms.review`), rendered not cached inside the cached
-  detail page (`lib.commerceReviewForm`, data `product`), finisher `CommerceSaveReview`.
+- **Form**: EXT:form (`Review.form.yaml`, site setting `commerce.forms.review`), finisher `CommerceSaveReview`. It
+  differs per visitor, so the detail page stays fully cached and only holds a slot: `review-form.js` loads the form
+  (page type `1797440`, `lib.commerceReviewForm`, product as `tx_wscommerce_reviewform[product]`) when the reviews come
+  into view, sends it in the background (errors come back in place, on success the page reloads at `#reviews` with
+  the thank-you note) and loads the form's own scripts (spam shield, conditions). Without JavaScript a link opens the
+  form as a page of its own. A theme that embeds `lib.commerceReviewForm` itself (data `product`) still works.
 - **Moderation** (`commerce.reviews.moderation`, default on): new reviews stay hidden until approved – in the product,
   tab *Reviews* (switch "approved", the shop's answer), or in the list module. `commerce.reviews.notify` mails the shop.
 - **Figures**: average and count of the approved reviews are kept on the product (`rating_average`, `rating_count`,

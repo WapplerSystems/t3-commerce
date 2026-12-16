@@ -27,6 +27,9 @@ final class PriceCalculator
 {
     private const TIER_TABLE = 'tx_wscommerce_domain_model_tierprice';
 
+    /** @var array<int, list<array<string, mixed>>> product => all its tier prices, while primed (see primeTierPrices) */
+    private array $tiers = [];
+
     public function __construct(
         private readonly ConnectionPool $connectionPool,
         private readonly EventDispatcherInterface $eventDispatcher,
@@ -79,9 +82,50 @@ final class PriceCalculator
         return ($from === 0 || $from <= $now) && ($to === 0 || $now < $to);
     }
 
+    /**
+     * Loads the tier prices of these products in one query (a product page prices all its variants, several times).
+     * Only until resetTierPrices(): the caller scopes it, so long-running processes never price with old rows.
+     *
+     * @param list<int> $products
+     */
+    public function primeTierPrices(array $products): void
+    {
+        $products = array_values(array_unique(array_filter($products)));
+        if ($products === []) {
+            return;
+        }
+        foreach ($products as $product) {
+            $this->tiers[$product] = [];
+        }
+        $qb = $this->connectionPool->getQueryBuilderForTable(self::TIER_TABLE);
+        $qb->getRestrictions()->removeAll()->add(new DeletedRestriction());
+        $rows = $qb->select('product', 'site', 'customer_group', 'min_qty', 'value', 'value_type')
+            ->from(self::TIER_TABLE)
+            ->where($qb->expr()->in('product', $qb->createNamedParameter($products, ArrayParameterType::INTEGER)))
+            ->executeQuery()->fetchAllAssociative();
+        foreach ($rows as $row) {
+            $this->tiers[(int)$row['product']][] = $row;
+        }
+    }
+
+    public function resetTierPrices(): void
+    {
+        $this->tiers = [];
+    }
+
     /** @return list<array{value: string, value_type: string}> */
     private function findTierPrices(int $product, PriceContext $context): array
     {
+        if (array_key_exists($product, $this->tiers)) {
+            // the conditions of the query below
+            $groups = [0, ...$context->customerGroups];
+            return array_values(array_map(
+                static fn(array $row) => ['value' => (string)$row['value'], 'value_type' => (string)$row['value_type']],
+                array_filter($this->tiers[$product], static fn(array $row) => in_array((string)$row['site'], ['', $context->site], true)
+                    && in_array((int)$row['customer_group'], $groups, true)
+                    && bccomp((string)$row['min_qty'], (string)$context->quantity, 4) <= 0),
+            ));
+        }
         $qb = $this->connectionPool->getQueryBuilderForTable(self::TIER_TABLE);
         $qb->getRestrictions()->removeAll()->add(new DeletedRestriction());
         return $qb->select('value', 'value_type')

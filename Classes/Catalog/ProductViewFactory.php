@@ -46,6 +46,8 @@ final class ProductViewFactory
         private readonly \WapplerSystems\Commerce\Cart\BundleResolver $bundles,
         private readonly \WapplerSystems\Commerce\Pricing\PriceIndex\PriceIndexRepository $priceIndex,
         private readonly \WapplerSystems\Commerce\Product\ProductImages $productImages,
+        private readonly \WapplerSystems\Commerce\Pricing\PriceCalculator $priceCalculator,
+        private readonly \WapplerSystems\Commerce\Promotion\ProductFactsProvider $facts,
     ) {}
 
     /** @var array<int, FileReference|null> product uid => first image of the listing being built */
@@ -109,6 +111,15 @@ final class ProductViewFactory
 
     public function detail(array $row, PriceContext $priceContext, SiteLanguage $language): ProductDetail
     {
+        try {
+            return $this->buildDetail($row, $priceContext, $language);
+        } finally {
+            $this->priceCalculator->resetTierPrices();
+        }
+    }
+
+    private function buildDetail(array $row, PriceContext $priceContext, SiteLanguage $language): ProductDetail
+    {
         $uid = (int)$row['uid'];
         $set = (int)$row['attribute_set'];
         $values = $this->values->findForProduct($uid, $this->languageId());
@@ -126,6 +137,11 @@ final class ProductViewFactory
         $variants = [];
         if ($row['product_type'] === 'configurable') {
             $variantRows = $this->catalog->findVariants($uid);
+            // every variant is priced (variant table, from price): their prices and rule facts in a few queries
+            $variantUids = array_map(static fn(array $v) => (int)$v['uid'], $variantRows);
+            $this->sitePrices->prime([$uid, ...$variantUids], $priceContext->site);
+            $this->priceCalculator->primeTierPrices([$uid, ...$variantUids]);
+            $this->facts->primeVariants($row, $variantRows);
             $variantValues = $this->values->findForProducts(array_map(static fn(array $v) => (int)$v['uid'], $variantRows), $this->languageId());
             // only axes the variants actually use: a set may offer colour and size, a product vary in size only
             $axisUids = array_values(array_filter(

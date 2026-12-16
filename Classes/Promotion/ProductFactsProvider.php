@@ -41,6 +41,40 @@ final class ProductFactsProvider
     }
 
     /**
+     * Facts of the variants of one product at once (product page): one category query instead of two per variant.
+     *
+     * @param array<string, mixed> $parent raw row of the configurable product
+     * @param list<array<string, mixed>> $variants raw rows of its variants
+     */
+    public function primeVariants(array $parent, array $variants): void
+    {
+        $variants = array_values(array_filter($variants, fn(array $v) => !isset($this->cache[(int)$v['uid']])));
+        if ($variants === []) {
+            return;
+        }
+        $qb = $this->connectionPool->getQueryBuilderForTable('sys_category_record_mm');
+        $rows = $qb->select('uid_local', 'uid_foreign')->from('sys_category_record_mm')
+            ->where(
+                $qb->expr()->eq('tablenames', $qb->createNamedParameter(ProductRowRepository::TABLE)),
+                $qb->expr()->eq('fieldname', $qb->createNamedParameter('categories')),
+                $qb->expr()->in('uid_foreign', $qb->createNamedParameter([(int)$parent['uid'], ...array_map(static fn(array $v) => (int)$v['uid'], $variants)], ArrayParameterType::INTEGER)),
+            )
+            ->executeQuery()->fetchAllAssociative();
+        $categories = [];
+        foreach ($rows as $row) {
+            $categories[(int)$row['uid_foreign']][] = (int)$row['uid_local'];
+        }
+        foreach ($variants as $variant) {
+            $own = [$variant, $parent];
+            $this->cache[(int)$variant['uid']] = new ProductFacts(
+                array_values(array_unique(array_map(static fn(array $row) => (string)$row['product_type'], $own))),
+                array_values(array_unique(array_filter(array_map(static fn(array $row) => strtoupper(trim((string)$row['sku'])), $own)))),
+                array_values(array_unique([...$categories[(int)$variant['uid']] ?? [], ...$categories[(int)$parent['uid']] ?? []])),
+            );
+        }
+    }
+
+    /**
      * @param list<int> $products
      * @return list<int>
      */
