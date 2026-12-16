@@ -351,7 +351,9 @@ final class AttributeEditorTest extends CommerceTestCase
             preg_quote(F::general($this->contentUid), '/') . ', ' .
             preg_quote(F::general($this->dishwasherUid), '/') . ', --div--;Variante, ' .
             preg_quote(F::general($this->colorUid), '/') . '/';
-        self::assertSame(true, (bool)preg_match($pattern, $showitem), 'group tabs after General');
+        self::assertSame(true, (bool)preg_match($pattern, $showitem), 'group tabs of the set');
+        $position = static fn(string $needle) => strpos($showitem, $needle);
+        self::assertTrue($position('product.tab.inventory') < $position('--div--;Allgemein, ') && $position('--div--;Allgemein, ') < $position('product.tab.media'), 'after prices and stock, before the images');
 
         $storeSites = new StoreSites($this->get(SiteFinder::class));
         self::assertSame(count($storeSites->all()), substr_count($showitem, 'Store:'), 'store tab per site');

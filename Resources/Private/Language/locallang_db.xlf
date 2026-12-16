@@ -1407,7 +1407,7 @@
 			<trans-unit id="product.meta_title.description"><source>Title in search results and the browser tab. Empty: the product title.</source></trans-unit>
 			<trans-unit id="product.meta_description"><source>Meta description (SEO)</source></trans-unit>
 			<trans-unit id="product.meta_description.description"><source>Text in search results (about 150 characters). Empty: the start of the short description or description.</source></trans-unit>
-			<trans-unit id="product.tab.seo"><source>SEO</source></trans-unit>
+			<trans-unit id="product.tab.seo"><source>SEO and reviews</source></trans-unit>
 					<trans-unit id="product.msrp"><source>Suggested retail price (MSRP)</source></trans-unit>
 			<trans-unit id="product.msrp.description"><source>Shown as comparison price ("MSRP") when the price is lower.</source></trans-unit>
 					<trans-unit id="shippingmethod.value_rates"><source>Prices by order value</source></trans-unit>
@@ -1424,6 +1424,25 @@
 			<trans-unit id="product.visibility.2"><source>Catalog</source></trans-unit>
 			<trans-unit id="product.visibility.3"><source>Search</source></trans-unit>
 			<trans-unit id="product.visibility.4"><source>Catalog and search</source></trans-unit>
+			<trans-unit id="product.tab.prices"><source>Prices</source></trans-unit>
+			<trans-unit id="product.tab.inventory"><source>Stock and shipping</source></trans-unit>
+			<trans-unit id="product.tab.variants"><source>Variants</source></trans-unit>
+			<trans-unit id="product.tab.availability"><source>Availability</source></trans-unit>
+			<trans-unit id="product.palette.special"><source>Special price</source></trans-unit>
+			<trans-unit id="product.palette.quantities"><source>Quantities per order line</source></trans-unit>
+			<trans-unit id="product.palette.schedule"><source>Published in this period</source></trans-unit>
+			<trans-unit id="product.variants"><source>Variants</source></trans-unit>
+			<trans-unit id="product.variantList.saveFirst"><source>Save the product first, then its variants can be added here.</source></trans-unit>
+			<trans-unit id="product.variantList.matrix"><source>Edit prices and stock in the variant matrix</source></trans-unit>
+			<trans-unit id="product.variantList.new"><source>New variant</source></trans-unit>
+			<trans-unit id="product.variantList.none"><source>No variants yet.</source></trans-unit>
+			<trans-unit id="product.variantList.sku"><source>SKU</source></trans-unit>
+			<trans-unit id="product.variantList.price"><source>Price</source></trans-unit>
+			<trans-unit id="product.variantList.stock"><source>Stock</source></trans-unit>
+			<trans-unit id="product.variantList.status"><source>Status</source></trans-unit>
+			<trans-unit id="product.variantList.special"><source>Special price</source></trans-unit>
+			<trans-unit id="product.variantList.hidden"><source>Hidden</source></trans-unit>
+			<trans-unit id="product.variantList.active"><source>Active</source></trans-unit>
 		</body>
 	</file>
 </xliff>

@@ -23,6 +23,14 @@ history and the reference index work out of the box. An attribute defines its in
 integer, decimal, yes/no, date, select, multiselect), a unit and flags: required, value per language,
 filterable, searchable, sortable, comparable, variant axis. Groups become tabs when editing a product.
 
+**The product form** is organised by task, each type showing only what applies: General (type, set, title, SKU,
+URL, texts, categories), Prices (price, MSRP, tax class, price on request, special price with period, tier and store
+prices), Stock and shipping (stock, backorders, quantity limits, stock per warehouse, weight and dimensions), for
+configurable products Variants (overview with axis values, price and stock; links to the variant matrix and to a new
+variant with parent and set filled in), then the attribute tabs of the set, Media, the type's own parts (bundle
+options, downloads, grouped products), custom options, linked products, SEO and reviews, Availability (status,
+visibility, period, stores, language).
+
 **Products** are managed in the module **Shop > Products** (folder chosen in the page tree, Magento's
 Catalog > Products): main products with image, SKU, type, attribute set, price (configurable: range of the variants),
 stock and visibility; search by title or SKU – also the SKU of a variant –, filters for type, set, category, stock,

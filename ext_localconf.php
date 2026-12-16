@@ -164,6 +164,12 @@ $GLOBALS['TYPO3_CONF_VARS']['MAIL']['templateRootPaths'][1765500] = 'EXT:ws_comm
 $GLOBALS['TYPO3_CONF_VARS']['MAIL']['layoutRootPaths'][1765500] = 'EXT:ws_commerce/Resources/Private/Layouts/Email/';
 
 // condition trees of the cart rules (conditions / actions)
+// variants tab of a configurable product
+$GLOBALS['TYPO3_CONF_VARS']['SYS']['formEngine']['nodeRegistry'][1797440001] = [
+    'nodeName' => 'wscommerceVariantList',
+    'priority' => 40,
+    'class' => \WapplerSystems\Commerce\Backend\Form\Element\VariantListElement::class,
+];
 $GLOBALS['TYPO3_CONF_VARS']['SYS']['formEngine']['nodeRegistry'][1765720001] = [
     'nodeName' => 'wscommerceRuleConditions',
     'priority' => 40,

@@ -1857,7 +1857,7 @@
 			<trans-unit id="product.meta_title.description"><source>Title in search results and the browser tab. Empty: the product title.</source><target>Titel in Suchergebnissen und im Browser-Tab. Leer: der Produkttitel.</target></trans-unit>
 			<trans-unit id="product.meta_description"><source>Meta description (SEO)</source><target>Meta-Beschreibung (SEO)</target></trans-unit>
 			<trans-unit id="product.meta_description.description"><source>Text in search results (about 150 characters). Empty: the start of the short description or description.</source><target>Text in Suchergebnissen (etwa 150 Zeichen). Leer: der Anfang der Kurzbeschreibung oder Beschreibung.</target></trans-unit>
-			<trans-unit id="product.tab.seo"><source>SEO</source><target>SEO</target></trans-unit>
+			<trans-unit id="product.tab.seo"><source>SEO and reviews</source><target>SEO und Bewertungen</target></trans-unit>
 					<trans-unit id="product.msrp"><source>Suggested retail price (MSRP)</source><target>Unverbindliche Preisempfehlung (UVP)</target></trans-unit>
 			<trans-unit id="product.msrp.description"><source>Shown as comparison price ("MSRP") when the price is lower.</source><target>Wird als Vergleichspreis („UVP“) gezeigt, wenn der Preis darunter liegt.</target></trans-unit>
 					<trans-unit id="shippingmethod.value_rates"><source>Prices by order value</source><target>Preise nach Bestellwert</target></trans-unit>
@@ -1874,6 +1874,25 @@
 			<trans-unit id="product.visibility.2"><source>Catalog</source><target>Katalog</target></trans-unit>
 			<trans-unit id="product.visibility.3"><source>Search</source><target>Suche</target></trans-unit>
 			<trans-unit id="product.visibility.4"><source>Catalog and search</source><target>Katalog und Suche</target></trans-unit>
+			<trans-unit id="product.tab.prices"><source>Prices</source><target>Preise</target></trans-unit>
+			<trans-unit id="product.tab.inventory"><source>Stock and shipping</source><target>Lager und Versand</target></trans-unit>
+			<trans-unit id="product.tab.variants"><source>Variants</source><target>Varianten</target></trans-unit>
+			<trans-unit id="product.tab.availability"><source>Availability</source><target>Verfügbarkeit</target></trans-unit>
+			<trans-unit id="product.palette.special"><source>Special price</source><target>Sonderpreis</target></trans-unit>
+			<trans-unit id="product.palette.quantities"><source>Quantities per order line</source><target>Mengen je Bestellposition</target></trans-unit>
+			<trans-unit id="product.palette.schedule"><source>Published in this period</source><target>Veröffentlicht in diesem Zeitraum</target></trans-unit>
+			<trans-unit id="product.variants"><source>Variants</source><target>Varianten</target></trans-unit>
+			<trans-unit id="product.variantList.saveFirst"><source>Save the product first, then its variants can be added here.</source><target>Bitte das Produkt zuerst speichern, danach lassen sich hier Varianten anlegen.</target></trans-unit>
+			<trans-unit id="product.variantList.matrix"><source>Edit prices and stock in the variant matrix</source><target>Preise und Bestand in der Varianten-Matrix bearbeiten</target></trans-unit>
+			<trans-unit id="product.variantList.new"><source>New variant</source><target>Neue Variante</target></trans-unit>
+			<trans-unit id="product.variantList.none"><source>No variants yet.</source><target>Noch keine Varianten.</target></trans-unit>
+			<trans-unit id="product.variantList.sku"><source>SKU</source><target>Artikelnummer</target></trans-unit>
+			<trans-unit id="product.variantList.price"><source>Price</source><target>Preis</target></trans-unit>
+			<trans-unit id="product.variantList.stock"><source>Stock</source><target>Bestand</target></trans-unit>
+			<trans-unit id="product.variantList.status"><source>Status</source><target>Status</target></trans-unit>
+			<trans-unit id="product.variantList.special"><source>Special price</source><target>Sonderpreis</target></trans-unit>
+			<trans-unit id="product.variantList.hidden"><source>Hidden</source><target>Verborgen</target></trans-unit>
+			<trans-unit id="product.variantList.active"><source>Active</source><target>Aktiv</target></trans-unit>
 		</body>
 	</file>
 </xliff>

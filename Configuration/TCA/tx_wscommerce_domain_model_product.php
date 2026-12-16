@@ -2,14 +2,18 @@
 
 $ll = 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_db.xlf:product';
 
-$general = '--div--;core.form.tabs:general, product_type, title, slug, sku, attribute_set, visibility, request_only, short_description, description';
-$seo = '--div--;' . $ll . '.tab.seo, meta_title, meta_description';
+// Tabs by task (Magento's product form): what the product is, what it costs, stock and shipping, then the attribute
+// tabs of its set (inserted before "Images" by Backend\Form\ProductAttributeFields), images, type-specific parts,
+// options, links, SEO, availability. Each type shows only what applies to it.
+$general = '--div--;core.form.tabs:general, --palette--;;identity, short_description, description, categories';
+$prices = '--div--;' . $ll . '.tab.prices, --palette--;;prices, --palette--;;special, tier_prices, site_prices';
+$inventory = '--div--;' . $ll . '.tab.inventory, --palette--;;stock, --palette--;;quantities, stock_items';
+$variants = '--div--;' . $ll . '.tab.variants, variants';
 $media = '--div--;' . $ll . '.tab.media, images';
-$links = '--div--;' . $ll . '.tab.links, links_related, links_upsell, links_crosssell';
 $options = '--div--;' . $ll . '.tab.custom_options, custom_options';
-$tier = '--div--;' . $ll . '.tab.tier_prices, tier_prices';
-$sitePrices = '--div--;' . $ll . '.tab.site_prices, site_prices';
-$rest = $seo . ', --div--;' . $ll . '.tab.reviews, --palette--;;rating, reviews, --div--;core.form.tabs:categories, categories, --div--;' . $ll . '.tab.sites, sites, --div--;core.form.tabs:access, hidden, starttime, endtime, --div--;core.form.tabs:language, sys_language_uid, l10n_parent';
+$links = '--div--;' . $ll . '.tab.links, links_related, links_upsell, links_crosssell';
+$rest = '--div--;' . $ll . '.tab.seo, meta_title, meta_description, --palette--;;rating, reviews, '
+    . '--div--;' . $ll . '.tab.availability, --palette--;;status, --palette--;;schedule, sites, --palette--;;language';
 
 return [
     'ctrl' => [
@@ -190,6 +194,11 @@ return [
                 'foreign_table' => 'tx_wscommerce_domain_model_attributeset',
                 'items' => [['label' => '', 'value' => 0]],
             ],
+        ],
+        // virtual (no column): overview of the variants with links to the matrix (Backend\Form\Element\VariantListElement)
+        'variants' => [
+            'label' => $ll . '.variants',
+            'config' => ['type' => 'user', 'renderType' => 'wscommerceVariantList'],
         ],
         'parent' => [
             'label' => $ll . '.parent',
@@ -394,21 +403,27 @@ return [
         ],
     ],
     'types' => [
-        // own price, stock and weight; may be a variant of a configurable product
-        'simple' => ['showitem' => implode(', ', [$general, '--palette--;;prices, --palette--;;stock, --palette--;;dimensions, stock_items, parent', $sitePrices, $media, $options, $tier, $links, $rest])],
-        // price, stock and SKU live on the child products (parent field)
-        'configurable' => ['showitem' => implode(', ', [$general, $media, $options, $links, $rest])],
+        // own price, stock and weight; may be a variant of a configurable product (parent)
+        'simple' => ['showitem' => implode(', ', [$general, $prices, $inventory . ', --palette--;;dimensions, parent', $media, $options, $links, $rest])],
+        // price, stock and SKU live on the variants: overview and matrix in the variants tab
+        'configurable' => ['showitem' => implode(', ', [$general, $variants, $media, $options, $links, $rest])],
         // no shipping, no weight
-        'virtual' => ['showitem' => implode(', ', [$general, '--palette--;;prices, stock, stock_items', $sitePrices, $media, $options, $tier, $links, $rest])],
-        'downloadable' => ['showitem' => implode(', ', [$general, '--palette--;;prices', $sitePrices, '--div--;' . $ll . '.tab.downloads, downloadable_links', $media, $tier, $links, $rest])],
+        'virtual' => ['showitem' => implode(', ', [$general, $prices, $inventory, $media, $options, $links, $rest])],
+        'downloadable' => ['showitem' => implode(', ', [$general, $prices, '--div--;' . $ll . '.tab.downloads, downloadable_links', $media, $links, $rest])],
         // container for independent products, each one becomes its own cart line
         'grouped' => ['showitem' => implode(', ', [$general, '--div--;' . $ll . '.tab.grouped, links_grouped', $media, $links, $rest])],
-        'bundle' => ['showitem' => implode(', ', [$general, 'price_type, --palette--;;prices', $sitePrices, '--div--;' . $ll . '.tab.bundle, bundle_options', $media, $options, $links, $rest])],
+        'bundle' => ['showitem' => implode(', ', [$general, str_replace('--palette--;;prices', 'price_type, --palette--;;prices', $prices), '--div--;' . $ll . '.tab.bundle, bundle_options', $media, $options, $links, $rest])],
     ],
     'palettes' => [
-        'prices' => ['showitem' => 'price, special_price, msrp, tax_class, --linebreak--, special_from, special_to'],
+        'identity' => ['showitem' => 'product_type, attribute_set, --linebreak--, title, sku, --linebreak--, slug'],
+        'prices' => ['showitem' => 'price, msrp, tax_class, --linebreak--, request_only'],
+        'special' => ['label' => $ll . '.palette.special', 'showitem' => 'special_price, special_from, special_to'],
+        'stock' => ['showitem' => 'stock, backorders'],
+        'quantities' => ['label' => $ll . '.palette.quantities', 'showitem' => 'min_sale_qty, max_sale_qty, qty_increments'],
+        'dimensions' => ['label' => $ll . '.dimensions', 'showitem' => 'weight, length, width, height'],
         'rating' => ['showitem' => 'rating_average, rating_count'],
-        'stock' => ['showitem' => 'stock, backorders, weight, --linebreak--, min_sale_qty, max_sale_qty, qty_increments'],
-        'dimensions' => ['label' => $ll . '.dimensions', 'showitem' => 'length, width, height'],
+        'status' => ['showitem' => 'hidden, visibility'],
+        'schedule' => ['label' => $ll . '.palette.schedule', 'showitem' => 'starttime, endtime'],
+        'language' => ['showitem' => 'sys_language_uid, l10n_parent'],
     ],
 ];

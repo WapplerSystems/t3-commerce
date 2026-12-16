@@ -28,6 +28,8 @@ use WapplerSystems\Commerce\Value\ValueRepository;
  */
 final readonly class ProductAttributeFields implements FormDataProviderInterface
 {
+    private const MEDIA_TAB = 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_db.xlf:product.tab.media';
+
     private const LL = 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_db.xlf:';
 
     public function __construct(
@@ -105,11 +107,15 @@ final readonly class ProductAttributeFields implements FormDataProviderInterface
         // the attribute tabs follow the first tab ("General")
         $type = (string)$result['recordTypeValue'];
         $showitem = (string)($result['processedTca']['types'][$type]['showitem'] ?? '');
-        $second = strpos($showitem, '--div--', 7);
+        // before the images tab (after what the product is, costs and has in stock); without one after the first tab
+        $position = strpos($showitem, '--div--;' . self::MEDIA_TAB);
+        if ($position === false) {
+            $position = strpos($showitem, '--div--', 7);
+        }
         $insert = implode(', ', $tabs);
-        $result['processedTca']['types'][$type]['showitem'] = $second === false
+        $result['processedTca']['types'][$type]['showitem'] = $position === false
             ? $showitem . ', ' . $insert
-            : rtrim(substr($showitem, 0, $second), ', ') . ', ' . $insert . ', ' . substr($showitem, $second);
+            : rtrim(substr($showitem, 0, $position), ', ') . ', ' . $insert . ', ' . substr($showitem, $position);
         return $result;
     }
 

@@ -125,6 +125,30 @@ final class ProductModuleTest extends CommerceTestCase
     }
 
     #[Test]
+    public function formShowsWhatTheTypeNeedsAndVariantsInOptionOrder(): void
+    {
+        $types = $GLOBALS['TCA'][self::TABLE]['types'];
+        self::assertStringContainsString('product.tab.variants', $types['configurable']['showitem']);
+        self::assertStringNotContainsString('product.tab.prices', $types['configurable']['showitem'], 'prices live on the variants');
+        self::assertStringContainsString('product.tab.inventory', $types['simple']['showitem']);
+        self::assertStringNotContainsString('product.tab.inventory', $types['downloadable']['showitem']);
+        foreach ($types as $type => $definition) {
+            self::assertLessThanOrEqual(9, substr_count($definition['showitem'], '--div--'), $type . ': few tabs');
+        }
+
+        $jacket = $this->getConnectionPool()->getConnectionForTable(self::TABLE)->select(['uid', 'attribute_set'], self::TABLE, ['uid' => $this->productUid('DEMO-JACKE')])->fetchAssociative();
+        $matrix = $this->get(\WapplerSystems\Commerce\Product\VariantMatrix::class)->build($jacket);
+        self::assertSame(['Farbe', 'Größe'], $matrix['axes']);
+        self::assertSame(
+            ['DEMO-JACKE-ROT-S', 'DEMO-JACKE-ROT-M', 'DEMO-JACKE-ROT-L', 'DEMO-JACKE-SCHWARZ-S', 'DEMO-JACKE-SCHWARZ-M', 'DEMO-JACKE-SCHWARZ-L'],
+            array_column($matrix['variants'], 'sku'),
+            'in the order of the option lists',
+        );
+        self::assertSame(['Rot', 'Schwarz'], array_column($matrix['grid']['rows'], 'label'));
+        self::assertSame(['S', 'M', 'L'], $matrix['grid']['columns']);
+    }
+
+    #[Test]
     public function variantMatrixShowsAxesAndSavesCells(): void
     {
         $html = $this->html(['action' => 'variants', 'product' => $this->productUid('DEMO-JACKE')]);

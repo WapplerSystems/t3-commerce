@@ -19,8 +19,6 @@ use TYPO3\CMS\Core\Messaging\FlashMessage;
 use TYPO3\CMS\Core\Messaging\FlashMessageService;
 use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
-use WapplerSystems\Commerce\Attribute\AttributeSetRepository;
-use WapplerSystems\Commerce\Catalog\AttributePresenter;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Database\Query\QueryBuilder;
@@ -52,8 +50,7 @@ final readonly class ProductModuleController
         private ProductTypeRegistry $types,
         private ProductImages $images,
         private FlashMessageService $flashMessageService,
-        private AttributeSetRepository $sets,
-        private AttributePresenter $presenter,
+        private \WapplerSystems\Commerce\Product\VariantMatrix $variantMatrix,
         private \TYPO3\CMS\Backend\Template\Components\ComponentFactory $componentFactory,
     ) {}
 
@@ -181,57 +178,8 @@ final readonly class ProductModuleController
         if ($parent === null || $parent['product_type'] !== 'configurable') {
             return new RedirectResponse($back);
         }
-        $axes = array_values(array_filter($this->sets->getAttributeUids((int)$parent['attribute_set']), $this->presenter->isVariantAxis(...)));
-        $qb = $this->connectionPool->getQueryBuilderForTable(self::TABLE);
-        $qb->getRestrictions()->removeAll()->add(new DeletedRestriction());
-        $children = $qb->select('*')->from(self::TABLE)
-            ->where($qb->expr()->eq('parent', $qb->createNamedParameter($product, Connection::PARAM_INT)), $qb->expr()->in('sys_language_uid', [0, -1]))
-            ->orderBy('sorting')->addOrderBy('uid')
-            ->executeQuery()->fetchAllAssociative();
-        // axis values of every variant: variant => axis => option
-        $values = [];
-        if ($children !== [] && $axes !== []) {
-            $vq = $this->connectionPool->getQueryBuilderForTable('tx_wscommerce_product_value_option');
-            $rows = $vq->select('product', 'attribute', 'option_uid')->from('tx_wscommerce_product_value_option')
-                ->where(
-                    $vq->expr()->in('product', $vq->createNamedParameter(array_map(static fn(array $c) => (int)$c['uid'], $children), ArrayParameterType::INTEGER)),
-                    $vq->expr()->in('attribute', $vq->createNamedParameter($axes, ArrayParameterType::INTEGER)),
-                    $vq->expr()->eq('site', $vq->createNamedParameter('')),
-                )
-                ->executeQuery()->fetchAllAssociative();
-            foreach ($rows as $row) {
-                $values[(int)$row['product']][(int)$row['attribute']] = (int)$row['option_uid'];
-            }
-        }
         $returnUrl = $this->url(['id' => $id, 'action' => 'variants', 'product' => $product, 'returnUrl' => $back]);
-        $cell = fn(array $c) => [
-            'uid' => (int)$c['uid'],
-            'sku' => (string)$c['sku'],
-            'price' => number_format((float)$c['price'], 2, '.', ''),
-            'specialPrice' => $c['special_price'] !== null ? number_format((float)$c['special_price'], 2, '.', '') : '',
-            'stock' => (int)$c['stock'],
-            'hidden' => (bool)$c['hidden'],
-            'editUrl' => $this->recordUrl(['edit' => [self::TABLE => [(int)$c['uid'] => 'edit']], 'returnUrl' => $returnUrl]),
-            'options' => array_map(fn(int $axis) => $this->presenter->option($values[(int)$c['uid']][$axis] ?? 0)?->label ?? '–', $axes),
-        ];
-        $grid = null;
-        if (count($axes) === 2) {
-            $rowsOf = $colsOf = [];
-            $cells = [];
-            foreach ($children as $child) {
-                [$r, $c] = [$values[(int)$child['uid']][$axes[0]] ?? 0, $values[(int)$child['uid']][$axes[1]] ?? 0];
-                $rowsOf[$r] = $this->presenter->option($r)?->label ?? '–';
-                $colsOf[$c] = $this->presenter->option($c)?->label ?? '–';
-                $cells[$r][$c] = $cell($child);
-            }
-            $byPosition = fn(int $a, int $b) => $this->presenter->optionPosition($a) <=> $this->presenter->optionPosition($b);
-            uksort($rowsOf, $byPosition);
-            uksort($colsOf, $byPosition);
-            $grid = ['rowAxis' => $this->presenter->label($axes[0]), 'colAxis' => $this->presenter->label($axes[1]), 'rows' => [], 'columns' => array_values($colsOf)];
-            foreach ($rowsOf as $r => $label) {
-                $grid['rows'][] = ['label' => $label, 'cells' => array_map(static fn($c) => $cells[$r][$c] ?? null, array_keys($colsOf))];
-            }
-        }
+        $matrix = $this->variantMatrix->build($parent, fn(array $variant) => ['editUrl' => $this->recordUrl(['edit' => [self::TABLE => [(int)$variant['uid'] => 'edit']], 'returnUrl' => $returnUrl])]);
         $backButton = $this->componentFactory->createLinkButton()
             ->setHref($back)
             ->setTitle($this->label('back'))
@@ -241,9 +189,9 @@ final readonly class ProductModuleController
         $view->assignMultiple([
             'id' => $id,
             'product' => ['uid' => $product, 'title' => (string)$parent['title'], 'sku' => (string)$parent['sku'], 'editUrl' => $this->recordUrl(['edit' => [self::TABLE => [$product => 'edit']], 'returnUrl' => $returnUrl])],
-            'axes' => array_map($this->presenter->label(...), $axes),
-            'grid' => $grid,
-            'variants' => array_map($cell, $children),
+            'axes' => $matrix['axes'],
+            'grid' => $matrix['grid'],
+            'variants' => $matrix['variants'],
             'formUrl' => $this->url(['id' => $id]),
             'returnUrl' => $returnUrl,
             'canEdit' => $this->user()->check('tables_modify', self::TABLE),
