@@ -1229,6 +1229,129 @@
 			</trans-unit>
 					<trans-unit id="create.field.billing_region"><source>State / province (billing)</source></trans-unit>
 			<trans-unit id="create.field.shipping_region"><source>State / province (delivery)</source></trans-unit>
+			<trans-unit id="mlang_products.title">
+				<source>Products</source>
+			</trans-unit>
+			<trans-unit id="mlang_products.description">
+				<source>Products of the folder chosen in the page tree: search, filters, prices and stock; editing opens the product form.</source>
+			</trans-unit>
+			<trans-unit id="mlang_products.shortDescription">
+				<source>Products</source>
+			</trans-unit>
+			<trans-unit id="product.sku">
+				<source>SKU</source>
+			</trans-unit>
+			<trans-unit id="product.type">
+				<source>Type</source>
+			</trans-unit>
+			<trans-unit id="product.set">
+				<source>Attribute set</source>
+			</trans-unit>
+			<trans-unit id="product.price">
+				<source>Price</source>
+			</trans-unit>
+			<trans-unit id="product.stock">
+				<source>Stock</source>
+			</trans-unit>
+			<trans-unit id="product.status">
+				<source>Status</source>
+			</trans-unit>
+			<trans-unit id="product.visibility">
+				<source>Visibility</source>
+			</trans-unit>
+			<trans-unit id="product.category">
+				<source>Category</source>
+			</trans-unit>
+			<trans-unit id="product.image">
+				<source>Image</source>
+			</trans-unit>
+			<trans-unit id="product.created">
+				<source>Created</source>
+			</trans-unit>
+			<trans-unit id="product.stock.in">
+				<source>Available</source>
+			</trans-unit>
+			<trans-unit id="product.stock.out">
+				<source>Sold out</source>
+			</trans-unit>
+			<trans-unit id="product.status.active">
+				<source>Active</source>
+			</trans-unit>
+			<trans-unit id="product.status.hidden">
+				<source>Hidden</source>
+			</trans-unit>
+			<trans-unit id="product.variants">
+				<source>%d variants</source>
+			</trans-unit>
+			<trans-unit id="product.edit">
+				<source>Edit</source>
+			</trans-unit>
+			<trans-unit id="product.new">
+				<source>New product</source>
+			</trans-unit>
+			<trans-unit id="product.search.placeholder">
+				<source>Title or SKU (also of variants)</source>
+			</trans-unit>
+			<trans-unit id="product.special">
+				<source>special price</source>
+			</trans-unit>
+			<trans-unit id="product.noStock">
+				<source>not tracked</source>
+			</trans-unit>
+			<trans-unit id="product.list.empty">
+				<source>No products found in this folder.</source>
+			</trans-unit>
+			<trans-unit id="product.list.count">
+				<source>%d products</source>
+			</trans-unit>
+			<trans-unit id="product.saved">
+				<source>Products saved: %d</source>
+			</trans-unit>
+			<trans-unit id="product.unchanged">
+				<source>Nothing changed.</source>
+			</trans-unit>
+			<trans-unit id="product.invalid">
+				<source>Not saved, invalid value: %s</source>
+			</trans-unit>
+			<trans-unit id="product.mass.none">
+				<source>No products selected.</source>
+			</trans-unit>
+			<trans-unit id="product.mass.done">
+				<source>Products changed: %d</source>
+			</trans-unit>
+			<trans-unit id="product.mass.label">
+				<source>Selected products</source>
+			</trans-unit>
+			<trans-unit id="product.mass.hide">
+				<source>Hide</source>
+			</trans-unit>
+			<trans-unit id="product.mass.show">
+				<source>Show</source>
+			</trans-unit>
+			<trans-unit id="product.mass.delete">
+				<source>Delete</source>
+			</trans-unit>
+			<trans-unit id="product.mass.apply">
+				<source>Apply</source>
+			</trans-unit>
+			<trans-unit id="product.mass.confirm">
+				<source>Delete the selected products (with their variants)?</source>
+			</trans-unit>
+			<trans-unit id="product.save">
+				<source>Save changes</source>
+			</trans-unit>
+			<trans-unit id="product.selectAll">
+				<source>Select all</source>
+			</trans-unit>
+			<trans-unit id="product.editParent">
+				<source>Edit product</source>
+			</trans-unit>
+			<trans-unit id="product.variant">
+				<source>Variant</source>
+			</trans-unit>
+			<trans-unit id="product.noVariants">
+				<source>This product has no variants yet.</source>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

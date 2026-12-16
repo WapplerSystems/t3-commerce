@@ -45,8 +45,7 @@ final class ProductViewFactory
         private readonly \WapplerSystems\Commerce\Pricing\SitePriceRepository $sitePrices,
         private readonly \WapplerSystems\Commerce\Cart\BundleResolver $bundles,
         private readonly \WapplerSystems\Commerce\Pricing\PriceIndex\PriceIndexRepository $priceIndex,
-        private readonly \TYPO3\CMS\Core\Database\ConnectionPool $connectionPool,
-        private readonly \TYPO3\CMS\Core\Resource\ResourceFactory $resourceFactory,
+        private readonly \WapplerSystems\Commerce\Product\ProductImages $productImages,
     ) {}
 
     /** @var array<int, FileReference|null> product uid => first image of the listing being built */
@@ -100,62 +99,11 @@ final class ProductViewFactory
             // the price index answers for the whole listing in one query; products without a row are priced live
             $this->priceIndex->prime($uids, $priceContext->site, $priceContext->customerGroups, (int)$this->context->getPropertyFromAspect('date', 'timestamp'));
         }
-        $this->primeImages($rows);
+        $this->cardImages = $this->productImages->first($rows);
         try {
             return array_map(fn(array $row) => $this->card($row, $priceContext, $live), $rows);
         } finally {
             $this->cardImages = [];
-        }
-    }
-
-    /**
-     * The first image of every card in two queries (references, files) instead of a few per card. As images(): the
-     * translation's own images win, otherwise those of the default-language record.
-     */
-    private function primeImages(array $rows): void
-    {
-        $this->cardImages = [];
-        $uids = [];
-        foreach ($rows as $row) {
-            $uids[] = (int)($row['_LOCALIZED_UID'] ?? 0);
-            $uids[] = (int)$row['uid'];
-        }
-        $uids = array_values(array_unique(array_filter($uids)));
-        if ($uids === []) {
-            return;
-        }
-        $qb = $this->connectionPool->getQueryBuilderForTable('sys_file_reference');
-        $references = $qb->select('*')->from('sys_file_reference')
-            ->where(
-                $qb->expr()->in('uid_foreign', $qb->createNamedParameter($uids, \Doctrine\DBAL\ArrayParameterType::INTEGER)),
-                $qb->expr()->eq('tablenames', $qb->createNamedParameter(ProductRowRepository::TABLE)),
-                $qb->expr()->eq('fieldname', $qb->createNamedParameter('images')),
-            )
-            ->orderBy('uid_foreign')->addOrderBy('sorting_foreign')
-            ->executeQuery()->fetchAllAssociative();
-        $first = [];
-        foreach ($references as $reference) {
-            $first[(int)$reference['uid_foreign']] ??= $reference;
-        }
-        if ($first !== []) {
-            $fq = $this->connectionPool->getQueryBuilderForTable('sys_file');
-            $fq->getRestrictions()->removeAll();
-            $files = $fq->select('*')->from('sys_file')
-                ->where($fq->expr()->in('uid', $fq->createNamedParameter(array_values(array_unique(array_map(static fn(array $r) => (int)$r['uid_local'], $first))), \Doctrine\DBAL\ArrayParameterType::INTEGER)))
-                ->executeQuery()->fetchAllAssociative();
-            foreach ($files as $file) {
-                // known to the factory: the references below need no query for their file
-                $this->resourceFactory->getFileObject((int)$file['uid'], $file);
-            }
-        }
-        foreach ($rows as $row) {
-            $reference = $first[(int)($row['_LOCALIZED_UID'] ?? 0)] ?? $first[(int)$row['uid']] ?? null;
-            try {
-                $this->cardImages[(int)$row['uid']] = $reference !== null ? $this->resourceFactory->getFileReferenceObject((int)$reference['uid'], $reference) : null;
-            } catch (\Throwable) {
-                // missing file: the card shows the placeholder
-                $this->cardImages[(int)$row['uid']] = null;
-            }
         }
     }
 

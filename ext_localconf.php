@@ -12,6 +12,9 @@ $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['proc
 // product search index: changed products, rules, attributes → reindex message
 $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processDatamapClass']['ws_commerce_search']
     = \WapplerSystems\Commerce\Hooks\SearchDataHandlerHook::class;
+// deleting a configurable product deletes its variants
+$GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processCmdmapClass']['ws_commerce_variants']
+    = \WapplerSystems\Commerce\Hooks\VariantDeleteHook::class;
 $GLOBALS['TYPO3_CONF_VARS']['SC_OPTIONS']['t3lib/class.t3lib_tcemain.php']['processCmdmapClass']['ws_commerce_search']
     = \WapplerSystems\Commerce\Hooks\SearchDataHandlerHook::class;
 // readable weight rates of shipping methods

@@ -3,6 +3,7 @@
 use WapplerSystems\Commerce\Controller\Backend\AttributeSetModuleController;
 use WapplerSystems\Commerce\Controller\Backend\ImportModuleController;
 use WapplerSystems\Commerce\Controller\Backend\OrderModuleController;
+use WapplerSystems\Commerce\Controller\Backend\ProductModuleController;
 use WapplerSystems\Commerce\Controller\Backend\ReportModuleController;
 
 return [
@@ -14,6 +15,24 @@ return [
         ],
         'iconIdentifier' => 'module-commerce',
         'position' => ['after' => 'web'],
+    ],
+    // products of the folder chosen in the page tree (Magento: Catalog > Products); editing opens the record form
+    'commerce_products' => [
+        'parent' => 'commerce',
+        'access' => 'user',
+        'path' => '/module/commerce/products',
+        'iconIdentifier' => 'module-commerce-products',
+        'labels' => [
+            'title' => 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:mlang_products.title',
+            'description' => 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:mlang_products.description',
+            'shortDescription' => 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:mlang_products.shortDescription',
+        ],
+        'navigationComponent' => '@typo3/backend/tree/page-tree-element',
+        'routes' => [
+            '_default' => [
+                'target' => ProductModuleController::class . '::handleRequest',
+            ],
+        ],
     ],
     // orders of the folder chosen in the page tree: access by page permissions like the list module
     'commerce_orders' => [

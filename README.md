@@ -23,6 +23,16 @@ history and the reference index work out of the box. An attribute defines its in
 integer, decimal, yes/no, date, select, multiselect), a unit and flags: required, value per language,
 filterable, searchable, sortable, comparable, variant axis. Groups become tabs when editing a product.
 
+**Products** are managed in the module **Shop > Products** (folder chosen in the page tree, Magento's
+Catalog > Products): main products with image, SKU, type, attribute set, price (configurable: range of the variants),
+stock and visibility; search by title or SKU – also the SKU of a variant –, filters for type, set, category, stock,
+visibility and status, sorting by title, SKU, price, stock or date. Price, special price and stock are edited in the
+list, the **variant matrix** of a configurable product shows its variants as a grid of its two axes (rows × columns,
+one row per variant with more axes) with the same fields. Only changed values are saved, through the DataHandler
+(permissions, history, price and search index, page cache); records of other folders and invalid values are refused.
+Mass actions: hide, show, visibility, delete. "Edit" and "New product" open the product form with the tabs of the
+product's attribute set.
+
 **Attribute sets** are edited in the module **Shop > Attribute sets** (folder chosen in the page tree), like
 Magento's attribute set editor: the list shows groups, attributes and the products using each set; a new set can be
 based on an existing one (groups and attributes copied); a set in use cannot be deleted. The editor shows the groups

@@ -53,30 +53,37 @@ final readonly class PriceIndexer
         $groups = $this->priceGroups->all();
         $validUntil = $this->validUntil($products, $now);
         $rows = [];
-        foreach ($this->stores->all() as $site) {
-            $identifier = $site->getIdentifier();
-            StoreScope::with($this->context, $identifier, 0, function () use ($products, $groups, $identifier, $now, $validUntil, &$rows): void {
-                $listed = $this->catalog->findByUids($products);
-                foreach ($groups as $group) {
-                    $context = new PriceContext($group > 0 ? [$group] : [], '1', $this->context->getPropertyFromAspect('date', 'full'), $identifier);
-                    foreach ($this->views->cards($listed, $context, true) as $card) {
-                        $rows[$card->uid][] = [
-                            'site' => $identifier,
-                            'customer_group' => $group,
-                            'has_price' => (int)($card->price !== null),
-                            'price' => $card->price?->amount->toDecimalString(4) ?? '0',
-                            'regular' => $card->price?->regular->toDecimalString(4) ?? '0',
-                            'is_from' => (int)($card->price?->isFrom ?? false),
-                            'in_stock' => (int)$card->inStock,
-                            'backorder' => (int)$card->backorder,
-                            'variant_count' => $card->variantCount,
-                            'swatches' => implode(',', array_map(static fn($option) => $option->uid, $card->swatches)),
-                            'valid_until' => $validUntil[$card->uid] ?? 0,
-                            'tstamp' => $now,
-                        ];
+        // what a visitor sees: backend requests and the CLI include hidden and scheduled records
+        $visibility = $this->context->getAspect('visibility');
+        $this->context->setAspect('visibility', new \TYPO3\CMS\Core\Context\VisibilityAspect());
+        try {
+            foreach ($this->stores->all() as $site) {
+                $identifier = $site->getIdentifier();
+                StoreScope::with($this->context, $identifier, 0, function () use ($products, $groups, $identifier, $now, $validUntil, &$rows): void {
+                    $listed = $this->catalog->findByUids($products);
+                    foreach ($groups as $group) {
+                        $context = new PriceContext($group > 0 ? [$group] : [], '1', $this->context->getPropertyFromAspect('date', 'full'), $identifier);
+                        foreach ($this->views->cards($listed, $context, true) as $card) {
+                            $rows[$card->uid][] = [
+                                'site' => $identifier,
+                                'customer_group' => $group,
+                                'has_price' => (int)($card->price !== null),
+                                'price' => $card->price?->amount->toDecimalString(4) ?? '0',
+                                'regular' => $card->price?->regular->toDecimalString(4) ?? '0',
+                                'is_from' => (int)($card->price?->isFrom ?? false),
+                                'in_stock' => (int)$card->inStock,
+                                'backorder' => (int)$card->backorder,
+                                'variant_count' => $card->variantCount,
+                                'swatches' => implode(',', array_map(static fn($option) => $option->uid, $card->swatches)),
+                                'valid_until' => $validUntil[$card->uid] ?? 0,
+                                'tstamp' => $now,
+                            ];
+                        }
                     }
-                }
-            });
+                });
+            }
+        } finally {
+            $this->context->setAspect('visibility', $visibility);
         }
         foreach ($products as $product) {
             // a product no store lists (hidden, ended, not in any store) has no rows

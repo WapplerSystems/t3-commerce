@@ -1637,6 +1637,170 @@
 			</trans-unit>
 					<trans-unit id="create.field.billing_region"><source>State / province (billing)</source><target>Bundesstaat / Provinz (Rechnung)</target></trans-unit>
 			<trans-unit id="create.field.shipping_region"><source>State / province (delivery)</source><target>Bundesstaat / Provinz (Lieferung)</target></trans-unit>
+			<trans-unit id="mlang_products.title">
+				<source>Products</source>
+				<target>Produkte</target>
+			</trans-unit>
+			<trans-unit id="mlang_products.description">
+				<source>Products of the folder chosen in the page tree: search, filters, prices and stock; editing opens the product form.</source>
+				<target>Produkte des im Seitenbaum gewählten Ordners: Suche, Filter, Preise und Bestand; Bearbeiten öffnet das Produktformular.</target>
+			</trans-unit>
+			<trans-unit id="mlang_products.shortDescription">
+				<source>Products</source>
+				<target>Produkte</target>
+			</trans-unit>
+			<trans-unit id="product.sku">
+				<source>SKU</source>
+				<target>Artikelnummer</target>
+			</trans-unit>
+			<trans-unit id="product.type">
+				<source>Type</source>
+				<target>Typ</target>
+			</trans-unit>
+			<trans-unit id="product.set">
+				<source>Attribute set</source>
+				<target>Attributset</target>
+			</trans-unit>
+			<trans-unit id="product.price">
+				<source>Price</source>
+				<target>Preis</target>
+			</trans-unit>
+			<trans-unit id="product.stock">
+				<source>Stock</source>
+				<target>Bestand</target>
+			</trans-unit>
+			<trans-unit id="product.status">
+				<source>Status</source>
+				<target>Status</target>
+			</trans-unit>
+			<trans-unit id="product.visibility">
+				<source>Visibility</source>
+				<target>Sichtbarkeit</target>
+			</trans-unit>
+			<trans-unit id="product.category">
+				<source>Category</source>
+				<target>Kategorie</target>
+			</trans-unit>
+			<trans-unit id="product.image">
+				<source>Image</source>
+				<target>Bild</target>
+			</trans-unit>
+			<trans-unit id="product.created">
+				<source>Created</source>
+				<target>Angelegt</target>
+			</trans-unit>
+			<trans-unit id="product.stock.in">
+				<source>Available</source>
+				<target>Verfügbar</target>
+			</trans-unit>
+			<trans-unit id="product.stock.out">
+				<source>Sold out</source>
+				<target>Ausverkauft</target>
+			</trans-unit>
+			<trans-unit id="product.status.active">
+				<source>Active</source>
+				<target>Aktiv</target>
+			</trans-unit>
+			<trans-unit id="product.status.hidden">
+				<source>Hidden</source>
+				<target>Verborgen</target>
+			</trans-unit>
+			<trans-unit id="product.variants">
+				<source>%d variants</source>
+				<target>%d Varianten</target>
+			</trans-unit>
+			<trans-unit id="product.edit">
+				<source>Edit</source>
+				<target>Bearbeiten</target>
+			</trans-unit>
+			<trans-unit id="product.new">
+				<source>New product</source>
+				<target>Neues Produkt</target>
+			</trans-unit>
+			<trans-unit id="product.search.placeholder">
+				<source>Title or SKU (also of variants)</source>
+				<target>Titel oder Artikelnummer (auch von Varianten)</target>
+			</trans-unit>
+			<trans-unit id="product.special">
+				<source>special price</source>
+				<target>Sonderpreis</target>
+			</trans-unit>
+			<trans-unit id="product.noStock">
+				<source>not tracked</source>
+				<target>nicht geführt</target>
+			</trans-unit>
+			<trans-unit id="product.list.empty">
+				<source>No products found in this folder.</source>
+				<target>In diesem Ordner wurden keine Produkte gefunden.</target>
+			</trans-unit>
+			<trans-unit id="product.list.count">
+				<source>%d products</source>
+				<target>%d Produkte</target>
+			</trans-unit>
+			<trans-unit id="product.saved">
+				<source>Products saved: %d</source>
+				<target>Gespeicherte Produkte: %d</target>
+			</trans-unit>
+			<trans-unit id="product.unchanged">
+				<source>Nothing changed.</source>
+				<target>Nichts geändert.</target>
+			</trans-unit>
+			<trans-unit id="product.invalid">
+				<source>Not saved, invalid value: %s</source>
+				<target>Nicht gespeichert, ungültiger Wert: %s</target>
+			</trans-unit>
+			<trans-unit id="product.mass.none">
+				<source>No products selected.</source>
+				<target>Keine Produkte ausgewählt.</target>
+			</trans-unit>
+			<trans-unit id="product.mass.done">
+				<source>Products changed: %d</source>
+				<target>Geänderte Produkte: %d</target>
+			</trans-unit>
+			<trans-unit id="product.mass.label">
+				<source>Selected products</source>
+				<target>Ausgewählte Produkte</target>
+			</trans-unit>
+			<trans-unit id="product.mass.hide">
+				<source>Hide</source>
+				<target>Verbergen</target>
+			</trans-unit>
+			<trans-unit id="product.mass.show">
+				<source>Show</source>
+				<target>Anzeigen</target>
+			</trans-unit>
+			<trans-unit id="product.mass.delete">
+				<source>Delete</source>
+				<target>Löschen</target>
+			</trans-unit>
+			<trans-unit id="product.mass.apply">
+				<source>Apply</source>
+				<target>Ausführen</target>
+			</trans-unit>
+			<trans-unit id="product.mass.confirm">
+				<source>Delete the selected products (with their variants)?</source>
+				<target>Die ausgewählten Produkte (mit ihren Varianten) löschen?</target>
+			</trans-unit>
+			<trans-unit id="product.save">
+				<source>Save changes</source>
+				<target>Änderungen speichern</target>
+			</trans-unit>
+			<trans-unit id="product.selectAll">
+				<source>Select all</source>
+				<target>Alle auswählen</target>
+			</trans-unit>
+			<trans-unit id="product.editParent">
+				<source>Edit product</source>
+				<target>Produkt bearbeiten</target>
+			</trans-unit>
+			<trans-unit id="product.variant">
+				<source>Variant</source>
+				<target>Variante</target>
+			</trans-unit>
+			<trans-unit id="product.noVariants">
+				<source>This product has no variants yet.</source>
+				<target>Dieses Produkt hat noch keine Varianten.</target>
+			</trans-unit>
 		</body>
 	</file>
 </xliff>

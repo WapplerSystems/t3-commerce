@@ -114,7 +114,10 @@ final class MagentoSampleImporter
             foreach ($this->csv("$module/fixtures/attributes.csv") as $row) {
                 $code = (string)$row['attribute_code'];
                 $options = array_map([self::class, 'text'], self::lines($row['option']));
-                $definitions[$code] ??= ['label' => self::text($row['frontend_label']), 'input' => (string)$row['frontend_input'], 'options' => [], 'sets' => [], 'filterable' => false, 'searchable' => false, 'comparable' => false];
+                // frontend_label: admin label, then the store view label shown to customers (Magento's installer sets
+                // both, "Style Bags" / "Style"); attributes here have one label, the customers' one
+                $labels = self::lines($row['frontend_label']);
+                $definitions[$code] ??= ['label' => self::text((string)end($labels)), 'input' => (string)$row['frontend_input'], 'options' => [], 'sets' => [], 'filterable' => false, 'searchable' => false, 'comparable' => false];
                 $definitions[$code]['options'] = array_values(array_unique([...$definitions[$code]['options'], ...$options]));
                 $definitions[$code]['sets'] = array_values(array_unique([...$definitions[$code]['sets'], ...self::lines($row['attribute_set'])]));
                 $definitions[$code]['filterable'] = $definitions[$code]['filterable'] || (int)$row['is_filterable'] > 0;

@@ -107,6 +107,13 @@ final class AttributePresenter
         return $this->options()[$uid] ?? null;
     }
 
+    /** Position of an option in its list (sorting), to order values like the editor does; unknown ones last. */
+    public function optionPosition(int $uid): int
+    {
+        $position = array_search($uid, array_keys($this->options()), true);
+        return $position === false ? PHP_INT_MAX : $position;
+    }
+
     /** @param list<OptionView> $options */
     private function format(AttributeDefinition $definition, mixed $value, array $options, SiteLanguage $language): string
     {

@@ -8,6 +8,10 @@ return [
         'provider' => SvgIconProvider::class,
         'source' => 'EXT:ws_commerce/Resources/Public/Icons/module-commerce.svg',
     ],
+    'module-commerce-products' => [
+        'provider' => SvgIconProvider::class,
+        'source' => 'EXT:ws_commerce/Resources/Public/Icons/module-commerce-products.svg',
+    ],
     'module-commerce-orders' => [
         'provider' => SvgIconProvider::class,
         'source' => 'EXT:ws_commerce/Resources/Public/Icons/module-commerce-orders.svg',
