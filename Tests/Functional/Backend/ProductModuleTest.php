@@ -12,13 +12,11 @@ use TYPO3\CMS\Core\Core\SystemEnvironmentBuilder;
 use TYPO3\CMS\Core\Http\NormalizedParams;
 use TYPO3\CMS\Core\Http\ServerRequest;
 use WapplerSystems\Commerce\Controller\Backend\ProductModuleController;
-use WapplerSystems\Commerce\Pricing\PriceIndex\PriceIndexer;
-use WapplerSystems\Commerce\Pricing\PriceIndex\PriceIndexRepository;
 use WapplerSystems\Commerce\Tests\Functional\CommerceTestCase;
 
 /**
- * Product module: list with search (also variant SKUs) and filters, quick edit through the DataHandler (only changed
- * values, invalid ones rejected, records of other folders ignored), mass actions, variant matrix.
+ * Product module: list with search (also variant SKUs) and filters, variant matrix. Read only: values are edited in the
+ * product form, there is no quick edit and no mass action.
  */
 final class ProductModuleTest extends CommerceTestCase
 {
@@ -82,43 +80,27 @@ final class ProductModuleTest extends CommerceTestCase
     }
 
     #[Test]
-    public function quickEditSavesOnlyChangedAndValidValues(): void
+    public function listAndMatrixAreReadOnly(): void
     {
         $cup = $this->productUid('DEMO-TASSE-01');
-        $before = (int)$this->field('DEMO-TASSE-01', 'tstamp');
-        $this->call(['id' => self::$demo['folder'], 'action' => 'save', 'data' => [
-            $cup => ['price' => '12,90', 'special_price' => '', 'stock' => '17'],
-            $this->productUid('DEMO-MUEHLE-01') => ['price' => 'zwölf'],
-            1 => ['price' => '1.00'],
-        ]], 'POST');
-        self::assertSame(['12.9000', 17], [(string)$this->field('DEMO-TASSE-01', 'price'), (int)$this->field('DEMO-TASSE-01', 'stock')]);
-        self::assertNotSame('zwölf', (string)$this->field('DEMO-MUEHLE-01', 'price'));
-        self::assertGreaterThanOrEqual($before, (int)$this->field('DEMO-TASSE-01', 'tstamp'));
-        self::assertNotFalse($this->row('sys_history', ['tablename' => self::TABLE, 'recuid' => $cup]), 'through the DataHandler (history)');
-        self::assertSame('12.9000', bcadd((string)$this->row(PriceIndexRepository::TABLE, ['product' => $cup, 'site' => self::SITE, 'customer_group' => 0])['price'], '0', 4), 'price index follows');
-    }
-
-    #[Test]
-    public function massActionsHideShowAndChangeVisibility(): void
-    {
-        $this->get(PriceIndexer::class)->rebuild();
-        $uids = [$this->productUid('DEMO-TASSE-01'), $this->productUid('DEMO-JACKE')];
-        self::assertNotFalse($this->row(PriceIndexRepository::TABLE, ['product' => $uids[0]]));
-        $this->call(['id' => self::$demo['folder'], 'action' => 'mass', 'operation' => 'hide', 'selected' => $uids], 'POST');
-        self::assertSame([1, 1], [(int)$this->field('DEMO-TASSE-01', 'hidden'), (int)$this->field('DEMO-JACKE', 'hidden')]);
-        self::assertFalse($this->row(PriceIndexRepository::TABLE, ['product' => $uids[0]]), 'hidden products leave the price index');
-
-        $this->call(['id' => self::$demo['folder'], 'action' => 'mass', 'operation' => 'show', 'selected' => $uids], 'POST');
-        $this->call(['id' => self::$demo['folder'], 'action' => 'mass', 'operation' => 'visibility-3', 'selected' => [$uids[0]]], 'POST');
-        self::assertSame([0, 3], [(int)$this->field('DEMO-TASSE-01', 'hidden'), (int)$this->field('DEMO-TASSE-01', 'visibility')]);
-        self::assertNotFalse($this->row(PriceIndexRepository::TABLE, ['product' => $uids[0]]));
+        $price = (string)$this->field('DEMO-TASSE-01', 'price');
+        foreach ([$this->html([]), $this->html(['action' => 'variants', 'product' => $this->productUid('DEMO-JACKE')])] as $html) {
+            self::assertStringNotContainsString('name="data[', $html, 'no quick edit');
+            self::assertStringNotContainsString('name="selected[]"', $html, 'no mass action');
+        }
+        foreach (['save' => ['data' => [$cup => ['price' => '1.00']]], 'mass' => ['operation' => 'hide', 'selected' => [$cup]]] as $action => $params) {
+            $this->call(['id' => self::$demo['folder'], 'action' => $action] + $params, 'POST');
+        }
+        self::assertSame([$price, 0], [(string)$this->field('DEMO-TASSE-01', 'price'), (int)$this->field('DEMO-TASSE-01', 'hidden')], 'old actions change nothing');
     }
 
     #[Test]
     public function deletingAConfigurableProductDeletesItsVariants(): void
     {
         $variant = $this->productUid('DEMO-JACKE-ROT-S');
-        $this->call(['id' => self::$demo['folder'], 'action' => 'mass', 'operation' => 'delete', 'selected' => [$this->productUid('DEMO-JACKE')]], 'POST');
+        $dataHandler = \TYPO3\CMS\Core\Utility\GeneralUtility::makeInstance(\TYPO3\CMS\Core\DataHandling\DataHandler::class);
+        $dataHandler->start([], [self::TABLE => [$this->productUid('DEMO-JACKE') => ['delete' => 1]]]);
+        $dataHandler->process_cmdmap();
         self::assertFalse($this->field('DEMO-JACKE', 'uid'), 'deleted');
         self::assertFalse($this->field('DEMO-JACKE-ROT-S', 'uid'), 'its variants too, no orphans');
         self::assertSame(1, (int)$this->getConnectionPool()->getConnectionForTable(self::TABLE)->fetchOne('SELECT deleted FROM ' . self::TABLE . ' WHERE uid = ?', [$variant]), 'soft delete: can be restored');
@@ -149,17 +131,13 @@ final class ProductModuleTest extends CommerceTestCase
     }
 
     #[Test]
-    public function variantMatrixShowsAxesAndSavesCells(): void
+    public function variantMatrixShowsAxesAndLinksTheVariants(): void
     {
         $html = $this->html(['action' => 'variants', 'product' => $this->productUid('DEMO-JACKE')]);
-        foreach (['DEMO-JACKE-ROT-S', 'DEMO-JACKE-SCHWARZ-L', '>Rot<', '>Schwarz<', '>S<', '>M<', '>L<', 'value="159.00"'] as $text) {
+        foreach (['DEMO-JACKE-ROT-S', 'DEMO-JACKE-SCHWARZ-L', '>Rot<', '>Schwarz<', '>S<', '>M<', '>L<', '159.00'] as $text) {
             self::assertStringContainsString($text, $html);
         }
-        $variant = $this->productUid('DEMO-JACKE-ROT-L');
-        self::assertStringContainsString('name="data[' . $variant . '][stock]"', $html);
-
-        $this->call(['id' => self::$demo['folder'], 'action' => 'save', 'data' => [$variant => ['stock' => '5', 'price' => '179.00', 'special_price' => '']]], 'POST');
-        self::assertSame([5, '179.0000'], [(int)$this->field('DEMO-JACKE-ROT-L', 'stock'), (string)$this->field('DEMO-JACKE-ROT-L', 'price')]);
+        self::assertStringContainsString('edit%5B' . self::TABLE . '%5D%5B' . $this->productUid('DEMO-JACKE-ROT-L') . '%5D=edit', $html, 'each variant opens in the product form');
 
         $response = $this->call(['id' => self::$demo['folder'], 'action' => 'variants', 'product' => $this->productUid('DEMO-TASSE-01')]);
         self::assertSame(302, $response->getStatusCode(), 'not configurable: back to the list');

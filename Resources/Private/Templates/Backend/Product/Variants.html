@@ -5,9 +5,6 @@
     <p><a class="btn btn-default" href="{product.editUrl}"><core:icon identifier="actions-open" size="small" /> <f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:product.editParent" /></a></p>
     <f:if condition="{variants}">
         <f:then>
-            <form method="post" action="{formUrl}">
-                <input type="hidden" name="action" value="save" />
-                <input type="hidden" name="returnUrl" value="{returnUrl}" />
                 <f:if condition="{grid}">
                     <f:then>
                         <div class="table-fit">
@@ -23,7 +20,7 @@
                                         <tr>
                                             <th scope="row">{row.label}</th>
                                             <f:for each="{row.cells}" as="cell">
-                                                <td><f:if condition="{cell}"><f:then><f:render section="Cell" arguments="{cell: cell, canEdit: canEdit}" /></f:then><f:else><span class="text-body-secondary">–</span></f:else></f:if></td>
+                                                <td><f:if condition="{cell}"><f:then><f:render section="Cell" arguments="{cell: cell}" /></f:then><f:else><span class="text-body-secondary">–</span></f:else></f:if></td>
                                             </f:for>
                                         </tr>
                                     </f:for>
@@ -37,15 +34,13 @@
                                 <thead><tr><f:for each="{axes}" as="axis"><th scope="col">{axis}</th></f:for><th scope="col"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:product.variant" /></th></tr></thead>
                                 <tbody>
                                     <f:for each="{variants}" as="cell">
-                                        <tr><f:for each="{cell.options}" as="option"><td>{option}</td></f:for><td><f:render section="Cell" arguments="{cell: cell, canEdit: canEdit}" /></td></tr>
+                                        <tr><f:for each="{cell.options}" as="option"><td>{option}</td></f:for><td><f:render section="Cell" arguments="{cell: cell}" /></td></tr>
                                     </f:for>
                                 </tbody>
                             </table>
                         </div>
                     </f:else>
                 </f:if>
-                <f:if condition="{canEdit}"><button type="submit" class="btn btn-primary"><core:icon identifier="actions-document-save" size="small" /> <f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:product.save" /></button></f:if>
-            </form>
         </f:then>
         <f:else><f:be.infobox state="-1"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:product.noVariants" /></f:be.infobox></f:else>
     </f:if>
@@ -55,15 +50,10 @@
         <a href="{cell.editUrl}"><code>{cell.sku}</code></a>
         <f:if condition="{cell.hidden}"><span class="badge badge-warning"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:product.status.hidden" /></span></f:if>
     </div>
-    <f:if condition="{canEdit}">
-        <f:then>
-            <div style="display: grid; grid-template-columns: auto 6.5rem; gap: .25rem .5rem; align-items: center">
-                <label class="small" for="wsc-p-{cell.uid}"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:product.price" /></label><input class="form-control form-control-sm text-end" id="wsc-p-{cell.uid}" type="text" inputmode="decimal" name="data[{cell.uid}][price]" value="{cell.price}" />
-                <label class="small" for="wsc-s-{cell.uid}"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:product.special" /></label><input class="form-control form-control-sm text-end" id="wsc-s-{cell.uid}" type="text" inputmode="decimal" name="data[{cell.uid}][special_price]" value="{cell.specialPrice}" />
-                <label class="small" for="wsc-q-{cell.uid}"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:product.stock" /></label><input class="form-control form-control-sm text-end{f:if(condition: '{cell.stock} <= 0', then: ' is-invalid')}" id="wsc-q-{cell.uid}" type="text" inputmode="numeric" name="data[{cell.uid}][stock]" value="{cell.stock}" />
-            </div>
-        </f:then>
-        <f:else>{cell.price} · {cell.stock}</f:else>
-    </f:if>
+    <div style="display: grid; grid-template-columns: auto auto; gap: 0 .5rem" class="small">
+        <span class="text-body-secondary"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:product.price" /></span><span class="text-end"><f:format.number decimals="2">{cell.price}</f:format.number></span>
+        <f:if condition="{cell.specialPrice}"><span class="text-body-secondary"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:product.special" /></span><span class="text-end"><f:format.number decimals="2">{cell.specialPrice}</f:format.number></span></f:if>
+        <span class="text-body-secondary"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:product.stock" /></span><span class="text-end"><f:if condition="{cell.stock} > 0"><f:then>{cell.stock}</f:then><f:else><span class="badge badge-danger">{cell.stock}</span></f:else></f:if></span>
+    </div>
 </f:section>
 </html>

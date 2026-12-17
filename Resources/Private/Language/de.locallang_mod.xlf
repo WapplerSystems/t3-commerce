@@ -1737,58 +1737,6 @@
 				<source>%d products</source>
 				<target>%d Produkte</target>
 			</trans-unit>
-			<trans-unit id="product.saved">
-				<source>Products saved: %d</source>
-				<target>Gespeicherte Produkte: %d</target>
-			</trans-unit>
-			<trans-unit id="product.unchanged">
-				<source>Nothing changed.</source>
-				<target>Nichts geändert.</target>
-			</trans-unit>
-			<trans-unit id="product.invalid">
-				<source>Not saved, invalid value: %s</source>
-				<target>Nicht gespeichert, ungültiger Wert: %s</target>
-			</trans-unit>
-			<trans-unit id="product.mass.none">
-				<source>No products selected.</source>
-				<target>Keine Produkte ausgewählt.</target>
-			</trans-unit>
-			<trans-unit id="product.mass.done">
-				<source>Products changed: %d</source>
-				<target>Geänderte Produkte: %d</target>
-			</trans-unit>
-			<trans-unit id="product.mass.label">
-				<source>Selected products</source>
-				<target>Ausgewählte Produkte</target>
-			</trans-unit>
-			<trans-unit id="product.mass.hide">
-				<source>Hide</source>
-				<target>Verbergen</target>
-			</trans-unit>
-			<trans-unit id="product.mass.show">
-				<source>Show</source>
-				<target>Anzeigen</target>
-			</trans-unit>
-			<trans-unit id="product.mass.delete">
-				<source>Delete</source>
-				<target>Löschen</target>
-			</trans-unit>
-			<trans-unit id="product.mass.apply">
-				<source>Apply</source>
-				<target>Ausführen</target>
-			</trans-unit>
-			<trans-unit id="product.mass.confirm">
-				<source>Delete the selected products (with their variants)?</source>
-				<target>Die ausgewählten Produkte (mit ihren Varianten) löschen?</target>
-			</trans-unit>
-			<trans-unit id="product.save">
-				<source>Save changes</source>
-				<target>Änderungen speichern</target>
-			</trans-unit>
-			<trans-unit id="product.selectAll">
-				<source>Select all</source>
-				<target>Alle auswählen</target>
-			</trans-unit>
 			<trans-unit id="product.editParent">
 				<source>Edit product</source>
 				<target>Produkt bearbeiten</target>

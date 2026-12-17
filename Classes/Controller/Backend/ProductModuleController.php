@@ -13,11 +13,7 @@ use TYPO3\CMS\Backend\Template\ModuleTemplate;
 use TYPO3\CMS\Backend\Template\ModuleTemplateFactory;
 use TYPO3\CMS\Backend\Utility\BackendUtility;
 use TYPO3\CMS\Core\Authentication\BackendUserAuthentication;
-use TYPO3\CMS\Core\DataHandling\DataHandler;
 use TYPO3\CMS\Core\Http\RedirectResponse;
-use TYPO3\CMS\Core\Messaging\FlashMessage;
-use TYPO3\CMS\Core\Messaging\FlashMessageService;
-use TYPO3\CMS\Core\Type\ContextualFeedbackSeverity;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
 use TYPO3\CMS\Core\Database\Connection;
 use TYPO3\CMS\Core\Database\ConnectionPool;
@@ -49,7 +45,6 @@ final readonly class ProductModuleController
         private UriBuilder $uriBuilder,
         private ProductTypeRegistry $types,
         private ProductImages $images,
-        private FlashMessageService $flashMessageService,
         private \WapplerSystems\Commerce\Product\VariantMatrix $variantMatrix,
         private \TYPO3\CMS\Backend\Template\Components\ComponentFactory $componentFactory,
     ) {}
@@ -69,107 +64,14 @@ final readonly class ProductModuleController
             return $view->renderResponse('Backend/Product/Index');
         }
         return match ((string)($params['action'] ?? '')) {
-            'save' => $this->save($request, $id, $params),
-            'mass' => $this->mass($request, $id, $params),
             'variants' => $this->variants($view, $request, $id, (int)($params['product'] ?? 0), $params),
             default => $this->list($view, $request, $id, $params),
         };
     }
 
     /**
-     * Quick edit: price, special price and stock of the list or the variant matrix. Only changed values go through the
-     * DataHandler (permissions, history, hooks: price index, search index, page cache), so saving a page of 50 products
-     * with one change touches one record.
-     */
-    private function save(ServerRequestInterface $request, int $id, array $params): ResponseInterface
-    {
-        $back = $this->back($request, $params, $id);
-        if (!$this->user()->check('tables_modify', self::TABLE)) {
-            return new RedirectResponse($back);
-        }
-        $input = array_filter((array)($params['data'] ?? []), 'is_array');
-        $current = $this->rows(array_map('intval', array_keys($input)), $id);
-        $data = [];
-        $invalid = [];
-        foreach ($input as $uid => $fields) {
-            $row = $current[(int)$uid] ?? null;
-            if ($row === null) {
-                continue;
-            }
-            foreach (['price', 'special_price', 'stock'] as $field) {
-                if (!array_key_exists($field, $fields)) {
-                    continue;
-                }
-                $raw = trim(str_replace(',', '.', (string)$fields[$field]));
-                if ($field === 'stock') {
-                    if (!preg_match('/^-?\d{1,9}$/', $raw)) {
-                        $invalid[] = $row['sku'];
-                        continue;
-                    }
-                    if ((int)$raw !== (int)$row['stock']) {
-                        $data[(int)$uid]['stock'] = (int)$raw;
-                    }
-                    continue;
-                }
-                if ($raw === '' && $field === 'special_price') {
-                    if ($row['special_price'] !== null) {
-                        $data[(int)$uid]['special_price'] = null;
-                    }
-                    continue;
-                }
-                if (!preg_match('/^\d{1,8}(\.\d{1,4})?$/', $raw)) {
-                    $invalid[] = $row['sku'];
-                    continue;
-                }
-                if ($row[$field] === null || bccomp($raw, (string)$row[$field], 4) !== 0) {
-                    $data[(int)$uid][$field] = $raw;
-                }
-            }
-        }
-        if ($data !== []) {
-            $errors = $this->process([self::TABLE => $data], []);
-            $this->flash($errors === [] ? sprintf($this->label('product.saved'), count($data)) : implode(' ', $errors), $errors === [] ? ContextualFeedbackSeverity::OK : ContextualFeedbackSeverity::ERROR);
-        } elseif ($invalid === []) {
-            $this->flash($this->label('product.unchanged'), ContextualFeedbackSeverity::INFO);
-        }
-        if ($invalid !== []) {
-            $this->flash(sprintf($this->label('product.invalid'), implode(', ', array_unique($invalid))), ContextualFeedbackSeverity::WARNING);
-        }
-        return new RedirectResponse($back);
-    }
-
-    /** Mass actions on the selected products: hide, show, visibility, delete (variants follow their parent). */
-    private function mass(ServerRequestInterface $request, int $id, array $params): ResponseInterface
-    {
-        $back = $this->back($request, $params, $id);
-        $uids = array_keys($this->rows(array_map('intval', (array)($params['selected'] ?? [])), $id));
-        $operation = (string)($params['operation'] ?? '');
-        if ($uids === [] || !$this->user()->check('tables_modify', self::TABLE)) {
-            $this->flash($this->label('product.mass.none'), ContextualFeedbackSeverity::INFO);
-            return new RedirectResponse($back);
-        }
-        $data = [];
-        $cmd = [];
-        foreach ($uids as $uid) {
-            match (true) {
-                $operation === 'hide' => $data[self::TABLE][$uid] = ['hidden' => 1],
-                $operation === 'show' => $data[self::TABLE][$uid] = ['hidden' => 0],
-                $operation === 'delete' => $cmd[self::TABLE][$uid] = ['delete' => 1],
-                in_array($operation, ['visibility-1', 'visibility-2', 'visibility-3', 'visibility-4'], true) => $data[self::TABLE][$uid] = ['visibility' => (int)substr($operation, -1)],
-                default => null,
-            };
-        }
-        if ($data === [] && $cmd === []) {
-            return new RedirectResponse($back);
-        }
-        $errors = $this->process($data, $cmd);
-        $this->flash($errors === [] ? sprintf($this->label('product.mass.done'), count($uids)) : implode(' ', $errors), $errors === [] ? ContextualFeedbackSeverity::OK : ContextualFeedbackSeverity::ERROR);
-        return new RedirectResponse($back);
-    }
-
-    /**
      * Variant matrix of a configurable product: two axes as a grid (rows × columns), otherwise one row per variant with
-     * its axis values. Price, special price and stock are edited in place (action save).
+     * its axis values. Read only: each variant opens in the product form.
      */
     private function variants(ModuleTemplate $view, ServerRequestInterface $request, int $id, int $product, array $params): ResponseInterface
     {
@@ -192,9 +94,6 @@ final readonly class ProductModuleController
             'axes' => $matrix['axes'],
             'grid' => $matrix['grid'],
             'variants' => $matrix['variants'],
-            'formUrl' => $this->url(['id' => $id]),
-            'returnUrl' => $returnUrl,
-            'canEdit' => $this->user()->check('tables_modify', self::TABLE),
         ]);
         return $view->renderResponse('Backend/Product/Variants');
     }
@@ -219,26 +118,11 @@ final readonly class ProductModuleController
         return array_column($rows, null, 'uid');
     }
 
-    /** @return list<string> errors of the DataHandler */
-    private function process(array $data, array $cmd): array
-    {
-        $dataHandler = GeneralUtility::makeInstance(DataHandler::class);
-        $dataHandler->start($data, $cmd);
-        $dataHandler->process_datamap();
-        $dataHandler->process_cmdmap();
-        return array_values($dataHandler->errorLog);
-    }
-
-    /** Where to go after an action: the list the user came from (local URLs only), otherwise the folder's list. */
+    /** Where the back button leads: the list the user came from (local URLs only), otherwise the folder's list. */
     private function back(ServerRequestInterface $request, array $params, int $id): string
     {
         $url = GeneralUtility::sanitizeLocalUrl((string)($params['returnUrl'] ?? ''), $request);
         return $url !== '' ? $url : $this->url(['id' => $id]);
-    }
-
-    private function flash(string $message, ContextualFeedbackSeverity $severity): void
-    {
-        $this->flashMessageService->getMessageQueueByIdentifier()->enqueue(new FlashMessage($message, '', $severity, true));
     }
 
     /** @return array{search: string, type: string, set: int, category: int, stock: string, visibility: int, status: string, sort: string, dir: string} */
@@ -295,10 +179,6 @@ final readonly class ProductModuleController
                 'variantCount' => $variant['count'] ?? 0,
                 'editUrl' => $this->recordUrl(['edit' => [self::TABLE => [$uid => 'edit']], 'returnUrl' => $returnUrl]),
                 'variantsUrl' => $variant !== null ? $this->url(['id' => $id, 'action' => 'variants', 'product' => $uid, 'returnUrl' => $returnUrl]) : '',
-                // quick edit for products with an own price (not configurable, not dynamic bundles, grouped)
-                'quickPrice' => $variant === null && !in_array((string)$row['product_type'], ['configurable', 'grouped'], true) && !((string)$row['product_type'] === 'bundle' && (string)$row['price_type'] === 'dynamic'),
-                'priceInput' => number_format((float)$row['price'], 2, '.', ''),
-                'specialInput' => $row['special_price'] !== null ? number_format((float)$row['special_price'], 2, '.', '') : '',
             ];
         }
         $view->assignMultiple([
@@ -310,7 +190,6 @@ final readonly class ProductModuleController
             'sets' => $sets,
             'categories' => $this->categories($id),
             'formUrl' => $this->url(['id' => $id]),
-            'returnUrl' => $returnUrl,
             'sortUrls' => $this->sortUrls($id, $filter),
             'canEdit' => $this->user()->check('tables_modify', self::TABLE),
             'newUrls' => $this->newUrls($id, $returnUrl),
