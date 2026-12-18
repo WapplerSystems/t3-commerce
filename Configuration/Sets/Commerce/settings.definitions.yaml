@@ -130,6 +130,12 @@ settings:
     category: commerce
     type: bool
     default: true
+  commerce.header.css:
+    label: 'Styles of the header elements'
+    description: 'Loads the small stylesheet of the header elements (mini cart, account, wishlist: <wsc:headerActions />, lib.commerce.headerActions). Off: the theme styles the wsc-header-* classes itself.'
+    category: commerce
+    type: bool
+    default: true
   commerce.alerts.stock:
     label: 'Back-in-stock alerts'
     description: 'Out-of-stock products show "Notify me when available" (e-mail, double opt-in for guests). Mails are sent by the command wscommerce:alert:send (scheduler).'

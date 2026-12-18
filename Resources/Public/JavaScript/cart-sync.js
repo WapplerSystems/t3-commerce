@@ -4,10 +4,14 @@
  * - The cart page carries the state it was rendered with (data-wsc-version, count, subtotal) and announces it.
  * - Transport: localStorage key "wsc-cart" (the "storage" event reaches every other tab, and the value doubles as
  *   cache for the mini cart); BroadcastChannel only when localStorage is blocked (private mode).
- * - Other tabs update their mini carts; a cart page with an older version reloads its content in place, unless
+ * - Other tabs update their header elements (mini cart, account, wishlist); a cart page with an older version reloads its content in place, unless
  *   quantities there were edited and not saved – then it only shows a hint with a reload button.
  * - When a tab becomes visible again (or comes back from the back/forward cache) it asks the summary endpoint:
  *   that also catches changes made on another device of the same customer.
+ * - Header elements of a theme only need the data attributes (data-wsc-minicart, data-wsc-account,
+ *   data-wsc-wishlist, each with data-wsc-summary-url) – the components <wsc:miniCart> etc. render them.
+ * - Pages after a login, logout or wishlist change carry data-wsc-refresh: they always ask the endpoint, so the
+ *   cached "Sign in" / wishlist count of the other pages is corrected at once.
  * No polling, no inline script (CSP). Without JavaScript everything works through the forms.
  */
 (() => {
@@ -18,8 +22,10 @@
     const MIN_INTERVAL = 10 * 1000; // at most one request per tab and 10 s when switching tabs
 
     const page = document.querySelector('[data-wsc-cart-page]');
-    const anyMini = document.querySelector('[data-wsc-minicart]');
-    const summaryUrl = (page || anyMini || {dataset: {}}).dataset.wscSummaryUrl;
+    const anyHeader = document.querySelector('[data-wsc-summary-url]');
+    const summaryUrl = (page || anyHeader || {dataset: {}}).dataset.wscSummaryUrl;
+    // account and wishlist need the login state, which the cart page does not carry
+    const needsAccount = document.querySelector('[data-wsc-account], [data-wsc-wishlist]') !== null;
     if (!summaryUrl) {
         return;
     }
@@ -52,6 +58,16 @@
         }
     };
 
+    /** The cart page knows the cart, not the login: keep the last known login state of the cache. */
+    const withAccount = (state) => {
+        const cached = read();
+        if (cached && cached.url === state.url && typeof cached.loggedIn === 'boolean' && typeof state.loggedIn !== 'boolean') {
+            state.loggedIn = cached.loggedIn;
+            state.wishlistCount = cached.wishlistCount;
+        }
+        return state;
+    };
+
     const publish = (state) => {
         if (storage) {
             try {
@@ -64,14 +80,34 @@
         }
     };
 
+    const badge = (element, value) => {
+        if (element) {
+            element.textContent = String(value);
+            element.hidden = value === 0;
+        }
+    };
+
     const renderMinis = (state) => {
+        if (typeof state.loggedIn === 'boolean') {
+            document.querySelectorAll('[data-wsc-account]').forEach((link) => {
+                const text = link.querySelector('[data-wsc-account-text]');
+                if (text) {
+                    text.textContent = state.loggedIn ? link.dataset.wscTextCustomer : link.dataset.wscTextGuest;
+                }
+            });
+            document.querySelectorAll('[data-wsc-wishlist]').forEach((link) => {
+                const count = Number(state.wishlistCount || 0);
+                badge(link.querySelector('[data-wsc-wishlist-count]'), count);
+                const text = link.querySelector('[data-wsc-wishlist-text]');
+                if (text) {
+                    text.textContent = count > 0 ? (link.dataset.wscTextTemplate || '').replace('__COUNT__', String(count)) : '';
+                }
+            });
+        }
         document.querySelectorAll('[data-wsc-minicart]').forEach((mini) => {
             const count = mini.querySelector('[data-wsc-cart-count]');
             const text = mini.querySelector('[data-wsc-cart-text]');
-            if (count) {
-                count.textContent = String(state.count);
-                count.hidden = state.count === 0;
-            }
+            badge(count, state.count);
             if (text) {
                 text.textContent = state.count > 0
                     ? (mini.dataset.wscTextTemplate || '').replace('__COUNT__', String(state.count)).replace('__SUBTOTAL__', state.subtotalFormatted)
@@ -123,13 +159,13 @@
                 ['data-wsc-version', 'data-wsc-count', 'data-wsc-subtotal'].forEach((name) => page.setAttribute(name, fresh.getAttribute(name) || ''));
                 bindPage();
                 // displaying the cart may have repaired it (sold out, removed product): pass the new state on
-                publish({
+                publish(withAccount({
                     version: page.dataset.wscVersion,
                     count: Number(page.dataset.wscCount || 0),
                     subtotalFormatted: page.dataset.wscSubtotal || '',
                     url: summaryUrl,
                     at: Date.now(),
-                });
+                }));
                 if (focusedId && document.getElementById(focusedId)) {
                     document.getElementById(focusedId).focus({preventScroll: true});
                 }
@@ -192,22 +228,27 @@
     if (page) {
         bindPage();
         // the cart page is the truth right after a change (add/update/remove redirect here): tell the others
-        const state = {
+        const state = withAccount({
             version: page.dataset.wscVersion,
             count: Number(page.dataset.wscCount || 0),
             subtotalFormatted: page.dataset.wscSubtotal || '',
             url: summaryUrl,
             at: Date.now(),
-        };
+        });
         renderMinis(state);
         publish(state);
         lastFetch = Date.now();
+        if (needsAccount && typeof state.loggedIn !== 'boolean') {
+            sync(true);
+        }
     } else {
         const cached = read();
         if (cached && cached.url === summaryUrl) {
             renderMinis(cached);
         }
-        if (!cached || cached.url !== summaryUrl || Date.now() - (cached.at || 0) > MAX_AGE) {
+        if (!cached || cached.url !== summaryUrl || Date.now() - (cached.at || 0) > MAX_AGE
+            || (needsAccount && typeof cached.loggedIn !== 'boolean')
+            || document.querySelector('[data-wsc-refresh]') !== null) {
             sync(true);
         }
     }

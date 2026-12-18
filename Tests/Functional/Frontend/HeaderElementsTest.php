@@ -1,0 +1,82 @@
+<?php
+
+declare(strict_types=1);
+
+namespace WapplerSystems\Commerce\Tests\Functional\Frontend;
+
+use PHPUnit\Framework\Attributes\Test;
+use TYPO3\CMS\Core\Page\AssetCollector;
+use TYPO3\CMS\Core\View\ViewFactoryData;
+use TYPO3\CMS\Core\View\ViewFactoryInterface;
+use TYPO3\CMS\Frontend\Authentication\FrontendUserAuthentication;
+use WapplerSystems\Commerce\Cart\CartSummaryResponder;
+use WapplerSystems\Commerce\Tests\Functional\CommerceTestCase;
+use WapplerSystems\Commerce\Wishlist\WishlistRepository;
+
+/**
+ * Header elements for any site template: the components <wsc:headerActions>, <wsc:miniCart>, <wsc:account>,
+ * <wsc:wishlist> (global prefix, no xmlns needed) take their links from the site settings, accept framework classes
+ * and slots, and leave out what is switched off. The summary endpoint adds the login state for them.
+ */
+final class HeaderElementsTest extends CommerceTestCase
+{
+    private function render(string $source): string
+    {
+        $request = $this->frontendRequest();
+        $view = $this->get(ViewFactoryInterface::class)->create(new ViewFactoryData(request: $request));
+        $view->getRenderingContext()->getTemplatePaths()->setTemplateSource($source);
+        return (string)$view->render();
+    }
+
+    #[Test]
+    public function headerActionsLinkCartAccountAndWishlistOfTheSite(): void
+    {
+        $html = $this->render('<wsc:headerActions class="navbar-nav" itemClass="nav-link" />');
+        self::assertStringContainsString('class="wsc-header-actions navbar-nav"', $html);
+        self::assertSame(3, substr_count($html, 'wsc-header-item nav-link'), 'account, wishlist, cart with the framework class');
+        self::assertMatchesRegularExpression('#class="wsc-minicart[^"]*" href="[^"]+"#', $html);
+        self::assertStringContainsString('data-wsc-summary-url="/_commerce/cart/summary?language=0"', $html);
+        self::assertMatchesRegularExpression('#tx_wscommerce_account%5Baction%5D=wishlist[^"]*cHash=#', $html, 'wishlist action of the account plugin');
+        self::assertLessThan(strpos($html, 'wsc-minicart'), strpos($html, 'wsc-account-link'), 'the cart is the rightmost element');
+        self::assertArrayHasKey('ws-commerce-header', $this->get(AssetCollector::class)->getStyleSheets());
+        self::assertArrayHasKey('ws-commerce-cart-sync', $this->get(AssetCollector::class)->getJavaScripts());
+    }
+
+    #[Test]
+    public function slotsReplaceIconAndLabel(): void
+    {
+        $html = $this->render('<wsc:miniCart showLabel="{false}"><f:fragment name="icon"><i class="my-bag"></i></f:fragment></wsc:miniCart>');
+        self::assertStringContainsString('<i class="my-bag"></i>', $html);
+        self::assertStringNotContainsString('wsc-header-item__icon', $html, 'the default symbol is replaced');
+        self::assertStringContainsString('wsc-header-item__label wsc-visually-hidden', $html, 'text kept for screen readers');
+    }
+
+    #[Test]
+    public function switchedOffElementsAndStylesAreLeftOut(): void
+    {
+        $this->changeSiteSettings(['wishlist' => false, 'header' => ['css' => false]]);
+        $html = $this->render('<wsc:headerActions />');
+        self::assertStringNotContainsString('wsc-wishlist-link', $html);
+        self::assertStringContainsString('wsc-account-link', $html);
+        self::assertArrayNotHasKey('ws-commerce-header', $this->get(AssetCollector::class)->getStyleSheets(), 'the theme styles the classes itself');
+    }
+
+    #[Test]
+    public function summaryTellsLoginStateAndWishlistCount(): void
+    {
+        $guest = json_decode((string)$this->get(CartSummaryResponder::class)->respond($this->frontendRequest('_commerce/cart/summary'))->getBody(), true);
+        self::assertSame([false, 0], [$guest['loggedIn'], $guest['wishlistCount']]);
+
+        $this->getConnectionPool()->getConnectionForTable('fe_users')->insert('fe_users', ['pid' => 1, 'username' => 'header-test', 'password' => 'x']);
+        $feUser = (int)$this->getConnectionPool()->getConnectionForTable('fe_users')->lastInsertId();
+        foreach (['DEMO-TASSE-01', 'DEMO-MUEHLE-01'] as $sku) {
+            $this->get(WishlistRepository::class)->add($feUser, self::SITE, $this->productUid($sku), time());
+        }
+        $user = new FrontendUserAuthentication();
+        $user->user = ['uid' => $feUser];
+        $request = $this->frontendRequest('_commerce/cart/summary')->withAttribute('frontend.user', $user);
+        $GLOBALS['TYPO3_REQUEST'] = $request;
+        $customer = json_decode((string)$this->get(CartSummaryResponder::class)->respond($request)->getBody(), true);
+        self::assertSame([true, 2], [$customer['loggedIn'], $customer['wishlistCount']]);
+    }
+}

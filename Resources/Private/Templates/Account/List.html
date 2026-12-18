@@ -1,7 +1,7 @@
 <html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
 <f:layout name="Default" />
 <f:section name="Main">
-    <div class="wsc-account">
+    <div class="wsc-account" data-wsc-refresh="">
         <h2 class="wsc-section__title"><f:translate key="account.title" extensionName="WsCommerce" /></h2>
         <f:if condition="{loggedIn}"><p class="wsc-account__nav"><f:link.action action="addresses"><f:translate key="address.title" extensionName="WsCommerce" /></f:link.action> · <f:link.action action="wishlist"><f:translate key="wishlist.title" extensionName="WsCommerce" /></f:link.action> · <f:link.action action="privacy"><f:translate key="privacy.title" extensionName="WsCommerce" /></f:link.action></p></f:if>
         <f:if condition="{loggedIn}">

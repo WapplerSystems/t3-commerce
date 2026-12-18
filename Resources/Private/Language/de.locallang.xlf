@@ -247,6 +247,18 @@
 				<source>"%s" needs a file upload, which is not possible online yet.</source>
 				<target>„%s“ erfordert einen Datei-Upload, der online noch nicht möglich ist.</target>
 			</trans-unit>
+			<trans-unit id="header.account.signIn" approved="yes">
+				<source>Sign in</source>
+				<target>Anmelden</target>
+			</trans-unit>
+			<trans-unit id="header.account.title" approved="yes">
+				<source>My account</source>
+				<target>Mein Konto</target>
+			</trans-unit>
+			<trans-unit id="header.wishlist.text" approved="yes">
+				<source>Wishlist: %1$s products</source>
+				<target>Wunschliste: %1$s Produkte</target>
+			</trans-unit>
 			<trans-unit id="cart.mini.text" approved="yes">
 				<source>Cart: %1$s items, %2$s</source>
 				<target>Warenkorb: %1$s Artikel, %2$s</target>

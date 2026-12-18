@@ -1,0 +1,26 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" xmlns:wsc="http://typo3.org/ns/WapplerSystems/Commerce/Components" data-namespace-typo3-fluid="true">
+<f:comment>
+    Link to the customer account (setting commerce.accountPid). Says "Sign in" for guests and "My account" for
+    logged-in customers – the cached page has the guest text, cart-sync.js switches it from the summary endpoint.
+    Slots: "icon" replaces the person symbol. Argument class adds classes to the link (e.g. "nav-link" in a Bootstrap navbar),
+    showLabel="{false}" keeps the text for screen readers only.
+</f:comment>
+<f:argument name="showLabel" type="boolean" optional="{true}" default="{true}" />
+<f:argument name="class" type="string" optional="{true}" default="" />
+<f:variable name="shop" value="{commerce:header()}" />
+<f:if condition="{shop.accountUrl}">
+    <f:if condition="{shop.css}"><f:asset.css identifier="ws-commerce-header" href="EXT:ws_commerce/Resources/Public/Css/header.css" /></f:if>
+    <f:asset.script identifier="ws-commerce-cart-sync" src="EXT:ws_commerce/Resources/Public/JavaScript/cart-sync.js" defer="1" />
+    <a class="wsc-account-link wsc-header-item{f:if(condition: class, then: ' {class}')}" href="{shop.accountUrl}"
+       data-wsc-account=""
+       data-wsc-summary-url="{shop.summaryUrl}"
+       data-wsc-text-guest="{f:translate(key: 'header.account.signIn', extensionName: 'WsCommerce')}"
+       data-wsc-text-customer="{f:translate(key: 'header.account.title', extensionName: 'WsCommerce')}">
+        <f:if condition="{f:slot(name: 'icon')}">
+            <f:then><f:slot name="icon" /></f:then>
+            <f:else><svg class="wsc-header-item__icon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8Zm-7 8a7 7 0 0 1 14 0"/></svg></f:else>
+        </f:if>
+        <span class="wsc-header-item__label{f:if(condition: showLabel, else: ' wsc-visually-hidden')}" data-wsc-account-text=""><f:translate key="header.account.signIn" extensionName="WsCommerce" /></span>
+    </a>
+</f:if>
+</html>

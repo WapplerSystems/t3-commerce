@@ -13,6 +13,13 @@ Magento product types, and a payment layer that is extended through a provider i
 - Extension key: `ws_commerce`
 - TYPO3 `^14.3`, PHP `^8.3`
 
+## Hosting
+
+A shop needs more than a TYPO3 instance: a database, the Meilisearch search engine for listing and search, and
+regular updates of TYPO3, ws_commerce and the search engine. [betterH](https://betterh.de), the hosting service of
+WapplerSystems, provides the instances a ws_commerce shop needs and keeps them up to date – you run the shop, not the
+servers.
+
 ## Data model
 
 **Products** keep their *static* attributes as real columns — SKU, price, special price, stock, weight,
@@ -34,12 +41,10 @@ visibility, period, stores, language).
 **Products** are managed in the module **Shop > Products** (folder chosen in the page tree, Magento's
 Catalog > Products): main products with image, SKU, type, attribute set, price (configurable: range of the variants),
 stock and visibility; search by title or SKU – also the SKU of a variant –, filters for type, set, category, stock,
-visibility and status, sorting by title, SKU, price, stock or date. Price, special price and stock are edited in the
-list, the **variant matrix** of a configurable product shows its variants as a grid of its two axes (rows × columns,
-one row per variant with more axes) with the same fields. Only changed values are saved, through the DataHandler
-(permissions, history, price and search index, page cache); records of other folders and invalid values are refused.
-Mass actions: hide, show, visibility, delete. "Edit" and "New product" open the product form with the tabs of the
-product's attribute set.
+visibility and status, sorting by title, SKU, price, stock or date. The **variant matrix** of a configurable product
+shows its variants as a grid of its two axes (rows × columns, one row per variant with more axes) with price and stock.
+The module only shows – values are edited in the product form ("Edit", "New product" and every variant open it with
+the tabs of the product's attribute set); there is no quick edit and no mass action.
 
 **Attribute sets** are edited in the module **Shop > Attribute sets** (folder chosen in the page tree), like
 Magento's attribute set editor: the list shows groups, attributes and the products using each set; a new set can be
@@ -103,8 +108,8 @@ happens after payment. New types (subscription, rental, voucher) plug in without
 
 ## Frontend
 
-Content elements (group "Commerce"): **Product list**, **Product detail**, **Cart** and **Mini cart** (also as
-`lib.commerceMiniCart` for the page header of a theme: `<f:cObject typoscriptObjectPath="lib.commerceMiniCart" />`).
+Content elements (group "Commerce"): **Product list**, **Product detail**, **Cart** and **Mini cart**. Cart, account
+and wishlist links for the page header of your own template: see [Header elements](#header-elements-in-your-own-template).
 
 **Visibility** per product (Magento's values): catalog and search (default), catalog only, search only, or not
 individually – no listing, no search result, no page; such products are still sold as parts of a bundle or grouped
@@ -135,6 +140,91 @@ via `data-theme`/`data-bs-theme="dark"`). Override them with `plugin.tx_wscommer
 
 Demo: `vendor/bin/typo3 wscommerce:demo --pid=<page>` creates a sysfolder with a catalog covering every product
 type plus a shop page, one listing page per category and a detail page; `--remove` deletes it all again.
+
+### Header elements in your own template
+
+Mini cart, account link and wishlist link belong in the page header, where visitors look for them – at the right,
+cart rightmost. ws_commerce brings them in three levels; pick the one that fits your template. All of them are the same
+for every visitor and keep the page cacheable: count, subtotal and "Sign in" / "My account" are filled in by
+`cart-sync.js` from the summary endpoint. Links come from the site settings (`commerce.cartPid`, `commerce.accountPid`,
+`commerce.wishlist`); an element whose page is not set is left out.
+
+**1. One line, styled** – TypoScript objects for any template:
+
+```html
+<f:cObject typoscriptObjectPath="lib.commerce.headerActions" />   <!-- account, wishlist, cart -->
+<f:cObject typoscriptObjectPath="lib.commerce.miniCart" />        <!-- or each on its own: -->
+<f:cObject typoscriptObjectPath="lib.commerce.account" />
+<f:cObject typoscriptObjectPath="lib.commerce.wishlist" />
+```
+
+Classes of your framework and icons only (texts stay for screen readers), e.g. inside a Bootstrap 5 navbar:
+
+```typoscript
+lib.commerce.headerActions.settings {
+    class = navbar-nav flex-row
+    itemClass = nav-link
+    showLabels = 0
+}
+```
+
+`lib.commerceMiniCart` (older name) still works.
+
+**2. Fluid components** – your markup around ws_commerce's logic. The prefix `wsc` is registered globally, no `xmlns`
+needed (the namespace is `http://typo3.org/ns/WapplerSystems/Commerce/Components`):
+
+```html
+<wsc:headerActions class="navbar-nav flex-row" itemClass="nav-link" showLabels="{false}" />
+
+<wsc:miniCart class="btn btn-outline-primary" showLabel="{false}">
+    <f:fragment name="icon"><i class="bi bi-bag" aria-hidden="true"></i></f:fragment>
+</wsc:miniCart>
+<wsc:account />
+<wsc:wishlist />
+```
+
+| Component | Arguments | Slots |
+|---|---|---|
+| `wsc:headerActions` | `class` (group), `itemClass` (each link), `showLabels` | – |
+| `wsc:miniCart` | `class`, `showLabel` | `icon`, `label` |
+| `wsc:account` | `class`, `showLabel` | `icon` |
+| `wsc:wishlist` | `class`, `showLabel` | `icon` |
+
+To change a component completely, add a template path with a higher key to the collection in your sitepackage's
+`Configuration/Fluid/ComponentCollections.php` and copy the file (e.g. `MiniCart.fluid.html`) there:
+
+```php
+return [
+    'WapplerSystems\\Commerce\\Components' => ['templatePaths' => [20 => 'EXT:my_sitepackage/Resources/Private/Components/Commerce']],
+];
+```
+
+**3. Your own markup** – only the data attributes are needed; `{commerce:header()}` gives the URLs
+(`summaryUrl`, `cartUrl`, `accountUrl`, `wishlistUrl`):
+
+```html
+<html xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:variable name="shop" value="{commerce:header()}" />
+<f:asset.script identifier="ws-commerce-cart-sync" src="EXT:ws_commerce/Resources/Public/JavaScript/cart-sync.js" defer="1" />
+<a href="{shop.cartUrl}" data-wsc-minicart data-wsc-summary-url="{shop.summaryUrl}">
+    Cart <span class="badge" data-wsc-cart-count hidden></span>
+</a>
+<a href="{shop.accountUrl}" data-wsc-account data-wsc-summary-url="{shop.summaryUrl}"
+   data-wsc-text-guest="Sign in" data-wsc-text-customer="My account"><span data-wsc-account-text>Sign in</span></a>
+```
+
+| Attribute | Filled with |
+|---|---|
+| `data-wsc-cart-count` (inside `data-wsc-minicart`) | number of items, `hidden` while 0 |
+| `data-wsc-cart-text` | "Cart: 2 items, CHF 29.00" (`data-wsc-text-template`, `data-wsc-empty-text` on the link) |
+| `data-wsc-account-text` (inside `data-wsc-account`) | `data-wsc-text-guest` or `data-wsc-text-customer` |
+| `data-wsc-wishlist-count` (inside `data-wsc-wishlist`) | remembered products of the logged-in customer |
+
+**Styles:** `header.css` is small, prefixed `wsc-header-*` and written with `:where()` (zero specificity), so every
+rule of your theme or framework wins. Colours are inherited from the header; set `--wsc-header-badge-bg`,
+`--wsc-header-badge-text`, `--wsc-header-focus` and `--wsc-header-gap` on your header, or switch the file off with the
+site setting `commerce.header.css` and style the classes yourself. If your theme puts its CSS into cascade layers,
+write the overrides for these elements outside the layers – unlayered CSS wins over layered CSS.
 
 ### SEO
 

@@ -1,0 +1,15 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" xmlns:wsc="http://typo3.org/ns/WapplerSystems/Commerce/Components" data-namespace-typo3-fluid="true">
+<f:comment>
+    The usual group at the right of a shop header, in the usual order: account, wishlist, cart (rightmost).
+    Arguments: showLabels="{false}" for icons only (texts stay for screen readers), class for the wrapper,
+    itemClass for each link – e.g. "nav-link" inside a Bootstrap navbar, so the links take the navbar colours.
+</f:comment>
+<f:argument name="showLabels" type="boolean" optional="{true}" default="{true}" />
+<f:argument name="class" type="string" optional="{true}" default="" />
+<f:argument name="itemClass" type="string" optional="{true}" default="" />
+<div class="wsc-header-actions{f:if(condition: class, then: ' {class}')}">
+    <wsc:account showLabel="{showLabels}" class="{itemClass}" />
+    <wsc:wishlist showLabel="{showLabels}" class="{itemClass}" />
+    <wsc:miniCart showLabel="{showLabels}" class="{itemClass}" />
+</div>
+</html>

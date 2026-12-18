@@ -52,12 +52,31 @@ wscommerceReviewForm {
     10 < lib.commerceReviewForm
 }
 
-# mini cart for the page header of a theme: lib.commerceMiniCart (<f:cObject typoscriptObjectPath="lib.commerceMiniCart" />)
-lib.commerceMiniCart = EXTBASEPLUGIN
-lib.commerceMiniCart {
-    extensionName = WsCommerce
-    pluginName = MiniCart
+# Header elements for any site template, one line each (see README "Header elements in your own template"):
+#   <f:cObject typoscriptObjectPath="lib.commerce.headerActions" />   account, wishlist, cart
+#   <f:cObject typoscriptObjectPath="lib.commerce.miniCart" />        ... or each on its own
+# They render the Fluid components <wsc:…> (Resources/Private/Components), cached for everybody; count, subtotal and
+# login state are filled in by cart-sync.js.
+lib.commerce.headerActions = FLUIDTEMPLATE
+lib.commerce.headerActions {
+    template = TEXT
+    template.value = <wsc:headerActions class="{settings.class}" itemClass="{settings.itemClass}" showLabels="{settings.showLabels}" />
+    settings {
+        # classes for the group and for each link – Bootstrap navbar: class = navbar-nav flex-row, itemClass = nav-link
+        class =
+        itemClass =
+        # 0: icons and badges only, the texts stay for screen readers
+        showLabels = 1
+    }
 }
+lib.commerce.miniCart < lib.commerce.headerActions
+lib.commerce.miniCart.template.value = <wsc:miniCart class="{settings.itemClass}" showLabel="{settings.showLabels}" />
+lib.commerce.account < lib.commerce.headerActions
+lib.commerce.account.template.value = <wsc:account class="{settings.itemClass}" showLabel="{settings.showLabels}" />
+lib.commerce.wishlist < lib.commerce.headerActions
+lib.commerce.wishlist.template.value = <wsc:wishlist class="{settings.itemClass}" showLabel="{settings.showLabels}" />
+# older name, kept for existing themes
+lib.commerceMiniCart < lib.commerce.miniCart
 
 # XML sitemap of the product detail pages (EXT:seo): /?type=1533906435&tx_seo[sitemap]=wscommerceProducts,
 # listed in the sitemap index. Without a detail page (commerce.detailPid) the sitemap stays empty.

@@ -1,0 +1,43 @@
+/*
+ * ws_commerce header elements (mini cart, account, wishlist): small, framework independent, everything prefixed
+ * wsc-. All selectors are wrapped in :where() – zero specificity – so any rule of the theme or the framework wins
+ * (e.g. Bootstrap's .nav-link colours in a navbar, set through itemClass="nav-link").
+ * Colour and font are inherited from the surrounding header. A theme sets --wsc-header-badge-bg,
+ * --wsc-header-badge-text, --wsc-header-focus and --wsc-header-gap on any ancestor (e.g. its header), or switches this
+ * file off (site setting commerce.header.css) and styles the classes itself.
+ * Badge contrast: #fff on #0b5cad 6.6:1; dark #10233a on #8cc4ff 8.3:1.
+ */
+:where(.wsc-header-actions) { display: flex; align-items: center; gap: var(--wsc-header-gap, .25rem); }
+:where(.wsc-header-item) {
+    display: inline-flex; align-items: center; gap: .4rem;
+    min-height: 2.75rem; padding: 0 .5rem;
+    color: inherit; text-decoration: none; white-space: nowrap;
+}
+:where(.wsc-header-item:hover) :where(.wsc-header-item__label) { text-decoration: underline; }
+:where(.wsc-header-item:focus-visible) { outline: 2px solid var(--wsc-header-focus, var(--wsc-accent, #0b5cad)); outline-offset: 2px; border-radius: .375rem; }
+:where(.wsc-header-item__icon) { flex: none; }
+:where(.wsc-header-item__count) {
+    min-width: 1.5rem; height: 1.5rem; padding: 0 .4rem; border-radius: .75rem;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: .85rem; font-weight: 700; line-height: 1;
+    color: var(--wsc-header-badge-text, var(--wsc-on-accent, #fff));
+    background: var(--wsc-header-badge-bg, var(--wsc-accent, #0b5cad));
+}
+:where(:root[data-theme="dark"], :root[data-bs-theme="dark"]) :where(.wsc-header-item__count) {
+    color: var(--wsc-header-badge-text, #10233a);
+    background: var(--wsc-header-badge-bg, #8cc4ff);
+}
+:where(:root[data-theme="dark"], :root[data-bs-theme="dark"]) :where(.wsc-header-item:focus-visible) { outline-color: var(--wsc-header-focus, #8cc4ff); }
+/* hiding stays strong: a theme must not show an empty badge or a text meant for screen readers */
+.wsc-header-item__count[hidden] { display: none; }
+.wsc-header-item .wsc-visually-hidden {
+    position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
+/* narrow screens: icons and badges only, the texts stay for screen readers */
+@media (max-width: 40rem) {
+    .wsc-header-item .wsc-header-item__label {
+        position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+        overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+    }
+}

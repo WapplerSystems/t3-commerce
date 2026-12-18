@@ -1,0 +1,62 @@
+<?php
+
+declare(strict_types=1);
+
+namespace WapplerSystems\Commerce\ViewHelpers;
+
+use Psr\Http\Message\ServerRequestInterface;
+use TYPO3\CMS\Core\Site\Entity\Site;
+use TYPO3\CMS\Core\Site\Entity\SiteLanguage;
+use TYPO3Fluid\Fluid\Core\ViewHelper\AbstractViewHelper;
+use WapplerSystems\Commerce\Cart\CartSummaryResponder;
+use WapplerSystems\Commerce\Store\StoreSettings;
+
+/**
+ * Everything the header components need from the site, so a template passes nothing:
+ * {commerce:header()} → summaryUrl, cartUrl, accountUrl, wishlistUrl ('' when off), css (bool).
+ *
+ * Only data that is the same for every visitor: the page stays cacheable. Count, subtotal and login state come
+ * from the summary endpoint (cart-sync.js).
+ */
+final class HeaderViewHelper extends AbstractViewHelper
+{
+    /** @return array{summaryUrl: string, cartUrl: string, accountUrl: string, wishlistUrl: string, css: bool} */
+    public function render(): array
+    {
+        $empty = ['summaryUrl' => '', 'cartUrl' => '', 'accountUrl' => '', 'wishlistUrl' => '', 'css' => true];
+        $request = $this->renderingContext->hasAttribute(ServerRequestInterface::class)
+            ? $this->renderingContext->getAttribute(ServerRequestInterface::class)
+            : ($GLOBALS['TYPO3_REQUEST'] ?? null);
+        $site = $request?->getAttribute('site');
+        $language = $request?->getAttribute('language');
+        if (!$site instanceof Site || !$language instanceof SiteLanguage) {
+            return $empty;
+        }
+        $settings = StoreSettings::of($site, $language->getLanguageId());
+        $accountPid = (int)$settings->get('commerce.accountPid', 0);
+        $accountUrl = $this->pageUrl($site, $language, $accountPid);
+        return [
+            'summaryUrl' => CartSummaryResponder::path($site) . '?language=' . $language->getLanguageId(),
+            'cartUrl' => $this->pageUrl($site, $language, (int)$settings->get('commerce.cartPid', 0)),
+            'accountUrl' => $accountUrl,
+            'wishlistUrl' => $accountUrl !== '' && (bool)$settings->get('commerce.wishlist', true)
+                ? $this->pageUrl($site, $language, $accountPid, ['tx_wscommerce_account' => ['action' => 'wishlist', 'controller' => 'Account']])
+                : '',
+            'css' => (bool)$settings->get('commerce.header.css', true),
+        ];
+    }
+
+    /** @param array<string, mixed> $parameters */
+    private function pageUrl(Site $site, SiteLanguage $language, int $pid, array $parameters = []): string
+    {
+        if ($pid <= 0) {
+            return '';
+        }
+        try {
+            return (string)$site->getRouter()->generateUri($pid, ['_language' => $language] + $parameters);
+        } catch (\Throwable) {
+            // page missing or not in this site: the element is left out instead of breaking the page
+            return '';
+        }
+    }
+}

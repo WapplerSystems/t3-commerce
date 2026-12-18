@@ -186,6 +186,15 @@
 			<trans-unit id="cart.notice.option_file_unsupported">
 				<source>"%s" needs a file upload, which is not possible online yet.</source>
 			</trans-unit>
+			<trans-unit id="header.account.signIn">
+				<source>Sign in</source>
+			</trans-unit>
+			<trans-unit id="header.account.title">
+				<source>My account</source>
+			</trans-unit>
+			<trans-unit id="header.wishlist.text">
+				<source>Wishlist: %1$s products</source>
+			</trans-unit>
 			<trans-unit id="cart.mini.text">
 				<source>Cart: %1$s items, %2$s</source>
 			</trans-unit>

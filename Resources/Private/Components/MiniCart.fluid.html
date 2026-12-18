@@ -1,0 +1,29 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" xmlns:wsc="http://typo3.org/ns/WapplerSystems/Commerce/Components" data-namespace-typo3-fluid="true">
+<f:comment>
+    Mini cart for the page header: link to the cart page with a badge. Cached for everybody, cart-sync.js fills in
+    count and subtotal from the summary endpoint; without JavaScript it is a plain link.
+    Slots: "icon" replaces the cart symbol, "label" the text "Cart". Argument class adds classes to the link (e.g. "nav-link" in a Bootstrap navbar),
+    showLabel="{false}" keeps the text for
+    screen readers only.
+</f:comment>
+<f:argument name="showLabel" type="boolean" optional="{true}" default="{true}" />
+<f:argument name="class" type="string" optional="{true}" default="" />
+<f:variable name="shop" value="{commerce:header()}" />
+<f:if condition="{shop.cartUrl}">
+    <f:if condition="{shop.css}"><f:asset.css identifier="ws-commerce-header" href="EXT:ws_commerce/Resources/Public/Css/header.css" /></f:if>
+    <f:asset.script identifier="ws-commerce-cart-sync" src="EXT:ws_commerce/Resources/Public/JavaScript/cart-sync.js" defer="1" />
+    <a class="wsc-minicart wsc-header-item{f:if(condition: class, then: ' {class}')}" href="{shop.cartUrl}"
+       data-wsc-minicart=""
+       data-wsc-summary-url="{shop.summaryUrl}"
+       data-wsc-text-template="{f:translate(key: 'cart.mini.text', extensionName: 'WsCommerce', arguments: '{0: \'__COUNT__\', 1: \'__SUBTOTAL__\'}')}"
+       data-wsc-empty-text="{f:translate(key: 'cart.empty', extensionName: 'WsCommerce')}">
+        <f:if condition="{f:slot(name: 'icon')}">
+            <f:then><f:slot name="icon" /></f:then>
+            <f:else><svg class="wsc-header-item__icon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 1-.8L20 8H6.2M9 20.5a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1Zm9 0a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1Z"/></svg></f:else>
+        </f:if>
+        <span class="wsc-header-item__label{f:if(condition: showLabel, else: ' wsc-visually-hidden')}"><f:if condition="{f:slot(name: 'label')}"><f:then><f:slot name="label" /></f:then><f:else><f:translate key="cart.title" extensionName="WsCommerce" /></f:else></f:if></span>
+        <span class="wsc-header-item__count" data-wsc-cart-count="" hidden="hidden" aria-hidden="true"></span>
+        <span class="wsc-visually-hidden" data-wsc-cart-text=""></span>
+    </a>
+</f:if>
+</html>

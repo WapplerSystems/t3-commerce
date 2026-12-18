@@ -14,8 +14,9 @@ use TYPO3\CMS\Core\Site\Entity\SiteLanguage;
 use WapplerSystems\Commerce\Pricing\PriceContext;
 
 /**
- * GET <site base>_commerce/cart/summary?language=<id> → the visitor's cart in a few numbers, for the mini cart and
- * for open windows that compare their state (cart-sync.js). Never cached, only the own cart, no personal data.
+ * GET <site base>_commerce/cart/summary?language=<id> → the visitor's cart in a few numbers, for the header elements
+ * (mini cart, account, wishlist) and for open windows that compare their state (cart-sync.js). Never cached, only the
+ * own cart and login state, no personal data.
  */
 final readonly class CartSummaryResponder
 {
@@ -24,6 +25,7 @@ final readonly class CartSummaryResponder
     public function __construct(
         private CartService $cart,
         private Context $context,
+        private \WapplerSystems\Commerce\Wishlist\WishlistRepository $wishlist,
     ) {}
 
     public static function path(Site $site): string
@@ -53,11 +55,17 @@ final readonly class CartSummaryResponder
         $formatter = new \NumberFormatter((string)$language->getLocale(), \NumberFormatter::CURRENCY);
         $formatted = $formatter->formatCurrency((float)$view->subtotal, $currency);
 
+        $user = $request->getAttribute('frontend.user');
+        $feUser = $user instanceof \TYPO3\CMS\Frontend\Authentication\FrontendUserAuthentication && is_array($user->user) ? (int)($user->user['uid'] ?? 0) : 0;
+
         return (new JsonResponse([
             'version' => $view->version,
             'count' => $view->itemCount,
             'subtotal' => $view->subtotal,
             'subtotalFormatted' => $formatted === false ? $view->subtotal . ' ' . $currency : $formatted,
+            // header: "Sign in" or "My account", and the badge of the wishlist link
+            'loggedIn' => $feUser > 0,
+            'wishlistCount' => $feUser > 0 ? $this->wishlist->count($feUser, $site->getIdentifier()) : 0,
         ]))
             ->withHeader('Cache-Control', 'no-store, private')
             ->withHeader('Vary', 'Cookie')
