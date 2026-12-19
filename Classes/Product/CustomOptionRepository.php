@@ -69,8 +69,10 @@ final class CustomOptionRepository
         }
         $mixed = new LanguageAspect($language->getId(), $language->getContentId(), LanguageAspect::OVERLAYS_MIXED, $language->getFallbackChain());
         $pageRepository = GeneralUtility::makeInstance(PageRepository::class, $this->context);
+        // the overlay brings the translated texts; uid and the parent field stay those of the default record – a
+        // translated value points to the translated option, and matching it to its option would fail otherwise
         return array_map(
-            static fn(array $row) => array_replace($row, $pageRepository->getLanguageOverlay($table, $row, $mixed) ?? [], ['uid' => $row['uid']]),
+            static fn(array $row) => array_replace($row, $pageRepository->getLanguageOverlay($table, $row, $mixed) ?? [], ['uid' => $row['uid'], $parentField => $row[$parentField]]),
             $rows
         );
     }
