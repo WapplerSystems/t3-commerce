@@ -27,14 +27,26 @@ final readonly class ReviewRepository
         private CacheManager $cacheManager,
     ) {}
 
-    /** @return list<array<string, mixed>> approved reviews, newest first */
-    public function findApproved(int $product, int $limit = 10, int $offset = 0): array
+    /**
+     * Approved reviews, newest first. With $language those written in that language come first (a visitor of the
+     * English page reads the English reviews before the German ones); average and distribution still count all.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function findApproved(int $product, int $limit = 10, int $offset = 0, ?int $language = null): array
     {
         $qb = $this->query();
-        return $qb->select('uid', 'crdate', 'rating', 'title', 'text', 'author', 'verified', 'answer')
+        $qb->select('uid', 'crdate', 'rating', 'title', 'text', 'author', 'verified', 'answer', 'language')
             ->from(self::TABLE)
-            ->where($qb->expr()->eq('product', $qb->createNamedParameter($product, Connection::PARAM_INT)))
-            ->orderBy('crdate', 'DESC')->addOrderBy('uid', 'DESC')
+            ->where($qb->expr()->eq('product', $qb->createNamedParameter($product, Connection::PARAM_INT)));
+        if ($language !== null) {
+            $qb->addSelectLiteral('(' . $qb->quoteIdentifier('language') . ' = ' . (int)$language . ') AS ' . $qb->quoteIdentifier('own_language'))
+                ->orderBy('own_language', 'DESC')
+                ->addOrderBy('crdate', 'DESC');
+        } else {
+            $qb->orderBy('crdate', 'DESC');
+        }
+        return $qb->addOrderBy('uid', 'DESC')
             ->setMaxResults($limit)->setFirstResult($offset)
             ->executeQuery()->fetchAllAssociative();
     }

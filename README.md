@@ -1286,6 +1286,8 @@ per customer and product.
   into view, sends it in the background (errors come back in place, on success the page reloads at `#reviews` with
   the thank-you note) and loads the form's own scripts (spam shield, conditions). Without JavaScript a link opens the
   form as a page of its own. A theme that embeds `lib.commerceReviewForm` itself (data `product`) still works.
+- **Languages**: reviews are not translated – every language shows all of them, those written in the visitor's
+  language first (field `language` of the review); average and distribution count all.
 - **Moderation** (`commerce.reviews.moderation`, default on): new reviews stay hidden until approved – in the product,
   tab *Reviews* (switch "approved", the shop's answer), or in the list module. `commerce.reviews.notify` mails the shop.
 - **Figures**: average and count of the approved reviews are kept on the product (`rating_average`, `rating_count`,

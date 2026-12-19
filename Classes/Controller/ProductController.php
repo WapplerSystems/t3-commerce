@@ -97,7 +97,7 @@ final class ProductController extends ActionController
         $detail = $this->views->detail($row, PriceContext::fromContext($this->context), $this->siteLanguage());
         $reviewSettings = \WapplerSystems\Commerce\Review\ReviewSettings::fromSite($this->request->getAttribute('site'));
         $reviewProduct = (int)($row['l10n_parent'] ?? 0) ?: (int)$row['uid'];
-        $reviews = $reviewSettings->enabled ? $this->reviews->findApproved($reviewProduct, 20) : [];
+        $reviews = $reviewSettings->enabled ? $this->reviews->findApproved($reviewProduct, 20, 0, $this->siteLanguage()->getLanguageId()) : [];
         // rich results: schema.org Product with offers (cached with the page)
         $url = $this->uriBuilder->reset()->setCreateAbsoluteUri(true)->uriFor('show', ['product' => (int)$row['uid']]);
         $this->pageRenderer->addHeaderData($this->structuredData->scriptTag(
