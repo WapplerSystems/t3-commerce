@@ -16,6 +16,11 @@ services:
     public: true
     shared: false
 
+  # data processors are fetched from the container by ContentDataProcessor: public
+  WapplerSystems\Commerce\DataProcessing\:
+    resource: '../Classes/DataProcessing/*'
+    public: true
+
   # itemsProcFunc classes are created via GeneralUtility::makeInstance: must be public for DI
   WapplerSystems\Commerce\Tca\:
     resource: '../Classes/Tca/*'

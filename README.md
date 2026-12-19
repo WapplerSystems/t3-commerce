@@ -242,6 +242,35 @@ rule of your theme or framework wins. Colours are inherited from the header; set
 site setting `commerce.header.css` and style the classes yourself. If your theme puts its CSS into cascade layers,
 write the overrides for these elements outside the layers – unlayered CSS wins over layered CSS.
 
+### Breadcrumb and mega menu
+
+Two data processors for the page template, both reading the relation between categories and pages from the plugins
+you already placed: a page whose product list or product search is limited to exactly one category is that category's
+page (`CategoryPages`; a plugin with several categories is the fallback). There is no extra "category page" field.
+
+- **Product breadcrumb**: the detail page is usually hidden in menus, so the theme's breadcrumb shows nothing there.
+  `ProductBreadcrumbProcessor` replaces the breadcrumb variable on detail pages with the rootline of the page of the
+  product's most specific category plus the product (home › category › sub category › product), in the
+  MenuProcessor item shape – the theme's breadcrumb partial renders it unchanged.
+- **Mega menu**: `CategoryMenuProcessor` adds `item.commerce = {category, count, products: [{uid, title, link}]}` to the
+  items of an existing page menu whose page lists a category. The template decides the layout (columns of sub
+  categories with their first products, a teaser …). Products in backend order, links to `commerce.detailPid`.
+
+```typoscript
+# after the theme's menu and breadcrumb processors (T3Bootstrap: 2001 mainMenu, 2008 breadcrumb)
+page.10.dataProcessing.2010 = WapplerSystems\Commerce\DataProcessing\ProductBreadcrumbProcessor
+page.10.dataProcessing.2010.as = breadcrumb
+page.10.dataProcessing.2011 = WapplerSystems\Commerce\DataProcessing\CategoryMenuProcessor
+page.10.dataProcessing.2011 {
+  menu = mainMenu
+  products = 4
+  levels = 2
+}
+```
+
+Sub categories: assign products to the sub category **and** its main category (like Magento's anchor categories) –
+the main category page keeps listing everything and its category facet offers the sub categories.
+
 ### Languages
 
 Labels in English, German and French. German (`de`) is written for Germany (ß, "Mit freundlichen Grüßen");
