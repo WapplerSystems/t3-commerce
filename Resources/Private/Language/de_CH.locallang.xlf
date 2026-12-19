@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" target-language="de-CH" datatype="plaintext" original="EXT:ws_commerce/Resources/Private/Language/locallang.xlf" product-name="ws_commerce">
+		<header/>
+		<body>
+			<trans-unit id="checkout.field.street" approved="yes">
+				<source>Street and number</source>
+				<target>Strasse und Nr.</target>
+			</trans-unit>
+			<trans-unit id="mail.status.closing" approved="yes">
+				<source>Kind regards</source>
+				<target>Freundliche Grüsse</target>
+			</trans-unit>
+			<trans-unit id="review.rating.2" approved="yes">
+				<source>★★☆☆☆ Poor</source>
+				<target>★★☆☆☆ Mässig</target>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

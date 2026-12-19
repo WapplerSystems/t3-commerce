@@ -445,7 +445,7 @@
 			</trans-unit>
 			<trans-unit id="checkout.field.street" approved="yes">
 				<source>Street and number</source>
-				<target>Strasse und Nr.</target>
+				<target>Straße und Nr.</target>
 			</trans-unit>
 			<trans-unit id="checkout.field.zip" approved="yes">
 				<source>Postcode</source>
@@ -589,7 +589,7 @@
 			</trans-unit>
 			<trans-unit id="mail.status.closing" approved="yes">
 				<source>Kind regards</source>
-				<target>Freundliche Grüsse</target>
+				<target>Mit freundlichen Grüßen</target>
 			</trans-unit>
 			<trans-unit id="cart.downloads" approved="yes">
 				<source>Downloads</source>
@@ -1541,7 +1541,7 @@
 			</trans-unit>
 			<trans-unit id="review.rating.2" approved="yes">
 				<source>★★☆☆☆ Poor</source>
-				<target>★★☆☆☆ Mässig</target>
+				<target>★★☆☆☆ Mäßig</target>
 			</trans-unit>
 			<trans-unit id="review.rating.1" approved="yes">
 				<source>★☆☆☆☆ Bad</source>

@@ -281,7 +281,7 @@
 			</trans-unit>
 			<trans-unit id="action.status.completed" approved="yes">
 				<source>Complete</source>
-				<target>Abschliessen</target>
+				<target>Abschließen</target>
 			</trans-unit>
 			<trans-unit id="action.status.canceled" approved="yes">
 				<source>Cancel order</source>
@@ -465,7 +465,7 @@
 			</trans-unit>
 			<trans-unit id="report.to" approved="yes">
 				<source>To (inclusive)</source>
-				<target>Bis (einschliesslich)</target>
+				<target>Bis (einschließlich)</target>
 			</trans-unit>
 			<trans-unit id="report.show" approved="yes">
 				<source>Show</source>
@@ -757,7 +757,7 @@
 			</trans-unit>
 			<trans-unit id="return.complete" approved="yes">
 				<source>Create credit memo and complete</source>
-				<target>Gutschrift erstellen und abschliessen</target>
+				<target>Gutschrift erstellen und abschließen</target>
 			</trans-unit>
 			<trans-unit id="return.changed" approved="yes">
 				<source>Return %1$s: %2$s.</source>
@@ -1505,7 +1505,7 @@
 			</trans-unit>
 			<trans-unit id="create.field.billing_street" approved="yes">
 				<source>Street and number</source>
-				<target>Strasse und Nr.</target>
+				<target>Straße und Nr.</target>
 			</trans-unit>
 			<trans-unit id="create.field.billing_zip" approved="yes">
 				<source>Postcode</source>
@@ -1529,7 +1529,7 @@
 			</trans-unit>
 			<trans-unit id="create.field.shipping_street" approved="yes">
 				<source>Street and number (delivery)</source>
-				<target>Strasse und Nr. (Lieferung)</target>
+				<target>Straße und Nr. (Lieferung)</target>
 			</trans-unit>
 			<trans-unit id="create.field.shipping_zip" approved="yes">
 				<source>Postcode (delivery)</source>

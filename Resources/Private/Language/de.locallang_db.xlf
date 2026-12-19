@@ -800,7 +800,7 @@
 			</trans-unit>
 			<trans-unit id="order.address.street" approved="yes">
 				<source>Street</source>
-				<target>Strasse</target>
+				<target>Straße</target>
 			</trans-unit>
 			<trans-unit id="order.address.zip" approved="yes">
 				<source>Postcode</source>
@@ -1372,7 +1372,7 @@
 			</trans-unit>
 			<trans-unit id="attributes.error.out_of_range" approved="yes">
 				<source>the number is out of range</source>
-				<target>die Zahl ist zu gross</target>
+				<target>die Zahl ist zu groß</target>
 			</trans-unit>
 			<trans-unit id="attributes.error.not_numeric" approved="yes">
 				<source>a number is expected (decimal point, at most 6 decimals)</source>

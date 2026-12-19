@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" target-language="de-CH" datatype="plaintext" original="EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf" product-name="ws_commerce">
+		<header/>
+		<body>
+			<trans-unit id="action.status.completed" approved="yes">
+				<source>Complete</source>
+				<target>Abschliessen</target>
+			</trans-unit>
+			<trans-unit id="report.to" approved="yes">
+				<source>To (inclusive)</source>
+				<target>Bis (einschliesslich)</target>
+			</trans-unit>
+			<trans-unit id="return.complete" approved="yes">
+				<source>Create credit memo and complete</source>
+				<target>Gutschrift erstellen und abschliessen</target>
+			</trans-unit>
+			<trans-unit id="create.field.billing_street" approved="yes">
+				<source>Street and number</source>
+				<target>Strasse und Nr.</target>
+			</trans-unit>
+			<trans-unit id="create.field.shipping_street" approved="yes">
+				<source>Street and number (delivery)</source>
+				<target>Strasse und Nr. (Lieferung)</target>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>

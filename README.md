@@ -242,6 +242,12 @@ rule of your theme or framework wins. Colours are inherited from the header; set
 site setting `commerce.header.css` and style the classes yourself. If your theme puts its CSS into cascade layers,
 write the overrides for these elements outside the layers – unlayered CSS wins over layered CSS.
 
+### Languages
+
+Labels in English, German and French. German (`de`) is written for Germany (ß, "Mit freundlichen Grüßen");
+`de_CH.*.xlf` carries only the Swiss spellings (Strasse, abschliessen, "Freundliche Grüsse") – a site language with
+locale `de_CH` takes those and falls back to `de` for everything else.
+
 ### SEO
 
 - The detail page gets the product title as page title and **schema.org Product** JSON-LD: SKU, images, description

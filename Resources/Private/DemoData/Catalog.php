@@ -195,9 +195,9 @@ return [
             ['title' => 'LI Normalsatz', 'tax_class' => 'standard', 'country' => 'LI', 'rate' => '8.1'],
             ['title' => 'LI reduziert', 'tax_class' => 'reduced', 'country' => 'LI', 'rate' => '2.6'],
             ['title' => 'DE Normalsatz', 'tax_class' => 'standard', 'country' => 'DE', 'rate' => '19'],
-            ['title' => 'DE ermässigt', 'tax_class' => 'reduced', 'country' => 'DE', 'rate' => '7'],
+            ['title' => 'DE ermäßigt', 'tax_class' => 'reduced', 'country' => 'DE', 'rate' => '7'],
             ['title' => 'AT Normalsatz', 'tax_class' => 'standard', 'country' => 'AT', 'rate' => '20'],
-            ['title' => 'AT ermässigt', 'tax_class' => 'reduced', 'country' => 'AT', 'rate' => '10'],
+            ['title' => 'AT ermäßigt', 'tax_class' => 'reduced', 'country' => 'AT', 'rate' => '10'],
         ],
         'shipping_methods' => [
             ['title' => 'Paket Economy', 'description' => '3–5 Werktage', 'price' => '9.00', 'free_from' => '150', 'countries' => 'CH,LI'],

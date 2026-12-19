@@ -100,7 +100,7 @@ final readonly class PaymentMiddleware implements MiddlewareInterface
                     // the customer closes the window; only the provider's notification books the payment
                     $this->testProvider->setState($transaction, 'paid');
                     $this->payments->handleWebhook(TestProvider::IDENTIFIER, $this->testProvider->webhookRequest($webhookUrl, $reference, 'paid'));
-                    return new HtmlResponse($this->page('Zahlung ausgeführt. Sie können dieses Fenster schliessen.', $payload, ''));
+                    return new HtmlResponse($this->page('Zahlung ausgeführt. Sie können dieses Fenster schließen.', $payload, ''));
                 case 'fail':
                     $this->testProvider->setState($transaction, 'failed');
                     return new RedirectResponse((string)$payload['returnUrl'], 303);
