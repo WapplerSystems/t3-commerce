@@ -135,6 +135,10 @@ cross-sell products. Prices depend on the customer's frontend groups (the page c
 combination). Cache tags: the product table for listings, `tx_wscommerce_domain_model_product_<uid>` for detail
 pages.
 
+**Variant choice:** colour swatches on the detail page choose a variant in that colour (keeping the size if
+possible), and the chosen variant's own picture replaces the main image. On phones a **buy bar** with title, price
+and "Add to cart" appears at the bottom once the add-to-cart button has scrolled away (`commerce.detail.buyBar`).
+
 Templates are framework independent (`.wsc-*` classes, CSS custom properties for colours; light and dark theme
 via `data-theme`/`data-bs-theme="dark"`). Override them with `plugin.tx_wscommerce.view.*RootPaths`.
 
@@ -143,11 +147,13 @@ type plus a shop page, one listing page per category and a detail page; `--remov
 
 ### Header elements in your own template
 
-Mini cart, account link and wishlist link belong in the page header, where visitors look for them – at the right,
+Search box, mini cart, account link and wishlist link belong in the page header, where visitors look for them – at the right,
 cart rightmost. ws_commerce brings them in three levels; pick the one that fits your template. All of them are the same
 for every visitor and keep the page cacheable: count, subtotal and "Sign in" / "My account" are filled in by
 `cart-sync.js` from the summary endpoint. Links come from the site settings (`commerce.cartPid`, `commerce.accountPid`,
-`commerce.wishlist`); an element whose page is not set is left out.
+`commerce.wishlist`, `commerce.searchPid` – the page with the content element "Product search"); an element whose
+page is not set is left out. The search box suggests products and categories while typing when Meilisearch is on
+(`commerce.search.enabled`), otherwise it is a plain search field.
 
 **1. One line, styled** – TypoScript objects for any template:
 
@@ -156,6 +162,7 @@ for every visitor and keep the page cacheable: count, subtotal and "Sign in" / "
 <f:cObject typoscriptObjectPath="lib.commerce.miniCart" />        <!-- or each on its own: -->
 <f:cObject typoscriptObjectPath="lib.commerce.account" />
 <f:cObject typoscriptObjectPath="lib.commerce.wishlist" />
+<f:cObject typoscriptObjectPath="lib.commerce.searchBox" />       <!-- search box with suggestions -->
 ```
 
 Classes of your framework and icons only (texts stay for screen readers), e.g. inside a Bootstrap 5 navbar:
@@ -189,6 +196,7 @@ needed (the namespace is `http://typo3.org/ns/WapplerSystems/Commerce/Components
 | `wsc:miniCart` | `class`, `showLabel` | `icon`, `label` |
 | `wsc:account` | `class`, `showLabel` | `icon` |
 | `wsc:wishlist` | `class`, `showLabel` | `icon` |
+| `wsc:searchBox` | `id` (unique per page), `class`, `placeholder` | `button` |
 
 To change a component completely, add a template path with a higher key to the collection in your sitepackage's
 `Configuration/Fluid/ComponentCollections.php` and copy the file (e.g. `MiniCart.fluid.html`) there:

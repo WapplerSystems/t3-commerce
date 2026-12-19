@@ -1,0 +1,37 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>
+    Product search box for the page header: a GET form to the search page (site setting commerce.searchPid) with
+    suggestions while typing – products open their page, categories narrow the search (search.js, ARIA combobox).
+    Without JavaScript or without Meilisearch it is a plain search field. Not rendered without a search page.
+    Arguments: id (unique per page when the box appears twice, e.g. desktop and mobile), class, placeholder.
+    Slot "button" replaces the content of the submit button (default: magnifier icon).
+</f:comment>
+<f:argument name="id" type="string" optional="{true}" default="wsc-searchbox" />
+<f:argument name="class" type="string" optional="{true}" default="" />
+<f:argument name="placeholder" type="string" optional="{true}" default="" />
+<f:variable name="shop" value="{commerce:header()}" />
+<f:variable name="placeholderText"><f:if condition="{placeholder}"><f:then>{placeholder}</f:then><f:else><f:translate key="search.placeholder" extensionName="WsCommerce" /></f:else></f:if></f:variable>
+<f:if condition="{shop.searchUrl}">
+    <f:if condition="{shop.css}"><f:asset.css identifier="ws-commerce-header" href="EXT:ws_commerce/Resources/Public/Css/header.css" /></f:if>
+    <f:asset.script identifier="ws-commerce-search" src="EXT:ws_commerce/Resources/Public/JavaScript/search.js" type="module" />
+    <form method="get" action="{shop.searchUrl}" class="wsc-searchbox{f:if(condition: class, then: ' {class}')}" role="search" data-wsc-search="">
+        <label class="wsc-visually-hidden" for="{id}-q"><f:translate key="search.label" extensionName="WsCommerce" /></label>
+        <div class="wsc-suggest">
+            <input class="wsc-searchbox__input" type="search" id="{id}-q" name="tx_wscommerce_productsearch[q]" maxlength="200" autocomplete="off"
+                placeholder="{placeholderText}"
+                {f:if(condition: shop.suggestUrl, then: 'data-wsc-suggest="{shop.suggestUrl}"')}
+                data-wsc-suggest-products="{f:translate(key: 'search.suggest.products', extensionName: 'WsCommerce')}"
+                data-wsc-suggest-categories="{f:translate(key: 'search.suggest.categories', extensionName: 'WsCommerce')}"
+                data-wsc-suggest-count="{f:translate(key: 'search.suggest.count', extensionName: 'WsCommerce')}" />
+            <ul class="wsc-suggest__list" id="{id}-suggest" role="listbox" aria-label="{f:translate(key: 'search.suggest.label', extensionName: 'WsCommerce')}" hidden=""></ul>
+            <p class="wsc-visually-hidden" role="status" aria-live="polite" data-wsc-suggest-status=""></p>
+        </div>
+        <button type="submit" class="wsc-searchbox__button">
+            <f:if condition="{f:slot(name: 'button')}">
+                <f:then><f:slot name="button" /></f:then>
+                <f:else><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M10.5 18a7.5 7.5 0 1 0 0-15 7.5 7.5 0 0 0 0 15Zm5.3-2.2L21 21"/></svg><span class="wsc-visually-hidden"><f:translate key="search.submit" extensionName="WsCommerce" /></span></f:else>
+            </f:if>
+        </button>
+    </form>
+</f:if>
+</html>

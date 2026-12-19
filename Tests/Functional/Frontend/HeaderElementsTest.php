@@ -62,6 +62,24 @@ final class HeaderElementsTest extends CommerceTestCase
     }
 
     #[Test]
+    public function searchBoxSendsToTheSearchPage(): void
+    {
+        self::assertStringNotContainsString('wsc-searchbox', $this->render('<wsc:searchBox />'), 'no search page: no box');
+
+        $this->changeSiteSettings(['searchPid' => self::$demo['account'], 'search' => ['enabled' => true]]);
+        $html = $this->render('<wsc:searchBox id="top" placeholder="Kaffee suchen" class="mx-auto" />');
+        self::assertMatchesRegularExpression('#<form method="get" action="[^"]+" class="wsc-searchbox mx-auto" role="search" data-wsc-search=""#', $html);
+        self::assertStringContainsString('name="tx_wscommerce_productsearch[q]"', $html);
+        self::assertStringContainsString('id="top-q"', $html, 'own ids per box');
+        self::assertStringContainsString('placeholder="Kaffee suchen"', $html);
+        self::assertStringContainsString('data-wsc-suggest="/_commerce/search/suggest?language=0"', $html, 'suggestions with Meilisearch');
+        self::assertArrayHasKey('ws-commerce-search', $this->get(AssetCollector::class)->getJavaScripts());
+
+        $this->changeSiteSettings(['searchPid' => self::$demo['account'], 'search' => ['enabled' => false]]);
+        self::assertStringNotContainsString('data-wsc-suggest=', $this->render('<wsc:searchBox />'), 'without Meilisearch a plain search field');
+    }
+
+    #[Test]
     public function summaryTellsLoginStateAndWishlistCount(): void
     {
         $guest = json_decode((string)$this->get(CartSummaryResponder::class)->respond($this->frontendRequest('_commerce/cart/summary'))->getBody(), true);

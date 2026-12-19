@@ -76,6 +76,13 @@ lib.commerce.account < lib.commerce.headerActions
 lib.commerce.account.template.value = <wsc:account class="{settings.itemClass}" showLabel="{settings.showLabels}" />
 lib.commerce.wishlist < lib.commerce.headerActions
 lib.commerce.wishlist.template.value = <wsc:wishlist class="{settings.itemClass}" showLabel="{settings.showLabels}" />
+# search box: <f:cObject typoscriptObjectPath="lib.commerce.searchBox" /> (search page: commerce.searchPid)
+lib.commerce.searchBox = FLUIDTEMPLATE
+lib.commerce.searchBox {
+    template = TEXT
+    template.value = <wsc:searchBox class="{settings.class}" />
+    settings.class =
+}
 # older name, kept for existing themes
 lib.commerceMiniCart < lib.commerce.miniCart
 

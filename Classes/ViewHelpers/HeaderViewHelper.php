@@ -13,17 +13,18 @@ use WapplerSystems\Commerce\Store\StoreSettings;
 
 /**
  * Everything the header components need from the site, so a template passes nothing:
- * {commerce:header()} → summaryUrl, cartUrl, accountUrl, wishlistUrl ('' when off), css (bool).
+ * {commerce:header()} → summaryUrl, cartUrl, accountUrl, wishlistUrl ('' when off), searchUrl, suggestUrl ('' without
+ * Meilisearch), css (bool).
  *
  * Only data that is the same for every visitor: the page stays cacheable. Count, subtotal and login state come
  * from the summary endpoint (cart-sync.js).
  */
 final class HeaderViewHelper extends AbstractViewHelper
 {
-    /** @return array{summaryUrl: string, cartUrl: string, accountUrl: string, wishlistUrl: string, css: bool} */
+    /** @return array{summaryUrl: string, cartUrl: string, accountUrl: string, wishlistUrl: string, searchUrl: string, suggestUrl: string, css: bool} */
     public function render(): array
     {
-        $empty = ['summaryUrl' => '', 'cartUrl' => '', 'accountUrl' => '', 'wishlistUrl' => '', 'css' => true];
+        $empty = ['summaryUrl' => '', 'cartUrl' => '', 'accountUrl' => '', 'wishlistUrl' => '', 'searchUrl' => '', 'suggestUrl' => '', 'css' => true];
         $request = $this->renderingContext->hasAttribute(ServerRequestInterface::class)
             ? $this->renderingContext->getAttribute(ServerRequestInterface::class)
             : ($GLOBALS['TYPO3_REQUEST'] ?? null);
@@ -41,6 +42,10 @@ final class HeaderViewHelper extends AbstractViewHelper
             'accountUrl' => $accountUrl,
             'wishlistUrl' => $accountUrl !== '' && (bool)$settings->get('commerce.wishlist', true)
                 ? $this->pageUrl($site, $language, $accountPid, ['tx_wscommerce_account' => ['action' => 'wishlist', 'controller' => 'Account']])
+                : '',
+            'searchUrl' => $this->pageUrl($site, $language, (int)$settings->get('commerce.searchPid', 0)),
+            'suggestUrl' => (bool)$settings->get('commerce.search.enabled', false)
+                ? \WapplerSystems\Commerce\Search\SuggestResponder::path($site) . '?language=' . $language->getLanguageId()
                 : '',
             'css' => (bool)$settings->get('commerce.header.css', true),
         ];

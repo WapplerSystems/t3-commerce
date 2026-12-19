@@ -100,6 +100,12 @@ settings:
     category: commerce
     type: bool
     default: true
+  commerce.searchPid:
+    label: 'Search page'
+    description: 'Page with the content element "Product search". The search box of the header (<wsc:searchBox />, lib.commerce.searchBox) sends there; suggestions while typing need commerce.search.enabled.'
+    category: commerce
+    type: int
+    default: 0
   commerce.comparePid:
     label: 'Compare page'
     description: 'Page with the "Compare products" content element. Product pages then show "Compare"; attributes with the flag "comparable" are compared.'
