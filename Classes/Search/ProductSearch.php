@@ -27,6 +27,7 @@ final readonly class ProductSearch
         private Context $context,
         private \TYPO3\CMS\Core\Localization\LanguageServiceFactory $languageServiceFactory,
         private CategoryLabels $categoryLabels,
+        private \TYPO3\CMS\Core\Database\ConnectionPool $connectionPool,
     ) {}
 
     public function isEnabled(Site $site): bool
@@ -102,6 +103,7 @@ final readonly class ProductSearch
         foreach ($facetFields as $field => $attributeUid) {
             $values = [];
             $boolean = $flags[$attributeUid]['input'] === 'boolean';
+            $options = in_array($flags[$attributeUid]['input'], ['select', 'multiselect'], true) ? $this->options($attributeUid, $language->getLanguageId()) : [];
             $label = fn(string $value): string => $boolean ? $this->yesNo($value === 'true', $language) : $value;
             foreach ($distribution[$field] ?? [] as $value => $count) {
                 $values[(string)$value] = ['value' => (string)$value, 'label' => $label((string)$value), 'count' => (int)$count, 'selected' => in_array((string)$value, $filters[$field] ?? [], true)];
@@ -111,7 +113,13 @@ final readonly class ProductSearch
                 $values[$selected] ??= ['value' => $selected, 'label' => $label($selected), 'count' => 0, 'selected' => true];
             }
             if ($values !== [] && (count($values) > 1 || isset($filters[$field]))) {
-                $facets[] = ['field' => $field, 'label' => $this->presenter->label($attributeUid), 'values' => array_values($values)];
+                // options: their swatch and the backend order (Meilisearch counts them alphabetically)
+                foreach ($values as $key => $value) {
+                    $values[$key]['swatch'] = $options[$value['value']]['swatch'] ?? '';
+                }
+                uasort($values, static fn(array $a, array $b) => [$options[$a['value']]['sorting'] ?? PHP_INT_MAX, $a['label']] <=> [$options[$b['value']]['sorting'] ?? PHP_INT_MAX, $b['label']]);
+                $swatches = array_filter($values, static fn(array $v) => $v['swatch'] !== '') === $values;
+                $facets[] = ['field' => $field, 'label' => $this->presenter->label($attributeUid), 'values' => array_values($values), 'swatches' => $swatches];
             }
         }
         return new SearchResult(
@@ -162,6 +170,39 @@ final readonly class ProductSearch
      * @param array<string, int> $distribution
      * @return list<array{value: int, label: string, count: int, selected: bool}>
      */
+    /**
+     * The options of a select attribute by their label in the language – the index stores labels: swatch and backend
+     * order. The translation carries the label, swatch and order are those of the default option.
+     *
+     * @return array<string, array{swatch: string, sorting: int}>
+     */
+    private function options(int $attributeUid, int $languageId): array
+    {
+        $qb = $this->connectionPool->getQueryBuilderForTable('tx_wscommerce_domain_model_attributeoption');
+        $rows = $qb->select('uid', 'label', 'swatch', 'sorting', 'sys_language_uid', 'l10n_parent')
+            ->from('tx_wscommerce_domain_model_attributeoption')
+            ->where(
+                $qb->expr()->eq('attribute', $qb->createNamedParameter($attributeUid, \TYPO3\CMS\Core\Database\Connection::PARAM_INT)),
+                $qb->expr()->in('sys_language_uid', $qb->createNamedParameter(array_unique([0, $languageId]), \TYPO3\CMS\Core\Database\Connection::PARAM_INT_ARRAY)),
+            )
+            ->executeQuery()->fetchAllAssociative();
+        $defaults = [];
+        $labels = [];
+        foreach ($rows as $row) {
+            if ((int)$row['sys_language_uid'] === 0) {
+                $defaults[(int)$row['uid']] = $row;
+                $labels[(int)$row['uid']] ??= (string)$row['label'];
+            } elseif ($languageId !== 0) {
+                $labels[(int)$row['l10n_parent']] = (string)$row['label'];
+            }
+        }
+        $options = [];
+        foreach ($defaults as $uid => $row) {
+            $options[$labels[$uid]] = ['swatch' => (string)$row['swatch'], 'sorting' => (int)$row['sorting']];
+        }
+        return $options;
+    }
+
     private function categoryFacet(array $distribution, SearchQuery $query, SiteLanguage $language): array
     {
         $counts = [];

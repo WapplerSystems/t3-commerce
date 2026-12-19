@@ -1103,9 +1103,21 @@
 				<source>Apply filters</source>
 				<target>Appliquer les filtres</target>
 			</trans-unit>
+			<trans-unit id="search.active" approved="yes">
+				<source>Now shopping by</source>
+				<target>Votre sélection</target>
+			</trans-unit>
+			<trans-unit id="search.removeFilter" approved="yes">
+				<source>Remove filter</source>
+				<target>Retirer le filtre</target>
+			</trans-unit>
 			<trans-unit id="search.reset" approved="yes">
 				<source>Reset filters</source>
 				<target>Réinitialiser les filtres</target>
+			</trans-unit>
+			<trans-unit id="search.count.one" approved="yes">
+				<source>1 product</source>
+				<target>1 produit</target>
 			</trans-unit>
 			<trans-unit id="search.count" approved="yes">
 				<source>%s products</source>

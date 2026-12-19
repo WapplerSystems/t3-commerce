@@ -39,6 +39,12 @@
 			<trans-unit id="flexform.orderBy.newest">
 				<source>Newest first</source>
 			</trans-unit>
+			<trans-unit id="flexform.browse">
+				<source>Category page (no search field)</source>
+			</trans-unit>
+			<trans-unit id="flexform.browse.description">
+				<source>The element lists the chosen categories with filters and sorting, like a category page; the text search field is left out.</source>
+			</trans-unit>
 			<trans-unit id="flexform.itemsPerPage">
 				<source>Products per page</source>
 			</trans-unit>

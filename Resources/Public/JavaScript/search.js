@@ -6,8 +6,10 @@
  *   Arrow keys move through the list, Enter opens, Escape closes; the number of suggestions is announced.
  */
 for (const form of document.querySelectorAll('[data-wsc-search]')) {
-    form.addEventListener('change', (event) => {
-        if (event.target instanceof HTMLElement && event.target.hasAttribute('data-wsc-autosubmit')) {
+    // on the document: the sort select stands outside the form (form="…"), its change does not bubble through it
+    document.addEventListener('change', (event) => {
+        const field = event.target;
+        if (field instanceof HTMLElement && field.hasAttribute('data-wsc-autosubmit') && field.form === form) {
             form.requestSubmit();
         }
     });

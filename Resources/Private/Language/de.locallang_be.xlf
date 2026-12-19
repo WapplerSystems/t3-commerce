@@ -51,6 +51,14 @@
 				<source>Newest first</source>
 				<target>Neueste zuerst</target>
 			</trans-unit>
+			<trans-unit id="flexform.browse" approved="yes">
+				<source>Category page (no search field)</source>
+				<target>Kategorieseite (ohne Suchfeld)</target>
+			</trans-unit>
+			<trans-unit id="flexform.browse.description" approved="yes">
+				<source>The element lists the chosen categories with filters and sorting, like a category page; the text search field is left out.</source>
+				<target>Das Element listet die gewählten Kategorien mit Filtern und Sortierung wie eine Kategorieseite; das Suchfeld entfällt.</target>
+			</trans-unit>
 			<trans-unit id="flexform.itemsPerPage" approved="yes">
 				<source>Products per page</source>
 				<target>Produkte pro Seite</target>

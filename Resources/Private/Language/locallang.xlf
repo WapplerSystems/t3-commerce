@@ -828,8 +828,17 @@
 			<trans-unit id="search.apply">
 				<source>Apply filters</source>
 			</trans-unit>
+			<trans-unit id="search.active">
+				<source>Now shopping by</source>
+			</trans-unit>
+			<trans-unit id="search.removeFilter">
+				<source>Remove filter</source>
+			</trans-unit>
 			<trans-unit id="search.reset">
 				<source>Reset filters</source>
+			</trans-unit>
+			<trans-unit id="search.count.one">
+				<source>1 product</source>
 			</trans-unit>
 			<trans-unit id="search.count">
 				<source>%s products</source>

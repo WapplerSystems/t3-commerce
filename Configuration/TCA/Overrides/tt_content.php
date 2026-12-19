@@ -30,7 +30,7 @@ $searchType = \TYPO3\CMS\Extbase\Utility\ExtensionUtility::registerPlugin(
     'actions-search',
     'commerce',
     $ll . 'plugin.productsearch.description',
-    'FILE:EXT:ws_commerce/Configuration/FlexForms/ProductList.xml',
+    'FILE:EXT:ws_commerce/Configuration/FlexForms/ProductSearch.xml',
 );
 \TYPO3\CMS\Core\Utility\ExtensionManagementUtility::addToAllTCAtypes('tt_content', 'pages, recursive', $searchType, 'after:pi_flexform');
 

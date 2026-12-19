@@ -1345,6 +1345,12 @@ those of ws_meilisearch, `meilisearch.url` / `meilisearch.apiKey`), index prefix
   frame and not offered, so the facet shows their sub categories and neighbours.
 - **Price range** (`pmin` / `pmax`): filters the customer's price (the same price field as the sorting); the inputs show
   the lowest and highest price of the hits without the price limits as placeholders.
+- **Category page** (switch *Category page* in the element): the element lists its folders and categories without
+  the text field – the layered navigation of a category page. Filter groups fold; select attributes whose options all
+  carry a swatch show round colour fields instead of check boxes; options keep their backend order. Above the cards
+  the current selection stands as removable chips ("Now shopping by") with *Reset filters*, next to the count and the
+  sort order. The results stand outside the search form (the cards carry their own forms; forms must not nest) – the
+  sort select joins it via `form="…"`.
 - **Suggestions while typing**: `GET <site base>_commerce/search/suggest?q=…&language=…` (middleware, no page
   rendering, from two characters) answers with up to six products (title, link, customer's price) and the three
   categories with the most hits. `search.js` shows them as ARIA combobox (arrow keys, Enter, Escape, the number is

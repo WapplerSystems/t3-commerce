@@ -188,10 +188,59 @@ final class ProductController extends ActionController
             'suggestUrl' => \WapplerSystems\Commerce\Search\SuggestResponder::path($site) . '?language=' . $this->siteLanguage()->getLanguageId(),
             'priceRange' => $result->priceRange !== null ? ['min' => (int)floor($result->priceRange['min']), 'max' => (int)ceil($result->priceRange['max'])] : null,
             'pages' => range(1, min($result->pages, 500)),
+            'activeFilters' => $this->activeFilters($query, $result),
+            // unique form id: the sort select outside the form joins it with form="…"
+            'formId' => 'wsc-search-form-' . (int)($this->request->getAttribute('currentContentObject')?->data['uid'] ?? 0),
             'currency' => $this->currency(),
             'currencies' => $this->displayCurrencies(),
         ]);
         return $this->htmlResponse()->withHeader('Cache-Control', 'private, no-store');
+    }
+
+    /**
+     * The visitor's selection as removable entries (Magento: "Now shopping by"): every ticked value, category and the
+     * price range, each with the search arguments without it.
+     *
+     * @return list<array{label: string, value: string, arguments: array<string, mixed>}>
+     */
+    private function activeFilters(\WapplerSystems\Commerce\Search\SearchQuery $query, \WapplerSystems\Commerce\Search\SearchResult $result): array
+    {
+        $arguments = static fn(array $filters, array $categories, string $min, string $max): array => array_filter(
+            ['q' => $query->text, 'sort' => $query->sort, 'f' => $filters, 'c' => $categories, 'pmin' => $min, 'pmax' => $max],
+            static fn($value) => $value !== '' && $value !== []
+        );
+        $active = [];
+        foreach ($result->facets as $facet) {
+            foreach ($facet['values'] as $value) {
+                if (!$value['selected']) {
+                    continue;
+                }
+                $filters = $query->filters;
+                $filters[$facet['field']] = array_values(array_diff($filters[$facet['field']] ?? [], [$value['value']]));
+                $active[] = [
+                    'label' => $facet['label'],
+                    'value' => $value['label'],
+                    'arguments' => $arguments(array_filter($filters), $query->categoryFilter, $query->priceMin, $query->priceMax),
+                ];
+            }
+        }
+        foreach ($result->categories as $category) {
+            if ($category['selected']) {
+                $active[] = [
+                    'label' => \TYPO3\CMS\Extbase\Utility\LocalizationUtility::translate('search.categories', 'WsCommerce') ?? '',
+                    'value' => $category['label'],
+                    'arguments' => $arguments($query->filters, array_values(array_diff($query->categoryFilter, [$category['value']])), $query->priceMin, $query->priceMax),
+                ];
+            }
+        }
+        if ($query->priceMin !== '' || $query->priceMax !== '') {
+            $active[] = [
+                'label' => \TYPO3\CMS\Extbase\Utility\LocalizationUtility::translate('search.price', 'WsCommerce', [$this->currency()]) ?? '',
+                'value' => ($query->priceMin !== '' ? $query->priceMin : '0') . ' – ' . ($query->priceMax !== '' ? $query->priceMax : '…'),
+                'arguments' => $arguments($query->filters, $query->categoryFilter, '', ''),
+            ];
+        }
+        return $active;
     }
 
     /** @param list<string> $tags */
