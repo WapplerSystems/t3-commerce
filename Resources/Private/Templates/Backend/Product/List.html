@@ -88,8 +88,8 @@
                         <f:for each="{products}" as="product">
                             <tr>
                                 <td style="width: 56px">
-                                    <f:if condition="{product.image}">
-                                        <f:then><f:image image="{product.image}" width="48c" height="48c" alt="" class="rounded" /></f:then>
+                                    <f:if condition="{product.thumbnail}">
+                                        <f:then><img src="{product.thumbnail}" width="48" height="48" alt="" class="rounded" /></f:then>
                                         <f:else><core:icon identifier="mimetypes-media-image" size="medium" /></f:else>
                                     </f:if>
                                 </td>

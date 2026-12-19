@@ -167,7 +167,7 @@ final readonly class ProductModuleController
                 'sku' => (string)$row['sku'],
                 'type' => (string)$row['product_type'],
                 'set' => $sets[(int)$row['attribute_set']] ?? '',
-                'image' => $images[$uid] ?? null,
+                'thumbnail' => self::thumbnail($images[$uid] ?? null),
                 'hidden' => (bool)$row['hidden'],
                 'visibility' => (int)$row['visibility'],
                 // own price, or the range of the variants
@@ -390,5 +390,24 @@ final readonly class ProductModuleController
     private function languageService(): LanguageService
     {
         return $GLOBALS['LANG'];
+    }
+
+    /**
+     * Thumbnail URL, empty when there is no image or it cannot be processed. Processing runs with the editor's file
+     * rights: without a file mount on the image's folder the core throws (InsufficientFolderAccessPermissionsException)
+     * – that must cost the thumbnail, not the whole module.
+     */
+    private static function thumbnail(?\TYPO3\CMS\Core\Resource\FileReference $image): string
+    {
+        if ($image === null) {
+            return '';
+        }
+        try {
+            return (string)$image->getOriginalFile()
+                ->process(\TYPO3\CMS\Core\Resource\ProcessedFile::CONTEXT_IMAGECROPSCALEMASK, ['width' => '48c', 'height' => '48c'])
+                ->getPublicUrl();
+        } catch (\TYPO3\CMS\Core\Resource\Exception $e) {
+            return '';
+        }
     }
 }
