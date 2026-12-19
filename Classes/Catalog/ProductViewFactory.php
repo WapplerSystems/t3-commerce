@@ -151,6 +151,8 @@ final class ProductViewFactory
             foreach ($axisUids as $axis) {
                 $axes[] = ['uid' => $axis, 'label' => $this->presenter->label($axis)];
             }
+            // first image of every variant in two queries (colour variants show their own picture)
+            $variantImages = $this->productImages->first($variantRows);
             foreach ($variantRows as $variant) {
                 $axisValues = [];
                 foreach ($axisUids as $axis) {
@@ -168,6 +170,8 @@ final class ProductViewFactory
                     self::available($variant),
                     implode(', ', array_map(static fn($v) => $v->text, $axisValues)),
                     (int)$variant['stock'] <= 0 && (bool)($variant['backorders'] ?? false),
+                    $variantImages[(int)$variant['uid']] ?? null,
+                    array_values(array_merge(...array_map(static fn($v) => array_map(static fn($o) => $o->uid, $v->options), array_values($axisValues)))),
                 );
             }
         }

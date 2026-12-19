@@ -43,7 +43,10 @@
                 <f:if condition="{product.tracksStock}">
                     <f:render partial="Product/Stock" arguments="{inStock: product.inStock, backorder: product.backorder}" />
                 </f:if>
-                <f:render partial="Product/Swatches" arguments="{options: product.swatches}" />
+                <f:comment>with a variant choice below, the colour swatches choose the variant</f:comment>
+                <f:variable name="swatchSelect" value="" />
+                <f:if condition="{settings.cartPid} && {detail.variants} && {detail.purchasable} && !{detail.customOptions}"><f:variable name="swatchSelect" value="wsc-variant-{product.uid}" /></f:if>
+                <f:render partial="Product/Swatches" arguments="{options: product.swatches, select: swatchSelect}" />
                 <f:if condition="{detail.customOptions}">
                     <f:comment>custom options: an EXT:form form, rendered not cached (errors at the fields)</f:comment>
                     <f:then><f:cObject typoscriptObjectPath="lib.commerceProductOptions" data="{product: detail.product.uid}" /></f:then>

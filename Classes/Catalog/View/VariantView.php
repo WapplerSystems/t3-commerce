@@ -20,5 +20,9 @@ final readonly class VariantView
         public string $label = '',
         /** out of stock, orderable with delivery time */
         public bool $backorder = false,
+        /** first image of the variant (colour variants): the detail page shows it when the variant is chosen */
+        public ?\TYPO3\CMS\Core\Resource\FileReference $image = null,
+        /** @var list<int> option uids of its axis values – a colour swatch chooses the variant through them */
+        public array $optionUids = [],
     ) {}
 }
