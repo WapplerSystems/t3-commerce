@@ -1,0 +1,30 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>
+    Product gallery: the main image and, with more than one image, thumbnails that show their image large
+    (product-detail.js; without JavaScript they are plain images). Also the gallery of each variant, which the variant
+    choice puts in place of the product's. Arguments: images (list of FileReference), title (placeholder letter)
+</f:comment>
+<f:if condition="{images}">
+    <f:then>
+        <f:for each="{images}" as="image" iteration="i">
+            <f:if condition="{i.isFirst}">
+                <f:image image="{image}" maxWidth="900" class="wsc-detail__image wsc-detail__image--main" alt="{image.alternative}" loading="eager" data="{wsc-main-image: ''}" />
+            </f:if>
+        </f:for>
+        <f:if condition="{images -> f:count()} > 1">
+            <ul class="wsc-detail__thumbs">
+                <f:for each="{images}" as="image" iteration="i">
+                    <li>
+                        <button type="button" class="wsc-detail__thumb" data-wsc-thumb="{f:uri.image(image: image, maxWidth: 900)}" aria-pressed="{f:if(condition: i.isFirst, then: 'true', else: 'false')}">
+                            <f:image image="{image}" maxWidth="160" maxHeight="160" class="wsc-detail__image" alt="{f:translate(key: 'gallery.show', extensionName: 'WsCommerce', arguments: '{0: i.cycle}')}" loading="lazy" />
+                        </button>
+                    </li>
+                </f:for>
+            </ul>
+        </f:if>
+    </f:then>
+    <f:else>
+        <span class="wsc-card__placeholder wsc-detail__placeholder" aria-hidden="true">{title -> f:format.crop(maxCharacters: 1, append: '')}</span>
+    </f:else>
+</f:if>
+</html>

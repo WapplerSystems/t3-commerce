@@ -1,0 +1,58 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>
+    Variant choice of a configurable product (inside the add-to-cart form):
+    - one group of swatches per axis – colour fields for options with a colour, text boxes otherwise – as real radio
+      buttons (arrow keys, screen readers), the chosen value beside the axis name;
+    - per variant a <template> with its price, availability and gallery, rendered here and only swapped in by
+      product-detail.js; the chosen variant goes into the hidden field;
+    - without JavaScript the swatches stay hidden and the select of all variants does the job.
+    Arguments: detail (ProductDetail), currency
+</f:comment>
+<f:variable name="product" value="{detail.product}" />
+<input type="hidden" name="tx_wscommerce_cart[variant]" value="" data-wsc-variant-input="" />
+<div class="wsc-variant-choice" data-wsc-variant-choice="" hidden="hidden"
+     data-wsc-text-choose="{f:translate(key: 'variant.choose', extensionName: 'WsCommerce')}"
+     data-wsc-text-unavailable="{f:translate(key: 'variant.unavailable', extensionName: 'WsCommerce')}">
+    <f:for each="{detail.axes}" as="axis">
+        <fieldset class="wsc-axis{f:if(condition: axis.swatches, then: ' wsc-axis--swatches')}" data-wsc-axis="{axis.uid}">
+            <legend class="wsc-axis__legend">{axis.label}<span class="wsc-axis__value" data-wsc-axis-value=""></span></legend>
+            <div class="wsc-axis__options">
+                <f:for each="{axis.options}" as="option">
+                    <label class="wsc-axis__option" title="{option.label}">
+                        <input type="radio" class="wsc-axis__input" name="wsc-axis-{product.uid}-{axis.uid}" value="{option.uid}" data-wsc-label="{option.label}" />
+                        <f:if condition="{axis.swatches}">
+                            <f:then>
+                                <svg class="wsc-axis__swatch" width="32" height="32" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle cx="16" cy="16" r="14" fill="{option.swatch}" /></svg>
+                                <span class="wsc-visually-hidden">{option.label}</span>
+                            </f:then>
+                            <f:else><span class="wsc-axis__text">{option.label}</span></f:else>
+                        </f:if>
+                    </label>
+                </f:for>
+            </div>
+        </fieldset>
+    </f:for>
+    <p class="wsc-axis__message" data-wsc-variant-message="" role="alert" hidden="hidden"></p>
+    <f:for each="{detail.variants}" as="variant">
+        <template data-wsc-variant="{variant.uid}" data-wsc-options="{variant.optionUids -> f:join(separator: ' ')}" data-wsc-in-stock="{f:if(condition: variant.inStock, then: '1', else: '0')}">
+            <div data-part="price"><f:render partial="Product/Price" arguments="{price: variant.price, currency: currency, onRequest: product.onRequest}" /></div>
+            <div data-part="stock"><f:render partial="Product/Stock" arguments="{inStock: variant.inStock, backorder: variant.backorder}" /></div>
+            <f:if condition="{variant.images}"><div data-part="gallery"><f:render partial="Product/Gallery" arguments="{images: variant.images, title: product.title}" /></div></f:if>
+        </template>
+    </f:for>
+</div>
+<noscript>
+    <div class="wsc-field">
+        <label class="wsc-field__label" for="wsc-variant-{product.uid}"><f:translate key="cart.form.variant" extensionName="WsCommerce" /></label>
+        <select class="wsc-input" id="wsc-variant-{product.uid}" name="tx_wscommerce_cart[variant]" required="required">
+            <option value=""><f:translate key="cart.form.choose" extensionName="WsCommerce" /></option>
+            <f:for each="{detail.variants}" as="variant">
+                <f:if condition="{variant.inStock}">
+                    <f:then><option value="{variant.uid}">{variant.label}<f:if condition="{variant.price}"> – <commerce:price amount="{variant.price.price}" currency="{currency}" /></f:if></option></f:then>
+                    <f:else><option value="{variant.uid}" disabled="disabled">{variant.label} – <f:translate key="stock.out" extensionName="WsCommerce" /></option></f:else>
+                </f:if>
+            </f:for>
+        </select>
+    </div>
+</noscript>
+</html>

@@ -24,5 +24,7 @@ final readonly class VariantView
         public ?\TYPO3\CMS\Core\Resource\FileReference $image = null,
         /** @var list<int> option uids of its axis values – a colour swatch chooses the variant through them */
         public array $optionUids = [],
+        /** @var list<\TYPO3\CMS\Core\Resource\FileReference> all images of the variant: its gallery on the detail page */
+        public array $images = [],
     ) {}
 }

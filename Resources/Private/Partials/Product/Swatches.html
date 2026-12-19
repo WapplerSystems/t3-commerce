@@ -1,25 +1,14 @@
 <html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
 <f:comment>
     Colour swatches as inline SVG: a fill attribute is not affected by a strict CSP (style-src-attr), an inline style would be.
-    Arguments: options (list of OptionView), select (optional: id of the variant select of the detail page – the swatches
-    become buttons that choose the first available variant in that colour, see variant-select.js)
+    Arguments: options (list of OptionView)
 </f:comment>
 <f:if condition="{options}">
-    <ul class="wsc-swatches{f:if(condition: select, then: ' wsc-swatches--buttons')}" aria-label="{f:translate(key: 'colors', extensionName: 'WsCommerce')}">
+    <ul class="wsc-swatches" aria-label="{f:translate(key: 'colors', extensionName: 'WsCommerce')}">
         <f:for each="{options}" as="option">
             <li class="wsc-swatches__item">
-                <f:if condition="{select}">
-                    <f:then>
-                        <button type="button" class="wsc-swatches__button" data-wsc-swatch="{option.uid}" data-wsc-select="{select}" aria-pressed="false" title="{option.label}">
-                            <svg class="wsc-swatch" width="26" height="26" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="8" fill="{option.swatch}" /></svg>
-                            <span class="wsc-visually-hidden">{option.label}</span>
-                        </button>
-                    </f:then>
-                    <f:else>
-                        <svg class="wsc-swatch" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="8" fill="{option.swatch}" /></svg>
-                        <span class="wsc-visually-hidden">{option.label}</span>
-                    </f:else>
-                </f:if>
+                <svg class="wsc-swatch" width="18" height="18" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="8" fill="{option.swatch}" /></svg>
+                <span class="wsc-visually-hidden">{option.label}</span>
             </li>
         </f:for>
     </ul>

@@ -26,6 +26,17 @@ final readonly class ProductImages
      */
     public function first(array $rows): array
     {
+        return array_map(static fn(array $images) => $images[0] ?? null, $this->all($rows));
+    }
+
+    /**
+     * All images of many products in two queries, in their order (the variant gallery of the detail page).
+     *
+     * @param list<array<string, mixed>> $rows product rows (uid, optionally _LOCALIZED_UID)
+     * @return array<int, list<FileReference>> product uid => images
+     */
+    public function all(array $rows): array
+    {
         $uids = [];
         foreach ($rows as $row) {
             $uids[] = (int)($row['_LOCALIZED_UID'] ?? 0);
@@ -44,15 +55,16 @@ final readonly class ProductImages
             )
             ->orderBy('uid_foreign')->addOrderBy('sorting_foreign')
             ->executeQuery()->fetchAllAssociative();
-        $first = [];
+        $byProduct = [];
         foreach ($references as $reference) {
-            $first[(int)$reference['uid_foreign']] ??= $reference;
+            $byProduct[(int)$reference['uid_foreign']][] = $reference;
         }
-        if ($first !== []) {
+        if ($byProduct !== []) {
+            $fileUids = array_values(array_unique(array_map(static fn(array $r) => (int)$r['uid_local'], $references)));
             $fq = $this->connectionPool->getQueryBuilderForTable('sys_file');
             $fq->getRestrictions()->removeAll();
             $files = $fq->select('*')->from('sys_file')
-                ->where($fq->expr()->in('uid', $fq->createNamedParameter(array_values(array_unique(array_map(static fn(array $r) => (int)$r['uid_local'], $first))), ArrayParameterType::INTEGER)))
+                ->where($fq->expr()->in('uid', $fq->createNamedParameter($fileUids, ArrayParameterType::INTEGER)))
                 ->executeQuery()->fetchAllAssociative();
             foreach ($files as $file) {
                 // known to the factory: the references below need no query for their file
@@ -61,13 +73,17 @@ final readonly class ProductImages
         }
         $result = [];
         foreach ($rows as $row) {
-            $reference = $first[(int)($row['_LOCALIZED_UID'] ?? 0)] ?? $first[(int)$row['uid']] ?? null;
-            try {
-                $result[(int)$row['uid']] = $reference !== null ? $this->resourceFactory->getFileReferenceObject((int)$reference['uid'], $reference) : null;
-            } catch (\Throwable) {
-                // missing file: a placeholder is shown
-                $result[(int)$row['uid']] = null;
+            // the translation's own images win over those of the default-language record
+            $references = $byProduct[(int)($row['_LOCALIZED_UID'] ?? 0)] ?? $byProduct[(int)$row['uid']] ?? [];
+            $images = [];
+            foreach ($references as $reference) {
+                try {
+                    $images[] = $this->resourceFactory->getFileReferenceObject((int)$reference['uid'], $reference);
+                } catch (\Throwable) {
+                    // missing file: left out
+                }
             }
+            $result[(int)$row['uid']] = $images;
         }
         return $result;
     }

@@ -9,17 +9,9 @@
     </f:if>
     <article class="wsc-detail"{f:if(condition: settings.recentlyViewed, then: ' data-wsc-recent-product="{product.uid}"')}>
         <div class="wsc-detail__top">
-            <div class="wsc-detail__gallery">
-                <f:if condition="{detail.images}">
-                    <f:then>
-                        <f:for each="{detail.images}" as="image" iteration="i">
-                            <f:image image="{image}" maxWidth="{f:if(condition: i.isFirst, then: 900, else: 300)}" class="wsc-detail__image{f:if(condition: i.isFirst, then: ' wsc-detail__image--main')}" alt="{image.alternative}" loading="{f:if(condition: i.isFirst, then: 'eager', else: 'lazy')}" />
-                        </f:for>
-                    </f:then>
-                    <f:else>
-                        <span class="wsc-card__placeholder wsc-detail__placeholder" aria-hidden="true">{product.title -> f:format.crop(maxCharacters: 1, append: '')}</span>
-                    </f:else>
-                </f:if>
+            <f:asset.script identifier="ws-commerce-product-detail" src="EXT:ws_commerce/Resources/Public/JavaScript/product-detail.js" defer="1" />
+            <div class="wsc-detail__gallery" data-wsc-gallery="">
+                <f:render partial="Product/Gallery" arguments="{images: detail.images, title: product.title}" />
             </div>
             <div class="wsc-detail__summary">
                 <f:if condition="{product.type} == 'configurable' || {product.type} == 'grouped' || {product.type} == 'bundle' || {product.type} == 'virtual' || {product.type} == 'downloadable'">
@@ -36,17 +28,21 @@
                 <f:if condition="{product.sku}">
                     <p class="wsc-card__sku"><f:translate key="sku" extensionName="WsCommerce" /> {product.sku}</p>
                 </f:if>
-                <f:render partial="Product/Price" arguments="{price: product.price, currency: currency, onRequest: product.onRequest, msrp: product.msrp}" />
+                <div data-wsc-detail-price="">
+                    <f:render partial="Product/Price" arguments="{price: product.price, currency: currency, onRequest: product.onRequest, msrp: product.msrp}" />
+                </div>
                 <f:if condition="{product.shortDescription}">
                     <div class="wsc-detail__short-description"><f:format.html>{product.shortDescription}</f:format.html></div>
                 </f:if>
                 <f:if condition="{product.tracksStock}">
-                    <f:render partial="Product/Stock" arguments="{inStock: product.inStock, backorder: product.backorder}" />
+                    <div data-wsc-detail-stock="">
+                        <f:render partial="Product/Stock" arguments="{inStock: product.inStock, backorder: product.backorder}" />
+                    </div>
                 </f:if>
-                <f:comment>with a variant choice below, the colour swatches choose the variant</f:comment>
-                <f:variable name="swatchSelect" value="" />
-                <f:if condition="{settings.cartPid} && {detail.variants} && {detail.purchasable} && !{detail.customOptions}"><f:variable name="swatchSelect" value="wsc-variant-{product.uid}" /></f:if>
-                <f:render partial="Product/Swatches" arguments="{options: product.swatches, select: swatchSelect}" />
+                <f:comment>with a variant choice the colours are its swatches – no second row of colour dots</f:comment>
+                <f:if condition="!{settings.cartPid} || !{detail.variants} || !{detail.purchasable} || {detail.customOptions}">
+                    <f:render partial="Product/Swatches" arguments="{options: product.swatches}" />
+                </f:if>
                 <f:if condition="{detail.customOptions}">
                     <f:comment>custom options: an EXT:form form, rendered not cached (errors at the fields)</f:comment>
                     <f:then><f:cObject typoscriptObjectPath="lib.commerceProductOptions" data="{product: detail.product.uid}" /></f:then>

@@ -210,6 +210,15 @@
 			<trans-unit id="drawer.quantity">
 				<source>Qty: %s</source>
 			</trans-unit>
+			<trans-unit id="variant.choose">
+				<source>Please choose: %s</source>
+			</trans-unit>
+			<trans-unit id="variant.unavailable">
+				<source>This combination is not available.</source>
+			</trans-unit>
+			<trans-unit id="gallery.show">
+				<source>Show image %s</source>
+			</trans-unit>
 			<trans-unit id="cart.mini.text">
 				<source>Cart: %1$s items, %2$s</source>
 			</trans-unit>

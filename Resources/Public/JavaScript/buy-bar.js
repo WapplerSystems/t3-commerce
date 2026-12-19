@@ -36,11 +36,13 @@
     update();
 
     bar.querySelector('button').addEventListener('click', () => {
-        const select = form.querySelector('select[required]');
-        if (select && select.value === '') {
-            select.scrollIntoView({behavior: 'smooth', block: 'center'});
-            select.focus({preventScroll: true});
-            return;
+        // an incomplete variant choice is caught by the form itself (product-detail.js): it names and focuses the axis
+        const variant = form.querySelector('[data-wsc-variant-input]');
+        if (variant && variant.value === '') {
+            const choice = form.querySelector('[data-wsc-variant-choice]');
+            if (choice) {
+                choice.scrollIntoView({behavior: 'smooth', block: 'center'});
+            }
         }
         if (typeof form.requestSubmit === 'function') {
             form.requestSubmit();

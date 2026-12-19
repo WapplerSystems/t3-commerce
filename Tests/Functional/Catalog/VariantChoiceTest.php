@@ -64,6 +64,19 @@ final class VariantChoiceTest extends CommerceTestCase
 
         $variants = $this->variants();
         self::assertSame('variant-red.png', $variants['DEMO-JACKE-ROT-S']->image?->getName());
+        self::assertSame(['variant-red.png'], array_map(static fn($f) => $f->getName(), $variants['DEMO-JACKE-ROT-S']->images), 'its gallery');
         self::assertNull($variants['DEMO-JACKE-ROT-M']->image, 'only the variant with the picture');
+    }
+
+    #[Test]
+    public function axesListTheirOptionsInTheOrderOfTheOptionList(): void
+    {
+        $this->frontendRequest();
+        $axes = StoreScope::with($this->get(Context::class), self::SITE, 0, function (): array {
+            $row = $this->get(CatalogRepository::class)->findByUid($this->productUid('DEMO-JACKE'));
+            return $this->get(ProductViewFactory::class)->detail($row, new PriceContext([], '1', null, self::SITE), $this->site()->getDefaultLanguage())->axes;
+        });
+        $labels = array_map(static fn(array $axis) => [$axis['label'], array_map(static fn($o) => $o->label, $axis['options']), $axis['swatches']], $axes);
+        self::assertSame([['Farbe', ['Rot', 'Schwarz'], true], ['Größe', ['S', 'M', 'L'], false]], $labels, 'colours as swatches, sizes as text, in option order');
     }
 }

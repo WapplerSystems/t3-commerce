@@ -69,6 +69,8 @@
                 });
             });
             apply(read());
+            // prices put in later (variant choice of the detail page)
+            document.addEventListener('wsc:prices-changed', () => apply(read()));
         })
         .catch(() => { /* rates not available: the store's currency stays */ });
 })();

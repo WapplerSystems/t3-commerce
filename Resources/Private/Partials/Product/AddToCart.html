@@ -11,20 +11,7 @@
         <input type="hidden" name="tx_wscommerce_cart[product]" value="{product.uid}" />
 
         <f:if condition="{detail.variants}">
-            <div class="wsc-field">
-                <label class="wsc-field__label" for="wsc-variant-{product.uid}"><f:translate key="cart.form.variant" extensionName="WsCommerce" /></label>
-                <f:comment>data-wsc-image / data-wsc-options: variant-select.js shows the variant's picture and links the colour swatches</f:comment>
-                <f:asset.script identifier="ws-commerce-variant-select" src="EXT:ws_commerce/Resources/Public/JavaScript/variant-select.js" defer="1" />
-                <select class="wsc-input" id="wsc-variant-{product.uid}" name="tx_wscommerce_cart[variant]" required="required" data-wsc-variant-select="">
-                    <option value=""><f:translate key="cart.form.choose" extensionName="WsCommerce" /></option>
-                    <f:for each="{detail.variants}" as="variant">
-                        <f:if condition="{variant.inStock}">
-                            <f:then><option value="{variant.uid}" data-wsc-options="{variant.optionUids -> f:join(separator: ' ')}"{f:if(condition: variant.image, then: ' data-wsc-image="{f:uri.image(image: variant.image, maxWidth: 900)}"')}>{variant.label}<f:if condition="{variant.price}"> – <commerce:price amount="{variant.price.price}" currency="{currency}" /></f:if></option></f:then>
-                            <f:else><option value="{variant.uid}" disabled="disabled" data-wsc-options="{variant.optionUids -> f:join(separator: ' ')}"{f:if(condition: variant.image, then: ' data-wsc-image="{f:uri.image(image: variant.image, maxWidth: 900)}"')}>{variant.label} – <f:translate key="stock.out" extensionName="WsCommerce" /></option></f:else>
-                        </f:if>
-                    </f:for>
-                </select>
-            </div>
+            <f:render partial="Product/VariantChoice" arguments="{detail: detail, currency: currency}" />
         </f:if>
 
         <f:if condition="{detail.downloadLinks}">

@@ -151,8 +151,8 @@ final class ProductViewFactory
             foreach ($axisUids as $axis) {
                 $axes[] = ['uid' => $axis, 'label' => $this->presenter->label($axis)];
             }
-            // first image of every variant in two queries (colour variants show their own picture)
-            $variantImages = $this->productImages->first($variantRows);
+            // images of every variant in two queries (colour variants show their own gallery)
+            $variantImages = $this->productImages->all($variantRows);
             foreach ($variantRows as $variant) {
                 $axisValues = [];
                 foreach ($axisUids as $axis) {
@@ -170,10 +170,13 @@ final class ProductViewFactory
                     self::available($variant),
                     implode(', ', array_map(static fn($v) => $v->text, $axisValues)),
                     (int)$variant['stock'] <= 0 && (bool)($variant['backorders'] ?? false),
-                    $variantImages[(int)$variant['uid']] ?? null,
+                    $variantImages[(int)$variant['uid']][0] ?? null,
                     array_values(array_merge(...array_map(static fn($v) => array_map(static fn($o) => $o->uid, $v->options), array_values($axisValues)))),
+                    $variantImages[(int)$variant['uid']] ?? [],
                 );
             }
+            // the options of each axis for the swatches of the variant choice, in the order of the option list
+            $axes = $this->axisOptions($axes, $variants);
         }
 
         $card = $this->card($row, $priceContext);
@@ -241,6 +244,45 @@ final class ProductViewFactory
             $links[] = $link;
         }
         return $links;
+    }
+
+    /**
+     * Adds to each axis its options that the variants use, sorted like the attribute's option list.
+     *
+     * @param list<array{uid: int, label: string}> $axes
+     * @param list<VariantView> $variants
+     * @return list<array{uid: int, label: string, options: list<\WapplerSystems\Commerce\Catalog\View\OptionView>, swatches: bool}>
+     */
+    private function axisOptions(array $axes, array $variants): array
+    {
+        $options = [];
+        foreach ($variants as $variant) {
+            foreach ($variant->axisValues as $axis => $value) {
+                foreach ($value->options as $option) {
+                    $options[$axis][$option->uid] = $option;
+                }
+            }
+        }
+        $uids = array_merge([], ...array_map('array_keys', array_values($options)));
+        $sorting = [];
+        if ($uids !== []) {
+            $qb = \TYPO3\CMS\Core\Utility\GeneralUtility::makeInstance(\TYPO3\CMS\Core\Database\ConnectionPool::class)
+                ->getQueryBuilderForTable('tx_wscommerce_domain_model_attributeoption');
+            $qb->getRestrictions()->removeAll();
+            // options may come translated: sort by the default-language record
+            foreach ($qb->select('uid', 'l10n_parent', 'sorting')->from('tx_wscommerce_domain_model_attributeoption')
+                ->where($qb->expr()->in('uid', $qb->createNamedParameter($uids, \Doctrine\DBAL\ArrayParameterType::INTEGER)))
+                ->executeQuery()->fetchAllAssociative() as $row) {
+                $sorting[(int)$row['uid']] = (int)$row['sorting'];
+            }
+        }
+        foreach ($axes as $i => $axis) {
+            $list = array_values($options[$axis['uid']] ?? []);
+            usort($list, static fn($a, $b) => ($sorting[$a->uid] ?? 0) <=> ($sorting[$b->uid] ?? 0));
+            $axes[$i]['options'] = $list;
+            $axes[$i]['swatches'] = $list !== [] && array_filter($list, static fn($o) => (string)$o->swatch !== '') === $list;
+        }
+        return $axes;
     }
 
     /** First image of a product (the translation's own images win). */

@@ -279,6 +279,18 @@
 				<source>Qty: %s</source>
 				<target>Menge: %s</target>
 			</trans-unit>
+			<trans-unit id="variant.choose" approved="yes">
+				<source>Please choose: %s</source>
+				<target>Bitte wählen Sie: %s</target>
+			</trans-unit>
+			<trans-unit id="variant.unavailable" approved="yes">
+				<source>This combination is not available.</source>
+				<target>Diese Kombination ist nicht vorrätig.</target>
+			</trans-unit>
+			<trans-unit id="gallery.show" approved="yes">
+				<source>Show image %s</source>
+				<target>Bild %s anzeigen</target>
+			</trans-unit>
 			<trans-unit id="cart.mini.text" approved="yes">
 				<source>Cart: %1$s items, %2$s</source>
 				<target>Warenkorb: %1$s Artikel, %2$s</target>
