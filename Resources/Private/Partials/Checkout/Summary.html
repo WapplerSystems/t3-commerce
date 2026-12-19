@@ -1,0 +1,53 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>Lines and totals of the checkout (CheckoutSummary): side column of the checkout and its review page. Arguments: summary, currency</f:comment>
+    <ul class="wsc-summary__lines">
+        <f:for each="{summary.cart.lines}" as="line">
+            <f:if condition="{line.bundleRole} == 'part'">
+                <f:then>
+                    <f:comment>bundle parts: the amount stands at the bundle (dynamic: its head row from the first part, fixed: the priced head line)</f:comment>
+                    <f:if condition="{line.bundleFirst} && !{line.bundleFixed}">
+                        <li class="wsc-summary__line"><span>{line.bundleQty} × {line.bundleTitle}</span><span class="wsc-summary__amount"><commerce:price amount="{line.bundleTotal}" currency="{currency}" /></span></li>
+                    </f:if>
+                    <li class="wsc-summary__line wsc-summary__line--part"><span><span aria-hidden="true">└ </span>{line.quantity} × {line.title}</span></li>
+                </f:then>
+                <f:else>
+                    <li class="wsc-summary__line">
+                        <span>{line.quantity} × {line.title}
+                            <f:for each="{line.variant}" as="axis"><br><small>{axis.label}: {axis.text}</small></f:for>
+                            <f:for each="{line.options}" as="option"><br><small>{option.title}: {option.value}</small></f:for>
+                            <f:if condition="{line.linkTitles}"><br><small><f:translate key="cart.downloads" extensionName="WsCommerce" />: <f:for each="{line.linkTitles}" as="title" iteration="i">{title}<f:if condition="!{i.isLast}">, </f:if></f:for></small></f:if>
+                            <f:if condition="{line.gift}"><br><small class="wsc-badge wsc-badge--gift"><f:translate key="cart.giftOf" extensionName="WsCommerce" arguments="{0: line.giftRule}" /></small></f:if>
+                        </span>
+                        <span class="wsc-summary__amount"><commerce:price amount="{line.rowTotal}" currency="{currency}" /></span>
+                    </li>
+                </f:else>
+            </f:if>
+        </f:for>
+    </ul>
+    <dl class="wsc-summary__totals">
+        <div><dt><f:translate key="cart.subtotal" extensionName="WsCommerce" /></dt><dd><commerce:price amount="{summary.goodsTotal}" currency="{currency}" /></dd></div>
+        <f:for each="{summary.discount.discounts}" as="discount">
+            <div class="wsc-summary__discount"><dt>{discount.title}<f:if condition="{discount.code}"> ({discount.code})</f:if></dt><dd>−<commerce:price amount="{discount.amount}" currency="{currency}" /></dd></div>
+        </f:for>
+        <f:if condition="{summary.needsShipping}">
+            <div><dt><f:translate key="checkout.shippingCost" extensionName="WsCommerce" /></dt><dd><commerce:price amount="{summary.shippingCost}" currency="{currency}" /></dd></div>
+        </f:if>
+        <f:if condition="{summary.paymentFee} > 0">
+            <div><dt><f:translate key="checkout.paymentFee" extensionName="WsCommerce" /></dt><dd><commerce:price amount="{summary.paymentFee}" currency="{currency}" /></dd></div>
+        </f:if>
+        <f:if condition="!{summary.pricesIncludeTax}">
+            <f:for each="{summary.taxLines}" as="tax">
+                <div><dt><f:translate key="checkout.taxExcl" extensionName="WsCommerce" arguments="{0: '{commerce:number(value: tax.rate)}'}" /></dt><dd><commerce:price amount="{tax.amount}" currency="{currency}" /></dd></div>
+            </f:for>
+        </f:if>
+        <div class="wsc-summary__grand"><dt><f:translate key="checkout.grandTotal" extensionName="WsCommerce" /></dt><dd><commerce:price amount="{summary.grandTotal}" currency="{currency}" /></dd></div>
+        <f:if condition="{summary.pricesIncludeTax}">
+            <f:for each="{summary.taxLines}" as="tax">
+                <div class="wsc-summary__tax"><dt><f:translate key="checkout.taxIncl" extensionName="WsCommerce" arguments="{0: '{commerce:number(value: tax.rate)}'}" /></dt><dd><commerce:price amount="{tax.amount}" currency="{currency}" /></dd></div>
+            </f:for>
+        </f:if>
+    </dl>
+    <f:if condition="{summary.reverseCharge}"><p class="wsc-notice" role="status"><f:translate key="tax.reverseCharge" extensionName="WsCommerce" /></p></f:if>
+    <f:if condition="{summary.vatIdStatus} == 'invalid'"><p class="wsc-notice wsc-notice--warning" role="status"><f:translate key="tax.vatId.invalid" extensionName="WsCommerce" /></p></f:if>
+    <f:if condition="{summary.vatIdStatus} == 'unavailable'"><p class="wsc-notice wsc-notice--warning" role="status"><f:translate key="tax.vatId.unavailable" extensionName="WsCommerce" /></p></f:if>
+</html>

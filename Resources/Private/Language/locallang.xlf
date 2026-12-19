@@ -18,6 +18,30 @@
 			<trans-unit id="cart.coupon.toggle">
 				<source>Have a coupon code?</source>
 			</trans-unit>
+			<trans-unit id="checkout.review.title">
+				<source>Review and order</source>
+			</trans-unit>
+			<trans-unit id="checkout.review.next">
+				<source>Continue to review</source>
+			</trans-unit>
+			<trans-unit id="checkout.review.back">
+				<source>Change details</source>
+			</trans-unit>
+			<trans-unit id="checkout.review.sameAddress">
+				<source>Same as billing address</source>
+			</trans-unit>
+			<trans-unit id="checkout.review.methods">
+				<source>Shipping and payment</source>
+			</trans-unit>
+			<trans-unit id="checkout.review.items">
+				<source>Your order</source>
+			</trans-unit>
+			<trans-unit id="checkout.review.vatId">
+				<source>VAT ID</source>
+			</trans-unit>
+			<trans-unit id="checkout.review.reference">
+				<source>Your reference</source>
+			</trans-unit>
 			<trans-unit id="list.empty">
 				<source>No products found.</source>
 			</trans-unit>

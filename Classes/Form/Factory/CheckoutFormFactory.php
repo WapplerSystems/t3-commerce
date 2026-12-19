@@ -75,8 +75,9 @@ class CheckoutFormFactory extends AbstractCommerceFormFactory
         $belowMinimum = (bool)($context['belowMinimum'] ?? false);
         $addressBook = is_array($context['addressBook'] ?? null) ? $context['addressBook'] : [];
         $termsLabel = (string)($context['termsLabel'] ?? '');
+        $review = is_array($context['review'] ?? null) ? $context['review'] : [];
 
-        return self::walk($configuration, static function (array $element) use ($values, $countries, $shippingMethods, $paymentMethods, $required, $optional, $recalculateName, $termsLabel, $currency, $freeLabel, $couponMessage, $belowMinimum, $addressBook): array {
+        return self::walk($configuration, static function (array $element) use ($review, $values, $countries, $shippingMethods, $paymentMethods, $required, $optional, $recalculateName, $termsLabel, $currency, $freeLabel, $couponMessage, $belowMinimum, $addressBook): array {
             $identifier = (string)($element['identifier'] ?? '');
             if (array_key_exists($identifier, $values) && !in_array($element['type'] ?? '', ['Fieldset', 'CommerceDetails', 'CommerceFieldset'], true)) {
                 $element['defaultValue'] = $values[$identifier];
@@ -123,6 +124,12 @@ class CheckoutFormFactory extends AbstractCommerceFormFactory
                         $element['properties']['open'] = true;
                     }
                 }
+            }
+            if (($element['type'] ?? '') === 'CommerceReview') {
+                $element['properties']['review'] = $review;
+            }
+            if (($element['type'] ?? '') === 'CommerceCoupon') {
+                $element['properties']['argumentName'] = $recalculateName;
             }
             if (($element['type'] ?? '') === 'CommerceRecalculate') {
                 $element['properties']['argumentName'] = $recalculateName;

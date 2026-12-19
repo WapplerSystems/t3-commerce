@@ -21,7 +21,7 @@ final class CheckoutFormValues
     /** form-internal values that are neither checkout data nor additional fields */
     public const INTERNAL = ['billing_book', 'shipping_book', 'save_addresses', 'cart_reminder'];
     /** element types without a value of their own */
-    private const NO_VALUE_TYPES = ['Page', 'SummaryPage', 'Fieldset', 'GridRow', 'GridColumn', 'StaticText', 'ContentElement', 'Honeypot', 'Hidden', 'CommerceRecalculate', 'CommerceDetails', 'CommerceFieldset'];
+    private const NO_VALUE_TYPES = ['Page', 'SummaryPage', 'Fieldset', 'GridRow', 'GridColumn', 'StaticText', 'ContentElement', 'Honeypot', 'Hidden', 'CommerceRecalculate', 'CommerceDetails', 'CommerceFieldset', 'CommerceReview'];
 
     /** @return array<string, mixed> identifier => value (for defaultValue) */
     public static function fromData(CheckoutData $data): array

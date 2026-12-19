@@ -610,6 +610,12 @@ settings:
     category: commerce
     type: string
     default: ''
+  commerce.mail.legalPages:
+    label: 'Legal texts attached to the order confirmation'
+    description: 'Comma-separated page uids, e.g. terms and withdrawal policy. Their text elements go as PDF files (in the order language) with the confirmation to the customer – the durable medium § 312f BGB asks for. Empty: no attachments.'
+    category: commerce
+    type: string
+    default: ''
   commerce.bankDetails:
     label: 'Bank details for prepayment'
     description: 'Shown on the confirmation page and in the mail when the customer pays in advance.'

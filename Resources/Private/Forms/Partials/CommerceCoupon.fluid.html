@@ -1,0 +1,22 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:formvh="http://typo3.org/ns/TYPO3/CMS/Form/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>
+    Checkout: coupon code with its "apply" button in one row (input group). The button is the "recalculate" submit
+    (properties.argumentName, set by CheckoutFormFactory) – formnovalidate, routed to the controller's update action,
+    so the code is checked without placing the order. Label, description (state of the code) and errors come from
+    the form's Field/Field partial like with every text field.
+</f:comment>
+<formvh:renderRenderable renderable="{element}">
+    <f:render partial="Field/Field" arguments="{element: element}" contentAs="elementContent">
+        <div class="input-group wsc-coupon">
+            <f:form.textfield
+                property="{element.identifier}"
+                id="{element.uniqueIdentifier}"
+                class="{element.properties.elementClassAttribute} form-control"
+                errorClass="{element.properties.elementErrorClassAttribute}"
+                additionalAttributes="{formvh:translateElementProperty(element: element, property: 'fluidAdditionalAttributes')}"
+            />
+            <button type="submit" name="{element.properties.argumentName}" value="update" formnovalidate="formnovalidate" class="{element.properties.buttonClassAttribute}" data-wsc-recalculate-button="">{f:translate(key: 'checkout.coupon.apply', extensionName: 'WsCommerce')}</button>
+        </div>
+    </f:render>
+</formvh:renderRenderable>
+</html>

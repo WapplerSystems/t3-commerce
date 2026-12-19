@@ -29,6 +29,22 @@ final readonly class ZugferdPdfGenerator
      */
     public function pdf(array $order, Site $site, ?array $memo = null): string
     {
+        $dompdf = self::dompdf();
+        $dompdf->loadHtml($this->renderer->render($order, $site, null, true, '', $memo), 'UTF-8');
+        $dompdf->render();
+        $dompdf->addInfo('Title', $memo !== null ? 'Credit note ' . $memo['number'] : 'Invoice ' . EInvoiceBuilder::invoiceNumber($order));
+        if (!EInvoiceBuilder::isEnabledFor($site)) {
+            return (string)$dompdf->output();
+        }
+
+        $builder = ZugferdDocumentPdfBuilder::fromPdfString($this->builder->build($order, $site, false, $memo), (string)$dompdf->output());
+        $builder->generateDocument();
+        return $builder->downloadString();
+    }
+
+    /** dompdf as the shop's documents use it: A4, Liberation Sans, no remote resources, font cache in var/. */
+    public static function dompdf(): Dompdf
+    {
         $options = new Options();
         $options->setDefaultFont('Liberation Sans');
         // font metrics cache outside the package (dompdf writes there)
@@ -42,16 +58,7 @@ final readonly class ZugferdPdfGenerator
         $options->setTempDir(sys_get_temp_dir());
         $dompdf = new Dompdf($options);
         $dompdf->setPaper('A4');
-        $dompdf->loadHtml($this->renderer->render($order, $site, null, true, '', $memo), 'UTF-8');
-        $dompdf->render();
-        $dompdf->addInfo('Title', $memo !== null ? 'Credit note ' . $memo['number'] : 'Invoice ' . EInvoiceBuilder::invoiceNumber($order));
-        if (!EInvoiceBuilder::isEnabledFor($site)) {
-            return (string)$dompdf->output();
-        }
-
-        $builder = ZugferdDocumentPdfBuilder::fromPdfString($this->builder->build($order, $site, false, $memo), (string)$dompdf->output());
-        $builder->generateDocument();
-        return $builder->downloadString();
+        return $dompdf;
     }
 
     /** XRechnung 3.0 (CII) as plain XML. */

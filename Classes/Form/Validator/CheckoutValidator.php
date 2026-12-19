@@ -21,6 +21,11 @@ final class CheckoutValidator extends AbstractFormAwareValidator
     {
         $request = $this->formRuntime->getRequest();
         $result = $this->submission->evaluate($this->getSubmittedValues(), $request, $this->formRuntime->getFormDefinition());
+        // "Next" to the review page is no order: the price check (what was shown is what is paid) belongs to the order
+        // button. The review page is rendered with the new totals and remembered as shown.
+        if ($this->formRuntime->getCurrentPage() !== null && ($result['errors']['']['key'] ?? '') === 'checkout.error.cart.changed') {
+            unset($result['errors']['']);
+        }
         foreach ($result['errors'] as $field => $error) {
             $message = LocalizationUtility::translate($error['key'], 'WsCommerce', $error['arguments']) ?? $error['key'];
             $target = $field === '' ? $this->result : $this->result->forProperty($field);

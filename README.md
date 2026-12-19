@@ -350,10 +350,14 @@ one-click POST): the address is blocked for good, stored as sha256 only.
 ## Checkout and orders
 
 Content element **Checkout** on its own page (site setting `commerce.checkoutPid`; the cart then shows "Proceed to
-checkout"). One page: contact, billing address, shipping method, shipping address, payment method, coupon, comment,
-terms, totals. The fields are an EXT:form form (see *Shop forms* below). Works without JavaScript ("recalculate"
-button); `checkout.js` recalculates on every change of country or method, EXT:form's live conditions fold the shipping
-address away.
+checkout"). Two steps: **your details** – contact, billing address, shipping method, shipping address, payment method,
+coupon (input and "Apply" in one row), comment, with the totals beside them – and **review and order**: everything the
+order will contain (contact, addresses, methods, comment, items, totals) in one view, the terms and the "Place order"
+button directly below, "Change details" goes back with all entries kept (§ 312j BGB: the customer sees the order
+before the button that makes it binding). The fields are an EXT:form form (see *Shop forms* below); the review is the
+element `CommerceReview` (partial `Resources/Private/Forms/Partials/CommerceReview.fluid.html`, items and totals from
+`Partials/Checkout/Summary.html`). Works without JavaScript ("recalculate" button); `checkout.js` recalculates on every
+change of country or method, EXT:form's live conditions fold the shipping address away.
 
 - **Configuration records** in a folder (site setting `commerce.storagePid`): shipping methods (flat price or weight
   steps "up to kg = price" – heavier parcels do not get the method –, order value steps "from value = price", free from
@@ -382,10 +386,18 @@ address away.
 - **Placing the order** is one transaction: stock is booked with a conditional UPDATE (no overselling when two
   customers buy the last piece), the gapless order number is drawn from the order number range (see below), order and
   lines are written with copies of addresses, method titles, prices and tax rates, the cart is deleted. The form carries
-  the cart version and the total it showed; if either changed, the customer has to confirm again.
+  the cart version and the total it showed; if either changed (e.g. a second tab added a product while the review was
+open), the review page shows the new state with a notice and the customer has to confirm again.
 - After the commit: `OrderPlacedEvent`, the payment provider is initiated, confirmation mail to the customer and a copy
   to `commerce.mail.shopEmail` (FluidEmail, templates in `Resources/Private/Templates/Email/`, overridable).
   The confirmation page is reached through a random token (only its hash is stored), with `Referrer-Policy: no-referrer`.
+- **Legal texts with the confirmation** (`commerce.mail.legalPages`, page uids, e.g. `29,30` for terms and withdrawal
+  policy): each page goes as PDF with the customer's confirmation (not the shop copy) – the durable medium § 312f BGB
+  asks for, a link to a page that can change later is not enough. Built from the page's text elements (header + body
+  text; links keep their text, images and plugins are left out) in the order language, with the default content as
+  fallback; hidden and access-restricted pages are skipped. `Order\LegalTextsPdf` builds them, if one fails the mail
+  goes without it and the error is logged.
+- **Bank details for prepayment** (`commerce.bankDetails`): shown on the confirmation page and in the mail.
 - **Orders** (`tx_wscommerce_order`, `tx_wscommerce_order_item`) are records in the order folder
   (`commerce.orderStoragePid`). The tables are `readOnly`: FormEngine, list module and DataHandler cannot edit, hide or
   delete them (accounting data).
@@ -507,7 +519,8 @@ add-to-cart form (cached, AJAX cart).
 
 Own element types for the shop forms (Form Set `wapplersystems/commerce-forms`): `CommerceMethod` (radio group with
 description and price), `CommerceDetails` (fieldset folded away), `CommerceFieldset` (fieldset that live conditions
-can hide) and `CommerceRecalculate` (the "recalculate" button).
+can hide), `CommerceRecalculate` (the "recalculate" button), `CommerceCoupon` (coupon code with the "apply" button in
+one input group) and `CommerceReview` (the order overview on the checkout's review page).
 
 ## Multi-store (sites)
 

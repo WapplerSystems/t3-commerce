@@ -23,6 +23,38 @@
 				<source>Have a coupon code?</source>
 				<target>Gutscheincode einlösen</target>
 			</trans-unit>
+			<trans-unit id="checkout.review.title" approved="yes">
+				<source>Review and order</source>
+				<target>Prüfen und bestellen</target>
+			</trans-unit>
+			<trans-unit id="checkout.review.next" approved="yes">
+				<source>Continue to review</source>
+				<target>Weiter zur Übersicht</target>
+			</trans-unit>
+			<trans-unit id="checkout.review.back" approved="yes">
+				<source>Change details</source>
+				<target>Angaben ändern</target>
+			</trans-unit>
+			<trans-unit id="checkout.review.sameAddress" approved="yes">
+				<source>Same as billing address</source>
+				<target>Wie Rechnungsadresse</target>
+			</trans-unit>
+			<trans-unit id="checkout.review.methods" approved="yes">
+				<source>Shipping and payment</source>
+				<target>Versand und Zahlung</target>
+			</trans-unit>
+			<trans-unit id="checkout.review.items" approved="yes">
+				<source>Your order</source>
+				<target>Ihre Bestellung</target>
+			</trans-unit>
+			<trans-unit id="checkout.review.vatId" approved="yes">
+				<source>VAT ID</source>
+				<target>USt-IdNr.</target>
+			</trans-unit>
+			<trans-unit id="checkout.review.reference" approved="yes">
+				<source>Your reference</source>
+				<target>Ihre Referenz</target>
+			</trans-unit>
 			<trans-unit id="list.empty" approved="yes">
 				<source>No products found.</source>
 				<target>Keine Produkte gefunden.</target>

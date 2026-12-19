@@ -1,4 +1,5 @@
-# Checkout (EXT:form). CheckoutFormFactory fills countries, shipping and payment methods, default values, the terms
+# Checkout (EXT:form), two pages: the entries, then the review page with terms and the order button (element
+# CommerceReview). CheckoutFormFactory fills countries, shipping and payment methods, default values, the terms
 # link and the hidden cart checks, removes what the cart does not need (shipping address and methods for downloads)
 # and applies commerce.checkout.requiredFields / hiddenFields. Every element the shop does not know is stored with the
 # order as additional field (label + value) – add fields here or in a copy (site setting commerce.forms.checkout).
@@ -13,6 +14,10 @@ label: ''
 renderingOptions:
   submitButtonLabel: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.place'
   controllerAction: show
+  translation:
+    translationFiles:
+      # page navigation labels ("Continue to review", "Change details")
+      30: 'EXT:ws_commerce/Resources/Private/Language/Form/Checkout.xlf'
 validators:
   - identifier: CommerceCheckout
 finishers:
@@ -21,6 +26,8 @@ renderables:
   - type: Page
     identifier: page
     label: ''
+    renderingOptions:
+      nextButtonLabel: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.review.next'
     renderables:
       - type: CommerceRecalculate
         identifier: recalculate_default
@@ -342,7 +349,8 @@ renderables:
             data-wsc-recalculate: '1'
         validators:
           - identifier: NotEmpty
-      - type: Text
+      # coupon code with its "apply" button in one row
+      - type: CommerceCoupon
         identifier: coupon
         label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.coupon.label'
         properties:
@@ -350,9 +358,6 @@ renderables:
             maxlength: '64'
             autocomplete: 'off'
             autocapitalize: characters
-      - type: CommerceRecalculate
-        identifier: recalculate
-        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.coupon.apply'
       - type: Textarea
         identifier: comment
         label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.comment'
@@ -371,6 +376,17 @@ renderables:
           elementDescription: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.cartReminder.hint'
           fluidAdditionalAttributes:
             data-wsc-recalculate: '1'
+  # review page: everything entered, items and totals at a glance, then terms and "order with obligation to pay"
+  # (§ 312j BGB: the essential information directly before the order button)
+  - type: Page
+    identifier: review
+    label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.review.title'
+    renderingOptions:
+      previousButtonLabel: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.review.back'
+    renderables:
+      - type: CommerceReview
+        identifier: review_summary
+        label: ''
       - type: Checkbox
         identifier: terms
         label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.terms'

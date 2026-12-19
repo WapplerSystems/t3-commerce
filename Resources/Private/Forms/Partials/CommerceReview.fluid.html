@@ -1,0 +1,63 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:formvh="http://typo3.org/ns/TYPO3/CMS/Form/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>
+    Review page of the checkout: what the order will contain – contact, addresses, methods, comment, then items and
+    totals – directly before terms and the order button. properties.review comes from the CheckoutController:
+    values (form values by identifier), summary (CheckoutSummary), currency, countries, shippingSame, shippingMethod,
+    paymentMethod. Changing the entries: the page's back button.
+</f:comment>
+<f:variable name="review" value="{element.properties.review}" />
+<f:variable name="values" value="{review.values}" />
+<div class="wsc-review {element.properties.containerClassAttribute}" id="{element.uniqueIdentifier}" data-form-element="{element.identifier}">
+    <f:comment>
+        Form-level errors (CheckoutValidator: the cart changed since this page was shown, minimum order value): not every
+        form template shows them (T3Bootstrap's does not) – here they stand where the customer looks before ordering.
+    </f:comment>
+    <f:form.validationResults for="{element.rootForm.identifier}">
+        <f:if condition="{validationResults.errors}">
+            <div class="wsc-notices" role="alert" tabindex="-1" data-wsc-focus="">
+                <f:for each="{validationResults.errors}" as="error"><p class="wsc-notice wsc-notice--error">{error.message}</p></f:for>
+            </div>
+        </f:if>
+    </f:form.validationResults>
+    <div class="wsc-review__grid">
+        <section class="wsc-review__block">
+            <h3 class="wsc-review__title"><f:translate key="checkout.contact" extensionName="WsCommerce" /></h3>
+            <p>{values.email}<f:if condition="{values.phone}"><br>{values.phone}</f:if></p>
+        </section>
+        <section class="wsc-review__block">
+            <h3 class="wsc-review__title"><f:translate key="checkout.billing" extensionName="WsCommerce" /></h3>
+            <p><f:render partial="Checkout/AddressText" arguments="{order: values, prefix: 'billing', countries: review.countries}" /></p>
+            <f:if condition="{values.buyer_vat_id} || {values.buyer_reference}">
+                <p class="wsc-review__small">
+                    <f:if condition="{values.buyer_vat_id}"><f:translate key="checkout.review.vatId" extensionName="WsCommerce" />: {values.buyer_vat_id}<br></f:if>
+                    <f:if condition="{values.buyer_reference}"><f:translate key="checkout.review.reference" extensionName="WsCommerce" />: {values.buyer_reference}</f:if>
+                </p>
+            </f:if>
+        </section>
+        <section class="wsc-review__block">
+            <h3 class="wsc-review__title"><f:translate key="checkout.shipping" extensionName="WsCommerce" /></h3>
+            <f:if condition="{review.shippingSame}">
+                <f:then><p><f:translate key="checkout.review.sameAddress" extensionName="WsCommerce" /></p></f:then>
+                <f:else><p><f:render partial="Checkout/AddressText" arguments="{order: values, prefix: 'shipping', countries: review.countries}" /></p></f:else>
+            </f:if>
+        </section>
+        <section class="wsc-review__block">
+            <h3 class="wsc-review__title"><f:translate key="checkout.review.methods" extensionName="WsCommerce" /></h3>
+            <p>
+                <f:if condition="{review.shippingMethod}"><f:translate key="checkout.shippingMethod" extensionName="WsCommerce" />: {review.shippingMethod}<br></f:if>
+                <f:translate key="checkout.paymentMethod" extensionName="WsCommerce" />: {review.paymentMethod}
+            </p>
+        </section>
+        <f:if condition="{values.comment}">
+            <section class="wsc-review__block wsc-review__block--wide">
+                <h3 class="wsc-review__title"><f:translate key="checkout.comment" extensionName="WsCommerce" /></h3>
+                <p><f:format.nl2br>{values.comment}</f:format.nl2br></p>
+            </section>
+        </f:if>
+    </div>
+    <section class="wsc-review__order">
+        <h3 class="wsc-review__title"><f:translate key="checkout.review.items" extensionName="WsCommerce" /></h3>
+        <f:render partial="Checkout/Summary" arguments="{summary: review.summary, currency: review.currency}" />
+    </section>
+</div>
+</html>

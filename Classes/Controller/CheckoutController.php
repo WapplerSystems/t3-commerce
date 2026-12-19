@@ -52,6 +52,8 @@ final class CheckoutController extends ActionController
         $state = $cart !== null ? $this->carts->getCheckout((int)$cart['uid']) : [];
         $submitted = $this->submittedValues();
         if ($submitted !== null && $cart !== null) {
+            // two pages: the review page submits only its own fields (terms) – the entries of the first page stay
+            $submitted += $this->storedValues($state, (int)$cart['uid']);
             // a submitted form (with errors): totals and methods follow what the form shows
             $state = ['data' => CheckoutFormValues::toData($submitted)->toArray(), 'extra' => self::extra($submitted)] + $state;
             $this->carts->setCheckout((int)$cart['uid'], $state);
@@ -143,6 +145,16 @@ final class CheckoutController extends ActionController
                         $this->addressBook->findForUser($this->feUser())
                     ), 'label', 'uid'),
                     'belowMinimum' => $summary->belowMinimum,
+                    // review page (CommerceReview): what the order will contain
+                    'review' => [
+                        'values' => $values,
+                        'summary' => $summary,
+                        'currency' => $settings->currency,
+                        'countries' => $this->countries($settings),
+                        'shippingSame' => $data->shippingSame || !$summary->needsShippingAddress,
+                        'shippingMethod' => $summary->needsShipping && $summary->shippingMethod !== null ? (string)$summary->shippingMethod['title'] : '',
+                        'paymentMethod' => $summary->paymentMethod !== null ? (string)$summary->paymentMethod['title'] : '',
+                    ],
                     'needsShippingAddress' => $summary->needsShippingAddress,
                     'termsLabel' => $settings->termsPid > 0
                         ? $label('checkout.termsWithLink', [htmlspecialchars($this->uriBuilder->reset()->setTargetPageUid($settings->termsPid)->build())])
@@ -156,6 +168,22 @@ final class CheckoutController extends ActionController
                 ],
             ],
         ];
+    }
+
+    /**
+     * The entries kept on the cart as form values (checkout data, own fields, cart reminder consent).
+     *
+     * @param array<string, mixed> $state checkout state of the cart
+     * @return array<string, mixed>
+     */
+    private function storedValues(array $state, int $cart): array
+    {
+        if (!isset($state['data'])) {
+            return [];
+        }
+        $values = (array)($state['extra'] ?? []) + CheckoutFormValues::fromData(CheckoutData::fromArray($state['data']));
+        $values['cart_reminder'] = $this->reminder->hasConsent($cart) ? 1 : 0;
+        return $values;
     }
 
     /** The cart reminder checkbox: consent with the entered address, or withdrawn (only if reminders are on). */

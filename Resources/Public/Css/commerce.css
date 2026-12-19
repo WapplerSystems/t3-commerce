@@ -605,3 +605,15 @@ a.wsc-button { text-decoration: none; }
 }
 
 .wsc-list-more { margin: var(--wsc-gap, 1.5rem) 0 0; text-align: center; }
+
+/* checkout review page (CommerceReview): entries in a grid, then items and totals; the side summary would repeat it */
+.wsc-checkout:has(.wsc-review) .wsc-checkout__summary { display: none; }
+.wsc-checkout:has(.wsc-review) .wsc-checkout__main { grid-column: 1 / -1; max-width: 48rem; }
+.wsc-review__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.wsc-review__block { padding: 1rem; border: 1px solid var(--wsc-border, #d6d6d6); border-radius: var(--wsc-radius, .5rem); }
+.wsc-review__block--wide { grid-column: 1 / -1; }
+.wsc-review__block p { margin: 0; overflow-wrap: anywhere; }
+.wsc-review__block p + p { margin-top: .5rem; }
+.wsc-review__title { margin: 0 0 .5rem; font-size: 1rem; font-weight: 700; }
+.wsc-review__small { font-size: .9rem; }
+.wsc-review__order { padding: 1rem; border: 1px solid var(--wsc-border, #d6d6d6); border-radius: var(--wsc-radius, .5rem); }

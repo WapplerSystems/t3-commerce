@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Checkout form (EXT:form): page navigation. EXT:form's own element.Page.* labels ("Next step") win over values
+     in the form definition, form-specific keys win over those. -->
+<xliff version="1.2" xmlns="urn:oasis:names:tc:xliff:document:1.2">
+	<file source-language="en" target-language="fr" datatype="plaintext" original="EXT:ws_commerce/Resources/Private/Language/Form/Checkout.xlf" product-name="ws_commerce">
+		<header/>
+		<body>
+			<trans-unit id="commerceCheckout.element.page.renderingOptions.nextButtonLabel" approved="yes">
+				<source>Continue to review</source>
+				<target>Continuer vers le récapitulatif</target>
+			</trans-unit>
+			<trans-unit id="commerceCheckout.element.review.renderingOptions.previousButtonLabel" approved="yes">
+				<source>Change details</source>
+				<target>Modifier les informations</target>
+			</trans-unit>
+		</body>
+	</file>
+</xliff>
