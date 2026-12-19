@@ -163,6 +163,7 @@ page is not set is left out. The search box suggests products and categories whi
 <f:cObject typoscriptObjectPath="lib.commerce.account" />
 <f:cObject typoscriptObjectPath="lib.commerce.wishlist" />
 <f:cObject typoscriptObjectPath="lib.commerce.searchBox" />       <!-- search box with suggestions -->
+<f:cObject typoscriptObjectPath="lib.commerce.currencySwitcher" /> <!-- display currency, e.g. in a topbar -->
 ```
 
 Classes of your framework and icons only (texts stay for screen readers), e.g. inside a Bootstrap 5 navbar:
@@ -197,6 +198,7 @@ needed (the namespace is `http://typo3.org/ns/WapplerSystems/Commerce/Components
 | `wsc:account` | `class`, `showLabel` | `icon` |
 | `wsc:wishlist` | `class`, `showLabel` | `icon` |
 | `wsc:searchBox` | `id` (unique per page), `class`, `placeholder` | `button` |
+| `wsc:currencySwitcher` | `id`, `class`, `selectClass` (e.g. `form-select form-select-sm`), `showLabel` | – |
 
 To change a component completely, add a template path with a higher key to the collection in your sitepackage's
 `Configuration/Fluid/ComponentCollections.php` and copy the file (e.g. `MiniCart.fluid.html`) there:
@@ -545,7 +547,8 @@ Magento's base currency + display currencies. Prices are stored and every order 
 (e.g. `EUR,USD`) – a guide.
 
 - **Switcher:** product list, search and detail page show "Show prices in" (partial `Currency/Switcher`, usable in
-  own templates). `currency.js` fetches the rates from `<site base>_commerce/currency` (JSON, cached an hour – the
+  own templates); for the header or a topbar `<wsc:currencySwitcher />` / `lib.commerce.currencySwitcher`. Several
+  switchers on a page stay in sync. `currency.js` fetches the rates from `<site base>_commerce/currency` (JSON, cached an hour – the
   catalog pages stay cached and never carry old rates), converts every `[data-wsc-amount]` (partial `Product/Price`)
   and notes that payment is in the store's currency. The choice is kept in the browser. Without JavaScript, or when no
   rate is known, the store's currency stays. Cart, checkout, mails and invoices always show the store's currency.

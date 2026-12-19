@@ -80,6 +80,18 @@ final class HeaderElementsTest extends CommerceTestCase
     }
 
     #[Test]
+    public function currencySwitcherOffersTheDisplayCurrencies(): void
+    {
+        self::assertStringNotContainsString('wsc-currency-switch', $this->render('<wsc:currencySwitcher />'), 'no display currencies: no switcher');
+        $this->changeSiteSettings(['displayCurrencies' => 'EUR,USD,chf']);
+        $html = $this->render('<wsc:currencySwitcher id="top-currency" />');
+        self::assertStringContainsString('data-wsc-currency="https://shop.example.com/_commerce/currency" data-wsc-base="CHF" hidden="hidden"', $html);
+        self::assertSame(['CHF', 'EUR', 'USD'], preg_match_all('#<option value="([A-Z]{3})">#', $html, $m) ? $m[1] : [], 'the store currency first, itself not twice');
+        self::assertStringContainsString('id="top-currency"', $html);
+        self::assertArrayHasKey('ws-commerce-currency', $this->get(AssetCollector::class)->getJavaScripts());
+    }
+
+    #[Test]
     public function summaryTellsLoginStateAndWishlistCount(): void
     {
         $guest = json_decode((string)$this->get(CartSummaryResponder::class)->respond($this->frontendRequest('_commerce/cart/summary'))->getBody(), true);

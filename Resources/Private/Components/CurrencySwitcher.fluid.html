@@ -1,0 +1,26 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>
+    Display currency for the page header or topbar (site setting commerce.displayCurrencies): a compact select, hidden
+    until currency.js has the rates; it converts every price on the page and stays in sync with the switcher of the
+    catalog pages. The note "you pay in EUR" is read to screen readers and shown as the select's title.
+    Arguments: id (unique per page), class (wrapper), selectClass (the select, e.g. "form-select form-select-sm" with
+    Bootstrap – it then takes the framework's colours, also in a dark navbar), showLabel (false: label for screen readers only).
+</f:comment>
+<f:argument name="id" type="string" optional="{true}" default="wsc-currency-header" />
+<f:argument name="class" type="string" optional="{true}" default="" />
+<f:argument name="selectClass" type="string" optional="{true}" default="" />
+<f:argument name="showLabel" type="boolean" optional="{true}" default="{false}" />
+<f:variable name="shop" value="{commerce:header()}" />
+<f:if condition="{shop.currencies.list}">
+    <f:if condition="{shop.css}"><f:asset.css identifier="ws-commerce-header" href="EXT:ws_commerce/Resources/Public/Css/header.css" /></f:if>
+    <f:asset.script identifier="ws-commerce-currency" src="EXT:ws_commerce/Resources/Public/JavaScript/currency.js" defer="1" />
+    <div class="wsc-currency-switch{f:if(condition: class, then: ' {class}')}" data-wsc-currency="{shop.currencies.url}" data-wsc-base="{shop.currencies.base}" hidden="hidden">
+        <label class="wsc-currency-switch__label{f:if(condition: showLabel, else: ' wsc-visually-hidden')}" for="{id}"><f:translate key="currency.label" extensionName="WsCommerce" /></label>
+        <select class="wsc-currency-switch__select{f:if(condition: selectClass, then: ' {selectClass}')}" id="{id}" aria-describedby="{id}-note">
+            <option value="{shop.currencies.base}">{shop.currencies.base}</option>
+            <f:for each="{shop.currencies.list}" as="code"><option value="{code}">{code}</option></f:for>
+        </select>
+        <p class="wsc-currency__note wsc-visually-hidden" id="{id}-note" hidden="hidden"></p>
+    </div>
+</f:if>
+</html>

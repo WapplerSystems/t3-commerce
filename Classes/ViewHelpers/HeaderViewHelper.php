@@ -14,17 +14,17 @@ use WapplerSystems\Commerce\Store\StoreSettings;
 /**
  * Everything the header components need from the site, so a template passes nothing:
  * {commerce:header()} → summaryUrl, cartUrl, accountUrl, wishlistUrl ('' when off), searchUrl, suggestUrl ('' without
- * Meilisearch), css (bool).
+ * Meilisearch), currencies {base, list, url} (display currencies, empty list = off), css (bool).
  *
  * Only data that is the same for every visitor: the page stays cacheable. Count, subtotal and login state come
  * from the summary endpoint (cart-sync.js).
  */
 final class HeaderViewHelper extends AbstractViewHelper
 {
-    /** @return array{summaryUrl: string, cartUrl: string, accountUrl: string, wishlistUrl: string, searchUrl: string, suggestUrl: string, css: bool} */
+    /** @return array{summaryUrl: string, cartUrl: string, accountUrl: string, wishlistUrl: string, searchUrl: string, suggestUrl: string, currencies: array{base: string, list: list<string>, url: string}, css: bool} */
     public function render(): array
     {
-        $empty = ['summaryUrl' => '', 'cartUrl' => '', 'accountUrl' => '', 'wishlistUrl' => '', 'searchUrl' => '', 'suggestUrl' => '', 'css' => true];
+        $empty = ['summaryUrl' => '', 'cartUrl' => '', 'accountUrl' => '', 'wishlistUrl' => '', 'searchUrl' => '', 'suggestUrl' => '', 'currencies' => ['base' => '', 'list' => [], 'url' => ''], 'css' => true];
         $request = $this->renderingContext->hasAttribute(ServerRequestInterface::class)
             ? $this->renderingContext->getAttribute(ServerRequestInterface::class)
             : ($GLOBALS['TYPO3_REQUEST'] ?? null);
@@ -47,6 +47,11 @@ final class HeaderViewHelper extends AbstractViewHelper
             'suggestUrl' => (bool)$settings->get('commerce.search.enabled', false)
                 ? \WapplerSystems\Commerce\Search\SuggestResponder::path($site) . '?language=' . $language->getLanguageId()
                 : '',
+            'currencies' => [
+                'base' => \WapplerSystems\Commerce\Currency\CurrencyService::base($site),
+                'list' => \WapplerSystems\Commerce\Currency\CurrencyService::displayCurrencies($site),
+                'url' => rtrim((string)$language->getBase(), '/') . '/' . \WapplerSystems\Commerce\Currency\CurrencyMiddleware::PATH,
+            ],
             'css' => (bool)$settings->get('commerce.header.css', true),
         ];
     }

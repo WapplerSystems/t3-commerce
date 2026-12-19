@@ -83,6 +83,10 @@ lib.commerce.searchBox {
     template.value = <wsc:searchBox class="{settings.class}" />
     settings.class =
 }
+# display currency: <f:cObject typoscriptObjectPath="lib.commerce.currencySwitcher" /> (commerce.displayCurrencies)
+lib.commerce.currencySwitcher < lib.commerce.searchBox
+lib.commerce.currencySwitcher.template.value = <wsc:currencySwitcher class="{settings.class}" selectClass="{settings.selectClass}" />
+lib.commerce.currencySwitcher.settings.selectClass =
 # older name, kept for existing themes
 lib.commerceMiniCart < lib.commerce.miniCart
 

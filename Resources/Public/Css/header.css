@@ -74,3 +74,17 @@
     position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
     overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
 }
+
+/* display currency (<wsc:currencySwitcher />): a compact select that fits a topbar */
+.wsc-currency-switch[hidden] { display: none; }
+:where(.wsc-currency-switch) { display: inline-flex; align-items: center; gap: .4rem; }
+:where(.wsc-currency-switch__select) {
+    min-height: 2rem; padding: .15rem 1.6rem .15rem .5rem; font: inherit; font-size: .875em; color: inherit; cursor: pointer;
+    background: transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath fill='none' stroke='%23555' stroke-width='1.5' d='M1 1l4 4 4-4'/%3E%3C/svg%3E") no-repeat right .5rem center;
+    border: 1px solid var(--wsc-header-input-border, rgba(0, 0, 0, .35)); border-radius: .375rem; appearance: none;
+}
+:where(.wsc-currency-switch__select):focus-visible { outline: 2px solid var(--wsc-header-focus, var(--wsc-accent, #0b5cad)); outline-offset: 2px; }
+.wsc-currency-switch .wsc-visually-hidden {
+    position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+}
