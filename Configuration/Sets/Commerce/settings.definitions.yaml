@@ -364,10 +364,19 @@ settings:
     default: 'Q-'
   commerce.legalGuarantee.enabled:
     label: 'Legal guarantee: show the harmonised EU notice'
-    description: 'Implementing Regulation (EU) 2025/1960, from 27 September 2026, for goods sold to consumers: the official notice on the product page, a short hint with the notice in cart and checkout.'
+    description: 'Implementing Regulation (EU) 2025/1960, from 27 September 2026, for goods sold to consumers: a short hint with the official notice to fold out on the product page (or the notice in full, see productDisplay), in cart and checkout.'
     category: commerce.withdrawal
     type: bool
     default: false
+  commerce.legalGuarantee.productDisplay:
+    label: 'Legal guarantee: display on the product page'
+    description: 'Compact: a short hint at the buy box, the official notice folds out ("Your rights at a glance"). Full: an own section with text and the notice shown open.'
+    category: commerce.withdrawal
+    type: string
+    enum:
+      compact: 'Compact hint at the buy box'
+      full: 'Own section with the notice'
+    default: 'compact'
   commerce.legalGuarantee.imagePath:
     label: 'Legal guarantee: images'
     description: 'Path of the official notice with {language} (two-letter code of the page language), English when the file does not exist. Included: de, en, fr, nl, es.'

@@ -512,19 +512,18 @@ a.wsc-button { text-decoration: none; }
 }
 .wsc-guarantee__full p { flex: 1 1 18rem; margin: 0; }
 .wsc-guarantee__image { display: block; max-width: 100%; height: auto; border: 1px solid var(--wsc-border); border-radius: var(--wsc-radius); background: #fff; }
+/* compact: a quiet line (visible, not a box competing with the buy button) – the notice folds out */
 .wsc-guarantee--compact {
     display: flex;
-    gap: .5rem;
+    gap: .4rem;
     align-items: flex-start;
     margin: 1rem 0;
-    padding: .75rem 1rem;
-    border: 1px solid var(--wsc-border);
-    border-radius: var(--wsc-radius);
-    background: var(--wsc-surface);
+    font-size: .875rem;
     color: var(--wsc-card-text);
 }
-.wsc-guarantee__icon { flex: none; color: var(--wsc-accent); margin-top: .1rem; }
-.wsc-guarantee__details summary { cursor: pointer; }
+.wsc-guarantee__icon { flex: none; width: 1.15rem; height: 1.15rem; color: var(--wsc-accent); margin-top: .05rem; }
+.wsc-guarantee__details summary { cursor: pointer; list-style: none; }
+.wsc-guarantee__details summary::-webkit-details-marker { display: none; }
 .wsc-guarantee__more { color: var(--wsc-accent); text-decoration: underline; }
 .wsc-guarantee__details[open] .wsc-guarantee__image { margin-top: .75rem; width: 100%; max-width: 440px; }
 

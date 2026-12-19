@@ -43,7 +43,9 @@ final class LegalGuaranteeViewHelper extends AbstractViewHelper
         foreach ([$code, 'en'] as $candidate) {
             $path = str_replace('{language}', $candidate, $pattern);
             if (is_file(GeneralUtility::getFileAbsFileName($path))) {
-                return ['image' => $path, 'language' => $candidate];
+                // product page: short hint at the buy box (compact, default) or an own section with the notice (full)
+                $display = (string)$settings->get('commerce.legalGuarantee.productDisplay', 'compact') === 'full' ? 'full' : 'compact';
+                return ['image' => $path, 'language' => $candidate, 'display' => $display];
             }
         }
         return null;

@@ -66,6 +66,9 @@
                     </f:if>
                     </div>
                 </f:if>
+                <f:comment>legal guarantee (EU 2025/1960), compact: a short hint at the buy box, the official notice folds out</f:comment>
+                <f:variable name="guarantee" value="{commerce:legalGuarantee()}" />
+                <f:if condition="{guarantee} && {guarantee.display} == 'compact'"><f:render partial="Product/LegalGuarantee" arguments="{guarantee: guarantee, compact: 1}" /></f:if>
             </div>
         </div>
 
@@ -171,8 +174,8 @@
             </section>
         </f:for>
 
-        <f:variable name="guarantee" value="{commerce:legalGuarantee()}" />
-        <f:if condition="{guarantee}"><f:render partial="Product/LegalGuarantee" arguments="{guarantee: guarantee, compact: 0}" /></f:if>
+        <f:comment>legal guarantee, full: own section with text and the official notice (commerce.legalGuarantee.productDisplay = full)</f:comment>
+        <f:if condition="{guarantee} && {guarantee.display} == 'full'"><f:render partial="Product/LegalGuarantee" arguments="{guarantee: guarantee, compact: 0}" /></f:if>
 
         <f:if condition="{reviews.enabled}">
             <section class="wsc-section wsc-reviews" id="reviews" aria-labelledby="wsc-reviews-title">
