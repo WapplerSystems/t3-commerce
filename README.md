@@ -589,7 +589,8 @@ Magento's base currency + display currencies. Prices are stored and every order 
 
 - **Switcher:** product list, search and detail page show "Show prices in" (partial `Currency/Switcher`, usable in
   own templates); for the header or a topbar `<wsc:currencySwitcher />` / `lib.commerce.currencySwitcher`. Several
-  switchers on a page stay in sync. `currency.js` fetches the rates from `<site base>_commerce/currency` (JSON, cached an hour – the
+  switchers on a page stay in sync; with a switcher in the header, turn the one above the catalog off
+  (`commerce.catalogCurrencySwitcher: false`). `currency.js` fetches the rates from `<site base>_commerce/currency` (JSON, cached an hour – the
   catalog pages stay cached and never carry old rates), converts every `[data-wsc-amount]` (partial `Product/Price`)
   and notes that payment is in the store's currency. The choice is kept in the browser. Without JavaScript, or when no
   rate is known, the store's currency stays. Cart, checkout, mails and invoices always show the store's currency.

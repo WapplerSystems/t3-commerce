@@ -48,9 +48,11 @@ final class ProductController extends ActionController
     {
         $site = $this->request->getAttribute('site');
         $language = $this->siteLanguage();
+        // the header's switcher (lib.commerce.currencySwitcher) makes the one above the catalog a duplicate
+        $inCatalog = (bool)$site->getSettings()->get('commerce.catalogCurrencySwitcher', true);
         return [
             'base' => \WapplerSystems\Commerce\Currency\CurrencyService::base($site),
-            'list' => \WapplerSystems\Commerce\Currency\CurrencyService::displayCurrencies($site),
+            'list' => $inCatalog ? \WapplerSystems\Commerce\Currency\CurrencyService::displayCurrencies($site) : [],
             'url' => rtrim((string)$language->getBase(), '/') . '/' . \WapplerSystems\Commerce\Currency\CurrencyMiddleware::PATH,
         ];
     }

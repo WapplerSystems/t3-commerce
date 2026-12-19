@@ -41,6 +41,12 @@ settings:
     category: commerce
     type: string
     default: ''
+  commerce.catalogCurrencySwitcher:
+    label: 'Currency switcher above catalog pages'
+    description: 'Off when the page header or topbar has its own switcher (lib.commerce.currencySwitcher) – otherwise product list, search and detail page show a second one.'
+    category: commerce
+    type: bool
+    default: true
   commerce.currencyRates:
     label: 'Exchange rates (manual)'
     description: '1 unit of the store currency = x, e.g. "EUR=0.95; USD=1.12". Wins over the ECB rates.'
