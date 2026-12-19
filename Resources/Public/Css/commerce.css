@@ -241,8 +241,12 @@
 .wsc-cart__image { width: 4rem; height: 4rem; object-fit: contain; border-radius: var(--wsc-radius); background: var(--wsc-placeholder); }
 .wsc-cart__title { font-weight: 600; }
 .wsc-cart__details { list-style: none; margin: .2rem 0; padding: 0; font-size: .9rem; color: var(--wsc-muted); }
-.wsc-cart__footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 1rem; margin-top: 1rem; }
-.wsc-cart__totals { margin: 0 0 0 auto; min-width: min(100%, 18rem); }
+/* below the items: actions left, summary box right (stacked on small screens) */
+.wsc-cart__footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 1.5rem; margin-top: 1rem; }
+.wsc-cart__summary { flex: 0 1 24rem; margin-left: auto; padding: 1.25rem; background: var(--wsc-placeholder); border: 1px solid var(--wsc-border); border-radius: var(--wsc-radius); color: var(--wsc-card-text); }
+.wsc-cart__summary-title { margin: 0 0 1rem; font-size: 1.15rem; }
+@media (max-width: 40rem) { .wsc-cart__summary { flex-basis: 100%; } }
+.wsc-cart__totals { margin: 0; }
 .wsc-cart__total-row { display: flex; justify-content: space-between; gap: 1rem; font-size: 1.15rem; font-weight: 700; }
 .wsc-cart__total-row dd { margin: 0; }
 .wsc-summary__line--part { padding-left: 1rem; font-size: .9rem; color: var(--wsc-muted); }
@@ -257,14 +261,17 @@
 .wsc-badge--gift { display: inline-block; white-space: normal; margin-top: .2rem; color: var(--wsc-ok); font-weight: 600; font-size: .85rem; }
 .wsc-cart__sub-row { display: flex; justify-content: space-between; gap: 1rem; margin-bottom: .25rem; }
 .wsc-cart__sub-row dd { margin: 0; white-space: nowrap; }
-.wsc-cart__coupon { display: flex; flex-direction: column; gap: .3rem; flex: 1 1 18rem; max-width: 26rem; }
-.wsc-cart__coupon-label { font-weight: 600; }
+.wsc-cart__coupon { margin: 0 0 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--wsc-border); }
+.wsc-cart__coupon-summary { cursor: pointer; font-weight: 600; color: var(--wsc-accent); }
+.wsc-cart__coupon-form { display: flex; flex-direction: column; gap: .3rem; margin-top: .75rem; }
+.wsc-cart__coupon-label { font-weight: 600; font-size: .9rem; }
 .wsc-cart__coupon-row { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
 .wsc-cart__coupon-row .wsc-input { flex: 1 1 10rem; min-width: 0; text-transform: uppercase; }
 .wsc-cart__coupon-hint--warning { border-left: 3px solid var(--wsc-warning); padding-left: .5rem; }
 .wsc-cart__coupon-hint--ok { border-left: 3px solid var(--wsc-ok); padding-left: .5rem; }
-.wsc-cart__hint { width: 100%; text-align: right; }
-.wsc-cart__checkout { width: 100%; margin: 0; text-align: right; }
+.wsc-cart__hint { margin: .5rem 0 1rem; }
+.wsc-cart__checkout { display: flex; flex-direction: column; gap: .5rem; margin: 0; }
+.wsc-cart__checkout .wsc-button { width: 100%; text-align: center; }
 a.wsc-button { text-decoration: none; }
 @media (max-width: 40rem) {
     .wsc-cart thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }

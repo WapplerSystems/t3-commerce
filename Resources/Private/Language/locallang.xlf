@@ -12,6 +12,12 @@
 			<trans-unit id="list.more">
 				<source>Show all products</source>
 			</trans-unit>
+			<trans-unit id="cart.summary">
+				<source>Summary</source>
+			</trans-unit>
+			<trans-unit id="cart.coupon.toggle">
+				<source>Have a coupon code?</source>
+			</trans-unit>
 			<trans-unit id="list.empty">
 				<source>No products found.</source>
 			</trans-unit>

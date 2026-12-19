@@ -15,6 +15,14 @@
 				<source>Show all products</source>
 				<target>Alle Produkte anzeigen</target>
 			</trans-unit>
+			<trans-unit id="cart.summary" approved="yes">
+				<source>Summary</source>
+				<target>Zusammenfassung</target>
+			</trans-unit>
+			<trans-unit id="cart.coupon.toggle" approved="yes">
+				<source>Have a coupon code?</source>
+				<target>Gutscheincode einlösen</target>
+			</trans-unit>
 			<trans-unit id="list.empty" approved="yes">
 				<source>No products found.</source>
 				<target>Keine Produkte gefunden.</target>
