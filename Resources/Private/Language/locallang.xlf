@@ -219,6 +219,24 @@
 			<trans-unit id="gallery.show">
 				<source>Show image %s</source>
 			</trans-unit>
+			<trans-unit id="header.compare">
+				<source>Compare</source>
+			</trans-unit>
+			<trans-unit id="header.compare.text">
+				<source>%1$s products in the comparison</source>
+			</trans-unit>
+			<trans-unit id="compare.added">
+				<source>“%s” was added to the comparison.</source>
+			</trans-unit>
+			<trans-unit id="compare.now">
+				<source>Compare now</source>
+			</trans-unit>
+			<trans-unit id="compare.inList">
+				<source>In the comparison</source>
+			</trans-unit>
+			<trans-unit id="compare.chooseOptions">
+				<source>Choose options</source>
+			</trans-unit>
 			<trans-unit id="cart.mini.text">
 				<source>Cart: %1$s items, %2$s</source>
 			</trans-unit>
@@ -1511,6 +1529,9 @@
 			</trans-unit>
 			<trans-unit id="compare.caption">
 				<source>Product comparison</source>
+			</trans-unit>
+			<trans-unit id="compare.shortDescription">
+				<source>Description</source>
 			</trans-unit>
 			<trans-unit id="compare.price">
 				<source>Price</source>

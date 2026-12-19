@@ -1,0 +1,24 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>
+    "Compare": posts to the compare page (action in the POST body, no cHash). compare.js sends it in the background,
+    shows a short notice with a link to the comparison and marks the button; in the list already, the button opens the
+    comparison. Arguments: product (uid and title), settings (comparePid), compact (icon only, for listings)
+</f:comment>
+<f:if condition="{settings.comparePid}">
+    <f:asset.script identifier="ws-commerce-compare" src="EXT:ws_commerce/Resources/Public/JavaScript/compare.js" defer="1" />
+    <form method="post" action="{f:uri.page(pageUid: settings.comparePid)}" class="wsc-compare-add{f:if(condition: compact, then: ' wsc-compare-add--compact')}"
+          data-wsc-compare-product="{product.uid}"
+          data-wsc-compare-url="{f:uri.page(pageUid: settings.comparePid)}"
+          data-wsc-text-added="{f:translate(key: 'compare.added', extensionName: 'WsCommerce', arguments: '{0: product.title}')}"
+          data-wsc-text-now="{f:translate(key: 'compare.now', extensionName: 'WsCommerce')}"
+          data-wsc-text-in-list="{f:translate(key: 'compare.inList', extensionName: 'WsCommerce')}">
+        <input type="hidden" name="tx_wscommerce_productcompare[action]" value="add" />
+        <input type="hidden" name="tx_wscommerce_productcompare[controller]" value="Compare" />
+        <input type="hidden" name="tx_wscommerce_productcompare[product]" value="{product.uid}" />
+        <button type="submit" class="wsc-button wsc-button--link wsc-compare-add__button" aria-pressed="false"{f:if(condition: compact, then: ' title="{f:translate(key: \'compare.add\', extensionName: \'WsCommerce\')}"')}>
+            <span aria-hidden="true">⇄</span>
+            <span class="wsc-compare-add__label{f:if(condition: compact, then: ' wsc-visually-hidden')}" data-wsc-compare-label=""><f:translate key="compare.add" extensionName="WsCommerce" /></span><f:if condition="{compact}"><span class="wsc-visually-hidden">: {product.title}</span></f:if>
+        </button>
+    </form>
+</f:if>
+</html>

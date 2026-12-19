@@ -15,6 +15,11 @@
                                 <td></td>
                                 <f:for each="{cards}" as="product">
                                     <th scope="col">
+                                        <f:if condition="{product.image}">
+                                            <f:link.action action="show" controller="Product" extensionName="WsCommerce" pluginName="ProductDetail" pageUid="{settings.detailPid}" arguments="{product: product.uid}" tabindex="-1" aria-hidden="true">
+                                                <f:image image="{product.image}" maxWidth="300" maxHeight="300" class="wsc-compare__image" alt="" loading="lazy" />
+                                            </f:link.action>
+                                        </f:if>
                                         <f:link.action action="show" controller="Product" extensionName="WsCommerce" pluginName="ProductDetail" pageUid="{settings.detailPid}" arguments="{product: product.uid}">{product.title}</f:link.action>
                                         <f:if condition="{product.sku}"><br><span class="wsc-field__hint">{product.sku}</span></f:if>
                                     </th>
@@ -26,6 +31,12 @@
                                 <th scope="row"><f:translate key="compare.price" extensionName="WsCommerce" /></th>
                                 <f:for each="{cards}" as="product"><td><f:render partial="Product/Price" arguments="{price: product.price, currency: currency, onRequest: product.onRequest}" /></td></f:for>
                             </tr>
+                            <f:if condition="{hasShortDescription}">
+                                <tr>
+                                    <th scope="row"><f:translate key="compare.shortDescription" extensionName="WsCommerce" /></th>
+                                    <f:for each="{cards}" as="product"><td><f:if condition="{product.shortDescription}"><f:then>{product.shortDescription}</f:then><f:else>–</f:else></f:if></td></f:for>
+                                </tr>
+                            </f:if>
                             <tr>
                                 <th scope="row"><f:translate key="compare.availability" extensionName="WsCommerce" /></th>
                                 <f:for each="{cards}" as="product"><td><f:if condition="{product.tracksStock}"><f:then><f:render partial="Product/Stock" arguments="{inStock: product.inStock, backorder: product.backorder, inline: 1}" /></f:then><f:else>–</f:else></f:if></td></f:for>
@@ -36,6 +47,29 @@
                                     <f:for each="{attribute.cells}" as="cell"><td><f:if condition="{cell}"><f:then>{cell.text}<f:if condition="{cell.unit}"> {cell.unit}</f:if></f:then><f:else>–</f:else></f:if></td></f:for>
                                 </tr>
                             </f:for>
+                            <f:if condition="{settings.cartPid}">
+                                <tr>
+                                    <td></td>
+                                    <f:for each="{cards}" as="product">
+                                        <td>
+                                            <f:comment>simple products straight into the cart (with the drawer: without leaving the page), the others need their choice on the product page</f:comment>
+                                            <f:if condition="({product.type} == 'simple' || {product.type} == 'virtual') && {product.inStock} && !{product.onRequest}">
+                                                <f:then>
+                                                    <form method="post" action="{f:uri.page(pageUid: settings.cartPid)}" class="wsc-buy wsc-compare__buy">
+                                                        <input type="hidden" name="tx_wscommerce_cart[action]" value="add" />
+                                                        <input type="hidden" name="tx_wscommerce_cart[product]" value="{product.uid}" />
+                                                        <input type="hidden" name="tx_wscommerce_cart[quantity]" value="1" />
+                                                        <button type="submit" class="wsc-button"><f:translate key="cart.form.add" extensionName="WsCommerce" /><span class="wsc-visually-hidden">: {product.title}</span></button>
+                                                    </form>
+                                                </f:then>
+                                                <f:else>
+                                                    <f:link.action action="show" controller="Product" extensionName="WsCommerce" pluginName="ProductDetail" pageUid="{settings.detailPid}" arguments="{product: product.uid}" class="wsc-button wsc-button--secondary"><f:translate key="compare.chooseOptions" extensionName="WsCommerce" /><span class="wsc-visually-hidden">: {product.title}</span></f:link.action>
+                                                </f:else>
+                                            </f:if>
+                                        </td>
+                                    </f:for>
+                                </tr>
+                            </f:if>
                             <tr>
                                 <td></td>
                                 <f:for each="{cards}" as="product">

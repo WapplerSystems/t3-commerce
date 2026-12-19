@@ -25,7 +25,7 @@
     const anyHeader = document.querySelector('[data-wsc-summary-url]');
     const summaryUrl = (page || anyHeader || {dataset: {}}).dataset.wscSummaryUrl;
     // account and wishlist need the login state, which the cart page does not carry
-    const needsAccount = document.querySelector('[data-wsc-account], [data-wsc-wishlist]') !== null;
+    const needsAccount = document.querySelector('[data-wsc-account], [data-wsc-wishlist], [data-wsc-compare-link], form.wsc-compare-add') !== null;
     if (!summaryUrl) {
         return;
     }
@@ -64,6 +64,9 @@
         if (cached && cached.url === state.url && typeof cached.loggedIn === 'boolean' && typeof state.loggedIn !== 'boolean') {
             state.loggedIn = cached.loggedIn;
             state.wishlistCount = cached.wishlistCount;
+            if (Array.isArray(cached.compare)) {
+                state.compare = cached.compare;
+            }
         }
         return state;
     };
@@ -104,6 +107,22 @@
                 }
             });
         }
+        if (Array.isArray(state.compare)) {
+            document.querySelectorAll('[data-wsc-compare-link]').forEach((link) => {
+                const count = state.compare.length;
+                link.hidden = count === 0;
+                const badge = link.querySelector('[data-wsc-compare-count]');
+                if (badge) {
+                    badge.textContent = String(count);
+                }
+                const text = link.querySelector('[data-wsc-compare-text]');
+                if (text) {
+                    text.textContent = (link.dataset.wscTextTemplate || '').replace('__COUNT__', String(count));
+                }
+            });
+        }
+        // other scripts (compare buttons) follow the summary
+        document.dispatchEvent(new CustomEvent('wsc:summary', {detail: state}));
         document.querySelectorAll('[data-wsc-minicart]').forEach((mini) => {
             const count = mini.querySelector('[data-wsc-cart-count]');
             const text = mini.querySelector('[data-wsc-cart-text]');
@@ -177,15 +196,23 @@
         return refreshing;
     };
 
+    // what a state says independent of the language: two tabs in different languages compare by it. Without it each
+    // answer of one tab made the other ask again, and the two tabs kept the endpoint busy without end.
+    let known = '';
+    const meaning = (state) => JSON.stringify([state.version, state.loggedIn, state.wishlistCount, state.compare]);
+
     const receive = (state) => {
         if (!state || !state.version) {
             return;
         }
         if (state.url !== summaryUrl) {
-            // other language: numbers are formatted differently, ask in our own language
-            sync(true);
+            // other language: numbers are formatted differently, ask in our own language – if something changed
+            if (meaning(state) !== known) {
+                sync(true);
+            }
             return;
         }
+        known = meaning(state);
         renderMinis(state);
         if (page && state.version !== page.dataset.wscVersion) {
             refreshPage();
@@ -201,6 +228,7 @@
             .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
             .then((summary) => {
                 const state = Object.assign(summary, {url: summaryUrl, at: Date.now()});
+                known = meaning(state);
                 renderMinis(state);
                 if (page && state.version !== page.dataset.wscVersion) {
                     refreshPage();

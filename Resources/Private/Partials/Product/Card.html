@@ -39,5 +39,7 @@
             <f:render partial="Product/Stock" arguments="{inStock: product.inStock, backorder: product.backorder}" />
         </f:if>
     </div>
+    <f:comment>"Compare" from the listing (Magento: the compare icon on the product tile)</f:comment>
+    <f:render partial="Product/CompareButton" arguments="{product: product, settings: settings, compact: 1}" />
 </article>
 </html>

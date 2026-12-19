@@ -14,18 +14,18 @@ use WapplerSystems\Commerce\Store\StoreSettings;
 /**
  * Everything the header components need from the site, so a template passes nothing:
  * {commerce:header()} → summaryUrl, cartUrl, accountUrl, wishlistUrl ('' when off), searchUrl, suggestUrl ('' without
- * Meilisearch), currencies {base, list, url} (display currencies, empty list = off), checkoutUrl, drawer (mini cart as
- * drawer), css (bool).
+ * Meilisearch), currencies {base, list, url} (display currencies, empty list = off), checkoutUrl, compareUrl, drawer
+ * (mini cart as drawer), css (bool).
  *
  * Only data that is the same for every visitor: the page stays cacheable. Count, subtotal and login state come
  * from the summary endpoint (cart-sync.js).
  */
 final class HeaderViewHelper extends AbstractViewHelper
 {
-    /** @return array{summaryUrl: string, cartUrl: string, accountUrl: string, wishlistUrl: string, searchUrl: string, suggestUrl: string, currencies: array{base: string, list: list<string>, url: string}, checkoutUrl: string, drawer: bool, css: bool} */
+    /** @return array{summaryUrl: string, cartUrl: string, accountUrl: string, wishlistUrl: string, searchUrl: string, suggestUrl: string, currencies: array{base: string, list: list<string>, url: string}, checkoutUrl: string, compareUrl: string, drawer: bool, css: bool} */
     public function render(): array
     {
-        $empty = ['summaryUrl' => '', 'cartUrl' => '', 'accountUrl' => '', 'wishlistUrl' => '', 'searchUrl' => '', 'suggestUrl' => '', 'currencies' => ['base' => '', 'list' => [], 'url' => ''], 'checkoutUrl' => '', 'drawer' => false, 'css' => true];
+        $empty = ['summaryUrl' => '', 'cartUrl' => '', 'accountUrl' => '', 'wishlistUrl' => '', 'searchUrl' => '', 'suggestUrl' => '', 'currencies' => ['base' => '', 'list' => [], 'url' => ''], 'checkoutUrl' => '', 'compareUrl' => '', 'drawer' => false, 'css' => true];
         $request = $this->renderingContext->hasAttribute(ServerRequestInterface::class)
             ? $this->renderingContext->getAttribute(ServerRequestInterface::class)
             : ($GLOBALS['TYPO3_REQUEST'] ?? null);
@@ -54,6 +54,7 @@ final class HeaderViewHelper extends AbstractViewHelper
                 'url' => rtrim((string)$language->getBase(), '/') . '/' . \WapplerSystems\Commerce\Currency\CurrencyMiddleware::PATH,
             ],
             'checkoutUrl' => $this->pageUrl($site, $language, (int)$settings->get('commerce.checkoutPid', 0)),
+            'compareUrl' => $this->pageUrl($site, $language, (int)$settings->get('commerce.comparePid', 0)),
             'drawer' => (bool)$settings->get('commerce.miniCart.drawer', false),
             'css' => (bool)$settings->get('commerce.header.css', true),
         ];

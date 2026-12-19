@@ -291,6 +291,30 @@
 				<source>Show image %s</source>
 				<target>Afficher l'image %s</target>
 			</trans-unit>
+			<trans-unit id="header.compare" approved="yes">
+				<source>Compare</source>
+				<target>Comparer</target>
+			</trans-unit>
+			<trans-unit id="header.compare.text" approved="yes">
+				<source>%1$s products in the comparison</source>
+				<target>%1$s produits dans la comparaison</target>
+			</trans-unit>
+			<trans-unit id="compare.added" approved="yes">
+				<source>“%s” was added to the comparison.</source>
+				<target>« %s » a été ajouté à la comparaison.</target>
+			</trans-unit>
+			<trans-unit id="compare.now" approved="yes">
+				<source>Compare now</source>
+				<target>Comparer maintenant</target>
+			</trans-unit>
+			<trans-unit id="compare.inList" approved="yes">
+				<source>In the comparison</source>
+				<target>Dans la comparaison</target>
+			</trans-unit>
+			<trans-unit id="compare.chooseOptions" approved="yes">
+				<source>Choose options</source>
+				<target>Choisir les options</target>
+			</trans-unit>
 			<trans-unit id="cart.mini.text" approved="yes">
 				<source>Cart: %1$s items, %2$s</source>
 				<target>Panier : %1$s articles, %2$s</target>
@@ -2014,6 +2038,10 @@
 			<trans-unit id="compare.caption" approved="yes">
 				<source>Product comparison</source>
 				<target>Comparaison de produits</target>
+			</trans-unit>
+			<trans-unit id="compare.shortDescription" approved="yes">
+				<source>Description</source>
+				<target>Description</target>
 			</trans-unit>
 			<trans-unit id="compare.price" approved="yes">
 				<source>Price</source>

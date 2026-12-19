@@ -903,6 +903,13 @@ cHash). The page shows up to 4 products side by side: price, availability and ev
 of the visitor (`wsc_compare`, product uids, 30 days) – no login, no server state; a fifth product replaces the
 oldest. "Remove" per product and "Clear comparison" post to the page as well.
 
+"Compare" also sits on every product tile (icon top right) and works without leaving the page (`compare.js`): a notice
+links to the comparison, products already in it are marked and their button opens the comparison. The header
+component `<wsc:compare>` (part of `<wsc:headerActions>`) links to the compare page with the number of products; it
+stays hidden while the list is empty. The count comes from the summary endpoint (`compare`), the page stays cached.
+The compare page shows images, the short description and, for simple products in stock, an "Add to cart" button;
+the others link to their product page to choose options.
+
 ### My data (GDPR)
 
 Customer account › **My data** (`AccountController::privacyAction`):

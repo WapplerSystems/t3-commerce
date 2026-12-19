@@ -71,6 +71,8 @@ final readonly class CartSummaryResponder
             'count' => $view->itemCount,
             'subtotal' => $view->subtotal,
             'subtotalFormatted' => $formatted === false ? $view->subtotal . ' ' . $currency : $formatted,
+            // compare list (cookie of the visitor): badge of the compare link, "in the comparison" on the buttons
+            'compare' => $this->compareList($request),
             // header: "Sign in" or "My account", and the badge of the wishlist link
             'loggedIn' => $feUser > 0,
             'wishlistCount' => $feUser > 0 ? $this->wishlist->count($feUser, $site->getIdentifier()) : 0,
@@ -78,6 +80,13 @@ final readonly class CartSummaryResponder
             ->withHeader('Cache-Control', 'no-store, private')
             ->withHeader('Vary', 'Cookie')
             ->withHeader('X-Robots-Tag', 'noindex');
+    }
+
+    /** @return list<int> product uids of the compare list (same format check as the compare page) */
+    private function compareList(ServerRequestInterface $request): array
+    {
+        $raw = (string)($request->getCookieParams()[\WapplerSystems\Commerce\Controller\CompareController::COOKIE] ?? '');
+        return preg_match('/^\d+(-\d+){0,9}$/', $raw) ? array_values(array_unique(array_map('intval', explode('-', $raw)))) : [];
     }
 
     /** @return list<array{title: string, variant: string, quantity: int, total: string, image: string, url: string}> */

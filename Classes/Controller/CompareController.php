@@ -66,6 +66,7 @@ final class CompareController extends ActionController
         $this->view->assignMultiple([
             'cards' => $cards,
             'attributes' => $attributes,
+            'hasShortDescription' => array_filter($cards, static fn($card) => $card->shortDescription !== '') !== [],
             'max' => self::MAX,
             'currency' => (string)StoreSettings::of($this->site())->get('commerce.currency', 'EUR'),
             'settings' => $this->settings,

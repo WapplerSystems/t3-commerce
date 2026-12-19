@@ -1,0 +1,26 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" xmlns:wsc="http://typo3.org/ns/WapplerSystems/Commerce/Components" data-namespace-typo3-fluid="true">
+<f:comment>
+    Link to the compare page (site setting commerce.comparePid) with the number of products in the comparison. Hidden
+    while the list is empty – cart-sync.js shows it with the count from the summary endpoint (the list is a cookie of
+    the visitor, the page stays cached). Slots: "icon". Arguments: class, showLabel.
+</f:comment>
+<f:argument name="showLabel" type="boolean" optional="{true}" default="{true}" />
+<f:argument name="class" type="string" optional="{true}" default="" />
+<f:variable name="shop" value="{commerce:header()}" />
+<f:if condition="{shop.compareUrl}">
+    <f:if condition="{shop.css}"><f:asset.css identifier="ws-commerce-header" href="EXT:ws_commerce/Resources/Public/Css/header.css" /></f:if>
+    <f:asset.script identifier="ws-commerce-cart-sync" src="EXT:ws_commerce/Resources/Public/JavaScript/cart-sync.js" defer="1" />
+    <a class="wsc-compare-link wsc-header-item{f:if(condition: class, then: ' {class}')}" href="{shop.compareUrl}" hidden="hidden"
+       data-wsc-compare-link=""
+       data-wsc-summary-url="{shop.summaryUrl}"
+       data-wsc-text-template="{f:translate(key: 'header.compare.text', extensionName: 'WsCommerce', arguments: '{0: \'__COUNT__\'}')}">
+        <f:if condition="{f:slot(name: 'icon')}">
+            <f:then><f:slot name="icon" /></f:then>
+            <f:else><svg class="wsc-header-item__icon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8l4-4 4 4M13 16l4 4 4-4"/></svg></f:else>
+        </f:if>
+        <span class="wsc-header-item__label{f:if(condition: showLabel, else: ' wsc-visually-hidden')}"><f:translate key="header.compare" extensionName="WsCommerce" /></span>
+        <span class="wsc-header-item__count" data-wsc-compare-count="" aria-hidden="true"></span>
+        <span class="wsc-visually-hidden" data-wsc-compare-text=""></span>
+    </a>
+</f:if>
+</html>

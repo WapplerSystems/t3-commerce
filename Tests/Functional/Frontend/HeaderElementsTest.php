@@ -144,4 +144,27 @@ final class HeaderElementsTest extends CommerceTestCase
         $customer = json_decode((string)$this->get(CartSummaryResponder::class)->respond($request)->getBody(), true);
         self::assertSame([true, 2], [$customer['loggedIn'], $customer['wishlistCount']]);
     }
+
+    #[Test]
+    public function compareLinkOnlyWithAComparePageAndHiddenUntilItHoldsProducts(): void
+    {
+        self::assertStringNotContainsString('wsc-compare-link', $this->render('<wsc:headerActions />'), 'no compare page: no link');
+
+        $this->changeSiteSettings(['comparePid' => 1]);
+        $html = $this->render('<wsc:headerActions itemClass="nav-link" />');
+        self::assertMatchesRegularExpression('#<a class="wsc-compare-link wsc-header-item nav-link" href="[^"]+" hidden="hidden"#', $html, 'hidden: cart-sync.js shows it with the count');
+        self::assertLessThan(strpos($html, 'wsc-minicart'), strpos($html, 'wsc-compare-link'), 'the cart stays the rightmost element');
+    }
+
+    #[Test]
+    public function summaryTellsTheCompareList(): void
+    {
+        $responder = $this->get(CartSummaryResponder::class);
+        $ask = fn(string $cookie) => json_decode((string)$responder->respond(
+            $this->frontendRequest('_commerce/cart/summary')->withCookieParams(['wsc_compare' => $cookie])
+        )->getBody(), true)['compare'];
+        self::assertSame([12, 7], $ask('12-7'));
+        self::assertSame([], $ask(''));
+        self::assertSame([], $ask('1-x'), 'a manipulated cookie counts as empty');
+    }
 }
