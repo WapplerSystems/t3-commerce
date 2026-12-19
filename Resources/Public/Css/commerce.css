@@ -556,7 +556,7 @@ a.wsc-button { text-decoration: none; }
     padding: .85rem 1.1rem; border-radius: .5rem; background: #1a1a1a; color: #fff; box-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .25);
 }
 .wsc-toast[hidden] { display: none; }
-.wsc-toast a { color: #8cc4ff; font-weight: 600; }
+.wsc-toast a { color: var(--wsc-toast-link, #8cc4ff); font-weight: 600; }
 .wsc-has-buybar .wsc-toast { bottom: 5.5rem; }
 /* compare page: product images and the buy row */
 .wsc-compare__image { display: block; width: 9rem; max-width: 100%; height: auto; margin-bottom: .5rem; border-radius: var(--wsc-radius); background: var(--wsc-placeholder); }
