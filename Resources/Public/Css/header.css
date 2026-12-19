@@ -127,6 +127,10 @@ html:has(.wsc-drawer[open]) { overflow: hidden; }
     border: 1px solid var(--wsc-header-button-bg, var(--wsc-accent, #0b5cad));
 }
 :where(.wsc-drawer__button--secondary) { color: var(--wsc-header-button-bg, var(--wsc-accent, #0b5cad)); background: transparent; }
+/* the buttons are links: a theme's plain a { color } (Bootstrap) beats the zero-specificity rules above and painted
+   the text in the link colour – on the primary button invisible. One step more specific, for the text colour only. */
+.wsc-drawer a.wsc-drawer__button, .wsc-drawer a.wsc-drawer__button:hover { color: var(--wsc-header-button-text, #fff); }
+.wsc-drawer a.wsc-drawer__button--secondary, .wsc-drawer a.wsc-drawer__button--secondary:hover { color: var(--wsc-header-button-bg, var(--wsc-accent, #0b5cad)); }
 .wsc-drawer .wsc-visually-hidden {
     position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
     overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;

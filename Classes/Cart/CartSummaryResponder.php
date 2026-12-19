@@ -106,7 +106,8 @@ final readonly class CartSummaryResponder
             if ($line->image !== null) {
                 try {
                     $processed = $images->applyProcessingInstructions($line->image, ['maxWidth' => 160, 'maxHeight' => 160]);
-                    $image = $images->getImageUri($processed);
+                    // absolute: the drawer shows on every page, a relative "fileadmin/…" resolved against /produkt/x
+                    $image = $images->getImageUri($processed, true);
                 } catch (\Throwable) {
                     // missing file: the drawer shows a placeholder
                 }
