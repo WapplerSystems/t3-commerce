@@ -195,6 +195,21 @@
 			<trans-unit id="header.wishlist.text">
 				<source>Wishlist: %1$s products</source>
 			</trans-unit>
+			<trans-unit id="drawer.title">
+				<source>Your cart</source>
+			</trans-unit>
+			<trans-unit id="drawer.close">
+				<source>Close cart</source>
+			</trans-unit>
+			<trans-unit id="drawer.toCart">
+				<source>View cart</source>
+			</trans-unit>
+			<trans-unit id="drawer.checkout">
+				<source>Checkout</source>
+			</trans-unit>
+			<trans-unit id="drawer.quantity">
+				<source>Qty: %s</source>
+			</trans-unit>
 			<trans-unit id="cart.mini.text">
 				<source>Cart: %1$s items, %2$s</source>
 			</trans-unit>

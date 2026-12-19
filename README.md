@@ -230,6 +230,12 @@ return [
 | `data-wsc-account-text` (inside `data-wsc-account`) | `data-wsc-text-guest` or `data-wsc-text-customer` |
 | `data-wsc-wishlist-count` (inside `data-wsc-wishlist`) | remembered products of the logged-in customer |
 
+**Mini cart as drawer** (site setting `commerce.miniCart.drawer`): the mini cart opens a panel at the side with the
+cart lines, subtotal, "View cart" and "Checkout"; "Add to cart" on the product page then stays on the page and opens
+the drawer with the notices of that change ("added", "only 3 in stock"). The markup is a `<template>` in the
+`MiniCart` component – override the component to change it; `minicart-drawer.js` only fills in lines and numbers.
+Data: the summary endpoint with `&lines=1` (and `&notices=1`, which hands the notices over once).
+
 **Styles:** `header.css` is small, prefixed `wsc-header-*` and written with `:where()` (zero specificity), so every
 rule of your theme or framework wins. Colours are inherited from the header; set `--wsc-header-badge-bg`,
 `--wsc-header-badge-text`, `--wsc-header-focus` and `--wsc-header-gap` on your header, or switch the file off with the

@@ -259,6 +259,26 @@
 				<source>Wishlist: %1$s products</source>
 				<target>Wunschliste: %1$s Produkte</target>
 			</trans-unit>
+			<trans-unit id="drawer.title" approved="yes">
+				<source>Your cart</source>
+				<target>Ihr Warenkorb</target>
+			</trans-unit>
+			<trans-unit id="drawer.close" approved="yes">
+				<source>Close cart</source>
+				<target>Warenkorb schließen</target>
+			</trans-unit>
+			<trans-unit id="drawer.toCart" approved="yes">
+				<source>View cart</source>
+				<target>Zum Warenkorb</target>
+			</trans-unit>
+			<trans-unit id="drawer.checkout" approved="yes">
+				<source>Checkout</source>
+				<target>Zur Kasse</target>
+			</trans-unit>
+			<trans-unit id="drawer.quantity" approved="yes">
+				<source>Qty: %s</source>
+				<target>Menge: %s</target>
+			</trans-unit>
 			<trans-unit id="cart.mini.text" approved="yes">
 				<source>Cart: %1$s items, %2$s</source>
 				<target>Warenkorb: %1$s Artikel, %2$s</target>

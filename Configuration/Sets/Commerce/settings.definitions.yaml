@@ -106,6 +106,12 @@ settings:
     category: commerce
     type: int
     default: 0
+  commerce.miniCart.drawer:
+    label: 'Mini cart as drawer'
+    description: 'The mini cart opens a panel at the side with the cart lines, subtotal, "Cart" and "Checkout" – also right after "Add to cart" on the product page, which then stays on the page. Off: the mini cart links to the cart page.'
+    category: commerce
+    type: bool
+    default: false
   commerce.comparePid:
     label: 'Compare page'
     description: 'Page with the "Compare products" content element. Product pages then show "Compare"; attributes with the flag "comparable" are compared.'

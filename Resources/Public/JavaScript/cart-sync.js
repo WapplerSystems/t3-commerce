@@ -253,6 +253,9 @@
         }
     }
 
+    // the cart changed on this page without a reload (mini cart drawer): ask the endpoint, tell the other tabs
+    document.addEventListener('wsc:cart-refresh', () => sync(true));
+
     document.addEventListener('visibilitychange', () => {
         if (document.visibilityState === 'visible') {
             sync(false);

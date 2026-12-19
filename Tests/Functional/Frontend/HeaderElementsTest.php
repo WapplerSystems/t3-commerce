@@ -92,6 +92,41 @@ final class HeaderElementsTest extends CommerceTestCase
     }
 
     #[Test]
+    public function drawerTemplateOnlyWithTheSetting(): void
+    {
+        self::assertStringNotContainsString('data-wsc-drawer', $this->render('<wsc:miniCart />'));
+        $this->changeSiteSettings(['miniCart' => ['drawer' => true]]);
+        $html = $this->render('<wsc:miniCart />');
+        self::assertStringContainsString('data-wsc-drawer=""', $html, 'the mini cart opens the drawer');
+        self::assertStringContainsString('<template data-wsc-drawer-template="">', $html);
+        self::assertMatchesRegularExpression('#<a class="wsc-drawer__button" href="[^"]+">#', $html, 'checkout link');
+        self::assertArrayHasKey('ws-commerce-minicart-drawer', $this->get(AssetCollector::class)->getJavaScripts());
+    }
+
+    #[Test]
+    public function summaryWithLinesForTheDrawer(): void
+    {
+        $this->frontendRequest();
+        $this->get(\WapplerSystems\Commerce\Cart\CartService::class)->add($this->productUid('DEMO-JACKE'), 2, $this->productUid('DEMO-JACKE-ROT-M'));
+        $responder = $this->get(CartSummaryResponder::class);
+
+        $plain = json_decode((string)$responder->respond($this->frontendRequest('_commerce/cart/summary'))->getBody(), true);
+        self::assertArrayNotHasKey('lines', $plain, 'the header asks without lines: small answer');
+
+        $request = $this->frontendRequest('_commerce/cart/summary')->withQueryParams(['lines' => '1', 'notices' => '1']);
+        $summary = json_decode((string)$responder->respond($request)->getBody(), true);
+        self::assertCount(1, $summary['lines']);
+        self::assertSame(['Barista-Jacke Canvas', 'Rot, M', 2], [$summary['lines'][0]['title'], $summary['lines'][0]['variant'], $summary['lines'][0]['quantity']]);
+        self::assertStringContainsString('378', $summary['lines'][0]['total']);
+        self::assertNotSame('', $summary['lines'][0]['url'], 'link to the product page');
+        self::assertSame('ok', $summary['notices'][0]['type'] ?? null, '"added"');
+        self::assertStringContainsString('Barista-Jacke Canvas', $summary['notices'][0]['text']);
+
+        $again = json_decode((string)$responder->respond($request)->getBody(), true);
+        self::assertSame([], $again['notices'], 'notices are handed over once');
+    }
+
+    #[Test]
     public function summaryTellsLoginStateAndWishlistCount(): void
     {
         $guest = json_decode((string)$this->get(CartSummaryResponder::class)->respond($this->frontendRequest('_commerce/cart/summary'))->getBody(), true);

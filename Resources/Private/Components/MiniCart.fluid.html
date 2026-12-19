@@ -2,6 +2,8 @@
 <f:comment>
     Mini cart for the page header: link to the cart page with a badge. Cached for everybody, cart-sync.js fills in
     count and subtotal from the summary endpoint; without JavaScript it is a plain link.
+    With the site setting commerce.miniCart.drawer it opens a drawer with the cart lines (minicart-drawer.js) – also
+    after "Add to cart" on the product page; Ctrl/Cmd-click and middle click still open the cart page.
     Slots: "icon" replaces the cart symbol, "label" the text "Cart". Argument class adds classes to the link (e.g. "nav-link" in a Bootstrap navbar),
     showLabel="{false}" keeps the text for
     screen readers only.
@@ -12,11 +14,12 @@
 <f:if condition="{shop.cartUrl}">
     <f:if condition="{shop.css}"><f:asset.css identifier="ws-commerce-header" href="EXT:ws_commerce/Resources/Public/Css/header.css" /></f:if>
     <f:asset.script identifier="ws-commerce-cart-sync" src="EXT:ws_commerce/Resources/Public/JavaScript/cart-sync.js" defer="1" />
+    <f:if condition="{shop.drawer}"><f:asset.script identifier="ws-commerce-minicart-drawer" src="EXT:ws_commerce/Resources/Public/JavaScript/minicart-drawer.js" defer="1" /></f:if>
     <a class="wsc-minicart wsc-header-item{f:if(condition: class, then: ' {class}')}" href="{shop.cartUrl}"
        data-wsc-minicart=""
        data-wsc-summary-url="{shop.summaryUrl}"
        data-wsc-text-template="{f:translate(key: 'cart.mini.text', extensionName: 'WsCommerce', arguments: '{0: \'__COUNT__\', 1: \'__SUBTOTAL__\'}')}"
-       data-wsc-empty-text="{f:translate(key: 'cart.empty', extensionName: 'WsCommerce')}">
+       data-wsc-empty-text="{f:translate(key: 'cart.empty', extensionName: 'WsCommerce')}"{f:if(condition: shop.drawer, then: ' data-wsc-drawer=""')}>
         <f:if condition="{f:slot(name: 'icon')}">
             <f:then><f:slot name="icon" /></f:then>
             <f:else><svg class="wsc-header-item__icon" width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 4h2l2.4 11.2a1 1 0 0 0 1 .8h9.2a1 1 0 0 0 1-.8L20 8H6.2M9 20.5a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1Zm9 0a.5.5 0 1 0 0-1 .5.5 0 0 0 0 1Z"/></svg></f:else>
@@ -25,5 +28,38 @@
         <span class="wsc-header-item__count" data-wsc-cart-count="" hidden="hidden" aria-hidden="true"></span>
         <span class="wsc-visually-hidden" data-wsc-cart-text=""></span>
     </a>
+    <f:if condition="{shop.drawer}">
+        <f:comment>the drawer: cloned into the page by minicart-drawer.js, which fills in the lines (the template once per page is enough)</f:comment>
+        <template data-wsc-drawer-template="">
+            <dialog class="wsc-drawer" aria-labelledby="wsc-drawer-title">
+                <div class="wsc-drawer__head">
+                    <h2 class="wsc-drawer__title" id="wsc-drawer-title"><f:translate key="drawer.title" extensionName="WsCommerce" /></h2>
+                    <button type="button" class="wsc-drawer__close" data-wsc-drawer-close="">
+                        <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M6 6l12 12M18 6 6 18"/></svg>
+                        <span class="wsc-visually-hidden"><f:translate key="drawer.close" extensionName="WsCommerce" /></span>
+                    </button>
+                </div>
+                <div class="wsc-drawer__notices" data-wsc-drawer-notices="" role="status" aria-live="polite"></div>
+                <ul class="wsc-drawer__lines" data-wsc-drawer-lines=""></ul>
+                <p class="wsc-drawer__empty" data-wsc-drawer-empty="" hidden="hidden"><f:translate key="cart.empty" extensionName="WsCommerce" /></p>
+                <div class="wsc-drawer__foot" data-wsc-drawer-foot="" hidden="hidden">
+                    <p class="wsc-drawer__subtotal"><span><f:translate key="cart.subtotal" extensionName="WsCommerce" /></span> <strong data-wsc-drawer-subtotal=""></strong></p>
+                    <a class="wsc-drawer__button wsc-drawer__button--secondary" href="{shop.cartUrl}"><f:translate key="drawer.toCart" extensionName="WsCommerce" /></a>
+                    <f:if condition="{shop.checkoutUrl}"><a class="wsc-drawer__button" href="{shop.checkoutUrl}"><f:translate key="drawer.checkout" extensionName="WsCommerce" /></a></f:if>
+                </div>
+                <template data-wsc-drawer-line="">
+                    <li class="wsc-drawer__line">
+                        <a class="wsc-drawer__image" tabindex="-1" aria-hidden="true"><img src="data:," alt="" width="64" height="64" loading="lazy" /></a>
+                        <div class="wsc-drawer__info">
+                            <a class="wsc-drawer__name"></a>
+                            <span class="wsc-drawer__variant"></span>
+                            <span class="wsc-drawer__qty" data-text-template="{f:translate(key: 'drawer.quantity', extensionName: 'WsCommerce')}"></span>
+                        </div>
+                        <span class="wsc-drawer__total"></span>
+                    </li>
+                </template>
+            </dialog>
+        </template>
+    </f:if>
 </f:if>
 </html>

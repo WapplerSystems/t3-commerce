@@ -17,6 +17,10 @@ use WapplerSystems\Commerce\Pricing\PriceContext;
  * GET <site base>_commerce/cart/summary?language=<id> → the visitor's cart in a few numbers, for the header elements
  * (mini cart, account, wishlist) and for open windows that compare their state (cart-sync.js). Never cached, only the
  * own cart and login state, no personal data.
+ *
+ * &lines=1 adds the cart lines for the mini cart drawer (image, title, variant, quantity, total, product page; a bundle
+ * as one line), &notices=1 also hands over – and so consumes – the notices of the last change ("added", "only 3 in
+ * stock"), which the drawer shows instead of the cart page.
  */
 final readonly class CartSummaryResponder
 {
@@ -50,7 +54,9 @@ final readonly class CartSummaryResponder
         // the page resolver has not run: set the language for overlays and number formats ourselves
         $this->context->setAspect('language', LanguageAspectFactory::createFromSiteLanguage($language));
 
-        $view = $this->cart->build(PriceContext::fromContext($this->context), $language, false);
+        $params = $request->getQueryParams();
+        $withLines = !empty($params['lines']);
+        $view = $this->cart->build(PriceContext::fromContext($this->context), $language, $withLines && !empty($params['notices']));
         $currency = (string)\WapplerSystems\Commerce\Store\StoreSettings::of($site)->get('commerce.currency', 'EUR') ?: 'EUR';
         $formatter = new \NumberFormatter((string)$language->getLocale(), \NumberFormatter::CURRENCY);
         $formatted = $formatter->formatCurrency((float)$view->subtotal, $currency);
@@ -58,7 +64,9 @@ final readonly class CartSummaryResponder
         $user = $request->getAttribute('frontend.user');
         $feUser = $user instanceof \TYPO3\CMS\Frontend\Authentication\FrontendUserAuthentication && is_array($user->user) ? (int)($user->user['uid'] ?? 0) : 0;
 
-        return (new JsonResponse([
+        $extra = $withLines ? ['lines' => $this->lines($view, $site, $language, $formatter, $currency), 'notices' => $this->notices($view, $language)] : [];
+
+        return (new JsonResponse($extra + [
             'version' => $view->version,
             'count' => $view->itemCount,
             'subtotal' => $view->subtotal,
@@ -70,6 +78,68 @@ final readonly class CartSummaryResponder
             ->withHeader('Cache-Control', 'no-store, private')
             ->withHeader('Vary', 'Cookie')
             ->withHeader('X-Robots-Tag', 'noindex');
+    }
+
+    /** @return list<array{title: string, variant: string, quantity: int, total: string, image: string, url: string}> */
+    private function lines(\WapplerSystems\Commerce\Cart\View\CartView $view, Site $site, SiteLanguage $language, \NumberFormatter $formatter, string $currency): array
+    {
+        $detailPid = (int)\WapplerSystems\Commerce\Store\StoreSettings::of($site, $language->getLanguageId())->get('commerce.detailPid', 0);
+        $images = \TYPO3\CMS\Core\Utility\GeneralUtility::makeInstance(\TYPO3\CMS\Extbase\Service\ImageService::class);
+        $money = fn(string $amount): string => ($f = $formatter->formatCurrency((float)$amount, $currency)) === false ? $amount . ' ' . $currency : $f;
+        $lines = [];
+        foreach ($view->lines as $line) {
+            // a bundle is one line in the drawer: its first part carries title, quantity and total of the bundle
+            if ($line->bundleItem > 0 && !$line->bundleFirst) {
+                continue;
+            }
+            $bundle = $line->bundleItem > 0;
+            $image = '';
+            if ($line->image !== null) {
+                try {
+                    $processed = $images->applyProcessingInstructions($line->image, ['maxWidth' => 160, 'maxHeight' => 160]);
+                    $image = $images->getImageUri($processed);
+                } catch (\Throwable) {
+                    // missing file: the drawer shows a placeholder
+                }
+            }
+            $product = $bundle ? $line->bundleProduct : $line->linkProduct;
+            $url = '';
+            if ($detailPid > 0 && $product > 0) {
+                try {
+                    $url = (string)$site->getRouter()->generateUri($detailPid, ['_language' => $language,
+                        'tx_wscommerce_productdetail' => ['action' => 'show', 'controller' => 'Product', 'product' => $product]]);
+                } catch (\Throwable) {
+                }
+            }
+            $lines[] = [
+                'title' => $bundle ? $line->bundleTitle : $line->title,
+                'variant' => $bundle ? '' : implode(', ', array_map(static fn($v) => $v->text, $line->variant)),
+                'quantity' => $bundle ? $line->bundleQty : $line->quantity,
+                'total' => $line->onRequest ? '' : $money($bundle ? $line->bundleTotal : $line->rowTotal),
+                'image' => $image,
+                'url' => $url,
+            ];
+        }
+        return $lines;
+    }
+
+    /** @return list<array{type: string, text: string}> */
+    private function notices(\WapplerSystems\Commerce\Cart\View\CartView $view, SiteLanguage $language): array
+    {
+        $languageService = \TYPO3\CMS\Core\Utility\GeneralUtility::makeInstance(\TYPO3\CMS\Core\Localization\LanguageServiceFactory::class)->createFromSiteLanguage($language);
+        $notices = [];
+        foreach ($view->notices as $notice) {
+            $text = $languageService->sL('LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:cart.notice.' . $notice['key']);
+            if ($text !== '') {
+                try {
+                    $text = $notice['arguments'] !== [] ? vsprintf($text, $notice['arguments']) : $text;
+                } catch (\ValueError) {
+                    // a label with fewer placeholders than arguments: the plain label is better than nothing
+                }
+                $notices[] = ['type' => $notice['type'], 'text' => $text];
+            }
+        }
+        return $notices;
     }
 
     private function language(Site $site, int $id): SiteLanguage
