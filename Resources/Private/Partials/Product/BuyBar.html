@@ -1,0 +1,16 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>
+    Buy bar of the detail page on narrow screens (site setting commerce.detail.buyBar): appears at the bottom once the
+    add-to-cart button has scrolled out of view (buy-bar.js). Its button submits the add-to-cart form – or, with a
+    variant still to choose, scrolls back to the choice. Hidden without JavaScript and on wide screens.
+    Arguments: product (ProductCard), currency
+</f:comment>
+<f:asset.script identifier="ws-commerce-buy-bar" src="EXT:ws_commerce/Resources/Public/JavaScript/buy-bar.js" defer="1" />
+<div class="wsc-buybar" data-wsc-buybar="" data-wsc-form="wsc-buy-{product.uid}" hidden="hidden">
+    <div class="wsc-buybar__info">
+        <span class="wsc-buybar__title">{product.title}</span>
+        <f:render partial="Product/Price" arguments="{price: product.price, currency: currency, onRequest: product.onRequest}" />
+    </div>
+    <button type="button" class="wsc-button wsc-buybar__button"><f:translate key="cart.form.add" extensionName="WsCommerce" /></button>
+</div>
+</html>

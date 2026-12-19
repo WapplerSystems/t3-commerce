@@ -94,6 +94,12 @@ settings:
     category: commerce
     type: bool
     default: false
+  commerce.detail.buyBar:
+    label: 'Buy bar on phones'
+    description: 'Product pages on narrow screens show a bar at the bottom with title, price and "Add to cart" once the add-to-cart button has scrolled out of view. With a variant still to choose, the button leads back to the choice.'
+    category: commerce
+    type: bool
+    default: true
   commerce.comparePid:
     label: 'Compare page'
     description: 'Page with the "Compare products" content element. Product pages then show "Compare"; attributes with the flag "comparable" are compared.'

@@ -12,6 +12,7 @@ plugin.tx_wscommerce {
         accountPid = {$commerce.accountPid}
         comparePid = {$commerce.comparePid}
         recentlyViewed = {$commerce.recentlyViewed}
+        buyBar = {$commerce.detail.buyBar}
         itemsPerPage = {$commerce.itemsPerPage}
     }
     # an empty FlexForm field keeps the site setting instead of overriding it with ""
