@@ -11,6 +11,10 @@
 				<source>No</source>
 				<target>Non</target>
 			</trans-unit>
+			<trans-unit id="list.more" approved="yes">
+				<source>Show all products</source>
+				<target>Voir tous les produits</target>
+			</trans-unit>
 			<trans-unit id="list.empty" approved="yes">
 				<source>No products found.</source>
 				<target>Aucun produit trouvé.</target>

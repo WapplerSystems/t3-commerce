@@ -66,6 +66,10 @@ final class ProductController extends ActionController
             (string)($this->settings['orderBy'] ?? CatalogQuery::ORDER_MANUAL),
             (bool)\WapplerSystems\Commerce\Store\StoreSettings::of($this->request->getAttribute('site'))->get('commerce.hideSoldOut', false),
         );
+        // without pagination (teaser) there is only page 1 – no duplicate content under /page-2
+        if (($this->settings['pagination'] ?? '1') === '0') {
+            $currentPage = 1;
+        }
         $paginator = new CatalogPaginator($this->catalog, $query, max(1, $currentPage), max(1, (int)($this->settings['itemsPerPage'] ?? 12)));
         $this->addCacheTags([ProductRowRepository::TABLE, PriceRuleRepository::TABLE]);
 

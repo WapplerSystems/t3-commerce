@@ -596,3 +596,5 @@ a.wsc-button { text-decoration: none; }
     .wsc-compare__table { table-layout: fixed; }
     .wsc-compare__table thead td:first-child { width: 12rem; }
 }
+
+.wsc-list-more { margin: var(--wsc-gap, 1.5rem) 0 0; text-align: center; }

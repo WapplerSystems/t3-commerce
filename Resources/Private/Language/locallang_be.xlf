@@ -45,6 +45,18 @@
 			<trans-unit id="flexform.browse.description">
 				<source>The element lists the chosen categories with filters and sorting, like a category page; the text search field is left out.</source>
 			</trans-unit>
+			<trans-unit id="flexform.pagination">
+				<source>Page through the products</source>
+			</trans-unit>
+			<trans-unit id="flexform.pagination.description">
+				<source>Off: only the first products (number above), e.g. as a teaser on the home page.</source>
+			</trans-unit>
+			<trans-unit id="flexform.morePid">
+				<source>Link "All products"</source>
+			</trans-unit>
+			<trans-unit id="flexform.morePid.description">
+				<source>Page below the list, e.g. the product search or the category page.</source>
+			</trans-unit>
 			<trans-unit id="flexform.itemsPerPage">
 				<source>Products per page</source>
 			</trans-unit>

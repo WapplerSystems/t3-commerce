@@ -11,8 +11,12 @@
                     </li>
                 </f:for>
             </ul>
-            <f:if condition="{paginator.numberOfPages} > 1">
+            <f:comment>settings.pagination off (teaser, e.g. home page): first page only, optionally a link to all products</f:comment>
+            <f:if condition="{settings.pagination} != '0' && {paginator.numberOfPages} > 1">
                 <f:render partial="Pagination" arguments="{pagination: pagination, paginator: paginator}" />
+            </f:if>
+            <f:if condition="{settings.pagination} == '0' && {settings.morePid}">
+                <p class="wsc-list-more"><f:link.page pageUid="{settings.morePid}" class="wsc-button wsc-button--secondary"><f:translate key="list.more" extensionName="WsCommerce" /></f:link.page></p>
             </f:if>
         </f:then>
         <f:else>

@@ -9,6 +9,9 @@
 			<trans-unit id="no">
 				<source>No</source>
 			</trans-unit>
+			<trans-unit id="list.more">
+				<source>Show all products</source>
+			</trans-unit>
 			<trans-unit id="list.empty">
 				<source>No products found.</source>
 			</trans-unit>

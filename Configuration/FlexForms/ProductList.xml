@@ -45,6 +45,25 @@
                             </range>
                         </config>
                     </settings.itemsPerPage>
+                    <settings.pagination>
+                        <label>LLL:EXT:ws_commerce/Resources/Private/Language/locallang_be.xlf:flexform.pagination</label>
+                        <description>LLL:EXT:ws_commerce/Resources/Private/Language/locallang_be.xlf:flexform.pagination.description</description>
+                        <config>
+                            <type>check</type>
+                            <renderType>checkboxToggle</renderType>
+                            <default>1</default>
+                        </config>
+                    </settings.pagination>
+                    <settings.morePid>
+                        <label>LLL:EXT:ws_commerce/Resources/Private/Language/locallang_be.xlf:flexform.morePid</label>
+                        <description>LLL:EXT:ws_commerce/Resources/Private/Language/locallang_be.xlf:flexform.morePid.description</description>
+                        <config>
+                            <type>group</type>
+                            <allowed>pages</allowed>
+                            <size>1</size>
+                            <maxitems>1</maxitems>
+                        </config>
+                    </settings.morePid>
                     <settings.detailPid>
                         <label>LLL:EXT:ws_commerce/Resources/Private/Language/locallang_be.xlf:flexform.detailPid</label>
                         <description>LLL:EXT:ws_commerce/Resources/Private/Language/locallang_be.xlf:flexform.emptyUsesSiteSetting</description>

@@ -59,6 +59,22 @@
 				<source>The element lists the chosen categories with filters and sorting, like a category page; the text search field is left out.</source>
 				<target>Das Element listet die gewählten Kategorien mit Filtern und Sortierung wie eine Kategorieseite; das Suchfeld entfällt.</target>
 			</trans-unit>
+			<trans-unit id="flexform.pagination" approved="yes">
+				<source>Page through the products</source>
+				<target>Durch die Produkte blättern</target>
+			</trans-unit>
+			<trans-unit id="flexform.pagination.description" approved="yes">
+				<source>Off: only the first products (number above), e.g. as a teaser on the home page.</source>
+				<target>Aus: nur die ersten Produkte (Anzahl oben), z. B. als Teaser auf der Startseite.</target>
+			</trans-unit>
+			<trans-unit id="flexform.morePid" approved="yes">
+				<source>Link "All products"</source>
+				<target>Link „Alle Produkte“</target>
+			</trans-unit>
+			<trans-unit id="flexform.morePid.description" approved="yes">
+				<source>Page below the list, e.g. the product search or the category page.</source>
+				<target>Seite unter der Liste, z. B. die Produktsuche oder die Kategorieseite.</target>
+			</trans-unit>
 			<trans-unit id="flexform.itemsPerPage" approved="yes">
 				<source>Products per page</source>
 				<target>Produkte pro Seite</target>

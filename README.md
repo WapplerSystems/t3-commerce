@@ -125,7 +125,9 @@ product. Related / up-sell / cross-sell links leave them out.
    ```
 3. Put a *Product detail* element on a page, a *Product list* element on another. In the list element choose the
    folders with the products ("Record Storage Page"), optionally categories, sorting, products per page and a
-   detail page (empty fields use the site settings).
+   detail page (empty fields use the site settings). As a teaser (home page, "popular products") switch off
+   *Page through the products*: the element shows the first products only and, with *Link "All products"*, a
+   button to e.g. the product search.
 
 The listing reads the database directly until the Meilisearch index exists: sorting by folder order, title or
 date, no facets and no price sorting yet. Variants are not listed on their own; configurable products show a
