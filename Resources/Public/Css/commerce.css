@@ -458,14 +458,16 @@ a.wsc-button { text-decoration: none; }
 .wsc-price-range { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
 .wsc-price-range .wsc-input { min-width: 0; }
 /* search suggestions (combobox) */
-.wsc-suggest { position: relative; flex: 1 1 16rem; }
-.wsc-suggest .wsc-input { width: 100%; }
-.wsc-suggest__list { position: absolute; z-index: 20; top: calc(100% + .25rem); left: 0; right: 0; max-height: 24rem; overflow-y: auto; margin: 0; padding: .35rem 0; list-style: none; background: var(--wsc-surface); color: var(--wsc-card-text); border: 1px solid var(--wsc-border); border-radius: var(--wsc-radius); box-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .12); }
-.wsc-suggest__heading { padding: .4rem .9rem .2rem; font-size: .8rem; font-weight: 600; color: var(--wsc-muted); text-transform: uppercase; letter-spacing: .04em; }
-.wsc-suggest__option { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem .9rem; cursor: pointer; }
-.wsc-suggest__option[aria-selected="true"], .wsc-suggest__option:hover { background: var(--wsc-accent); color: var(--wsc-on-accent); }
-.wsc-suggest__option[aria-selected="true"] .wsc-suggest__meta, .wsc-suggest__option:hover .wsc-suggest__meta { color: inherit; }
-.wsc-suggest__meta { color: var(--wsc-muted); white-space: nowrap; }
+/* the search box of the page header (header.css, wsc:searchBox) has its own suggest styles and sits outside .wsc,
+   where the colour tokens do not exist – these rules must not reach it (transparent list behind the menu) */
+.wsc-suggest:not(.wsc-searchbox .wsc-suggest) { position: relative; flex: 1 1 16rem; }
+.wsc-suggest:not(.wsc-searchbox .wsc-suggest) .wsc-input { width: 100%; }
+.wsc-suggest:not(.wsc-searchbox .wsc-suggest) .wsc-suggest__list { position: absolute; z-index: 20; top: calc(100% + .25rem); left: 0; right: 0; max-height: 24rem; overflow-y: auto; margin: 0; padding: .35rem 0; list-style: none; background: var(--wsc-surface, #fff); color: var(--wsc-card-text, #1a1a1a); border: 1px solid var(--wsc-border, #d6d6d6); border-radius: var(--wsc-radius, .5rem); box-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .12); }
+.wsc-suggest:not(.wsc-searchbox .wsc-suggest) .wsc-suggest__heading { padding: .4rem .9rem .2rem; font-size: .8rem; font-weight: 600; color: var(--wsc-muted, #595959); text-transform: uppercase; letter-spacing: .04em; }
+.wsc-suggest:not(.wsc-searchbox .wsc-suggest) .wsc-suggest__option { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem .9rem; cursor: pointer; }
+.wsc-suggest:not(.wsc-searchbox .wsc-suggest) .wsc-suggest__option[aria-selected="true"], .wsc-suggest:not(.wsc-searchbox .wsc-suggest) .wsc-suggest__option:hover { background: var(--wsc-accent, #0b5cad); color: var(--wsc-on-accent, #fff); }
+.wsc-suggest:not(.wsc-searchbox .wsc-suggest) .wsc-suggest__option[aria-selected="true"] .wsc-suggest__meta, .wsc-suggest:not(.wsc-searchbox .wsc-suggest) .wsc-suggest__option:hover .wsc-suggest__meta { color: inherit; }
+.wsc-suggest:not(.wsc-searchbox .wsc-suggest) .wsc-suggest__meta { color: var(--wsc-muted, #595959); white-space: nowrap; }
 /* reviews */
 .wsc-stars { position: relative; display: inline-block; font-size: 1.05em; line-height: 1; letter-spacing: .08em; color: var(--wsc-border); vertical-align: middle; white-space: nowrap; }
 .wsc-stars::before { content: "★★★★★"; }

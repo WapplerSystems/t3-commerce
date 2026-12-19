@@ -65,6 +65,8 @@
     border: 1px solid var(--wsc-border, #d6d6d6); border-radius: .5rem; box-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .12);
 }
 .wsc-searchbox .wsc-suggest__list[hidden] { display: none; }
+/* list reset with real specificity: theme rules like "ul { padding-left: 2rem }" would otherwise indent the options */
+.wsc-searchbox .wsc-suggest__list { margin: 0; padding: .35rem 0; list-style: none; }
 :where(.wsc-searchbox) :where(.wsc-suggest__heading) { padding: .4rem .9rem .2rem; font-size: .8rem; font-weight: 600; color: #595959; text-transform: uppercase; letter-spacing: .04em; }
 :where(.wsc-searchbox) :where(.wsc-suggest__option) { display: flex; justify-content: space-between; gap: 1rem; padding: .45rem .9rem; cursor: pointer; }
 :where(.wsc-searchbox) :where(.wsc-suggest__option[aria-selected="true"], .wsc-suggest__option:hover) { color: #fff; background: var(--wsc-accent, #0b5cad); }
