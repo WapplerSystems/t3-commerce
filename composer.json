@@ -1,7 +1,21 @@
 {
     "name": "wapplersystems/commerce",
     "type": "typo3-cms-extension",
-    "description": "E-commerce for TYPO3: flexible catalog with attributes and attribute sets (EAV), Meilisearch listing, cart and checkout",
+    "description": "E-commerce for TYPO3 v14: catalog with attribute sets (EAV) and all Magento product types, cart, checkout and order processing, invoices (ZUGFeRD/XRechnung, Swiss QR bill), payment providers (PayPal, Stripe), multi-store, Meilisearch product search, REST API and webhooks",
+    "keywords": [
+        "TYPO3",
+        "extension",
+        "e-commerce",
+        "shop",
+        "cart",
+        "checkout",
+        "EAV",
+        "Meilisearch",
+        "PayPal",
+        "Stripe",
+        "ZUGFeRD"
+    ],
+    "homepage": "https://github.com/WapplerSystems/t3-commerce",
     "license": "GPL-2.0-or-later",
     "authors": [
         {
@@ -10,6 +24,10 @@
             "homepage": "https://wappler.systems"
         }
     ],
+    "support": {
+        "issues": "https://github.com/WapplerSystems/t3-commerce/issues",
+        "source": "https://github.com/WapplerSystems/t3-commerce"
+    },
     "require": {
         "php": "^8.3",
         "ext-bcmath": "*",
@@ -24,8 +42,12 @@
         "wapplersystems/form": "^14.3.25"
     },
     "suggest": {
-        "wapplersystems/meilisearch": "Product listing and faceted search",
-        "typo3/cms-scheduler": "Expire the attribute value history with the \"Table garbage collection\" task"
+        "meilisearch/meilisearch-php": "Product search and suggestions (commerce.search, a Meilisearch server)",
+        "wapplersystems/meilisearch": "Site search with Meilisearch next to the product search",
+        "typo3/cms-scheduler": "Recurring jobs: price index, cart reminders, product alerts, exchange rates, expiring payments, attribute value history",
+        "typo3/cms-seo": "XML sitemap of the product pages",
+        "typo3/cms-felogin": "Login for the customer account",
+        "typo3/cms-dashboard": "Dashboard widget with the open orders"
     },
     "autoload": {
         "psr-4": {

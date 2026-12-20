@@ -1,8 +1,8 @@
 # ws_commerce — E-commerce for TYPO3 v14
 
-**Status: alpha.** Data model, value services, pricing, product listing and detail page, cart and checkout with
-orders, order processing in the backend and downloads are in place; customer account and Meilisearch index are
-being built.
+**Status: alpha.** Catalog, pricing, cart, checkout, order processing, invoices, customer account, payment
+providers and the Meilisearch product search are in place and covered by functional tests; the data model can still
+change between versions.
 Not for production use yet.
 
 A shop extension for TYPO3 v14 with a catalog as flexible as Magento's: freely definable attributes grouped in
