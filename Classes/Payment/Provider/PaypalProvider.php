@@ -127,15 +127,17 @@ final class PaypalProvider implements OnlinePaymentProviderInterface, RefundingP
         }
         $body = (string)$request->getBody();
         $event = json_decode($body, true, 64, JSON_THROW_ON_ERROR);
-        $check = $this->api($config, 'POST', '/v1/notifications/verify-webhook-signature', [
+        // PayPal checks the signature against the event exactly as it was sent, so the body goes back verbatim: a
+        // decoded and re-encoded event is not the same – "breakdown":{} would come back as [] (CHECKOUT.ORDER.APPROVED
+        // has it) and the signature fails.
+        $check = $this->api($config, 'POST', '/v1/notifications/verify-webhook-signature', substr(json_encode([
             'auth_algo' => $request->getHeaderLine('PAYPAL-AUTH-ALGO'),
             'cert_url' => $request->getHeaderLine('PAYPAL-CERT-URL'),
             'transmission_id' => $request->getHeaderLine('PAYPAL-TRANSMISSION-ID'),
             'transmission_sig' => $request->getHeaderLine('PAYPAL-TRANSMISSION-SIG'),
             'transmission_time' => $request->getHeaderLine('PAYPAL-TRANSMISSION-TIME'),
             'webhook_id' => $config['webhookId'],
-            'webhook_event' => $event,
-        ]);
+        ], JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR), 0, -1) . ',"webhook_event":' . trim($body) . '}');
         if (($check['verification_status'] ?? '') !== 'SUCCESS') {
             throw new \RuntimeException('PayPal webhook signature not verified');
         }
@@ -302,12 +304,12 @@ final class PaypalProvider implements OnlinePaymentProviderInterface, RefundingP
     }
 
     /**
-     * Call the REST API. Errors are returned as "_error" (status and PayPal's issue), not thrown – except
+     * Call the REST API (body: data to encode, or ready JSON). Errors are returned as "_error" (status and PayPal's issue), not thrown – except
      * authentication, which means misconfiguration.
      *
      * @return array<string, mixed>
      */
-    private function api(array $config, string $method, string $path, array|\stdClass|null $body = null, string $requestId = ''): array
+    private function api(array $config, string $method, string $path, array|\stdClass|string|null $body = null, string $requestId = ''): array
     {
         $headers = ['Authorization' => 'Bearer ' . $this->token($config), 'Content-Type' => 'application/json', 'Prefer' => 'return=representation'];
         if ($requestId !== '') {
@@ -315,7 +317,8 @@ final class PaypalProvider implements OnlinePaymentProviderInterface, RefundingP
         }
         $options = ['headers' => $headers, 'http_errors' => false, 'timeout' => 20];
         if ($body !== null) {
-            $options['body'] = json_encode($body, JSON_UNESCAPED_SLASHES);
+            // a string is JSON already and sent as it is
+            $options['body'] = is_string($body) ? $body : json_encode($body, JSON_UNESCAPED_SLASHES);
         }
         $response = $this->http->request(self::base($config) . $path, $method, $options);
         $data = json_decode((string)$response->getBody(), true) ?: [];

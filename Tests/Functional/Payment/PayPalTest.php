@@ -154,10 +154,14 @@ final class PayPalTest extends CommerceTestCase
         $site = $this->siteWithPaypal(['clientId' => 'cid', 'secret' => 'good', 'sandbox' => true, 'webhookId' => 'WH1', 'brandName' => 'Demo']);
         $p = $this->providerForSite($site);
 
-        $hook = fn(array $event) => (new ServerRequest('https://shop/_commerce/payment/webhook/paypal', 'POST'))
-            ->withAttribute('site', $site)
-            ->withHeader('PAYPAL-TRANSMISSION-ID', 't1')
-            ->withBody((new StreamFactory())->createStream(json_encode($event)));
+        // the simulator only verifies an event that comes back exactly as it was sent (as PayPal does)
+        $hook = function (array|string $event) use ($site): ServerRequest {
+            $this->api->signedBody = is_string($event) ? $event : json_encode($event);
+            return (new ServerRequest('https://shop/_commerce/payment/webhook/paypal', 'POST'))
+                ->withAttribute('site', $site)
+                ->withHeader('PAYPAL-TRANSMISSION-ID', 't1')
+                ->withBody((new StreamFactory())->createStream($this->api->signedBody));
+        };
 
         $n = $p->parseWebhook($hook(['id' => 'WH-EV-1', 'event_type' => 'PAYMENT.CAPTURE.COMPLETED', 'resource' => ['id' => 'CAP1', 'supplementary_data' => ['related_ids' => ['order_id' => 'PP0']]]]));
         self::assertSame(['WH-EV-1', 'PP0', 'paid'], [$n?->eventId, $n?->reference, $n?->status], 'webhook capture completed → paid for the PayPal order');
@@ -175,7 +179,8 @@ final class PayPalTest extends CommerceTestCase
         }
         $p->start($this->paymentRequest('8.00'));
         $this->api->orders['PP6']['status'] = 'APPROVED';
-        $n = $p->parseWebhook($hook(['id' => 'WH-EV-3', 'event_type' => 'CHECKOUT.ORDER.APPROVED', 'resource' => ['id' => 'PP6']]));
+        // as PayPal sends it: with an empty object, which a decode/encode round trip turns into []
+        $n = $p->parseWebhook($hook('{"id":"WH-EV-3","event_type":"CHECKOUT.ORDER.APPROVED","resource":{"id":"PP6","purchase_units":[{"amount":{"currency_code":"CHF","value":"8.00","breakdown":{}}}]}}'));
         self::assertSame(['PP6', 'paid', 'COMPLETED'], [$n?->reference, $n?->status, $this->api->orders['PP6']['status']], 'webhook order approved (customer did not return) → captured → paid');
 
         self::assertSame(null, $p->parseWebhook($hook(['id' => 'X', 'event_type' => 'BILLING.SUBSCRIPTION.CREATED', 'resource' => []])), 'other events ignored');
@@ -210,10 +215,14 @@ final class PayPalTest extends CommerceTestCase
         $site = $this->siteWithPaypal(['clientId' => 'cid', 'secret' => 'good', 'sandbox' => true, 'webhookId' => 'WH1', 'brandName' => 'Demo']);
         $p = $this->providerForSite($site);
         $this->api->orders['PP0'] = ['status' => 'COMPLETED', 'amount' => ['value' => '49.90', 'currency_code' => 'CHF'], 'capture' => ['value' => '49.90', 'currency_code' => 'CHF']];
-        $hook = fn(array $event) => (new ServerRequest('https://shop/_commerce/payment/webhook/paypal', 'POST'))
-            ->withAttribute('site', $site)
-            ->withHeader('PAYPAL-TRANSMISSION-ID', 't1')
-            ->withBody((new StreamFactory())->createStream(json_encode($event)));
+        // the simulator only verifies an event that comes back exactly as it was sent (as PayPal does)
+        $hook = function (array|string $event) use ($site): ServerRequest {
+            $this->api->signedBody = is_string($event) ? $event : json_encode($event);
+            return (new ServerRequest('https://shop/_commerce/payment/webhook/paypal', 'POST'))
+                ->withAttribute('site', $site)
+                ->withHeader('PAYPAL-TRANSMISSION-ID', 't1')
+                ->withBody((new StreamFactory())->createStream($this->api->signedBody));
+        };
         $up = [['rel' => 'self', 'href' => 'https://api.sandbox.paypal.com/v2/payments/refunds/RF9'], ['rel' => 'up', 'href' => 'https://api.sandbox.paypal.com/v2/payments/captures/CAP-PP0']];
 
         $n = $p->parseWebhook($hook(['id' => 'WH-R1', 'event_type' => 'PAYMENT.CAPTURE.REFUNDED', 'resource' => [
@@ -323,6 +332,8 @@ final class PayPalSimulator
     public array $calls = [];
     public array $orders = [];
     public string $verify = 'SUCCESS';
+    /** Raw body of the webhook under test: verification fails unless webhook_event is exactly this. */
+    public ?string $signedBody = null;
     public bool $alreadyCaptured = false;
     public array $refunds = [];
     public string $refundStatus = 'COMPLETED';
@@ -383,7 +394,8 @@ final class PayPalSimulator
                 : $json(404, ['name' => 'RESOURCE_NOT_FOUND']);
         }
         if ($path === '/v1/notifications/verify-webhook-signature') {
-            return $json(200, ['verification_status' => $this->verify]);
+            $exact = $this->signedBody === null || str_ends_with((string)$r->getBody(), '"webhook_event":' . $this->signedBody . '}');
+            return $json(200, ['verification_status' => $exact ? $this->verify : 'FAILURE']);
         }
         return $json(404, ['name' => 'NOT_FOUND']);
     }
