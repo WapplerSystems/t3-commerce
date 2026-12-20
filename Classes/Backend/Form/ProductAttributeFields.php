@@ -66,6 +66,8 @@ final readonly class ProductAttributeFields implements FormDataProviderInterface
         $fallback = $product > 0 && $language > 0 ? $this->values->findForProduct($product, 0, '') : [];
 
         $tabs = [];
+        /** @var list<array{title: string, fields: list<string>}> $groupTabs */
+        $groupTabs = [];
         foreach ($groups as $group) {
             $fields = [];
             foreach ($group['attributes'] as $uid) {
@@ -80,7 +82,7 @@ final readonly class ProductAttributeFields implements FormDataProviderInterface
                 $fields[] = $name;
             }
             if ($fields !== []) {
-                $tabs[] = '--div--;' . $group['title'] . ', ' . implode(', ', $fields);
+                $groupTabs[] = ['title' => (string)$group['title'], 'fields' => $fields];
             }
         }
 
@@ -100,13 +102,27 @@ final readonly class ProductAttributeFields implements FormDataProviderInterface
                 $tabs[] = '--div--;' . $this->label('attributes.storeTab') . ' ' . StoreSites::title($site) . ', ' . implode(', ', $fields);
             }
         }
+        $type = (string)$result['recordTypeValue'];
+        $showitem = (string)($result['processedTca']['types'][$type]['showitem'] ?? '');
+        // a group named like a tab of the form ("General" / "Allgemein" next to the form's own "General") goes into
+        // that tab – Magento's "General" group is the place of the base data, and two tabs of the same name confuse
+        $storeTabs = $tabs;
+        $tabs = [];
+        foreach ($groupTabs as $groupTab) {
+            $merged = self::appendToTab($showitem, $groupTab['title'], $groupTab['fields']);
+            if ($merged !== null) {
+                $showitem = $merged;
+            } else {
+                $tabs[] = '--div--;' . $groupTab['title'] . ', ' . implode(', ', $groupTab['fields']);
+            }
+        }
+        $tabs = [...$tabs, ...$storeTabs];
+        $result['processedTca']['types'][$type]['showitem'] = $showitem;
         if ($tabs === []) {
             return $result;
         }
 
         // the attribute tabs follow the first tab ("General")
-        $type = (string)$result['recordTypeValue'];
-        $showitem = (string)($result['processedTca']['types'][$type]['showitem'] ?? '');
         // before the images tab (after what the product is, costs and has in stock); without one after the first tab
         $position = strpos($showitem, '--div--;' . self::MEDIA_TAB);
         if ($position === false) {
@@ -212,6 +228,44 @@ final readonly class ProductAttributeFields implements FormDataProviderInterface
             is_int($value) && $attribute['input'] === 'select' => $attribute['options'][$value] ?? (string)$value,
             default => mb_strimwidth(str_replace(["\r", "\n"], ' ', (string)$value), 0, 80, '…'),
         };
+    }
+
+    /**
+     * Appends the fields to the tab of the showitem whose label (in the editor's language or in English) is the
+     * title; null if there is no such tab.
+     *
+     * @param list<string> $fields
+     */
+    private static function appendToTab(string $showitem, string $title, array $fields): ?string
+    {
+        $wanted = mb_strtolower(trim($title));
+        if ($wanted === '' || !preg_match_all('/--div--;([^,]+)/', $showitem, $matches, PREG_OFFSET_CAPTURE)) {
+            return null;
+        }
+        foreach ($matches[1] as $index => [$label, $offset]) {
+            if (!in_array($wanted, self::tabLabels(trim($label)), true)) {
+                continue;
+            }
+            // end of this tab: the next tab, else the end of the showitem
+            $end = $matches[0][$index + 1][1] ?? strlen($showitem);
+            $head = rtrim(substr($showitem, 0, $end), ', ');
+            $tail = substr($showitem, $end);
+            return $head . ', ' . implode(', ', $fields) . ($tail !== '' ? ', ' . $tail : '');
+        }
+        return null;
+    }
+
+    /** @return list<string> the tab label in the editor's language and in English, lower case */
+    private static function tabLabels(string $label): array
+    {
+        $labels = [mb_strtolower($label)];
+        $language = $GLOBALS['LANG'] ?? null;
+        if ($language instanceof LanguageService) {
+            $labels[] = mb_strtolower(trim($language->sL($label)));
+        }
+        $english = \TYPO3\CMS\Core\Utility\GeneralUtility::makeInstance(\TYPO3\CMS\Core\Localization\LanguageServiceFactory::class)->create('default');
+        $labels[] = mb_strtolower(trim($english->sL($label)));
+        return array_values(array_unique(array_filter($labels)));
     }
 
     private function label(string $key): string

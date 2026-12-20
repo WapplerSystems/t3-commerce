@@ -36,7 +36,9 @@ prices), Stock and shipping (stock, backorders, quantity limits, stock per wareh
 configurable products Variants (overview with axis values, price and stock; links to the variant matrix and to a new
 variant with parent and set filled in), then the attribute tabs of the set, Media, the type's own parts (bundle
 options, downloads, grouped products), custom options, linked products, SEO and reviews, Availability (status,
-visibility, period, stores, language).
+visibility, period, stores, language). A group named like one of these tabs ("General" / "Allgemein", compared in the
+editor's language and in English) puts its attributes into that tab instead of a second tab of the same name – as in
+Magento, where the "General" group holds the base data.
 
 **Products** are managed in the module **Shop > Products** (folder chosen in the page tree, Magento's
 Catalog > Products): main products with image, SKU, type, attribute set, price (configurable: range of the variants),
