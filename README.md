@@ -1389,7 +1389,10 @@ those of ws_meilisearch, `meilisearch.url` / `meilisearch.apiKey`), index prefix
   (everything), attribute values via the service, orders and cancellations (availability).
 - `vendor/bin/typo3 wscommerce:search:index [--site=…] [--product=1,2] [--settings]`: full rebuild into a second index,
   swapped with the live one (no gap) – nightly in the scheduler, and after changing attribute flags. `--settings` only
-  sends the index settings (after changing synonyms or stop words), no documents.
+  sends the index settings (after changing synonyms or stop words), no documents. One rebuild per site at a time
+  (`Search\RebuildGuard`, a non-blocking lock across CLI and web requests): a second one – the nightly task while an
+  editor saves a category, two saves at once without queue routing – only marks the site and returns, the running
+  rebuild builds once more and takes the changes; product updates during a rebuild mark it the same way.
 - **Synonyms and stop words** (site settings `commerce.search.synonyms` / `commerce.search.stopWords`, multi-line):
   synonyms one rule per line – `Grinder, Handmühle, Kaffeemühle` (all mean the same) or `Barista => Profi, Gastro`
   (one way); stop words separated by comma or line break. A line starting with a language code (`en: mug, cup`) only

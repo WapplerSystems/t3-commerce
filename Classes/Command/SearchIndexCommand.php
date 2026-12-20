@@ -49,6 +49,9 @@ final class SearchIndexCommand extends Command
         } else {
             $site = $input->getOption('site') ? $this->siteFinder->getSiteByIdentifier((string)$input->getOption('site')) : null;
             $count = $this->indexer->rebuild($site);
+            foreach ($this->indexer->skippedSites() as $skipped) {
+                $output->writeln(sprintf('Site %s: a rebuild is already running – it builds once more and takes the latest changes.', $skipped));
+            }
         }
         $output->writeln(sprintf('%d document(s) indexed in %.1f s.', $count, microtime(true) - $start));
         return Command::SUCCESS;

@@ -47,6 +47,7 @@ final class ProductIndexer
         private readonly LoggerInterface $logger,
         private readonly \WapplerSystems\Commerce\Inventory\StockRepository $stocks,
         private readonly \WapplerSystems\Commerce\Pricing\PriceGroups $priceGroups,
+        private readonly RebuildGuard $guard,
     ) {}
 
     /** @return list<Site> sites with product search */
@@ -55,36 +56,60 @@ final class ProductIndexer
         return array_values(array_filter($this->siteFinder->getAllSites(), static fn(Site $site) => SearchSettings::fromSite($site)->enabled));
     }
 
+    /** @var list<string> sites the last rebuild() left to a rebuild already running */
+    private array $skipped = [];
+
     /** @return int documents written */
     public function rebuild(?Site $only = null): int
     {
         $count = 0;
+        $this->skipped = [];
         foreach ($only !== null ? [$only] : $this->sites() as $site) {
-            $settings = SearchSettings::fromSite($site);
-            $client = $this->clients->client($settings);
-            foreach ($site->getLanguages() as $language) {
-                $live = $settings->indexName($site, $language->getLanguageId());
-                $next = $live . '_next';
-                $this->dropIndex($client, $next);
-                $client->waitForTask($client->createIndex($next, ['primaryKey' => 'id'])['taskUid'], self::WAIT_MS);
-                $this->wait($client, $client->index($next)->updateSettings($this->indexSettings($site, $language)));
-                $count += $this->inStore($site, $language, function () use ($client, $next, $language, $settings, $site) {
-                    $written = 0;
-                    foreach (array_chunk($this->loadRows($settings, null, $site), self::BATCH) as $rows) {
-                        $documents = $this->documents->build($rows, $language->getLanguageId(), $this->priceGroups());
-                        if ($documents !== []) {
-                            $this->wait($client, $client->index($next)->addDocuments($documents, 'id'));
-                            $written += count($documents);
-                        }
-                    }
-                    return $written;
-                });
-                if (!$this->exists($client, $live)) {
-                    $client->waitForTask($client->createIndex($live, ['primaryKey' => 'id'])['taskUid'], self::WAIT_MS);
-                }
-                $this->wait($client, $client->swapIndexes([[$live, $next]]));
-                $this->dropIndex($client, $next);
+            // one rebuild per site at a time; a second one only marks the site, the running one builds once more
+            $written = $this->guard->run($site->getIdentifier(), fn(): int => $this->rebuildSite($site));
+            if ($written === null) {
+                $this->skipped[] = $site->getIdentifier();
+                $this->logger->info('Search rebuild of site {site} already running, it will pick up the changes', ['site' => $site->getIdentifier()]);
             }
+            $count += (int)$written;
+        }
+        return $count;
+    }
+
+    /** @return list<string> identifiers of the sites the last rebuild() left to a rebuild already running */
+    public function skippedSites(): array
+    {
+        return $this->skipped;
+    }
+
+    /** Full rebuild of one site (every language) into "<index>_next", swapped live. Only inside RebuildGuard::run(). */
+    private function rebuildSite(Site $site): int
+    {
+        $count = 0;
+        $settings = SearchSettings::fromSite($site);
+        $client = $this->clients->client($settings);
+        foreach ($site->getLanguages() as $language) {
+            $live = $settings->indexName($site, $language->getLanguageId());
+            $next = $live . '_next';
+            $this->dropIndex($client, $next);
+            $client->waitForTask($client->createIndex($next, ['primaryKey' => 'id'])['taskUid'], self::WAIT_MS);
+            $this->wait($client, $client->index($next)->updateSettings($this->indexSettings($site, $language)));
+            $count += $this->inStore($site, $language, function () use ($client, $next, $language, $settings, $site) {
+                $written = 0;
+                foreach (array_chunk($this->loadRows($settings, null, $site), self::BATCH) as $rows) {
+                    $documents = $this->documents->build($rows, $language->getLanguageId(), $this->priceGroups());
+                    if ($documents !== []) {
+                        $this->wait($client, $client->index($next)->addDocuments($documents, 'id'));
+                        $written += count($documents);
+                    }
+                }
+                return $written;
+            });
+            if (!$this->exists($client, $live)) {
+                $client->waitForTask($client->createIndex($live, ['primaryKey' => 'id'])['taskUid'], self::WAIT_MS);
+            }
+            $this->wait($client, $client->swapIndexes([[$live, $next]]));
+            $this->dropIndex($client, $next);
         }
         return $count;
     }
@@ -101,6 +126,8 @@ final class ProductIndexer
         }
         $count = 0;
         foreach ($this->sites() as $site) {
+            // a running rebuild is about to replace the live index: it has to take these products too
+            $this->guard->noteChange($site->getIdentifier());
             $settings = SearchSettings::fromSite($site);
             $client = $this->clients->client($settings);
             foreach ($site->getLanguages() as $language) {
