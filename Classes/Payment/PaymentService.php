@@ -33,6 +33,7 @@ final readonly class PaymentService
         private Context $context,
         private LoggerInterface $logger,
         private RefundNoticeHandler $refundNotices,
+        private PaymentMethodRepository $paymentMethods,
     ) {}
 
     /**
@@ -202,6 +203,7 @@ final readonly class PaymentService
             self::url($site, 'return', $orderToken),
             self::url($site, 'cancel', $orderToken),
             self::url($site, 'webhook', $provider->getIdentifier()),
+            $this->paymentMethods->providerMethods((int)($order['payment_method'] ?? 0)),
         );
         try {
             $result = $provider->start($request);

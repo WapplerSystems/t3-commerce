@@ -20,5 +20,12 @@ final readonly class PaymentRequest
         public string $returnUrl,
         public string $cancelUrl,
         public string $webhookUrl,
+        /**
+         * Payment methods the provider may offer on its page (e.g. Stripe: card, wero), from the shop's payment method;
+         * empty = all the provider has enabled. Lets one provider account back several payment methods in the shop.
+         *
+         * @var list<string>
+         */
+        public array $providerMethods = [],
     ) {}
 }

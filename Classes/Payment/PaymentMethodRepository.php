@@ -51,6 +51,27 @@ final class PaymentMethodRepository extends MethodRecordRepository
         return $this->findVisible(self::TABLE, $storagePids);
     }
 
+    /**
+     * The provider-side payment methods a shop payment method is limited to (column provider_methods: comma-separated,
+     * e.g. "wero" or "card"), lower-cased and without duplicates; empty = no limit. Read without enable fields: an order
+     * placed with a method that was hidden afterwards still pays the way it was offered.
+     *
+     * @return list<string>
+     */
+    public function providerMethods(int $uid): array
+    {
+        if ($uid <= 0) {
+            return [];
+        }
+        $qb = $this->connectionPool->getQueryBuilderForTable(self::TABLE);
+        $qb->getRestrictions()->removeAll();
+        $value = $qb->select('provider_methods')->from(self::TABLE)
+            ->where($qb->expr()->eq('uid', $qb->createNamedParameter($uid, \TYPO3\CMS\Core\Database\Connection::PARAM_INT)))
+            ->executeQuery()->fetchOne();
+        $methods = array_map(static fn(string $m): string => strtolower(trim($m)), explode(',', (string)$value));
+        return array_values(array_unique(array_filter($methods, static fn(string $m): bool => preg_match('/^[a-z0-9_]+$/', $m) === 1)));
+    }
+
     /** Fee of the method: fixed, or a percentage of goods + shipping. */
     public static function fee(array $method, Amount $total): Amount
     {

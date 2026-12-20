@@ -100,6 +100,9 @@ final class StripeProvider implements OnlinePaymentProviderInterface, RefundingP
             'locale' => self::locale($request->language),
             'metadata' => $metadata,
             'payment_intent_data' => ['metadata' => $metadata],
+            // the shop's payment method may stand for one Stripe method (a "Wero" method → only Wero on the hosted page);
+            // without it Stripe shows every method enabled in the Dashboard that fits currency and amount
+            'allowed_payment_method_types' => $request->providerMethods !== [] ? $request->providerMethods : null,
         ], static fn($value) => $value !== null), 'wsc-order-' . $request->transactionUid);
         if (($session['id'] ?? '') === '' || ($session['url'] ?? '') === '') {
             return PaymentResult::failed('Stripe: no checkout session (' . ($session['_error'] ?? 'unexpected answer') . ')');

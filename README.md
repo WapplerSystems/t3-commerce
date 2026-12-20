@@ -1175,7 +1175,10 @@ without them check it in the PayPal account. Refunds made directly in the PayPal
 **Stripe** (built in, provider `stripe`): Stripe Checkout, the hosted payment page. Set `commerce.stripe.secretKey`
 per site (better `%env(STRIPE_SECRET_KEY)%`; a `sk_test_…` key is test mode with test cards, `sk_live_…` is live),
 then a payment method with provider "Stripe". Which methods the customer sees (cards, SEPA debit, Klarna, Apple Pay,
-…) is chosen in the Stripe dashboard. Flow: a Checkout Session is created for the order total as one line
+…) is chosen in the Stripe dashboard. To offer one of them as its own payment method in the shop, set *Stripe payment
+methods* on the payment method to Stripe type names: a method "Wero" with `wero` (and the currency condition `EUR` –
+Wero takes euros only) leads straight to Wero, a method "Credit card" with `card` only to cards; empty = every method
+enabled in the dashboard. The shop sends them as `allowed_payment_method_types`. Flow: a Checkout Session is created for the order total as one line
 (`Idempotency-Key` per transaction), the customer pays on Stripe's page, on return the shop reads the session and
 checks amount and currency before the order counts as paid. A session that is complete but unpaid is a delayed method
 (SEPA debit) and stays pending until the webhook brings the result – so delayed methods need the webhook.

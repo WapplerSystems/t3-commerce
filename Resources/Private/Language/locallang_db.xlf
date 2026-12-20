@@ -467,6 +467,12 @@
 			<trans-unit id="paymentmethod.empty_all">
 				<source>Empty = all</source>
 			</trans-unit>
+			<trans-unit id="paymentmethod.provider_methods">
+				<source>Stripe payment methods</source>
+			</trans-unit>
+			<trans-unit id="paymentmethod.provider_methods.description">
+				<source>Only these methods on Stripe's payment page, comma-separated Stripe type names – e.g. wero for a "Wero" payment method, card for credit cards only. Empty = every method enabled in the Stripe Dashboard. Wero takes euros only: set the currency condition to EUR.</source>
+			</trans-unit>
 			<trans-unit id="paymentmethod.currencies">
 				<source>Currencies</source>
 			</trans-unit>

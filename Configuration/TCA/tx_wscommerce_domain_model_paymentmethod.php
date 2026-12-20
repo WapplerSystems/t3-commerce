@@ -33,6 +33,7 @@ return [
             'label' => $ll . '.provider',
             'description' => $ll . '.provider.description',
             'l10n_mode' => 'exclude',
+            'onChange' => 'reload',
             'config' => [
                 'type' => 'select',
                 'renderType' => 'selectSingle',
@@ -45,6 +46,13 @@ return [
                 ],
                 'default' => 'invoice',
             ],
+        ],
+        'provider_methods' => [
+            'label' => $ll . '.provider_methods',
+            'description' => $ll . '.provider_methods.description',
+            'l10n_mode' => 'exclude',
+            'displayCond' => 'FIELD:provider:=:stripe',
+            'config' => ['type' => 'input', 'size' => 30, 'max' => 255, 'placeholder' => 'wero', 'eval' => 'trim,lower,nospace'],
         ],
         'fee' => [
             'label' => $ll . '.fee',
@@ -120,7 +128,7 @@ return [
         ],
     ],
     'types' => [
-        '0' => ['showitem' => '--div--;core.form.tabs:general, title, provider, description, --palette--;;fee, --div--;' . $ll . '.tab.conditions, --palette--;;total, shipping_methods, currencies, countries, customer_groups, --div--;core.form.tabs:access, hidden, --div--;core.form.tabs:language, sys_language_uid, l10n_parent'],
+        '0' => ['showitem' => '--div--;core.form.tabs:general, title, provider, provider_methods, description, --palette--;;fee, --div--;' . $ll . '.tab.conditions, --palette--;;total, shipping_methods, currencies, countries, customer_groups, --div--;core.form.tabs:access, hidden, --div--;core.form.tabs:language, sys_language_uid, l10n_parent'],
     ],
     'palettes' => [
         'fee' => ['showitem' => 'fee, fee_type'],

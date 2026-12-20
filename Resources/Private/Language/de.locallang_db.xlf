@@ -622,6 +622,14 @@
 				<source>Empty = all</source>
 				<target>Leer = alle</target>
 			</trans-unit>
+			<trans-unit id="paymentmethod.provider_methods" approved="yes">
+				<source>Stripe payment methods</source>
+				<target>Stripe-Zahlarten</target>
+			</trans-unit>
+			<trans-unit id="paymentmethod.provider_methods.description" approved="yes">
+				<source>Only these methods on Stripe's payment page, comma-separated Stripe type names – e.g. wero for a "Wero" payment method, card for credit cards only. Empty = every method enabled in the Stripe Dashboard. Wero takes euros only: set the currency condition to EUR.</source>
+				<target>Nur diese Zahlarten auf der Stripe-Bezahlseite, kommagetrennt mit Stripes Typnamen – z. B. wero für eine Zahlart „Wero“, card nur für Kreditkarten. Leer = alle im Stripe-Dashboard aktivierten Zahlarten. Wero nimmt nur Euro: Bedingung Währung auf EUR setzen.</target>
+			</trans-unit>
 			<trans-unit id="paymentmethod.currencies" approved="yes">
 				<source>Currencies</source>
 				<target>Währungen</target>

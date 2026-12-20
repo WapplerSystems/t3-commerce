@@ -98,6 +98,7 @@ final class StripeTest extends CommerceTestCase
             $sent['line_items'][0]['price_data']['product_data']['name'], $sent['success_url'], $sent['cancel_url'],
             $sent['customer_email'], $sent['locale'], $sent['payment_intent_data']['metadata']['transaction'],
         ], 'order total in cents as one line, URLs, e-mail, language, transaction in the payment intent metadata');
+        self::assertArrayNotHasKey('allowed_payment_method_types', $sent, 'no limit → Stripe shows what the Dashboard enables');
         self::assertSame(['Bearer sk_test_good', 'wsc-order-7'], [$this->api->sessions['cs_test_0']['auth'], $this->api->sessions['cs_test_0']['idempotency']], 'secret key as bearer, idempotent per transaction');
 
         self::assertSame('pending', $p->verify($this->transaction('cs_test_0'), $this->returnRequest()), 'open session → pending');
@@ -118,6 +119,20 @@ final class StripeTest extends CommerceTestCase
         $r = $p->start($this->paymentRequest('10.00'));
         self::assertSame('failed', $r->paymentStatus, 'refused by Stripe → failed, no redirect');
         self::assertStringContainsString('Invalid API Key', $r->message);
+
+        // a shop payment method "Wero" limits the hosted page to that Stripe method
+        $request = $this->paymentRequest('10.00', 'EUR', 9);
+        $wero = new PaymentRequest($request->order, $request->transactionUid, $request->amount, $request->currency, $request->orderNumber, $request->email, $request->language, $request->returnUrl, $request->cancelUrl, $request->webhookUrl, ['wero']);
+        $this->api->failSession = false;
+        $r = $p->start($wero);
+        self::assertSame(['wero'], $this->api->sessions[$r->reference]['body']['allowed_payment_method_types'], 'payment method limited to Wero');
+
+        $connection = $this->getConnectionPool()->getConnectionForTable('tx_wscommerce_domain_model_paymentmethod');
+        $connection->insert('tx_wscommerce_domain_model_paymentmethod', ['pid' => 1, 'title' => 'Wero', 'provider' => 'stripe', 'provider_methods' => ' Wero, card ,wero,bad-name', 'hidden' => 1]);
+        $uid = (int)$connection->lastInsertId();
+        $methods = $this->get(\WapplerSystems\Commerce\Payment\PaymentMethodRepository::class);
+        self::assertSame(['wero', 'card'], $methods->providerMethods($uid), 'trimmed, lower-cased, unique, invalid names dropped – also for a method hidden after the order');
+        self::assertSame([], $methods->providerMethods(0), 'order without payment method → no limit');
 
         $unconfigured = $this->providerForSite($this->siteWithStripe([]));
         self::assertSame('failed', $unconfigured->start($this->paymentRequest('10.00'))->paymentStatus, 'without secret key → failed');
