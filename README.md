@@ -848,7 +848,7 @@ to the customer. Several partial credit memos per order are possible; each gets 
 - Each credit memo is a credit note (type 381) referring to the invoice: HTML, ZUGFeRD PDF and XRechnung, in the order
   module and in the customer account (`…/credit-note/<n>`).
 - **Online refund** (Magento: "Refund" vs. "Refund Offline"): if the order was paid online through a provider that
-  implements `RefundingProviderInterface` (built in: PayPal), the form offers *Refund the amount through …* (checked by
+  implements `RefundingProviderInterface` (built in: PayPal, Stripe), the form offers *Refund the amount through …* (checked by
   default; also when completing a return). The credit memo total is then refunded at the provider inside the same
   transaction – if the provider refuses, no credit memo is written and the error is shown. Each refund is a row of type
   `refund` in `tx_wscommerce_payment_transaction` (parent = the sale); the credit memo stores `refund_status`
@@ -1168,6 +1168,23 @@ calls are refused. Subscribe to `PAYMENT.CAPTURE.COMPLETED`, `.DENIED`, `.PENDIN
 `custom_id`). With webhooks, a refund PayPal first reports as pending gets its final result on the credit memo;
 without them check it in the PayPal account. Refunds made directly in the PayPal account and chargebacks
 (`REVERSED`) are recorded on the order – see *Refunds reported by the provider* below.
+
+**Stripe** (built in, provider `stripe`): Stripe Checkout, the hosted payment page. Set `commerce.stripe.secretKey`
+per site (better `%env(STRIPE_SECRET_KEY)%`; a `sk_test_…` key is test mode with test cards, `sk_live_…` is live),
+then a payment method with provider "Stripe". Which methods the customer sees (cards, SEPA debit, Klarna, Apple Pay,
+…) is chosen in the Stripe dashboard. Flow: a Checkout Session is created for the order total as one line
+(`Idempotency-Key` per transaction), the customer pays on Stripe's page, on return the shop reads the session and
+checks amount and currency before the order counts as paid. A session that is complete but unpaid is a delayed method
+(SEPA debit) and stays pending until the webhook brings the result – so delayed methods need the webhook.
+Webhook endpoint `<site base>_commerce/payment/webhook/stripe` with its signing secret in
+`commerce.stripe.webhookSecret` (`whsec_…`); the signature is checked locally over the body as sent, older than five
+minutes or unsigned calls are refused. Events: `checkout.session.completed`, `.async_payment_succeeded`,
+`.async_payment_failed`, `.expired`, `refund.created`, `refund.updated`, `refund.failed` (or the older
+`charge.refund.updated`) and `charge.dispute.created`. Credit memos refund online through `/v1/refunds` (partial
+refunds possible, the request id is the idempotency key and goes along in the refund's metadata). Refunds made in the
+Stripe dashboard and disputes are recorded on the order – see *Refunds reported by the provider* below. Locally,
+`stripe listen --forward-to https://<site>/_commerce/payment/webhook/stripe` forwards test webhooks without a public
+URL and prints the signing secret to use.
 
 **Online providers** implement `OnlinePaymentProviderInterface` – usually in a package of their own:
 

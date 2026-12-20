@@ -16,6 +16,9 @@ categories:
   commerce.paypal:
     label: 'PayPal'
     parent: commerce
+  commerce.stripe:
+    label: 'Stripe'
+    parent: commerce
   commerce.withdrawal:
     label: 'Consumer rights'
     parent: commerce
@@ -337,6 +340,18 @@ settings:
   commerce.paypal.brandName:
     label: 'PayPal: shop name on the PayPal page'
     category: commerce.paypal
+    type: string
+    default: ''
+  commerce.stripe.secretKey:
+    label: 'Stripe: secret key'
+    description: 'Dashboard → Developers → API keys. sk_test_… = test mode (no real money), sk_live_… = live. Better as environment variable: %env(STRIPE_SECRET_KEY)%. Then create a payment method with provider "Stripe"; the payment methods offered are chosen in the Stripe dashboard.'
+    category: commerce.stripe
+    type: string
+    default: ''
+  commerce.stripe.webhookSecret:
+    label: 'Stripe: webhook signing secret'
+    description: 'whsec_… of the webhook endpoint <site base>_commerce/payment/webhook/stripe (events checkout.session.*, refund.*, charge.refund.updated, charge.dispute.created). Without it webhooks are refused and payments are confirmed when the customer returns – delayed methods like SEPA debit then stay pending.'
+    category: commerce.stripe
     type: string
     default: ''
   commerce.quotes.enabled:
