@@ -32,6 +32,7 @@ final readonly class PaymentService
         private OrderWorkflow $workflow,
         private Context $context,
         private LoggerInterface $logger,
+        private RefundNoticeHandler $refundNotices,
     ) {}
 
     /**
@@ -99,7 +100,8 @@ final readonly class PaymentService
 
     /**
      * Server-to-server notification. Returns the HTTP status for the provider: 200 processed or ignored (also
-     * duplicates), 400 invalid, 404 unknown provider.
+     * duplicates), 400 invalid, 404 unknown provider, 503 too early (deliver again – a refund of the shop whose
+     * credit memo is not stored yet). Refunds and reversals go to RefundNoticeHandler.
      */
     public function handleWebhook(string $providerId, ServerRequestInterface $request): int
     {
@@ -125,7 +127,15 @@ final readonly class PaymentService
             $this->transactions->markEventProcessed($providerId, $notification->eventId, $this->now(), 'unknown reference');
             return 200;
         }
-        $this->finishTransaction($transaction, $notification->status, 'webhook ' . $notification->eventType);
+        if ($notification->refund !== null) {
+            if (!$this->refundNotices->apply($transaction, $notification->refund, $this->now())) {
+                // the shop's own refund, whose credit memo is still being written: the provider delivers it again
+                $this->transactions->forgetEvent($providerId, $notification->eventId);
+                return 503;
+            }
+        } else {
+            $this->finishTransaction($transaction, $notification->status, 'webhook ' . $notification->eventType);
+        }
         $this->transactions->markEventProcessed($providerId, $notification->eventId, $this->now());
         return 200;
     }

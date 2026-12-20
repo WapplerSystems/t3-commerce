@@ -4,10 +4,13 @@ declare(strict_types=1);
 
 namespace WapplerSystems\Commerce\Payment;
 
-/** A checked webhook call of a provider. */
+/**
+ * A checked webhook call of a provider: the payment of a sale changed ($status), or – with $refund – money went back
+ * (refund, reversal) on the sale named by $reference.
+ */
 final readonly class WebhookNotification
 {
-    /** @param 'paid'|'pending'|'failed' $status */
+    /** @param 'paid'|'pending'|'failed' $status of the sale; with $refund the status of the refund */
     public function __construct(
         /** unique id of the event at the provider (duplicates are processed once) */
         public string $eventId,
@@ -16,5 +19,6 @@ final readonly class WebhookNotification
         public string $reference,
         public string $status,
         public string $payload = '',
+        public ?RefundNotice $refund = null,
     ) {}
 }

@@ -67,6 +67,16 @@ final readonly class PaymentTransactionRepository
         return $row === false ? null : $row;
     }
 
+    /** The refund row with this provider reference (refund id at the provider). */
+    public function findRefundByReference(string $provider, string $reference): ?array
+    {
+        if ($reference === '') {
+            return null;
+        }
+        $row = $this->connection(self::TABLE)->select(['*'], self::TABLE, ['provider' => $provider, 'reference' => $reference, 'transaction_type' => 'refund'])->fetchAssociative();
+        return $row === false ? null : $row;
+    }
+
     /** The sale that paid the order (newest paid one). */
     public function findPaidSale(int $order): ?array
     {
@@ -147,6 +157,12 @@ final readonly class PaymentTransactionRepository
         } catch (\Doctrine\DBAL\Exception\UniqueConstraintViolationException) {
             return false;
         }
+    }
+
+    /** Forget an event, so the provider's next delivery of it is processed (it came too early). */
+    public function forgetEvent(string $provider, string $eventId): void
+    {
+        $this->connection(self::EVENT_TABLE)->delete(self::EVENT_TABLE, ['provider' => $provider, 'event_id' => mb_substr($eventId, 0, 191)]);
     }
 
     public function markEventProcessed(string $provider, string $eventId, int $now, string $error = ''): void

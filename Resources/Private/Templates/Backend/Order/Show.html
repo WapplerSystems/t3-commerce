@@ -453,9 +453,17 @@
                         <f:for each="{history}" as="entry">
                             <li class="mb-2">
                                 <small class="text-body-secondary">{entry.crdate -> f:format.date(format: 'd.m.Y H:i')} · {entry.user}</small><br>
-                                <f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:{entry.field}.{entry.old_value}" /> → <strong><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:{entry.field}.{entry.new_value}" /></strong>
-                                <f:if condition="{entry.notified}"><core:icon identifier="actions-envelope" size="small" /> <span class="visually-hidden"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:notified" /></span></f:if>
-                                <f:if condition="{entry.comment}"><br><small><f:format.nl2br>{entry.comment}</f:format.nl2br></small></f:if>
+                                <f:if condition="{entry.field} == 'note'">
+                                    <f:then>
+                                        <f:comment>a note without status change (e.g. a refund the payment provider reported)</f:comment>
+                                        <strong><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:history.note" /></strong><br><small><f:format.nl2br>{entry.comment}</f:format.nl2br></small>
+                                    </f:then>
+                                    <f:else>
+                                        <f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:{entry.field}.{entry.old_value}" /> → <strong><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:{entry.field}.{entry.new_value}" /></strong>
+                                        <f:if condition="{entry.notified}"><core:icon identifier="actions-envelope" size="small" /> <span class="visually-hidden"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:notified" /></span></f:if>
+                                        <f:if condition="{entry.comment}"><br><small><f:format.nl2br>{entry.comment}</f:format.nl2br></small></f:if>
+                                    </f:else>
+                                </f:if>
                             </li>
                         </f:for>
                         <li><small class="text-body-secondary">{order.crdate -> f:format.date(format: 'd.m.Y H:i')} · <f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:history.placed" /></small></li>

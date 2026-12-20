@@ -168,6 +168,9 @@
 			<trans-unit id="history.placed">
 				<source>Order placed</source>
 			</trans-unit>
+			<trans-unit id="history.note">
+				<source>Note</source>
+			</trans-unit>
 			<trans-unit id="notified">
 				<source>Customer informed</source>
 			</trans-unit>

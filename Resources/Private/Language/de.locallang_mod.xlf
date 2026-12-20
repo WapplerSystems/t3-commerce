@@ -223,6 +223,10 @@
 				<source>Order placed</source>
 				<target>Bestellung eingegangen</target>
 			</trans-unit>
+			<trans-unit id="history.note" approved="yes">
+				<source>Note</source>
+				<target>Hinweis</target>
+			</trans-unit>
 			<trans-unit id="notified" approved="yes">
 				<source>Customer informed</source>
 				<target>Kundin informiert</target>

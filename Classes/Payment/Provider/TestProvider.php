@@ -12,6 +12,7 @@ use WapplerSystems\Commerce\Payment\PaymentRequest;
 use WapplerSystems\Commerce\Payment\PaymentResult;
 use WapplerSystems\Commerce\Payment\PaymentTransactionRepository;
 use WapplerSystems\Commerce\Payment\RefundingProviderInterface;
+use WapplerSystems\Commerce\Payment\RefundNotice;
 use WapplerSystems\Commerce\Payment\RefundResult;
 use WapplerSystems\Commerce\Payment\WebhookNotification;
 
@@ -89,7 +90,16 @@ final readonly class TestProvider implements OnlinePaymentProviderInterface, Ref
             throw new \RuntimeException('Invalid signature');
         }
         $data = json_decode($body, true, 8, JSON_THROW_ON_ERROR);
-        return new WebhookNotification((string)$data['id'], (string)$data['type'], (string)$data['reference'], (string)$data['status'], $body);
+        $refund = is_array($data['refund'] ?? null) ? new RefundNotice(
+            (string)$data['refund']['reference'],
+            (string)$data['status'],
+            (string)$data['refund']['amount'],
+            (string)$data['refund']['currency'],
+            (bool)($data['refund']['reversal'] ?? false),
+            (string)($data['refund']['requestId'] ?? ''),
+            (int)($data['refund']['createdAt'] ?? 0),
+        ) : null;
+        return new WebhookNotification((string)$data['id'], (string)$data['type'], (string)$data['reference'], (string)$data['status'], $body, $refund);
     }
 
     /** The simulated provider-side state change of a payment page button. */
@@ -110,6 +120,20 @@ final readonly class TestProvider implements OnlinePaymentProviderInterface, Ref
     public function webhookRequest(string $url, string $reference, string $status): ServerRequestInterface
     {
         $body = json_encode(['id' => 'evt_' . bin2hex(random_bytes(8)), 'type' => 'payment.' . $status, 'reference' => $reference, 'status' => $status]);
+        return (new ServerRequest($url, 'POST'))
+            ->withHeader('X-Test-Signature', self::signature($body))
+            ->withHeader('Content-Type', 'application/json')
+            ->withBody((new StreamFactory())->createStream($body));
+    }
+
+    /**
+     * A signed refund webhook (refund or reversal of the sale $reference), as a provider sends it.
+     *
+     * @param array{reference: string, amount: string, currency: string, reversal?: bool, requestId?: string, createdAt?: int} $refund
+     */
+    public function refundWebhookRequest(string $url, string $reference, string $status, array $refund): ServerRequestInterface
+    {
+        $body = json_encode(['id' => 'evt_' . bin2hex(random_bytes(8)), 'type' => 'refund.' . $status, 'reference' => $reference, 'status' => $status, 'refund' => $refund]);
         return (new ServerRequest($url, 'POST'))
             ->withHeader('X-Test-Signature', self::signature($body))
             ->withHeader('Content-Type', 'application/json')

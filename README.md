@@ -1160,11 +1160,14 @@ developer.paypal.com (*Apps & Credentials*; sandbox for tests with the generated
 `commerce.paypal.clientId`, `commerce.paypal.secret` (better `%env(PAYPAL_SECRET)%`) and `commerce.paypal.sandbox`
 per site, then a payment method with provider "PayPal". Flow: the order is created at PayPal (amount, order number,
 `PayPal-Request-Id` for idempotency), the customer approves on PayPal's page, on return the shop captures and checks
-amount and currency of the capture before the order counts as paid. Webhooks (`<site base>_commerce/payment/webhook/paypal`,
-events `PAYMENT.CAPTURE.*` and `CHECKOUT.ORDER.APPROVED`) need `commerce.paypal.webhookId`; PayPal verifies the
-signature, unverifiable calls are refused. Without a webhook the return alone settles the payment. Credit memos
-refund online through `/v2/payments/captures/{id}/refund` (partial refunds possible, see *Credit memos*); a refund
-PayPal reports as pending is marked so on the credit memo – check it in the PayPal account.
+amount and currency of the capture before the order counts as paid. Webhooks (`<site base>_commerce/payment/webhook/paypal`)
+need `commerce.paypal.webhookId` (the id PayPal shows for the webhook); PayPal verifies the signature, unverifiable
+calls are refused. Subscribe to `PAYMENT.CAPTURE.COMPLETED`, `.DENIED`, `.PENDING`, `.REFUNDED`, `.REVERSED` and
+`CHECKOUT.ORDER.APPROVED`. Without a webhook the return alone settles the payment. Credit memos refund online through
+`/v2/payments/captures/{id}/refund` (partial refunds possible, see *Credit memos*, the request id goes along as
+`custom_id`). With webhooks, a refund PayPal first reports as pending gets its final result on the credit memo;
+without them check it in the PayPal account. Refunds made directly in the PayPal account and chargebacks
+(`REVERSED`) are recorded on the order – see *Refunds reported by the provider* below.
 
 **Online providers** implement `OnlinePaymentProviderInterface` – usually in a package of their own:
 
@@ -1175,6 +1178,20 @@ PayPal reports as pending is marked so on the credit memo – check it in the Pa
 3. The provider calls the webhook; `parseWebhook()` checks the signature and names reference and status.
 4. Optional: `RefundingProviderInterface` (`canRefund()`, `refund()` → `RefundResult::refunded/pending/failed`) makes
    the provider available for online credit memos. `refund()` must be idempotent per request id.
+5. Optional: refund and chargeback events – `parseWebhook()` returns a `WebhookNotification` with a `RefundNotice`
+   (refund id, status, amount, currency, reversal, the shop's request id if the shop started it, creation time) and
+   the sale's reference.
+
+**Refunds reported by the provider** (`RefundNoticeHandler`):
+
+- The result of a pending refund of the shop: the refund row and the credit memo become refunded or failed; a
+  failed one is noted in the order history ("pay it back by hand") and the amount can be refunded online again.
+- A refund made in the provider's account, or a chargeback: the shop gets a refund row – later online refunds
+  cannot exceed what is left – and a note in the order history. No credit memo is created (the merchant decides
+  whether the invoice must be corrected); everything refunded → payment status "refunded".
+- The shop's own refund can be reported before its credit memo is stored (the refund is requested inside that
+  database transaction). Within 15 minutes the webhook then answers 503 and the provider delivers again; later it is
+  recorded as a refund without credit memo, with a note to check the credit memos.
 
 `PaymentService` keeps one transaction row per attempt (`tx_wscommerce_payment_transaction`) and finishes it once
 with a conditional UPDATE – return and webhook arriving at the same time book the payment once; a late "failed"
@@ -1189,6 +1206,7 @@ The order is stored before the payment. The confirmation page shows paid / being
 **Test provider:** `$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['ws_commerce']['testPaymentProvider'] = true` (never in
 production) offers a payment method with provider "test": a simulated hosted payment page
 (`…/payment/test/<reference>`) to pay, pay without return (signed webhook only), fail or cancel.
+`TestProvider::refundWebhookRequest()` builds signed refund/chargeback webhooks for tests.
 
 Tables: payment methods (TCA: provider, fee fixed/percent, min/max order total, currencies, billing countries,
 customer groups), payment transactions (one row per authorize/capture/sale/refund) and webhook events with

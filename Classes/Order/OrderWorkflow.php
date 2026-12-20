@@ -186,6 +186,24 @@ final class OrderWorkflow
         return ['order' => $order, 'mailError' => $mailError];
     }
 
+    /**
+     * A note in the order history without a status change (field "note"), e.g. a refund the payment provider
+     * reported. $user 0 = system.
+     */
+    public function note(int $orderUid, string $comment, int $user = 0): void
+    {
+        $this->connectionPool->getConnectionForTable(self::HISTORY_TABLE)->insert(self::HISTORY_TABLE, [
+            'crdate' => (int)$this->context->getPropertyFromAspect('date', 'timestamp'),
+            'order_uid' => $orderUid,
+            'be_user' => $user,
+            'field' => 'note',
+            'old_value' => '',
+            'new_value' => '',
+            'comment' => mb_substr(trim($comment), 0, 2000),
+            'notified' => 0,
+        ]);
+    }
+
     /** @return list<array<string, mixed>> */
     public function findHistory(int $orderUid): array
     {

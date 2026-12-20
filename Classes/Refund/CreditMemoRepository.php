@@ -27,6 +27,20 @@ final readonly class CreditMemoRepository
         return $row === false ? null : $row;
     }
 
+    /**
+     * The final result of an online refund that the provider first reported as pending.
+     *
+     * @return int number of credit memos changed (0: no pending memo with this refund)
+     */
+    public function finishPendingRefund(string $refundReference, string $status): int
+    {
+        if ($refundReference === '') {
+            return 0;
+        }
+        return $this->connectionPool->getConnectionForTable(self::TABLE)
+            ->update(self::TABLE, ['refund_status' => $status], ['refund_reference' => $refundReference, 'refund_status' => 'pending']);
+    }
+
     public function findByUid(int $uid): ?array
     {
         $row = $this->connection()->select(['*'], self::TABLE, ['uid' => $uid])->fetchAssociative();

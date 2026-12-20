@@ -13,6 +13,7 @@ use WapplerSystems\Commerce\Payment\OnlinePaymentProviderInterface;
 use WapplerSystems\Commerce\Payment\PaymentRequest;
 use WapplerSystems\Commerce\Payment\PaymentResult;
 use WapplerSystems\Commerce\Payment\RefundingProviderInterface;
+use WapplerSystems\Commerce\Payment\RefundNotice;
 use WapplerSystems\Commerce\Payment\RefundResult;
 use WapplerSystems\Commerce\Payment\WebhookNotification;
 
@@ -25,7 +26,8 @@ use WapplerSystems\Commerce\Payment\WebhookNotification;
  *   currency against the transaction – only then "paid".
  * - parseWebhook(): signature checked by PayPal (verify-webhook-signature with commerce.paypal.webhookId);
  *   PAYMENT.CAPTURE.COMPLETED / DENIED / PENDING, and CHECKOUT.ORDER.APPROVED is captured (customer closed the
- *   browser before coming back).
+ *   browser before coming back). PAYMENT.CAPTURE.REFUNDED / REVERSED become a RefundNotice (result of a pending
+ *   refund of the shop, a refund made in the PayPal account, a chargeback) – see RefundNoticeHandler.
  * - refund(): refunds (part of) the capture of the PayPal order – the credit memo total, idempotent per request id.
  *
  * Configuration per site: commerce.paypal.clientId, .secret (better "%env(PAYPAL_SECRET)%"), .sandbox, .webhookId,
@@ -139,6 +141,9 @@ final class PaypalProvider implements OnlinePaymentProviderInterface, RefundingP
         }
         $type = (string)($event['event_type'] ?? '');
         $resource = (array)($event['resource'] ?? []);
+        if ($type === 'PAYMENT.CAPTURE.REFUNDED' || $type === 'PAYMENT.CAPTURE.REVERSED') {
+            return $this->refundNotification($config, $event, $type, $resource, $body);
+        }
         $orderId = (string)($resource['supplementary_data']['related_ids']['order_id'] ?? '');
         [$reference, $status] = match ($type) {
             'PAYMENT.CAPTURE.COMPLETED' => [$orderId, 'paid'],
@@ -153,6 +158,44 @@ final class PaypalProvider implements OnlinePaymentProviderInterface, RefundingP
             return null;
         }
         return new WebhookNotification((string)($event['id'] ?? ''), $type, $reference, $status, $body);
+    }
+
+    /**
+     * Refund or reversal of a capture. The resource is the refund; it names its capture only by link, and the capture
+     * names the PayPal order – the reference of the sale. The refund's custom_id is the shop's request id when the
+     * shop started it (refund()).
+     */
+    private function refundNotification(array $config, array $event, string $type, array $resource, string $body): ?WebhookNotification
+    {
+        $capture = '';
+        foreach ((array)($resource['links'] ?? []) as $link) {
+            if (($link['rel'] ?? '') === 'up' && preg_match('#/v2/payments/captures/([^/?]+)#', (string)($link['href'] ?? ''), $m)) {
+                $capture = $m[1];
+            }
+        }
+        $orderId = $capture !== ''
+            ? (string)($this->api($config, 'GET', '/v2/payments/captures/' . rawurlencode($capture))['supplementary_data']['related_ids']['order_id'] ?? '')
+            : '';
+        if ($orderId === '') {
+            $this->logger->warning('PayPal webhook {type} {event}: no PayPal order found for the refund {refund}', ['type' => $type, 'event' => $event['id'] ?? '', 'refund' => $resource['id'] ?? '']);
+            return null;
+        }
+        $status = match (strtoupper((string)($resource['status'] ?? 'COMPLETED'))) {
+            'COMPLETED' => 'refunded',
+            'PENDING' => 'pending',
+            default => 'failed', // FAILED, CANCELLED
+        };
+        $created = strtotime((string)($resource['create_time'] ?? ''));
+        $notice = new RefundNotice(
+            (string)($resource['id'] ?? ''),
+            $status,
+            bcadd((string)($resource['amount']['value'] ?? '0'), '0', 2),
+            strtoupper((string)($resource['amount']['currency_code'] ?? '')),
+            $type === 'PAYMENT.CAPTURE.REVERSED',
+            (string)($resource['custom_id'] ?? ''),
+            $created === false ? 0 : $created,
+        );
+        return new WebhookNotification((string)($event['id'] ?? ''), $type, $orderId, $status, $body, $notice);
     }
 
     public function canRefund(array $order, array $transaction): bool
@@ -181,6 +224,8 @@ final class PaypalProvider implements OnlinePaymentProviderInterface, RefundingP
         $response = $this->api($config, 'POST', '/v2/payments/captures/' . rawurlencode($capture) . '/refund', [
             'amount' => ['value' => self::amount($amount, $currency), 'currency_code' => strtoupper($currency)],
             'note_to_payer' => mb_substr($note, 0, 255),
+            // comes back in the refund webhook: tells a refund of the shop from one made in the PayPal account
+            'custom_id' => mb_substr($requestId, 0, 127),
         ], mb_substr($requestId, 0, 108));
         if (isset($response['_error'])) {
             return RefundResult::failed('PayPal: ' . $response['_error']);

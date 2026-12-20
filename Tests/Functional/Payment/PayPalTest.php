@@ -205,6 +205,40 @@ final class PayPalTest extends CommerceTestCase
     }
 
     #[Test]
+    public function refundWebhooks(): void
+    {
+        $site = $this->siteWithPaypal(['clientId' => 'cid', 'secret' => 'good', 'sandbox' => true, 'webhookId' => 'WH1', 'brandName' => 'Demo']);
+        $p = $this->providerForSite($site);
+        $this->api->orders['PP0'] = ['status' => 'COMPLETED', 'amount' => ['value' => '49.90', 'currency_code' => 'CHF'], 'capture' => ['value' => '49.90', 'currency_code' => 'CHF']];
+        $hook = fn(array $event) => (new ServerRequest('https://shop/_commerce/payment/webhook/paypal', 'POST'))
+            ->withAttribute('site', $site)
+            ->withHeader('PAYPAL-TRANSMISSION-ID', 't1')
+            ->withBody((new StreamFactory())->createStream(json_encode($event)));
+        $up = [['rel' => 'self', 'href' => 'https://api.sandbox.paypal.com/v2/payments/refunds/RF9'], ['rel' => 'up', 'href' => 'https://api.sandbox.paypal.com/v2/payments/captures/CAP-PP0']];
+
+        $n = $p->parseWebhook($hook(['id' => 'WH-R1', 'event_type' => 'PAYMENT.CAPTURE.REFUNDED', 'resource' => [
+            'id' => 'RF9', 'status' => 'COMPLETED', 'amount' => ['value' => '10.5', 'currency_code' => 'CHF'],
+            'custom_id' => 'wsc-refund-1-GS-1-10.50', 'create_time' => '2026-12-20T10:00:00Z', 'links' => $up,
+        ]]));
+        self::assertSame(
+            ['PP0', 'refunded', 'RF9', '10.50', 'CHF', false, true, strtotime('2026-12-20T10:00:00Z')],
+            [$n?->reference, $n?->status, $n?->refund?->reference, $n?->refund?->amount, $n?->refund?->currency, $n?->refund?->reversal, $n?->refund?->startedByShop(), $n?->refund?->createdAt],
+            'refund completed: the sale is found through the capture, request id of the shop recognized'
+        );
+
+        $n = $p->parseWebhook($hook(['id' => 'WH-R2', 'event_type' => 'PAYMENT.CAPTURE.REFUNDED', 'resource' => ['id' => 'RF10', 'status' => 'PENDING', 'amount' => ['value' => '3.00', 'currency_code' => 'CHF'], 'links' => $up]]));
+        self::assertSame(['pending', false], [$n?->refund?->status, $n?->refund?->startedByShop()], 'pending refund made in the PayPal account');
+
+        $n = $p->parseWebhook($hook(['id' => 'WH-R3', 'event_type' => 'PAYMENT.CAPTURE.REVERSED', 'resource' => ['id' => 'RV1', 'status' => 'COMPLETED', 'amount' => ['value' => '49.90', 'currency_code' => 'CHF'], 'links' => $up]]));
+        self::assertSame(['PP0', 'refunded', true], [$n?->reference, $n?->refund?->status, $n?->refund?->reversal], 'reversal (chargeback)');
+
+        $n = $p->parseWebhook($hook(['id' => 'WH-R4', 'event_type' => 'PAYMENT.CAPTURE.REFUNDED', 'resource' => ['id' => 'RF11', 'status' => 'FAILED', 'amount' => ['value' => '1.00', 'currency_code' => 'CHF'], 'links' => $up]]));
+        self::assertSame('failed', $n?->refund?->status, 'failed refund');
+
+        self::assertNull($p->parseWebhook($hook(['id' => 'WH-R5', 'event_type' => 'PAYMENT.CAPTURE.REFUNDED', 'resource' => ['id' => 'RF12', 'amount' => ['value' => '1.00', 'currency_code' => 'CHF']]])), 'no capture link → ignored (logged)');
+    }
+
+    #[Test]
     public function refundHandling(): void
     {
         $site = $this->siteWithPaypal(['clientId' => 'cid', 'secret' => 'good', 'sandbox' => true, 'webhookId' => 'WH1', 'brandName' => 'Demo']);
@@ -238,7 +272,7 @@ final class PayPalTest extends CommerceTestCase
         self::assertSame(['refunded', 'RF0'], [$rr->status, $rr->reference], 'partial refund → refunded, refund id');
 
         $rb = $this->api->refunds['wsc-refund-1-GS-1-10.50']['body'];
-        self::assertSame([['value' => '10.50', 'currency_code' => 'CHF'], 'Credit memo GS-1'], [$rb['amount'], $rb['note_to_payer']], 'refund body: amount, note, on the capture of the order');
+        self::assertSame([['value' => '10.50', 'currency_code' => 'CHF'], 'Credit memo GS-1', 'wsc-refund-1-GS-1-10.50'], [$rb['amount'], $rb['note_to_payer'], $rb['custom_id']], 'refund body: amount, note, request id as custom_id (comes back in the webhook), on the capture of the order');
 
         $rr2 = $p->refund($ord, $sale, '10.5', 'CHF', 'wsc-refund-1-GS-1-10.50', 'Credit memo GS-1');
         self::assertSame(['RF0', 1], [$rr2->reference, count($this->api->refunds)], 'same request id → same refund, no second payout');
@@ -342,6 +376,11 @@ final class PayPalSimulator
                 $this->refunds[$rid] = ['order' => $m[1], 'value' => (float)$b['amount']['value'], 'body' => $b, 'id' => 'RF' . count($this->refunds)];
             }
             return $json(201, ['id' => $this->refunds[$rid]['id'], 'status' => $this->refundStatus, 'status_details' => $this->refundStatus === 'PENDING' ? ['reason' => 'ECHECK'] : null]);
+        }
+        if (preg_match('#^/v2/payments/captures/CAP-([^/]+)$#', $path, $m) && $method === 'GET') {
+            return isset($this->orders[$m[1]])
+                ? $json(200, ['id' => 'CAP-' . $m[1], 'status' => 'REFUNDED', 'supplementary_data' => ['related_ids' => ['order_id' => $m[1]]]])
+                : $json(404, ['name' => 'RESOURCE_NOT_FOUND']);
         }
         if ($path === '/v1/notifications/verify-webhook-signature') {
             return $json(200, ['verification_status' => $this->verify]);
