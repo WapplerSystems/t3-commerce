@@ -39,6 +39,18 @@ final class PaymentMethodRepository extends MethodRecordRepository
         ));
     }
 
+    /**
+     * All visible payment methods of the storage folders in the current language, ordered like in the backend – without
+     * the checkout's limits (country, shipping method, total, customer group), for lists such as a footer.
+     *
+     * @param list<int> $storagePids
+     * @return list<array<string, mixed>>
+     */
+    public function findListed(array $storagePids): array
+    {
+        return $this->findVisible(self::TABLE, $storagePids);
+    }
+
     /** Fee of the method: fixed, or a percentage of goods + shipping. */
     public static function fee(array $method, Amount $total): Amount
     {

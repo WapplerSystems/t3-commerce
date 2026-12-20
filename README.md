@@ -1183,8 +1183,21 @@ minutes or unsigned calls are refused. Events: `checkout.session.completed`, `.a
 `charge.refund.updated`) and `charge.dispute.created`. Credit memos refund online through `/v1/refunds` (partial
 refunds possible, the request id is the idempotency key and goes along in the refund's metadata). Refunds made in the
 Stripe dashboard and disputes are recorded on the order – see *Refunds reported by the provider* below. Locally,
-`stripe listen --forward-to https://<site>/_commerce/payment/webhook/stripe` forwards test webhooks without a public
-URL and prints the signing secret to use.
+`stripe listen --events checkout.session.completed,refund.created,… --forward-to https://<site>/_commerce/payment/webhook/stripe`
+forwards test webhooks without a public URL (since CLI 1.57 the events must be named) and prints the signing secret
+to use; `STRIPE_API_KEY` with the test key spares `stripe login`.
+
+**Listing the payment methods** (footer, info page): `{commerce:paymentMethods()}` returns the visible payment
+methods of the site's storage folders in the page's language – `uid`, `title`, `description`, `provider` – without
+those whose provider cannot take a payment here (PayPal or Stripe without access data, a provider that does not take
+the shop currency). Limits only the checkout knows (countries, shipping methods, order total, customer groups) do not
+hide a method: the list says what the shop accepts at all.
+
+```html
+<html xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:variable name="paymentMethods" value="{commerce:paymentMethods()}" />
+<ul><f:for each="{paymentMethods}" as="method"><li>{method.title}</li></f:for></ul>
+```
 
 **Online providers** implement `OnlinePaymentProviderInterface` – usually in a package of their own:
 
