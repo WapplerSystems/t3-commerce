@@ -85,9 +85,9 @@ final class PayPalTest extends CommerceTestCase
 
         $r = $p->start($this->paymentRequest('49.90'));
         self::assertSame(
-            ['https://www.sandbox.paypal.com/checkoutnow?token=PP0', 'PP0', 'pending'],
+            ['https://www.sandbox.paypal.com/checkoutnow?token=PP0#', 'PP0', 'pending'],
             [$r->redirectUrl, $r->reference, $r->paymentStatus],
-            'start: redirect to payer-action, reference = PayPal order id'
+            'start: redirect to payer-action (empty fragment: the checkout form anchor must not follow), reference = PayPal order id'
         );
 
         $body = $this->api->orders['PP0']['body'];
@@ -143,6 +143,34 @@ final class PayPalTest extends CommerceTestCase
 
         $p->start($this->paymentRequest('1200.00', 'JPY'));
         self::assertSame('1200', $this->api->orders['PP5']['amount']['value'], 'JPY without decimals');
+
+        // a payment method standing for a local method PayPal processes: that payment source instead of the PayPal login
+        $billing = ['site' => 'main', 'billing_first_name' => 'Anna', 'billing_last_name' => 'Huber', 'billing_company' => '', 'billing_country' => 'at'];
+        $eps = new PaymentRequest($billing, 20, '25.80', 'EUR', 'DEMO-2', 'a@b.c', 'de', 'https://shop/return/y', 'https://shop/cancel/y', 'https://shop/webhook/paypal', ['eps']);
+        $r = $p->start($eps);
+        $body = $this->api->orders[$r->reference]['body'];
+        self::assertSame(['eps'], array_keys($body['payment_source']), 'eps as payment source, no PayPal login');
+        self::assertSame(['Anna Huber', 'AT', 'https://shop/return/y', 'https://shop/cancel/y', 'ORDER_COMPLETE_ON_PAYMENT_APPROVAL'], [
+            $body['payment_source']['eps']['name'], $body['payment_source']['eps']['country_code'],
+            $body['payment_source']['eps']['experience_context']['return_url'], $body['payment_source']['eps']['experience_context']['cancel_url'],
+            $body['processing_instruction'],
+        ], 'account holder and country from the billing address, return URLs, PayPal completes the order on approval');
+        self::assertArrayNotHasKey('email', $body['payment_source']['eps'], 'e-mail only where the method needs it');
+        self::assertArrayNotHasKey('shipping_preference', $body['payment_source']['eps']['experience_context'], 'PayPal-wallet options stay out');
+
+        $blik = new PaymentRequest(['site' => 'main', 'billing_first_name' => '', 'billing_last_name' => '', 'billing_company' => 'Firma Sp. z o.o.', 'billing_country' => 'PL'], 21, '100.00', 'PLN', 'DEMO-3', 'k@b.c', 'pl', 'https://shop/return/z', 'https://shop/cancel/z', 'https://shop/webhook/paypal', ['blik']);
+        $r = $p->start($blik);
+        self::assertSame(['Firma Sp. z o.o.', 'k@b.c'], [$this->api->orders[$r->reference]['body']['payment_source']['blik']['name'], $this->api->orders[$r->reference]['body']['payment_source']['blik']['email']], 'company as holder without a name; BLIK gets the e-mail');
+
+        // completed by PayPal on approval: the return check reads COMPLETED without a capture call
+        $this->api->orders[$r->reference]['status'] = 'COMPLETED';
+        $this->api->orders[$r->reference]['capture'] = ['value' => '100.00', 'currency_code' => 'PLN'];
+        $captures = count(array_filter($this->api->calls, fn($c) => str_ends_with($c[1], '/capture')));
+        self::assertSame('paid', $p->verify(['reference' => $r->reference, 'amount' => '100.0000', 'currency' => 'PLN'], $siteReq), 'completed on approval → paid');
+        self::assertSame($captures, count(array_filter($this->api->calls, fn($c) => str_ends_with($c[1], '/capture'))), 'no capture for an order PayPal completed itself');
+
+        $r = $p->start(new PaymentRequest($billing, 22, '5.00', 'EUR', 'DEMO-4', 'a@b.c', 'de', 'https://shop/return/w', 'https://shop/cancel/w', 'https://shop/webhook/paypal', ['card']));
+        self::assertSame(['paypal'], array_keys($this->api->orders[$r->reference]['body']['payment_source']), 'a name PayPal does not process here → the normal PayPal checkout');
 
         $oauthCalls = count(array_filter($this->api->calls, fn($c) => $c[1] === '/v1/oauth2/token'));
         self::assertSame(1, $oauthCalls, 'token reused: one oauth call for all requests of the provider');

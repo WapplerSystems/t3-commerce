@@ -28,7 +28,10 @@ final readonly class PaymentResult
 
     public static function redirect(string $url, string $reference = ''): self
     {
-        return new self('pending', $url, '', $reference);
+        // A redirect without a fragment inherits the one of the request (RFC 9110 10.2.2) – the checkout form posts to
+        // "…#commerceCheckout", and hash-routed payment pages (PayPal's pages for eps, Bancontact …) then never load.
+        // An empty fragment ends the inheritance.
+        return new self('pending', str_contains($url, '#') ? $url : $url . '#', '', $reference);
     }
 
     public static function failed(string $message): self

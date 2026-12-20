@@ -19,6 +19,8 @@ use WapplerSystems\Commerce\Payment\PaymentService;
 /**
  * Cancels orders of online payment methods that were never paid (payment canceled, failed or abandoned): the stock
  * goes back, a coupon use is released. Run it hourly in the scheduler; the confirmation page offers a retry until then.
+ * Each order is first checked with the provider: paid meanwhile (a webhook got lost) or still on its way (SEPA debit)
+ * keeps it.
  */
 #[AsCommand(name: 'wscommerce:payment:expire', description: 'Cancels unpaid orders of online payment methods after a waiting time')]
 final class PaymentExpireCommand extends Command
@@ -42,7 +44,7 @@ final class PaymentExpireCommand extends Command
         $hours = max(1, (int)$input->getOption('hours'));
         $qb = $this->connectionPool->getQueryBuilderForTable(OrderRepository::TABLE);
         $qb->getRestrictions()->removeAll()->add(new DeletedRestriction());
-        $rows = $qb->select('uid', 'order_number', 'payment_provider')->from(OrderRepository::TABLE)
+        $rows = $qb->select('uid', 'order_number', 'payment_provider', 'site')->from(OrderRepository::TABLE)
             ->where(
                 $qb->expr()->in('payment_status', $qb->createNamedParameter(['pending', 'failed'], \Doctrine\DBAL\ArrayParameterType::STRING)),
                 $qb->expr()->eq('status', $qb->createNamedParameter('new')),
@@ -55,7 +57,12 @@ final class PaymentExpireCommand extends Command
                 continue; // invoice, prepayment, cash: unpaid is normal
             }
             if ($input->getOption('dry-run')) {
-                $output->writeln('would cancel ' . $row['order_number']);
+                $output->writeln('would cancel ' . $row['order_number'] . ' (unless the provider reports it paid or on its way)');
+                continue;
+            }
+            $check = $this->payments->checkBeforeExpiry($row);
+            if ($check !== 'unpaid') {
+                $output->writeln(sprintf('%s: %s', $row['order_number'], $check === 'paid' ? 'paid meanwhile (missed webhook), kept' : 'payment on its way, kept'));
                 continue;
             }
             try {

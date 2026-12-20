@@ -9,6 +9,7 @@ use Psr\Log\LoggerInterface;
 use TYPO3\CMS\Core\Http\RequestFactory;
 use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Site\SiteFinder;
+use WapplerSystems\Commerce\Payment\DelayedPaymentProviderInterface;
 use WapplerSystems\Commerce\Payment\OnlinePaymentProviderInterface;
 use WapplerSystems\Commerce\Payment\PaymentRequest;
 use WapplerSystems\Commerce\Payment\PaymentResult;
@@ -35,7 +36,7 @@ use WapplerSystems\Commerce\Payment\WebhookNotification;
  * Configuration per site: commerce.stripe.secretKey (better "%env(STRIPE_SECRET_KEY)%"; sk_test_… = test mode),
  * .webhookSecret (whsec_…). Webhook URL to register at Stripe: <site base>_commerce/payment/webhook/stripe
  */
-final class StripeProvider implements OnlinePaymentProviderInterface, RefundingProviderInterface
+final class StripeProvider implements OnlinePaymentProviderInterface, RefundingProviderInterface, DelayedPaymentProviderInterface
 {
     public const IDENTIFIER = 'stripe';
     private const API = 'https://api.stripe.com';
@@ -119,6 +120,17 @@ final class StripeProvider implements OnlinePaymentProviderInterface, RefundingP
         }
         $session = $this->api($config, 'GET', '/v1/checkout/sessions/' . rawurlencode((string)$transaction['reference']));
         return $this->sessionStatus($session, (string)$transaction['amount'], (string)$transaction['currency']);
+    }
+
+    /** Session completed but not paid yet: a delayed method (SEPA debit …) – the outcome comes with async_payment_*. */
+    public function isProcessing(array $transaction, Site $site): bool
+    {
+        $config = $this->config($site);
+        if ($config === null || (string)$transaction['reference'] === '') {
+            return false;
+        }
+        $session = $this->api($config, 'GET', '/v1/checkout/sessions/' . rawurlencode((string)$transaction['reference']));
+        return ($session['status'] ?? '') === 'complete' && ($session['payment_status'] ?? '') === 'unpaid';
     }
 
     public function parseWebhook(ServerRequestInterface $request): ?WebhookNotification

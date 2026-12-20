@@ -91,7 +91,7 @@ final class StripeTest extends CommerceTestCase
     {
         $p = $this->configured();
         $r = $p->start($this->paymentRequest('49.90'));
-        self::assertSame(['pending', 'https://checkout.stripe.com/c/pay/cs_test_0', 'cs_test_0'], [$r->paymentStatus, $r->redirectUrl, $r->reference], 'redirect to the hosted page, session id = reference');
+        self::assertSame(['pending', 'https://checkout.stripe.com/c/pay/cs_test_0#', 'cs_test_0'], [$r->paymentStatus, $r->redirectUrl, $r->reference], 'redirect to the hosted page, session id = reference');
         $sent = $this->api->sessions['cs_test_0']['body'];
         self::assertSame(['payment', '4990', 'eur', 'DEMO-1', 'https://shop/return/x', 'https://shop/cancel/x', 'a@b.c', 'de', '7'], [
             $sent['mode'], $sent['line_items'][0]['price_data']['unit_amount'], $sent['line_items'][0]['price_data']['currency'],
@@ -102,8 +102,11 @@ final class StripeTest extends CommerceTestCase
         self::assertSame(['Bearer sk_test_good', 'wsc-order-7'], [$this->api->sessions['cs_test_0']['auth'], $this->api->sessions['cs_test_0']['idempotency']], 'secret key as bearer, idempotent per transaction');
 
         self::assertSame('pending', $p->verify($this->transaction('cs_test_0'), $this->returnRequest()), 'open session → pending');
+        self::assertFalse($p->isProcessing($this->transaction('cs_test_0'), $this->siteWithStripe(['secretKey' => 'sk_test_good'])), 'open session = customer has not paid → may expire');
         $this->api->sessions['cs_test_0']['status'] = 'complete';
         self::assertSame('pending', $p->verify($this->transaction('cs_test_0'), $this->returnRequest()), 'complete but unpaid (SEPA debit) → pending');
+        $stripeSite = $this->siteWithStripe(['secretKey' => 'sk_test_good']);
+        self::assertTrue($p->isProcessing($this->transaction('cs_test_0'), $stripeSite), 'complete but unpaid → on its way, must not expire');
         $this->api->sessions['cs_test_0']['payment_status'] = 'paid';
         self::assertSame('paid', $p->verify($this->transaction('cs_test_0'), $this->returnRequest()), 'complete and paid → paid');
         self::assertSame('failed', $p->verify($this->transaction('cs_test_0', '50.00'), $this->returnRequest()), 'other amount than the transaction → failed');

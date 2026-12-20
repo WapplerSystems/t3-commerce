@@ -7,6 +7,8 @@ namespace WapplerSystems\Commerce\Payment\Provider;
 use Psr\Http\Message\ServerRequestInterface;
 use TYPO3\CMS\Core\Http\ServerRequest;
 use TYPO3\CMS\Core\Http\StreamFactory;
+use TYPO3\CMS\Core\Site\Entity\Site;
+use WapplerSystems\Commerce\Payment\DelayedPaymentProviderInterface;
 use WapplerSystems\Commerce\Payment\OnlinePaymentProviderInterface;
 use WapplerSystems\Commerce\Payment\PaymentRequest;
 use WapplerSystems\Commerce\Payment\PaymentResult;
@@ -25,7 +27,7 @@ use WapplerSystems\Commerce\Payment\WebhookNotification;
  * Only available with $GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['ws_commerce']['testPaymentProvider'] = true –
  * never in production.
  */
-final readonly class TestProvider implements OnlinePaymentProviderInterface, RefundingProviderInterface
+final readonly class TestProvider implements OnlinePaymentProviderInterface, RefundingProviderInterface, DelayedPaymentProviderInterface
 {
     public const IDENTIFIER = 'test';
 
@@ -81,6 +83,12 @@ final readonly class TestProvider implements OnlinePaymentProviderInterface, Ref
             'failed' => 'failed',
             default => 'pending',
         };
+    }
+
+    /** State "processing": approved by the customer, the money is on its way (like a SEPA debit). */
+    public function isProcessing(array $transaction, Site $site): bool
+    {
+        return ($this->payload($transaction)['state'] ?? '') === 'processing';
     }
 
     public function parseWebhook(ServerRequestInterface $request): ?WebhookNotification

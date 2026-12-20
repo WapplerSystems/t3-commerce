@@ -1172,6 +1172,15 @@ calls are refused. Subscribe to `PAYMENT.CAPTURE.COMPLETED`, `.DENIED`, `.PENDIN
 without them check it in the PayPal account. Refunds made directly in the PayPal account and chargebacks
 (`REVERSED`) are recorded on the order – see *Refunds reported by the provider* below.
 
+Local payment methods PayPal processes – eps, Bancontact, BLIK, Przelewy24, iDEAL, MyBank – each become a payment
+method of their own: provider "PayPal", *Payment methods at the provider* set to `eps` (`bancontact`, `blik`, `p24`,
+`ideal`, `mybank`). The order then goes to PayPal with that payment source instead of the PayPal login, the customer
+confirms at the bank, and PayPal completes the order on approval (no capture step). Account holder and country come
+from the billing address, BLIK and Przelewy24 also get the e-mail. Set the currency condition (EUR; BLIK and
+Przelewy24: PLN) and usually the country. Which methods work depends on the PayPal account (in the sandbox: eps,
+Bancontact, BLIK, Przelewy24). The completion often arrives a moment after the customer is back – with webhooks the
+order becomes paid by itself.
+
 **Stripe** (built in, provider `stripe`): Stripe Checkout, the hosted payment page. Set `commerce.stripe.secretKey`
 per site (better `%env(STRIPE_SECRET_KEY)%`; a `sk_test_…` key is test mode with test cards, `sk_live_…` is live),
 then a payment method with provider "Stripe". Which methods the customer sees (cards, SEPA debit, Klarna, Apple Pay,
@@ -1238,6 +1247,8 @@ through `OrderWorkflow::changeBySystem()` (lock, allowed transitions, history, e
 The order is stored before the payment. The confirmation page shows paid / being checked / not completed, with
 "pay now" for a new attempt (`POST …/retry/<order token>`, same origin only; an open attempt is checked first).
 `wscommerce:payment:expire --hours=24` (scheduler, hourly) cancels unpaid online orders – stock and coupon uses go back.
+Each order is checked with the provider first: paid meanwhile (a webhook got lost) makes it paid, a payment still on
+its way (SEPA debit, a PayPal capture under review) keeps it; if the provider cannot be reached, the next run asks again.
 
 **Test provider:** `$GLOBALS['TYPO3_CONF_VARS']['EXTENSIONS']['ws_commerce']['testPaymentProvider'] = true` (never in
 production) offers a payment method with provider "test": a simulated hosted payment page

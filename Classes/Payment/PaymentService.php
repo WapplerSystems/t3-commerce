@@ -7,7 +7,9 @@ namespace WapplerSystems\Commerce\Payment;
 use Psr\Http\Message\ServerRequestInterface;
 use Psr\Log\LoggerInterface;
 use TYPO3\CMS\Core\Context\Context;
+use TYPO3\CMS\Core\Http\ServerRequest;
 use TYPO3\CMS\Core\Site\Entity\Site;
+use TYPO3\CMS\Core\Site\SiteFinder;
 use WapplerSystems\Commerce\Order\Exception\OrderTransitionException;
 use WapplerSystems\Commerce\Order\OrderRepository;
 use WapplerSystems\Commerce\Order\OrderWorkflow;
@@ -34,6 +36,7 @@ final readonly class PaymentService
         private LoggerInterface $logger,
         private RefundNoticeHandler $refundNotices,
         private PaymentMethodRepository $paymentMethods,
+        private SiteFinder $siteFinder,
     ) {}
 
     /**
@@ -84,6 +87,37 @@ final readonly class PaymentService
             $this->finishTransaction($transaction, $status, 'return');
         }
         return $this->orders->findByUid((int)$order['uid']);
+    }
+
+    /**
+     * Before an unpaid online order expires: ask the provider once more. A lost webhook would otherwise cancel an order
+     * the customer has paid, and a SEPA debit still on its way would be canceled after a day.
+     *
+     * @param array<string, mixed> $order
+     * @return 'paid'|'processing'|'unpaid' unpaid = may be canceled
+     */
+    public function checkBeforeExpiry(array $order): string
+    {
+        $transaction = $this->transactions->findLatestForOrder((int)$order['uid']);
+        $provider = $transaction !== null ? $this->online((string)$transaction['provider']) : null;
+        if ($transaction === null || $provider === null || $transaction['status'] !== 'pending') {
+            return 'unpaid';
+        }
+        try {
+            $site = $this->siteFinder->getSiteByIdentifier((string)$order['site']);
+            $status = $provider->verify($transaction, (new ServerRequest((string)$site->getBase()))->withAttribute('site', $site));
+            $this->finishTransaction($transaction, $status, 'expiry check');
+            if ((($this->orders->findByUid((int)$order['uid']) ?? [])['payment_status'] ?? '') === 'paid') {
+                return 'paid';
+            }
+            return $status === 'pending' && $provider instanceof DelayedPaymentProviderInterface && $provider->isProcessing($transaction, $site)
+                ? 'processing'
+                : 'unpaid';
+        } catch (\Throwable $e) {
+            // provider not reachable: do not cancel on a guess, the next run asks again
+            $this->logger->warning('Order {number}: payment check before expiry failed: {message}', ['number' => $order['order_number'], 'message' => $e->getMessage()]);
+            return 'processing';
+        }
     }
 
     /** The customer left the payment page with "cancel". @return array<string, mixed>|null the order */

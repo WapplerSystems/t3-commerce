@@ -9,6 +9,7 @@ use Psr\Log\LoggerInterface;
 use TYPO3\CMS\Core\Http\RequestFactory;
 use TYPO3\CMS\Core\Site\Entity\Site;
 use TYPO3\CMS\Core\Site\SiteFinder;
+use WapplerSystems\Commerce\Payment\DelayedPaymentProviderInterface;
 use WapplerSystems\Commerce\Payment\OnlinePaymentProviderInterface;
 use WapplerSystems\Commerce\Payment\PaymentRequest;
 use WapplerSystems\Commerce\Payment\PaymentResult;
@@ -30,13 +31,20 @@ use WapplerSystems\Commerce\Payment\WebhookNotification;
  *   refund of the shop, a refund made in the PayPal account, a chargeback) – see RefundNoticeHandler.
  * - refund(): refunds (part of) the capture of the PayPal order – the credit memo total, idempotent per request id.
  *
+ * - A payment method may stand for one local payment method PayPal processes (provider_methods: bancontact, blik, eps,
+ *   ideal, mybank, p24): the order then carries that payment source instead of "paypal", the customer is sent to the
+ *   bank's page and PayPal completes the order on approval (ORDER_COMPLETE_ON_PAYMENT_APPROVAL) – no capture call, the
+ *   return check and webhooks see a COMPLETED order. Which of them work depends on the PayPal account.
+ *
  * Configuration per site: commerce.paypal.clientId, .secret (better "%env(PAYPAL_SECRET)%"), .sandbox, .webhookId,
  * .brandName. Webhook URL to register at PayPal: <site base>_commerce/payment/webhook/paypal
  */
-final class PaypalProvider implements OnlinePaymentProviderInterface, RefundingProviderInterface
+final class PaypalProvider implements OnlinePaymentProviderInterface, RefundingProviderInterface, DelayedPaymentProviderInterface
 {
     public const IDENTIFIER = 'paypal';
     private const ZERO_DECIMAL = ['HUF', 'JPY', 'TWD'];
+    /** Local payment methods via PayPal with a redirect to the bank (Orders API payment sources); blik and p24 need the e-mail */
+    public const ALTERNATIVE_METHODS = ['bancontact', 'blik', 'eps', 'ideal', 'mybank', 'p24'];
     private const CURRENCIES = ['AUD', 'BRL', 'CAD', 'CNY', 'CZK', 'DKK', 'EUR', 'HKD', 'HUF', 'ILS', 'JPY', 'MYR', 'MXN', 'TWD', 'NZD', 'NOK', 'PHP', 'PLN', 'GBP', 'SGD', 'SEK', 'CHF', 'THB', 'USD'];
 
     /** @var array<string, array{token: string, expires: int}> */
@@ -95,6 +103,21 @@ final class PaypalProvider implements OnlinePaymentProviderInterface, RefundingP
                 'brand_name' => $config['brandName'] !== '' ? mb_substr($config['brandName'], 0, 127) : null,
             ])]],
         ];
+        $alternative = array_values(array_intersect($request->providerMethods, self::ALTERNATIVE_METHODS))[0] ?? null;
+        if ($alternative !== null) {
+            $context = $body['payment_source']['paypal']['experience_context'];
+            unset($context['user_action'], $context['shipping_preference']);
+            $order = $request->order;
+            $name = trim((string)($order['billing_first_name'] ?? '') . ' ' . (string)($order['billing_last_name'] ?? ''));
+            $body['payment_source'] = [$alternative => array_filter([
+                // the account holder as the bank shows it; the company when the order has no person's name
+                'name' => mb_substr($name !== '' ? $name : (string)($order['billing_company'] ?? ''), 0, 300),
+                'country_code' => strtoupper((string)($order['billing_country'] ?? '')),
+                'email' => in_array($alternative, ['blik', 'p24'], true) && $request->email !== '' ? $request->email : null,
+                'experience_context' => $context,
+            ], static fn($value) => $value !== null && $value !== '')];
+            $body['processing_instruction'] = 'ORDER_COMPLETE_ON_PAYMENT_APPROVAL';
+        }
         $response = $this->api($config, 'POST', '/v2/checkout/orders', $body, 'wsc-order-' . $request->transactionUid);
         $approve = '';
         foreach ($response['links'] ?? [] as $link) {
@@ -116,6 +139,18 @@ final class PaypalProvider implements OnlinePaymentProviderInterface, RefundingP
             return 'pending';
         }
         return $this->settle($config, (string)$transaction['reference'], (string)$transaction['amount'], (string)$transaction['currency']);
+    }
+
+    /** Approved and captured, but the capture is still pending (e-check, review) – PAYMENT.CAPTURE.COMPLETED follows. */
+    public function isProcessing(array $transaction, Site $site): bool
+    {
+        $config = $this->config($site);
+        if ($config === null || (string)$transaction['reference'] === '') {
+            return false;
+        }
+        $order = $this->api($config, 'GET', '/v2/checkout/orders/' . rawurlencode((string)$transaction['reference']));
+        return ($order['status'] ?? '') === 'COMPLETED'
+            && ($order['purchase_units'][0]['payments']['captures'][0]['status'] ?? '') === 'PENDING';
     }
 
     public function parseWebhook(ServerRequestInterface $request): ?WebhookNotification

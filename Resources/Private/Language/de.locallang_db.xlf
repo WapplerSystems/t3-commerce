@@ -623,12 +623,12 @@
 				<target>Leer = alle</target>
 			</trans-unit>
 			<trans-unit id="paymentmethod.provider_methods" approved="yes">
-				<source>Stripe payment methods</source>
-				<target>Stripe-Zahlarten</target>
+				<source>Payment methods at the provider</source>
+				<target>Zahlarten beim Anbieter</target>
 			</trans-unit>
 			<trans-unit id="paymentmethod.provider_methods.description" approved="yes">
-				<source>Only these methods on Stripe's payment page, comma-separated Stripe type names – e.g. wero for a "Wero" payment method, card for credit cards only. Empty = every method enabled in the Stripe Dashboard. Wero takes euros only: set the currency condition to EUR.</source>
-				<target>Nur diese Zahlarten auf der Stripe-Bezahlseite, kommagetrennt mit Stripes Typnamen – z. B. wero für eine Zahlart „Wero“, card nur für Kreditkarten. Leer = alle im Stripe-Dashboard aktivierten Zahlarten. Wero nimmt nur Euro: Bedingung Währung auf EUR setzen.</target>
+				<source>Stripe: only these methods on Stripe's payment page, comma-separated Stripe type names – e.g. wero for a "Wero" payment method, card for cards only; empty = every method enabled in the Stripe Dashboard. PayPal: one local method PayPal processes instead of the PayPal login – bancontact, blik, eps, ideal, mybank or p24. Mind the currency of the method (Wero, eps, Bancontact, iDEAL: EUR; BLIK, Przelewy24: PLN) and set the currency condition.</source>
+				<target>Stripe: nur diese Zahlarten auf der Stripe-Bezahlseite, kommagetrennt mit Stripes Typnamen – z. B. wero für eine Zahlart „Wero“, card nur für Karten; leer = alle im Stripe-Dashboard aktivierten. PayPal: eine lokale Zahlart, die PayPal abwickelt, statt des PayPal-Logins – bancontact, blik, eps, ideal, mybank oder p24. Auf die Währung achten (Wero, eps, Bancontact, iDEAL: EUR; BLIK, Przelewy24: PLN) und die Bedingung Währung setzen.</target>
 			</trans-unit>
 			<trans-unit id="paymentmethod.currencies" approved="yes">
 				<source>Currencies</source>
