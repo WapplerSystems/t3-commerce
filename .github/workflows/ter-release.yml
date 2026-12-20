@@ -1,0 +1,85 @@
+# Publishes a release to the TYPO3 Extension Repository (extensions.typo3.org) when a version tag is pushed,
+# e.g. `git tag 0.2.0 && git push origin 0.2.0`. Before tagging, set the same version in ext_emconf.php and in
+# composer.json (extra.typo3/cms.version) – the check below stops the release otherwise.
+#
+# Repository secret: TYPO3_API_TOKEN – an access token of the extension key owner with the scope
+# "extension:publish" (extensions.typo3.org → My account → Access tokens), limited to ws_commerce.
+# The extension key ws_commerce must be registered in the TER before the first release.
+name: TER release
+
+on:
+  push:
+    tags:
+      - '[0-9]+.[0-9]+.[0-9]+'
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to (re-)publish to the TER, e.g. 0.2.0 (the tag must exist)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ter-release
+  cancel-in-progress: false
+
+jobs:
+  ter-release:
+    name: Publish to TER
+    runs-on: ubuntu-latest
+    env:
+      TYPO3_EXTENSION_KEY: ws_commerce
+      REPOSITORY_URL: https://github.com/WapplerSystems/t3-commerce
+      TYPO3_API_TOKEN: ${{ secrets.TYPO3_API_TOKEN }}
+
+    steps:
+      - name: Resolve version
+        id: version
+        run: |
+          VERSION="${{ inputs.version || github.ref_name }}"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::'$VERSION' is no version (x.y.z)"; exit 1
+          fi
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout the tag
+        uses: actions/checkout@v6
+        with:
+          ref: refs/tags/${{ steps.version.outputs.version }}
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: intl, mbstring, xml, zip, curl, bcmath
+          tools: composer:v2
+
+      - name: Versions in ext_emconf.php and composer.json match the tag
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          EMCONF=$(php -r '$_EXTKEY = "ws_commerce"; include "ext_emconf.php"; echo $EM_CONF[$_EXTKEY]["version"];')
+          COMPOSER=$(php -r 'echo json_decode(file_get_contents("composer.json"), true)["extra"]["typo3/cms"]["version"] ?? "";')
+          echo "tag ${VERSION}, ext_emconf.php ${EMCONF}, composer.json ${COMPOSER}"
+          if [ "$EMCONF" != "$VERSION" ] || { [ -n "$COMPOSER" ] && [ "$COMPOSER" != "$VERSION" ]; }; then
+            echo "::error::set version ${VERSION} in ext_emconf.php and composer.json before tagging"; exit 1
+          fi
+
+      - name: PHP syntax of the released files (lowest supported PHP)
+        run: find Classes Configuration ext_*.php -name '*.php' -print0 | xargs -0 -n1 -P4 php -l > /dev/null
+
+      - name: Install typo3/tailor
+        run: |
+          composer global require --no-progress typo3/tailor:^1.6
+          echo "$(composer -q global config home)/vendor/bin" >> "$GITHUB_PATH"
+
+      - name: Publish ${{ steps.version.outputs.version }} to TER
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+        run: |
+          tailor ter:publish \
+            --artefact "${REPOSITORY_URL}/archive/refs/tags/${VERSION}.zip" \
+            --comment "Released version ${VERSION} of EXT:${TYPO3_EXTENSION_KEY}. See ${REPOSITORY_URL}/releases/tag/${VERSION} for details." \
+            "${VERSION}"
