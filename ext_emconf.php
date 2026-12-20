@@ -1,7 +1,7 @@
 <?php
 
 $EM_CONF[$_EXTKEY] = [
-    'title' => 'Commerce',
+    'title' => 'T3 Commerce – Online-Shop',
     'description' => 'E-commerce for TYPO3 v14: catalog with attribute sets (EAV) and all Magento product types, cart, checkout and order processing, invoices (ZUGFeRD/XRechnung, Swiss QR bill), payment providers (PayPal, Stripe), multi-store, Meilisearch product search, REST API and webhooks',
     'category' => 'plugin',
     'author' => 'Sven Wappler',

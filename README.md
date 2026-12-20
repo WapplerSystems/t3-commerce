@@ -1500,15 +1500,6 @@ those of ws_meilisearch, `meilisearch.url` / `meilisearch.apiKey`), index prefix
 - `itemsProcFunc` items carry LLL keys; sort with `sortItems` (after translation). `itemsProcFunc` classes must
   be public services.
 
-## Releases (TER)
-
-A version tag publishes the extension to the TYPO3 Extension Repository (`.github/workflows/ter-release.yml`, via
-typo3/tailor): set the version in `ext_emconf.php` and `composer.json` (`extra.typo3/cms.version`), commit, then
-`git tag 0.2.0 && git push origin 0.2.0`. The workflow stops when the versions do not match the tag. The package is
-GitHub's tag archive – `Tests/`, `Build/` and `.github/` are left out by `.gitattributes`. Needs the repository
-secret `TYPO3_API_TOKEN` (TER access token with the scope `extension:publish`); a version can be published again by
-hand under Actions → TER release → Run workflow.
-
 ## License
 
 GPL-2.0-or-later
