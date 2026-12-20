@@ -288,7 +288,8 @@ locale `de_CH` takes those and falls back to `de` for everything else.
   virtual, downloadable) or `AggregateOffer` with low/high price over the variants (configurable) or the "from" price
   (grouped), with availability.
 - **XML sitemap** (EXT:seo, set `typo3/seo-sitemap`): the site set registers `wscommerceProducts` – one URL per visible
-  top-level product on the detail page `commerce.detailPid`, in other languages only translated products; folders via
+  top-level product with a page of its own (parts of bundles and grouped products – "not visible individually" – have
+  none) on the detail page `commerce.detailPid`, in other languages only translated products; folders via
   `commerce.sitemap.productPids` (with subfolders, empty = all).
 
 ## Cart
@@ -1418,6 +1419,27 @@ queries, 534 → 169 ms.
   `--rebuild` recomputes everything, `--product=1,2` single products.
 - Cached pages expire at the next special price, rule or product start / end time; listings are flushed when a
   product changes. The detail page and the cart always price live (variant table, quantities, options).
+
+## Cache warmup
+
+After the page cache was emptied – deploy, import, `cache:flush`, a nightly reset – the first visitor of every page
+waits for its rendering. `vendor/bin/typo3 wscommerce:warmup` fetches every page once over HTTP, the way a visitor
+without login opens it, so the cache is full before visitors come:
+
+- **What:** every standard page below the site root (folders, shortcuts and links are walked through, mount points
+  are not) and the detail page of every product with a page of its own (no variants, not "not visible individually"),
+  in each enabled language – there only translated pages and products. Hidden, timed-out and group-restricted pages
+  and products are left out, and everything below a page a visitor cannot reach. Cart, checkout, account and the bare
+  detail page are skipped: they depend on the visitor, a cached copy would never be served.
+- **Options:** `--site=main`, `--language=1`, `--no-products`, `--concurrency=4` (requests at the same time – a cold
+  page costs a full rendering, so keep it low), `--limit`, `--dry-run` (list the URLs), `-v` (every URL with status
+  and time, the slowest five).
+- **Exit code 1** when a URL answered with 4xx/5xx or not at all, listed at the end – so a cron job reports pages that
+  fail for visitors too. Redirects are not followed.
+- The server must reach its own public address (DNS and certificate as from outside). Product list pages beyond the
+  first and filter combinations are not fetched.
+- Run it right after whatever empties the cache: `vendor/bin/typo3 cache:flush && vendor/bin/typo3 wscommerce:warmup`.
+  Measured on the demo shop (252 URLs, three languages): 51 s with an empty cache, 7.6 s when everything is cached.
 
 ## Product search (Meilisearch)
 

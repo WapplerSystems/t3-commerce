@@ -143,6 +143,8 @@ final class StoreTest extends CommerceTestCase
         $a = $this->createProduct(self::SKU_ALL, '');
         $b = $this->createProduct(self::SKU_MAIN, 'main');
         $o = $this->createProduct(self::SKU_OTHER, 'other,third');
+        // a part of a bundle or grouped product: no page of its own, its detail page answers 404
+        $part = $this->createProduct('STORE-TEST-PART', '', ['visibility' => \WapplerSystems\Commerce\Product\Visibility::NOT_INDIVIDUALLY]);
 
         $request = $this->frontendRequest();
         $provider = new ProductXmlSitemapDataProvider(
@@ -157,6 +159,7 @@ final class StoreTest extends CommerceTestCase
             [in_array($a, $inSitemap, true), in_array($b, $inSitemap, true), in_array($o, $inSitemap, true)],
             'sitemap of main: A and B, not O'
         );
+        self::assertNotContains($part, $inSitemap, 'not visible individually');
     }
 
     #[Test]

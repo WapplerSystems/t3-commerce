@@ -45,6 +45,8 @@ final class ProductXmlSitemapDataProvider extends AbstractXmlSitemapDataProvider
             ->where(
                 $qb->expr()->in('sys_language_uid', [0, -1]),
                 $qb->expr()->eq('parent', 0),
+                // parts of bundles and grouped products have no page of their own (the detail page answers 404)
+                $qb->expr()->neq('visibility', \WapplerSystems\Commerce\Product\Visibility::NOT_INDIVIDUALLY),
             )
             ->orderBy('sorting');
         if ($pids !== []) {
