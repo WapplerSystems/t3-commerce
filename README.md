@@ -12,6 +12,8 @@ Magento product types, and a payment layer that is extended through a provider i
 - Composer: `wapplersystems/commerce`
 - Extension key: `ws_commerce`
 - TYPO3 `^14.3`, PHP `^8.3`
+- Demo shop: **https://t3-commerce.wappler.systems** – three languages, PayPal and Stripe in sandbox mode, reset to its
+  initial state every hour (nothing is charged, orders and accounts are removed again). Built with T3Bootstrap.
 
 ## Hosting
 
