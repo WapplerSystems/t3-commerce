@@ -39,20 +39,19 @@ Security Team. Unless you want otherwise, the advisory credits you.
 
 ## For maintainers: how the code is checked
 
-The workflow [`.github/workflows/security.yml`](.github/workflows/security.yml) runs on every push, every pull request
-and weekly (so new advisories and new rules show up without a commit):
+The workflow [`.github/workflows/security.yml`](.github/workflows/security.yml) runs the checks of
+[wapplersystems/typo3-security](https://github.com/WapplerSystems/typo3-security) on every push, every pull request
+and weekly (so new advisories and new rules show up without a commit), plus the unit and functional tests:
 
 - `composer audit` – known vulnerabilities of the dependencies
-- Psalm taint analysis – request data into SQL, HTML, redirects, outgoing requests, files, shell; TYPO3's and
-  Doctrine's sinks are declared in `Build/psalm/typo3.phpstub` (e.g. `QueryBuilder::orderBy()` takes the direction
-  as raw SQL, `ExpressionBuilder::eq()` the value)
-- PHPStan, Semgrep (PHP, OWASP Top 10, secrets, GitHub Actions)
-- an own Semgrep rule for raw SQL in TYPO3 and Doctrine queries (`Build/semgrep/typo3-sql.yml`): values from
-  parameters, getters or the request glued into SQL fragments, ordering keys, raw predicates or Doctrine's query
-  builder. It covers what Psalm cannot follow – e.g. an Extbase demand object (test cases in
-  `Build/semgrep/typo3-sql.php`). A safe line gets
+- Psalm taint analysis – request data into SQL, HTML, redirects, outgoing requests, files, shell; the sinks of TYPO3
+  and Doctrine come from the package (e.g. `QueryBuilder::orderBy()` takes the direction as raw SQL,
+  `ExpressionBuilder::eq()` the value). Configuration: `Build/psalm/psalm.xml`
+- PHPStan (`Build/phpstan/phpstan.neon`)
+- Semgrep: PHP, OWASP Top 10, secrets, GitHub Actions, and the package's rule for raw SQL in TYPO3 and Doctrine
+  queries – values from parameters, getters or the request glued into SQL fragments, ordering keys, raw predicates or
+  Doctrine's query builder. It covers what Psalm cannot follow, e.g. an Extbase demand object. A safe line gets
   `// nosemgrep: typo3-raw-sql-from-input` with the reason above it.
-- the unit and functional tests
 
 Locally: `composer install` (into `.Build/`), then `composer security`.
 

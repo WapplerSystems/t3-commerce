@@ -1,6 +1,6 @@
 <?xml version="1.0"?>
 <!--
-  Security analysis: composer security:psalm (CI: .github/workflows/security.yml).
+  Security analysis: composer security (wapplersystems/typo3-security; CI: .github/workflows/security.yml).
   Taint analysis follows request data (sources) into SQL, HTML, headers, file paths, shell, unserialize … (sinks).
   Accepted findings live in baseline.xml – every new finding fails the build.
 -->
@@ -21,7 +21,7 @@
         </ignoreFiles>
     </projectFiles>
     <stubs>
-        <file name="typo3.phpstub"/>
+        <file name="../../.Build/vendor/wapplersystems/typo3-security/psalm/typo3.phpstub"/>
     </stubs>
     <issueHandlers>
         <!-- this configuration is for the taint analysis; code style findings are not its business -->

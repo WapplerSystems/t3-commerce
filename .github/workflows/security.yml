@@ -1,6 +1,6 @@
 # Security checks of ws_commerce – on every push and pull request, and weekly, so that new advisories of the
 # dependencies and new Semgrep rules show up even when nothing is committed. Locally: `composer install` (into
-# .Build/), then `composer security` (audit, Psalm taint analysis, PHPStan).
+# .Build/), then `composer security` (audit, Psalm taint analysis, PHPStan, Semgrep).
 #
 # Accepted findings are in Build/psalm/baseline.xml and Build/phpstan/baseline.neon, each one reviewed: anything new
 # fails the build. Before adding a finding to a baseline, check it – a taint finding is a vulnerability until the
@@ -23,47 +23,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  analysis:
-    name: Audit, Psalm taint analysis, PHPStan
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-        with:
-          persist-credentials: false
-      - uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
-        with:
-          php-version: '8.4'
-          extensions: intl, mbstring, xml, zip, curl, bcmath, gd
-          tools: composer:v2
-          coverage: none
-      - name: Install
-        run: composer install --no-interaction --no-progress
-      - name: Known vulnerabilities in the dependencies
-        run: composer audit
-      - name: Psalm taint analysis (SQL, HTML, redirect, SSRF, file, shell …)
-        run: .Build/bin/psalm -c Build/psalm/psalm.xml --taint-analysis --no-progress --threads=4 --output-format=github
-      - name: PHPStan
-        run: .Build/bin/phpstan analyse -c Build/phpstan/phpstan.neon --no-progress --memory-limit=2G --error-format=github
-
-  semgrep:
-    name: Semgrep (PHP, OWASP Top 10, secrets, workflows, raw SQL in TYPO3 queries)
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    container:
-      image: semgrep/semgrep:1.189.0@sha256:2408c330d17e5454690bb878ecbe48161ca20dca131c763128f0dc4b01e27d40
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-        with:
-          persist-credentials: false
-      - name: Own rules still find what they were written for (Build/semgrep/*.php)
-        run: semgrep --test --metrics=off Build/semgrep
-      - name: Scan
-        run: >-
-          semgrep scan --metrics=off --error
-          --config p/php --config p/owasp-top-ten --config p/secrets --config p/github-actions
-          --config Build/semgrep/typo3-sql.yml
-          --exclude Tests --exclude Build/semgrep
+  security:
+    # audit, Psalm taint analysis, PHPStan, Semgrep – rules from wapplersystems/typo3-security (@main on purpose: new
+    # rules reach this repository without a commit here)
+    uses: WapplerSystems/typo3-security/.github/workflows/typo3-extension.yml@main
+    with:
+      php-version: '8.4'
+      php-extensions: intl, mbstring, xml, zip, curl, bcmath, gd
 
   tests:
     name: Unit and functional tests (PHP ${{ matrix.php }})
