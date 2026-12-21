@@ -23,6 +23,9 @@
 <f:if condition="{order.payment_provider} == 'prepayment' && {bankDetails}"><f:translate key="confirmation.prepayment" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: '{commerce:price(amount: order.grand_total, currency: order.currency, locale: locale)}', 1: order.order_number}" />
 {bankDetails}
 
+</f:if><f:variable name="sepa" value="{commerce:sepaNotice(order: order)}" /><f:if condition="{sepa}"><f:translate key="sepa.notice.title" extensionName="WsCommerce" languageKey="{languageKey}" />
+<f:translate key="sepa.notice" extensionName="WsCommerce" languageKey="{languageKey}" arguments="{0: '{commerce:price(amount: order.grand_total, currency: order.currency, locale: locale)}', 1: sepa.iban, 2: sepa.holder, 3: '{f:format.date(format: \'d.m.Y\', date: sepa.date)}', 4: sepa.creditorName, 5: sepa.creditorId, 6: sepa.reference}" />
+
 </f:if><f:if condition="{invoiceUrl}"><f:translate key="mail.invoice" extensionName="WsCommerce" languageKey="{languageKey}" />
 {invoiceUrl}
 

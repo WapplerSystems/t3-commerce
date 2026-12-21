@@ -49,6 +49,10 @@ class CheckoutFormFactory extends AbstractCommerceFormFactory
         if (!($context['cartReminder'] ?? false)) {
             $remove[] = 'cart_reminder';
         }
+        // the mandate fields only while a SEPA direct debit method is selected
+        if ((string)($context['sepaMandateLabel'] ?? '') === '') {
+            $remove[] = 'sepa';
+        }
         // state / province only where a delivery country has them (USA, Canada)
         if (array_intersect(array_map('strval', array_keys($countries)), \WapplerSystems\Commerce\Address\Regions::countries()) === []) {
             array_push($remove, 'billing_region', 'shipping_region');
@@ -75,9 +79,10 @@ class CheckoutFormFactory extends AbstractCommerceFormFactory
         $belowMinimum = (bool)($context['belowMinimum'] ?? false);
         $addressBook = is_array($context['addressBook'] ?? null) ? $context['addressBook'] : [];
         $termsLabel = (string)($context['termsLabel'] ?? '');
+        $sepaMandateLabel = (string)($context['sepaMandateLabel'] ?? '');
         $review = is_array($context['review'] ?? null) ? $context['review'] : [];
 
-        return self::walk($configuration, static function (array $element) use ($review, $values, $countries, $shippingMethods, $paymentMethods, $required, $optional, $recalculateName, $termsLabel, $currency, $freeLabel, $couponMessage, $belowMinimum, $addressBook): array {
+        return self::walk($configuration, static function (array $element) use ($review, $values, $countries, $shippingMethods, $paymentMethods, $required, $optional, $recalculateName, $termsLabel, $sepaMandateLabel, $currency, $freeLabel, $couponMessage, $belowMinimum, $addressBook): array {
             $identifier = (string)($element['identifier'] ?? '');
             if (array_key_exists($identifier, $values) && !in_array($element['type'] ?? '', ['Fieldset', 'CommerceDetails', 'CommerceFieldset'], true)) {
                 $element['defaultValue'] = $values[$identifier];
@@ -115,6 +120,11 @@ class CheckoutFormFactory extends AbstractCommerceFormFactory
                     if ($termsLabel !== '') {
                         $element['label'] = $termsLabel;
                     }
+                    break;
+                case 'sepa_mandate':
+                    // never pre-checked: the mandate is the customer's own click, for every order
+                    $element['label'] = $sepaMandateLabel;
+                    $element['defaultValue'] = null;
                     break;
             }
             if (($element['type'] ?? '') === 'CommerceDetails') {

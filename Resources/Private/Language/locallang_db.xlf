@@ -701,6 +701,27 @@
 			<trans-unit id="order.tracking_number">
 				<source>Tracking number</source>
 			</trans-unit>
+			<trans-unit id="paymentmethod.provider.sepa">
+				<source>SEPA direct debit (collected by the shop)</source>
+			</trans-unit>
+			<trans-unit id="order.sepa">
+				<source>SEPA direct debit mandate</source>
+			</trans-unit>
+			<trans-unit id="order.sepa_account_holder">
+				<source>Account holder</source>
+			</trans-unit>
+			<trans-unit id="order.sepa_iban">
+				<source>IBAN</source>
+			</trans-unit>
+			<trans-unit id="order.sepa_mandate_reference">
+				<source>Mandate reference</source>
+			</trans-unit>
+			<trans-unit id="order.sepa_mandate_date">
+				<source>Mandate date</source>
+			</trans-unit>
+			<trans-unit id="order.sepa_exported_at">
+				<source>Exported for collection</source>
+			</trans-unit>
 			<trans-unit id="order.paid_at">
 				<source>Paid on</source>
 			</trans-unit>

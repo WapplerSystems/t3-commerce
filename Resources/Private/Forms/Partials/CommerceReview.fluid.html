@@ -46,6 +46,7 @@
             <p>
                 <f:if condition="{review.shippingMethod}"><f:translate key="checkout.shippingMethod" extensionName="WsCommerce" />: {review.shippingMethod}<br></f:if>
                 <f:translate key="checkout.paymentMethod" extensionName="WsCommerce" />: {review.paymentMethod}
+                <f:if condition="{review.sepa}"><br><f:translate key="checkout.sepa.review" extensionName="WsCommerce" arguments="{0: review.sepa.holder, 1: review.sepa.iban}" /></f:if>
             </p>
         </section>
         <f:if condition="{values.comment}">

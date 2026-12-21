@@ -80,6 +80,11 @@ return [
         'canceled_at' => ['label' => $ll . '.canceled_at', 'config' => ['type' => 'datetime', 'readOnly' => true]],
         'payment_title' => $text('payment_title'),
         'payment_provider' => $text('payment_provider', 15),
+        'sepa_account_holder' => $text('sepa_account_holder') + ['displayCond' => 'FIELD:payment_provider:=:sepa'],
+        'sepa_iban' => $text('sepa_iban', 34) + ['displayCond' => 'FIELD:payment_provider:=:sepa'],
+        'sepa_mandate_reference' => $text('sepa_mandate_reference', 35) + ['displayCond' => 'FIELD:payment_provider:=:sepa'],
+        'sepa_mandate_date' => ['label' => $ll . '.sepa_mandate_date', 'displayCond' => 'FIELD:payment_provider:=:sepa', 'config' => ['type' => 'datetime', 'format' => 'date', 'readOnly' => true]],
+        'sepa_exported_at' => ['label' => $ll . '.sepa_exported_at', 'displayCond' => 'FIELD:payment_provider:=:sepa', 'config' => ['type' => 'datetime', 'readOnly' => true]],
         'currency' => $text('currency', 5),
         'subtotal' => $amount('subtotal'),
         'discount_total' => $amount('discount_total'),
@@ -118,7 +123,7 @@ return [
         '0' => ['showitem' => implode(', ', [
             '--div--;' . $ll . '.tab.order, --palette--;;head, items, --palette--;;totals, comment',
             '--div--;' . $ll . '.tab.customer, email, phone, fe_user, buyer_reference, buyer_vat_id, reverse_charge, created_by, --palette--;' . $ll . '.billing;billing, shipping_same, --palette--;' . $ll . '.shipping;shipping',
-            '--div--;' . $ll . '.tab.methods, shipping_title, tracking_number, --palette--;;payment, --palette--;;dates',
+            '--div--;' . $ll . '.tab.methods, shipping_title, tracking_number, --palette--;;payment, --palette--;' . $ll . '.sepa;sepa, --palette--;;dates',
         ])],
     ],
     'palettes' => [
@@ -127,6 +132,7 @@ return [
         'billing' => ['showitem' => 'billing_company, --linebreak--, billing_first_name, billing_last_name, --linebreak--, billing_street, --linebreak--, billing_zip, billing_city, billing_region, billing_country'],
         'shipping' => ['showitem' => 'shipping_company, --linebreak--, shipping_first_name, shipping_last_name, --linebreak--, shipping_street, --linebreak--, shipping_zip, shipping_city, shipping_region, shipping_country'],
         'payment' => ['showitem' => 'payment_title, payment_provider'],
+        'sepa' => ['showitem' => 'sepa_account_holder, sepa_iban, --linebreak--, sepa_mandate_reference, sepa_mandate_date, sepa_exported_at'],
         'dates' => ['showitem' => 'paid_at, shipped_at, --linebreak--, completed_at, canceled_at'],
     ],
 ];

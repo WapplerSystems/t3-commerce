@@ -646,6 +646,36 @@ settings:
     category: commerce
     type: text
     default: ''
+  commerce.sepa.creditorId:
+    label: 'SEPA direct debit: creditor identifier'
+    description: 'Creditor identifier (Gläubiger-Identifikationsnummer, e.g. DE98ZZZ09999999999) from the Bundesbank or your national bank. The payment provider "SEPA direct debit (collected by the shop)" is offered once this, the creditor name and the IBAN are set. Orders: wscommerce:sepa:export writes the pain.008 file for the bank.'
+    category: commerce
+    type: string
+    default: ''
+  commerce.sepa.creditorName:
+    label: 'SEPA direct debit: creditor name'
+    description: 'Name in the mandate and in the debit file. Empty: the invoice creditor name.'
+    category: commerce
+    type: string
+    default: ''
+  commerce.sepa.iban:
+    label: 'SEPA direct debit: IBAN of the collection account'
+    description: 'Empty: the invoice IBAN.'
+    category: commerce
+    type: string
+    default: ''
+  commerce.sepa.bic:
+    label: 'SEPA direct debit: BIC of the collection account'
+    description: 'Optional, only if your bank asks for it.'
+    category: commerce
+    type: string
+    default: ''
+  commerce.sepa.leadDays:
+    label: 'SEPA direct debit: pre-notification period (working days)'
+    description: 'The earliest collection date is this many working days after the order; it is announced in the confirmation (pre-notification). Your bank may ask for more for the first debit.'
+    category: commerce
+    type: int
+    default: 2
   commerce.invoice.creditorName:
     label: 'Invoice: sender / creditor name'
     description: 'Shop or company name on the invoice and in the QR bill.'

@@ -349,6 +349,36 @@ renderables:
             data-wsc-recalculate: '1'
         validators:
           - identifier: NotEmpty
+      # SEPA direct debit of the shop: only while such a payment method is selected (CheckoutFormFactory); holder, IBAN
+      # and mandate are checked by the checkout validator, the mandate text comes with creditor name and id
+      - type: CommerceFieldset
+        identifier: sepa
+        label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.sepa'
+        renderables:
+          - type: Text
+            identifier: sepa_account_holder
+            label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.sepa.holder'
+            properties:
+              fluidAdditionalAttributes:
+                autocomplete: name
+                maxlength: '70'
+                required: required
+          - type: Text
+            identifier: sepa_iban
+            label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.sepa.iban'
+            properties:
+              fluidAdditionalAttributes:
+                autocomplete: 'off'
+                autocapitalize: characters
+                spellcheck: 'false'
+                maxlength: '42'
+                required: required
+          - type: Checkbox
+            identifier: sepa_mandate
+            label: 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.sepa.mandate'
+            properties:
+              fluidAdditionalAttributes:
+                required: required
       # coupon code with its "apply" button in one row
       - type: CommerceCoupon
         identifier: coupon

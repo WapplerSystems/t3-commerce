@@ -934,6 +934,34 @@
 				<source>Tracking number</source>
 				<target>Sendungsnummer</target>
 			</trans-unit>
+			<trans-unit id="paymentmethod.provider.sepa" approved="yes">
+				<source>SEPA direct debit (collected by the shop)</source>
+				<target>SEPA-Lastschrift (Einzug durch den Shop)</target>
+			</trans-unit>
+			<trans-unit id="order.sepa" approved="yes">
+				<source>SEPA direct debit mandate</source>
+				<target>SEPA-Lastschriftmandat</target>
+			</trans-unit>
+			<trans-unit id="order.sepa_account_holder" approved="yes">
+				<source>Account holder</source>
+				<target>Kontoinhaber</target>
+			</trans-unit>
+			<trans-unit id="order.sepa_iban" approved="yes">
+				<source>IBAN</source>
+				<target>IBAN</target>
+			</trans-unit>
+			<trans-unit id="order.sepa_mandate_reference" approved="yes">
+				<source>Mandate reference</source>
+				<target>Mandatsreferenz</target>
+			</trans-unit>
+			<trans-unit id="order.sepa_mandate_date" approved="yes">
+				<source>Mandate date</source>
+				<target>Datum des Mandats</target>
+			</trans-unit>
+			<trans-unit id="order.sepa_exported_at" approved="yes">
+				<source>Exported for collection</source>
+				<target>Zum Einzug exportiert</target>
+			</trans-unit>
 			<trans-unit id="order.paid_at" approved="yes">
 				<source>Paid on</source>
 				<target>Bezahlt am</target>

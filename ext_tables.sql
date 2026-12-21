@@ -561,6 +561,13 @@ CREATE TABLE tx_wscommerce_order (
 	payment_method int(11) unsigned DEFAULT '0' NOT NULL,
 	payment_title varchar(255) DEFAULT '' NOT NULL,
 	payment_provider varchar(64) DEFAULT '' NOT NULL,
+	# SEPA direct debit of the shop (provider sepa): the mandate the customer gave in the checkout
+	sepa_account_holder varchar(70) DEFAULT '' NOT NULL,
+	sepa_iban varchar(34) DEFAULT '' NOT NULL,
+	sepa_mandate_reference varchar(35) DEFAULT '' NOT NULL,
+	sepa_mandate_date int(11) unsigned DEFAULT '0' NOT NULL,
+	# written into a pain.008 file (wscommerce:sepa:export), 0 = still open
+	sepa_exported_at int(11) unsigned DEFAULT '0' NOT NULL,
 	currency char(3) DEFAULT '' NOT NULL,
 	prices_include_tax smallint(5) unsigned DEFAULT '1' NOT NULL,
 	subtotal decimal(12,4) DEFAULT '0.0000' NOT NULL,

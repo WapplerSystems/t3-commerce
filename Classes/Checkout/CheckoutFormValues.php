@@ -16,7 +16,7 @@ final class CheckoutFormValues
 {
     public const SCALARS = [
         'email', 'phone', 'shipping_same', 'shipping_method', 'payment_method', 'comment', 'terms', 'coupon',
-        'buyer_reference', 'buyer_vat_id',
+        'buyer_reference', 'buyer_vat_id', 'sepa_account_holder', 'sepa_iban', 'sepa_mandate',
     ];
     /** form-internal values that are neither checkout data nor additional fields */
     public const INTERNAL = ['billing_book', 'shipping_book', 'save_addresses', 'cart_reminder'];
@@ -36,6 +36,8 @@ final class CheckoutFormValues
             'coupon' => $data->coupon,
             'buyer_reference' => $data->buyerReference,
             'buyer_vat_id' => $data->buyerVatId,
+            'sepa_account_holder' => $data->sepaAccountHolder,
+            'sepa_iban' => $data->sepaIban,
         ];
         foreach (CheckoutData::ADDRESS_FIELDS as $field) {
             $values['billing_' . $field] = (string)($data->billing[$field] ?? '');

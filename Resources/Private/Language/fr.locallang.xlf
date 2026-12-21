@@ -559,6 +559,46 @@
 				<source>A confirmation has been sent to %s.</source>
 				<target>Une confirmation a été envoyée à %s.</target>
 			</trans-unit>
+			<trans-unit id="checkout.sepa" approved="yes">
+				<source>SEPA direct debit</source>
+				<target>Prélèvement SEPA</target>
+			</trans-unit>
+			<trans-unit id="checkout.sepa.holder" approved="yes">
+				<source>Account holder</source>
+				<target>Titulaire du compte</target>
+			</trans-unit>
+			<trans-unit id="checkout.sepa.iban" approved="yes">
+				<source>IBAN</source>
+				<target>IBAN</target>
+			</trans-unit>
+			<trans-unit id="checkout.sepa.mandate" approved="yes">
+				<source>I authorise %1$s (creditor identifier %2$s) to collect payments from my account by direct debit. At the same time I instruct my bank to pay the direct debits drawn on my account by %1$s. Note: I can demand a refund of the debited amount within eight weeks, starting with the date of the debit, under the conditions agreed with my bank.</source>
+				<target>J’autorise %1$s (identifiant créancier %2$s) à envoyer des instructions à ma banque pour débiter mon compte, et ma banque à débiter mon compte conformément aux instructions de %1$s. Je bénéficie du droit d’être remboursé par ma banque selon les conditions décrites dans la convention que j’ai passée avec elle ; une demande de remboursement doit être présentée dans les huit semaines suivant la date de débit de mon compte.</target>
+			</trans-unit>
+			<trans-unit id="checkout.sepa.review" approved="yes">
+				<source>Direct debit from %2$s (%1$s)</source>
+				<target>Prélèvement sur %2$s (%1$s)</target>
+			</trans-unit>
+			<trans-unit id="checkout.sepa.error.holder" approved="yes">
+				<source>Please enter the account holder.</source>
+				<target>Veuillez indiquer le titulaire du compte.</target>
+			</trans-unit>
+			<trans-unit id="checkout.sepa.error.iban" approved="yes">
+				<source>Please enter a valid IBAN of the SEPA area.</source>
+				<target>Veuillez saisir un IBAN valide de la zone SEPA.</target>
+			</trans-unit>
+			<trans-unit id="checkout.sepa.error.mandate" approved="yes">
+				<source>Please grant the SEPA direct debit mandate.</source>
+				<target>Veuillez accorder le mandat de prélèvement SEPA.</target>
+			</trans-unit>
+			<trans-unit id="sepa.notice.title" approved="yes">
+				<source>SEPA direct debit</source>
+				<target>Prélèvement SEPA</target>
+			</trans-unit>
+			<trans-unit id="sepa.notice" approved="yes">
+				<source>We will collect %1$s from the account %2$s (holder %3$s) on %4$s at the earliest. Creditor: %5$s, creditor identifier %6$s, mandate reference %7$s.</source>
+				<target>Nous prélèverons %1$s sur le compte %2$s (titulaire %3$s) au plus tôt le %4$s. Créancier : %5$s, identifiant créancier %6$s, référence unique du mandat %7$s.</target>
+			</trans-unit>
 			<trans-unit id="confirmation.prepayment" approved="yes">
 				<source>Please transfer %1$s with the reference %2$s:</source>
 				<target>Veuillez virer %1$s avec la référence %2$s :</target>

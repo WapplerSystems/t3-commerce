@@ -26,6 +26,14 @@
                     </div>
                 </f:if>
 
+                <f:variable name="sepa" value="{commerce:sepaNotice(order: order)}" />
+                <f:if condition="{sepa} && {order.payment_status} == 'pending'">
+                    <div class="wsc-notice">
+                        <p class="wsc-notice__title"><f:translate key="sepa.notice.title" extensionName="WsCommerce" /></p>
+                        <p><f:translate key="sepa.notice" extensionName="WsCommerce" arguments="{0: '{commerce:price(amount: order.grand_total, currency: order.currency)}', 1: sepa.iban, 2: sepa.holder, 3: '{f:format.date(format: \'d.m.Y\', date: sepa.date)}', 4: sepa.creditorName, 5: sepa.creditorId, 6: sepa.reference}" /></p>
+                    </div>
+                </f:if>
+
                 <f:render partial="Order/Overview" arguments="{order: order, items: items, taxLines: taxLines, countries: countries}" />
                 <f:if condition="{invoiceUrl}"><p class="wsc-invoice-links"><a href="{invoiceUrl}" target="_blank" rel="noopener"><f:translate key="invoice.show" extensionName="WsCommerce" /></a> · <a href="{invoiceUrl}.pdf" target="_blank" rel="noopener" type="application/pdf"><f:translate key="invoice.pdf" extensionName="WsCommerce" /></a><f:if condition="{eInvoice}"> · <a href="{invoiceUrl}.xml" download="" type="application/xml"><f:translate key="invoice.xrechnung" extensionName="WsCommerce" /></a></f:if></p></f:if>
                 <f:if condition="{invoiceUrl}"><f:for each="{creditMemos}" as="memo">

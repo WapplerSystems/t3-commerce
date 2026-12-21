@@ -171,6 +171,10 @@ Swiss QR bill layout: 210 × 105 mm at the bottom of its own page, receipt 62 mm
         <f:if condition="{order.payment_status} == 'paid'">
             <f:then><p><f:translate key="{ll}invoice.paid" languageKey="{languageKey}" /></p></f:then>
             <f:else if="{qr}"><p><f:translate key="{ll}invoice.payWithQr" languageKey="{languageKey}" arguments="{0: '{f:format.date(format: \'d.m.Y\', date: dueDate)}'}" /></p></f:else>
+            <f:else if="{commerce:sepaNotice(order: order)}">
+                <f:variable name="sepa" value="{commerce:sepaNotice(order: order)}" />
+                <p><f:translate key="{ll}sepa.notice" languageKey="{languageKey}" arguments="{0: '{commerce:price(amount: order.grand_total, currency: order.currency, locale: locale)}', 1: sepa.iban, 2: sepa.holder, 3: '{f:format.date(format: \'d.m.Y\', date: sepa.date)}', 4: sepa.creditorName, 5: sepa.creditorId, 6: sepa.reference}" /></p>
+            </f:else>
             <f:else if="{order.payment_provider} == 'invoice' || {order.payment_provider} == 'prepayment'">
                 <p><f:translate key="{ll}invoice.payBy" languageKey="{languageKey}" arguments="{0: '{f:format.date(format: \'d.m.Y\', date: dueDate)}', 1: order.order_number}" /></p>
                 <f:if condition="{checkout.bankDetails}"><p><f:format.nl2br>{checkout.bankDetails}</f:format.nl2br></p></f:if>

@@ -78,6 +78,18 @@ final readonly class CheckoutSubmission
         if ($data->coupon !== '' && $summary->discount->couponError !== '') {
             $errors['coupon'] = ['key' => 'checkout.coupon.error.' . $summary->discount->couponError, 'arguments' => [$data->coupon]];
         }
+        // SEPA direct debit of the shop: the mandate needs holder, a valid IBAN of the SEPA area and the consent
+        if ($summary->paymentMethod !== null && ($summary->paymentMethod['provider'] ?? '') === \WapplerSystems\Commerce\Payment\Provider\SepaDebitProvider::IDENTIFIER) {
+            if ($data->sepaAccountHolder === '') {
+                $errors['sepa_account_holder'] = ['key' => 'checkout.sepa.error.holder', 'arguments' => []];
+            }
+            if (!\WapplerSystems\Commerce\Payment\Sepa\SepaMandate::isValidIban($data->sepaIban)) {
+                $errors['sepa_iban'] = ['key' => 'checkout.sepa.error.iban', 'arguments' => []];
+            }
+            if (!$data->sepaMandate) {
+                $errors['sepa_mandate'] = ['key' => 'checkout.sepa.error.mandate', 'arguments' => []];
+            }
+        }
         foreach (['billing' => $data->billing, 'shipping' => $summary->needsShippingAddress && !$data->shippingSame ? $data->shipping : []] as $prefix => $address) {
             $country = (string)($address['country'] ?? '');
             if ($country !== '' && !in_array($country, $settings->countries, true)) {

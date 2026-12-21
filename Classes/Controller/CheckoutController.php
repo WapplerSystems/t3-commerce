@@ -154,8 +154,17 @@ final class CheckoutController extends ActionController
                         'shippingSame' => $data->shippingSame || !$summary->needsShippingAddress,
                         'shippingMethod' => $summary->needsShipping && $summary->shippingMethod !== null ? (string)$summary->shippingMethod['title'] : '',
                         'paymentMethod' => $summary->paymentMethod !== null ? (string)$summary->paymentMethod['title'] : '',
+                        'sepa' => $summary->paymentMethod !== null && ($summary->paymentMethod['provider'] ?? '') === \WapplerSystems\Commerce\Payment\Provider\SepaDebitProvider::IDENTIFIER && $data->sepaIban !== ''
+                            ? ['holder' => $data->sepaAccountHolder, 'iban' => \WapplerSystems\Commerce\Payment\Sepa\SepaMandate::maskIban($data->sepaIban)]
+                            : null,
                     ],
                     'needsShippingAddress' => $summary->needsShippingAddress,
+                    'sepaMandateLabel' => $summary->paymentMethod !== null && ($summary->paymentMethod['provider'] ?? '') === \WapplerSystems\Commerce\Payment\Provider\SepaDebitProvider::IDENTIFIER
+                        ? $label('checkout.sepa.mandate', [
+                            htmlspecialchars(($sepa = \WapplerSystems\Commerce\Payment\Sepa\SepaSettings::fromSite($this->site()))->creditorName),
+                            htmlspecialchars($sepa->creditorId),
+                        ])
+                        : '',
                     'termsLabel' => $settings->termsPid > 0
                         ? $label('checkout.termsWithLink', [htmlspecialchars($this->uriBuilder->reset()->setTargetPageUid($settings->termsPid)->build())])
                         : '',

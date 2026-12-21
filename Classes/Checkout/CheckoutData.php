@@ -39,6 +39,11 @@ final readonly class CheckoutData
          * @var list<array{identifier: string, label: string, value: string}>
          */
         public array $additionalFields = [],
+        /** SEPA direct debit of the shop: account holder and IBAN (upper case, no spaces) */
+        public string $sepaAccountHolder = '',
+        public string $sepaIban = '',
+        /** the customer gave the mandate – like the terms, confirmed anew for every order */
+        public bool $sepaMandate = false,
     ) {}
 
     public static function fromArray(array $input): self
@@ -69,6 +74,9 @@ final readonly class CheckoutData
             self::clean($input['buyer_reference'] ?? '', 100),
             strtoupper((string)preg_replace('/[\s.\-]+/', '', self::clean($input['buyer_vat_id'] ?? '', 30))),
             self::additional($input['additional_fields'] ?? []),
+            self::clean($input['sepa_account_holder'] ?? '', 70),
+            \WapplerSystems\Commerce\Payment\Sepa\SepaMandate::normalizeIban(self::clean($input['sepa_iban'] ?? '', 50)),
+            (bool)($input['sepa_mandate'] ?? false),
         );
     }
 
@@ -88,6 +96,8 @@ final readonly class CheckoutData
             'buyer_reference' => $this->buyerReference,
             'buyer_vat_id' => $this->buyerVatId,
             'additional_fields' => $this->additionalFields,
+            'sepa_account_holder' => $this->sepaAccountHolder,
+            'sepa_iban' => $this->sepaIban,
         ];
     }
 

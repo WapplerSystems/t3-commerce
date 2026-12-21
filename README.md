@@ -403,6 +403,16 @@ open), the review page shows the new state with a notice and the customer has to
   fallback; hidden and access-restricted pages are skipped. `Order\LegalTextsPdf` builds them, if one fails the mail
   goes without it and the error is logged.
 - **Bank details for prepayment** (`commerce.bankDetails`): shown on the confirmation page and in the mail.
+- **SEPA direct debit collected by the shop** (provider `sepa`, no payment service involved): set
+  `commerce.sepa.creditorId` (Gläubiger-ID), `creditorName` and `iban` (name and IBAN fall back to the invoice creditor),
+  optionally `bic` and `leadDays` (pre-notification period in working days, default 2). The method is offered in euro
+  only and once those are valid. When it is selected the checkout asks for account holder, IBAN (check digits and a
+  SEPA country are checked) and the mandate (checkbox with the mandate text, creditor name and id; never pre-checked,
+  given anew for every order). The order keeps holder, IBAN, mandate reference (`WSC-<order number>`) and mandate date;
+  confirmation page, mail, account and invoice show the pre-notification (amount, earliest collection date, creditor id,
+  mandate reference, masked IBAN). `wscommerce:sepa:export --site=main --output=debits.xml` writes the open debits as
+  pain.008.001.08 (CORE, one-off mandates, one collection date that respects every order's pre-notification) for upload
+  to your bank; each order goes into one file only, `--mark-paid` sets them paid, `--dry-run` only lists them.
 - **Orders** (`tx_wscommerce_order`, `tx_wscommerce_order_item`) are records in the order folder
   (`commerce.orderStoragePid`). The tables are `readOnly`: FormEngine, list module and DataHandler cannot edit, hide or
   delete them (accounting data).

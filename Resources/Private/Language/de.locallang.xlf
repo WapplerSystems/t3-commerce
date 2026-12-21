@@ -559,6 +559,46 @@
 				<source>A confirmation has been sent to %s.</source>
 				<target>Eine Bestätigung wurde an %s gesendet.</target>
 			</trans-unit>
+			<trans-unit id="checkout.sepa" approved="yes">
+				<source>SEPA direct debit</source>
+				<target>SEPA-Lastschrift</target>
+			</trans-unit>
+			<trans-unit id="checkout.sepa.holder" approved="yes">
+				<source>Account holder</source>
+				<target>Kontoinhaber</target>
+			</trans-unit>
+			<trans-unit id="checkout.sepa.iban" approved="yes">
+				<source>IBAN</source>
+				<target>IBAN</target>
+			</trans-unit>
+			<trans-unit id="checkout.sepa.mandate" approved="yes">
+				<source>I authorise %1$s (creditor identifier %2$s) to collect payments from my account by direct debit. At the same time I instruct my bank to pay the direct debits drawn on my account by %1$s. Note: I can demand a refund of the debited amount within eight weeks, starting with the date of the debit, under the conditions agreed with my bank.</source>
+				<target>Ich ermächtige %1$s (Gläubiger-Identifikationsnummer %2$s), Zahlungen von meinem Konto mittels Lastschrift einzuziehen. Zugleich weise ich mein Kreditinstitut an, die von %1$s auf mein Konto gezogenen Lastschriften einzulösen. Hinweis: Ich kann innerhalb von acht Wochen, beginnend mit dem Belastungsdatum, die Erstattung des belasteten Betrages verlangen. Es gelten dabei die mit meinem Kreditinstitut vereinbarten Bedingungen.</target>
+			</trans-unit>
+			<trans-unit id="checkout.sepa.review" approved="yes">
+				<source>Direct debit from %2$s (%1$s)</source>
+				<target>Lastschrift von %2$s (%1$s)</target>
+			</trans-unit>
+			<trans-unit id="checkout.sepa.error.holder" approved="yes">
+				<source>Please enter the account holder.</source>
+				<target>Bitte geben Sie den Kontoinhaber an.</target>
+			</trans-unit>
+			<trans-unit id="checkout.sepa.error.iban" approved="yes">
+				<source>Please enter a valid IBAN of the SEPA area.</source>
+				<target>Bitte geben Sie eine gültige IBAN aus dem SEPA-Raum an.</target>
+			</trans-unit>
+			<trans-unit id="checkout.sepa.error.mandate" approved="yes">
+				<source>Please grant the SEPA direct debit mandate.</source>
+				<target>Bitte erteilen Sie das SEPA-Lastschriftmandat.</target>
+			</trans-unit>
+			<trans-unit id="sepa.notice.title" approved="yes">
+				<source>SEPA direct debit</source>
+				<target>SEPA-Lastschrift</target>
+			</trans-unit>
+			<trans-unit id="sepa.notice" approved="yes">
+				<source>We will collect %1$s from the account %2$s (holder %3$s) on %4$s at the earliest. Creditor: %5$s, creditor identifier %6$s, mandate reference %7$s.</source>
+				<target>Wir ziehen %1$s frühestens am %4$s von Ihrem Konto %2$s (Kontoinhaber %3$s) ein. Gläubiger: %5$s, Gläubiger-Identifikationsnummer %6$s, Mandatsreferenz %7$s.</target>
+			</trans-unit>
 			<trans-unit id="confirmation.prepayment" approved="yes">
 				<source>Please transfer %1$s with the reference %2$s:</source>
 				<target>Bitte überweisen Sie %1$s mit dem Vermerk %2$s:</target>

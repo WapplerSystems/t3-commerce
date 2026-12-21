@@ -148,6 +148,13 @@ final class OrderService
                 'additional_fields' => $data->additionalFields !== [] ? json_encode($data->additionalFields, JSON_UNESCAPED_UNICODE) : '',
                 'access_token_hash' => hash('sha256', $token),
             ];
+            if ($order['payment_provider'] === \WapplerSystems\Commerce\Payment\Provider\SepaDebitProvider::IDENTIFIER) {
+                // the mandate: given with this order, its reference derived from the order number
+                $order['sepa_account_holder'] = $data->sepaAccountHolder;
+                $order['sepa_iban'] = $data->sepaIban;
+                $order['sepa_mandate_reference'] = \WapplerSystems\Commerce\Payment\Sepa\SepaMandate::reference((string)$order['order_number']);
+                $order['sepa_mandate_date'] = $now;
+            }
             // own columns from listeners; the extension's fields win
             $order += $before->getAdditionalFields();
             foreach (CheckoutData::ADDRESS_FIELDS as $field) {

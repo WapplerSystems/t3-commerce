@@ -420,6 +420,36 @@
 			<trans-unit id="confirmation.mail">
 				<source>A confirmation has been sent to %s.</source>
 			</trans-unit>
+			<trans-unit id="checkout.sepa">
+				<source>SEPA direct debit</source>
+			</trans-unit>
+			<trans-unit id="checkout.sepa.holder">
+				<source>Account holder</source>
+			</trans-unit>
+			<trans-unit id="checkout.sepa.iban">
+				<source>IBAN</source>
+			</trans-unit>
+			<trans-unit id="checkout.sepa.mandate">
+				<source>I authorise %1$s (creditor identifier %2$s) to collect payments from my account by direct debit. At the same time I instruct my bank to pay the direct debits drawn on my account by %1$s. Note: I can demand a refund of the debited amount within eight weeks, starting with the date of the debit, under the conditions agreed with my bank.</source>
+			</trans-unit>
+			<trans-unit id="checkout.sepa.review">
+				<source>Direct debit from %2$s (%1$s)</source>
+			</trans-unit>
+			<trans-unit id="checkout.sepa.error.holder">
+				<source>Please enter the account holder.</source>
+			</trans-unit>
+			<trans-unit id="checkout.sepa.error.iban">
+				<source>Please enter a valid IBAN of the SEPA area.</source>
+			</trans-unit>
+			<trans-unit id="checkout.sepa.error.mandate">
+				<source>Please grant the SEPA direct debit mandate.</source>
+			</trans-unit>
+			<trans-unit id="sepa.notice.title">
+				<source>SEPA direct debit</source>
+			</trans-unit>
+			<trans-unit id="sepa.notice">
+				<source>We will collect %1$s from the account %2$s (holder %3$s) on %4$s at the earliest. Creditor: %5$s, creditor identifier %6$s, mandate reference %7$s.</source>
+			</trans-unit>
 			<trans-unit id="confirmation.prepayment">
 				<source>Please transfer %1$s with the reference %2$s:</source>
 			</trans-unit>
