@@ -175,3 +175,10 @@ $GLOBALS['TYPO3_CONF_VARS']['SYS']['formEngine']['nodeRegistry'][1765720001] = [
     'priority' => 40,
     'class' => \WapplerSystems\Commerce\Backend\Form\Element\RuleConditionsElement::class,
 ];
+
+// product feed (ProductFeedMiddleware): built once per commerce.feed.lifetime; group "pages" so cache:flush empties it
+$GLOBALS['TYPO3_CONF_VARS']['SYS']['caching']['cacheConfigurations']['ws_commerce_feed'] ??= [
+    'frontend' => \TYPO3\CMS\Core\Cache\Frontend\VariableFrontend::class,
+    'backend' => \TYPO3\CMS\Core\Cache\Backend\FileBackend::class,
+    'groups' => ['pages'],
+];

@@ -22,6 +22,7 @@ return [
                 'wapplersystems/commerce/payment',
                 'wapplersystems/commerce/alert',
                 'wapplersystems/commerce/currency',
+                'wapplersystems/commerce/feed',
             ],
         ],
         'wapplersystems/commerce/cart' => [
@@ -58,6 +59,12 @@ return [
         'wapplersystems/commerce/alert' => [
             'target' => \WapplerSystems\Commerce\Alert\AlertMiddleware::class,
             'after' => ['typo3/cms-frontend/authentication', 'typo3/cms-frontend/site'],
+            'before' => ['typo3/cms-frontend/base-redirect-resolver', 'typo3/cms-frontend/page-resolver'],
+        ],
+        // product feed for Google Merchant Center and price portals: <language base>_commerce/feed/products.xml|csv
+        'wapplersystems/commerce/feed' => [
+            'target' => \WapplerSystems\Commerce\Feed\ProductFeedMiddleware::class,
+            'after' => ['typo3/cms-frontend/site'],
             'before' => ['typo3/cms-frontend/base-redirect-resolver', 'typo3/cms-frontend/page-resolver'],
         ],
         // display currencies: rates as JSON for currency.js (catalog pages stay cached)

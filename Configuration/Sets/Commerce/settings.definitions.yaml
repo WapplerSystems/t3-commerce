@@ -16,6 +16,9 @@ categories:
   commerce.paypal:
     label: 'PayPal'
     parent: commerce
+  commerce.feed:
+    label: 'Product feed'
+    parent: commerce
   commerce.mollie:
     label: 'Mollie'
     parent: commerce
@@ -345,6 +348,24 @@ settings:
     category: commerce.paypal
     type: string
     default: ''
+  commerce.feed.enabled:
+    label: 'Product feed: enabled'
+    description: 'Serves the products as feed for Google Merchant Center (<language base>_commerce/feed/products.xml) and price portals such as idealo or billiger.de (…/products.csv), one per language, e.g. /en/_commerce/feed/products.xml.'
+    category: commerce.feed
+    type: bool
+    default: false
+  commerce.feed.token:
+    label: 'Product feed: access token'
+    description: 'If set, the feed answers only with ?token=<token> in the URL (otherwise 404) – for feeds that should not be public. Enter the full URL with the token in the portal.'
+    category: commerce.feed
+    type: string
+    default: ''
+  commerce.feed.lifetime:
+    label: 'Product feed: lifetime in seconds'
+    description: 'The feed is built once and served from the cache for this long (minimum 60). cache:flush builds it anew.'
+    category: commerce.feed
+    type: int
+    default: 3600
   commerce.mollie.apiKey:
     label: 'Mollie: API key'
     description: 'Dashboard → Developers → API keys. test_… = test mode (no real money), live_… = live. Better as environment variable: %env(MOLLIE_API_KEY)%. Then create a payment method with provider "Mollie". Mollie reports payments, refunds and chargebacks to <site base>_commerce/payment/webhook/mollie – the URL goes with every payment and must be reachable from the internet.'

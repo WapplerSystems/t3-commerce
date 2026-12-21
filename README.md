@@ -293,6 +293,20 @@ locale `de_CH` takes those and falls back to `de` for everything else.
   top-level product with a page of its own (parts of bundles and grouped products – "not visible individually" – have
   none) on the detail page `commerce.detailPid`, in other languages only translated products; folders via
   `commerce.sitemap.productPids` (with subfolders, empty = all).
+- **Product feed** for Google Merchant Center and price portals (idealo, billiger.de, …): with `commerce.feed.enabled`
+  the site serves `<language base>_commerce/feed/products.xml` (Google RSS 2.0, `g:` attributes) and `…/products.csv`
+  (same attributes as columns), one per language – e.g. `/en/_commerce/feed/products.xml`. One item per product a guest
+  can buy on its own: per variant for configurable products (`item_group_id` = the parent's SKU, the variant named in the
+  title, its own images and weight), simple, virtual and downloadable products and bundles with a single price; left
+  out are grouped products, bundles priced "from", products on request and those without a page of their own. Items
+  carry `id` (SKU), `title`, `description`, `link`, `image_link` + `additional_image_link`, `availability` (`in_stock`,
+  `out_of_stock`, `backorder`), `price` and – when reduced – `sale_price` (what a guest pays, with tax: net-price shops
+  add the rate of `commerce.tax.originCountry`), `brand`, `gtin`, `mpn` (attributes `brand`/`manufacturer`,
+  `gtin`/`ean`/`gtin13`/`upc`/`isbn`, `mpn`/`manufacturer_sku`; without GTIN and MPN `identifier_exists` = `no`),
+  `condition`, `product_type` (category path) and `shipping_weight`. `ModifyProductFeedItemEvent` changes or drops items
+  (e.g. `google_product_category`, `custom_label_0`, shipping). Built once per `commerce.feed.lifetime` seconds (default
+  3600, cache `ws_commerce_feed`, emptied by `cache:flush`); `commerce.feed.token` restricts it to URLs with
+  `?token=…`.
 
 ## Cart
 
