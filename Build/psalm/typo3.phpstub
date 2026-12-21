@@ -3,11 +3,17 @@
 // Taint sinks of TYPO3 and Doctrine DBAL that Psalm does not know: every place where a string ends up in SQL, HTML,
 // a redirect or an outgoing request unescaped. Request data (PSR-7) is a source through Psalm's own stubs.
 // Only the methods listed here are refined; the rest of each class keeps its real signature.
+// The Semgrep rule Build/semgrep/typo3-sql.yml covers what Psalm cannot follow (Extbase arguments, demand objects).
 
 namespace TYPO3\CMS\Core\Database\Query
 {
-    class QueryBuilder
+    class QueryBuilder extends \Doctrine\DBAL\Query\QueryBuilder
     {
+        // set() binds the value as named parameter unless $createNamedParameter is false. select()/groupBy() quote
+        // identifiers but keep the sinks inherited from Doctrine: a column name from user input is never wanted.
+        /** @psalm-taint-sink ($createNamedParameter is true ? null : 'sql') $value */
+        public function set(string $key, $value, bool $createNamedParameter = true, \Doctrine\DBAL\ParameterType|\Doctrine\DBAL\ArrayParameterType $type = \TYPO3\CMS\Core\Database\Connection::PARAM_STR): QueryBuilder {}
+
         /** @psalm-taint-sink sql $predicates */
         public function where(...$predicates): QueryBuilder {}
 
@@ -79,6 +85,73 @@ namespace TYPO3\CMS\Core\Database\Query\Expression
          * @psalm-taint-sink sql $rightExpression
          */
         public function comparison($leftExpression, string $operator, $rightExpression): string {}
+    }
+}
+
+namespace Doctrine\DBAL\Query
+{
+    // Doctrine's own query builder (TYPO3: $queryBuilder->getConcreteQueryBuilder()) quotes nothing at all
+    class QueryBuilder
+    {
+        /** @psalm-taint-sink sql $expressions */
+        public function select(string ...$expressions): self {}
+
+        /**
+         * @psalm-taint-sink sql $expression
+         * @psalm-taint-sink sql $expressions
+         */
+        public function addSelect(string $expression, string ...$expressions): self {}
+
+        /** @psalm-taint-sink sql $value */
+        public function set(string $key, string $value): self {}
+
+        /**
+         * @psalm-taint-sink sql $predicate
+         * @psalm-taint-sink sql $predicates
+         */
+        public function where(string|Expression\CompositeExpression $predicate, string|Expression\CompositeExpression ...$predicates): self {}
+
+        /**
+         * @psalm-taint-sink sql $predicate
+         * @psalm-taint-sink sql $predicates
+         */
+        public function andWhere(string|Expression\CompositeExpression $predicate, string|Expression\CompositeExpression ...$predicates): self {}
+
+        /**
+         * @psalm-taint-sink sql $predicate
+         * @psalm-taint-sink sql $predicates
+         */
+        public function orWhere(string|Expression\CompositeExpression $predicate, string|Expression\CompositeExpression ...$predicates): self {}
+
+        /**
+         * @psalm-taint-sink sql $expression
+         * @psalm-taint-sink sql $expressions
+         */
+        public function groupBy(string $expression, string ...$expressions): self {}
+
+        /**
+         * @psalm-taint-sink sql $expression
+         * @psalm-taint-sink sql $expressions
+         */
+        public function addGroupBy(string $expression, string ...$expressions): self {}
+
+        /**
+         * @psalm-taint-sink sql $predicate
+         * @psalm-taint-sink sql $predicates
+         */
+        public function having(string|Expression\CompositeExpression $predicate, string|Expression\CompositeExpression ...$predicates): self {}
+
+        /**
+         * @psalm-taint-sink sql $sort
+         * @psalm-taint-sink sql $order
+         */
+        public function orderBy(string $sort, ?string $order = null): self {}
+
+        /**
+         * @psalm-taint-sink sql $sort
+         * @psalm-taint-sink sql $order
+         */
+        public function addOrderBy(string $sort, ?string $order = null): self {}
     }
 }
 

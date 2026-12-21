@@ -47,7 +47,7 @@ jobs:
         run: .Build/bin/phpstan analyse -c Build/phpstan/phpstan.neon --no-progress --memory-limit=2G --error-format=github
 
   semgrep:
-    name: Semgrep (PHP, OWASP Top 10, secrets, workflows)
+    name: Semgrep (PHP, OWASP Top 10, secrets, workflows, raw SQL in TYPO3 queries)
     runs-on: ubuntu-latest
     timeout-minutes: 15
     container:
@@ -56,11 +56,14 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
         with:
           persist-credentials: false
+      - name: Own rules still find what they were written for (Build/semgrep/*.php)
+        run: semgrep --test --metrics=off Build/semgrep
       - name: Scan
         run: >-
           semgrep scan --metrics=off --error
           --config p/php --config p/owasp-top-ten --config p/secrets --config p/github-actions
-          --exclude Tests
+          --config Build/semgrep/typo3-sql.yml
+          --exclude Tests --exclude Build/semgrep
 
   tests:
     name: Unit and functional tests (PHP ${{ matrix.php }})

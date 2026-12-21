@@ -1,0 +1,130 @@
+# Raw SQL in TYPO3 / Doctrine query building. Taint mode within one function: a value that comes from outside the
+# function (parameter, getter, request) and reaches a place where SQL is taken as it is, without an integer cast or a
+# named parameter on the way.
+#
+# Covers the case Psalm does not see because Extbase's property mapper is the source: ids of a demand object glued
+# into an ordering key (FIELD(uid …)) that a custom query parser hands to Doctrine's addOrderBy(). Checked against
+# real vulnerable code (found) and its fix (not found); the test cases are in typo3-sql.php.
+rules:
+  - id: typo3-raw-sql-from-input
+    mode: taint
+    languages: [php]
+    severity: ERROR
+    message: >-
+      A value from outside this function reaches raw SQL ($SINK). Cast it to int, use createNamedParameter() /
+      quoteIdentifier(), or check it against a fixed list. If it is safe, say why with a "// nosemgrep" comment.
+    metadata:
+      cwe: 'CWE-89: SQL Injection'
+      references:
+        - SECURITY.md
+    pattern-sources:
+      # parameters of the function (demand objects, arguments, data of callers)
+      # (not those typed int/float/bool – PHP enforces the type)
+      - patterns:
+          - pattern-inside: function $F(..., $PARAM, ...) { ... }
+          - pattern-not-inside: function $F(..., int $PARAM, ...) { ... }
+          - pattern-not-inside: function $F(..., float $PARAM, ...) { ... }
+          - pattern-not-inside: function $F(..., bool $PARAM, ...) { ... }
+          - pattern-not-inside: function $F(..., ?int $PARAM, ...) { ... }
+          - focus-metavariable: $PARAM
+          - pattern: $PARAM
+      # request data and anything read from an object (demand, model, settings)
+      - pattern: $_GET
+      - pattern: $_POST
+      - pattern: $_REQUEST
+      - pattern: $_COOKIE
+      - pattern: $OBJ->getQueryParams(...)
+      - pattern: $OBJ->getParsedBody(...)
+      - pattern: $OBJ->getArgument(...)
+      - pattern: $OBJ->getArguments(...)
+      - pattern: $OBJ->getHeaderLine(...)
+      - patterns:
+          - pattern: $OBJ->$GETTER(...)
+          - metavariable-regex:
+              metavariable: $GETTER
+              # TYPO3 getters that only return integers are no source
+              regex: ^get(?!(PageIdsRecursive|LanguageId|Timestamp|Uid|Pid)\b)[A-Z]
+    pattern-sanitizers:
+      - pattern: (int)$X
+      - pattern: (float)$X
+      - pattern: (bool)$X
+      - pattern: intval(...)
+      - pattern: floatval(...)
+      - pattern: count(...)
+      - pattern: array_map('intval', ...)
+      - pattern: array_map(intval(...), ...)
+      - pattern: $U::intExplode(...)
+      - pattern: GeneralUtility::intExplode(...)
+      - pattern: $Q->createNamedParameter(...)
+      - pattern: $Q->createPositionalParameter(...)
+      - pattern: $X->getTimestamp()
+      # a subquery of a query builder: its parameters are created on the outer query
+      - pattern: $SUB->getSQL()
+      # comparisons and checks give a boolean, not the value
+      - pattern: $A === $B
+      - pattern: $A !== $B
+      - pattern: $A == $B
+      - pattern: $A != $B
+      - pattern: in_array(...)
+      - pattern: isset(...)
+      - pattern: empty(...)
+      # ws_commerce: the store filter binds the site as a named parameter
+      - pattern: StoreScope::constraint(...)
+      - pattern: \WapplerSystems\Commerce\Store\StoreScope::constraint(...)
+      - pattern: $Q->quoteIdentifier(...)
+      - pattern: $Q->quoteIdentifiers(...)
+      - pattern: $Q->quote(...)
+    pattern-sinks:
+      # SQL written by hand: a string with an SQL fragment glued to the value (FIELD(uid …), "… IN (", "x = " …) –
+      # wherever it goes afterwards (an ordering key of Extbase, a raw predicate, a statement)
+      - patterns:
+          - pattern: '"$SQL" . $X'
+          - metavariable-regex:
+              metavariable: $SQL
+              regex: (?i)(field\(|order\s+by|group\s+by|\bwhere\b|\bselect\b|\bin\s*\($|\band\s|\bor\s|=\s*'?$|\s[<>]=?\s*'?$|\blike\s)
+          - focus-metavariable: $X
+      # Doctrine's own query builder quotes nothing
+      - patterns:
+          - pattern: $QB->getConcreteQueryBuilder()->$M($X, ...)
+          - focus-metavariable: $X
+      # TYPO3's query builder: raw select parts / query parts go in as they are (the direction of orderBy() is raw
+      # too – the Psalm taint analysis covers it for request data; here it would flag every whitelisted direction)
+      - patterns:
+          - pattern-either:
+              - pattern: $QB->selectLiteral(..., $X, ...)
+              - pattern: $QB->addSelectLiteral(..., $X, ...)
+              - patterns:
+                  - pattern: $QB->add("$PART", $X, ...)
+                  - metavariable-regex:
+                      metavariable: $PART
+                      regex: ^(select|from|join|set|where|groupBy|having|orderBy)$
+          - focus-metavariable: $X
+      # raw predicates
+      - patterns:
+          - pattern-either:
+              - pattern: $QB->where(..., $X, ...)
+              - pattern: $QB->andWhere(..., $X, ...)
+              - pattern: $QB->orWhere(..., $X, ...)
+              - pattern: $QB->having(..., $X, ...)
+          - pattern-not: $QB->$W(..., $QB2->expr()->$M(...), ...)
+          - focus-metavariable: $X
+      # comparison values of TYPO3's expression builder are inserted literally (Extbase's $query->in() etc. bind them)
+      - patterns:
+          - pattern-either:
+              - pattern: $QB->expr()->$CMP($F, $X, ...)
+              - patterns:
+                  - pattern-inside: |
+                      $EXPR = $QB->expr();
+                      ...
+                  - pattern: $EXPR->$CMP($F, $X, ...)
+          - metavariable-regex:
+              metavariable: $CMP
+              regex: ^(eq|neq|lt|lte|gt|gte|like|notLike|in|notIn)$
+          - focus-metavariable: $X
+      # plain SQL
+      - patterns:
+          - pattern-either:
+              - pattern: $C->executeQuery($X, ...)
+              - pattern: $C->executeStatement($X, ...)
+              - pattern: $QUERY->statement($X, ...)
+          - focus-metavariable: $X

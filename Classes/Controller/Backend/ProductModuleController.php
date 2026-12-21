@@ -250,6 +250,8 @@ final readonly class ProductModuleController
             $available = '(p.stock > 0 OR p.backorders = 1 OR EXISTS (SELECT 1 FROM ' . self::TABLE . ' a WHERE a.parent = p.uid AND a.deleted = 0 AND (a.stock > 0 OR a.backorders = 1)))';
             $own = $this->ownStockTypes();
             $tracked = $qb->expr()->in('p.product_type', $qb->createNamedParameter([...$own, 'configurable'], ArrayParameterType::STRING));
+            // $available is a constant expression (table name and fixed conditions), no input in it
+            // nosemgrep: typo3-raw-sql-from-input
             $qb->andWhere($filter['stock'] === 'in' ? $qb->expr()->or($available, $qb->expr()->notIn('p.product_type', $qb->createNamedParameter([...$own, 'configurable'], ArrayParameterType::STRING))) : $qb->expr()->and($tracked, 'NOT ' . $available));
         }
         return $qb;

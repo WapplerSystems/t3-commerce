@@ -47,11 +47,17 @@ and weekly (so new advisories and new rules show up without a commit):
   Doctrine's sinks are declared in `Build/psalm/typo3.phpstub` (e.g. `QueryBuilder::orderBy()` takes the direction
   as raw SQL, `ExpressionBuilder::eq()` the value)
 - PHPStan, Semgrep (PHP, OWASP Top 10, secrets, GitHub Actions)
+- an own Semgrep rule for raw SQL in TYPO3 and Doctrine queries (`Build/semgrep/typo3-sql.yml`): values from
+  parameters, getters or the request glued into SQL fragments, ordering keys, raw predicates or Doctrine's query
+  builder. It covers what Psalm cannot follow – e.g. an Extbase demand object (test cases in
+  `Build/semgrep/typo3-sql.php`). A safe line gets
+  `// nosemgrep: typo3-raw-sql-from-input` with the reason above it.
 - the unit and functional tests
 
 Locally: `composer install` (into `.Build/`), then `composer security`.
 
 A new finding fails the build. It goes into a baseline (`Build/psalm/baseline.xml`, `Build/phpstan/baseline.neon`)
 only after review, i.e. when the source is shown not to be user input or the value is escaped on the way – otherwise
-it is fixed. Psalm does not follow Extbase action arguments (the property mapper), so controllers need a human look.
+it is fixed. Neither tool replaces a review: Psalm does not follow Extbase action arguments (the property mapper),
+and the Semgrep rule sees one function at a time.
 Actions are pinned to commit SHAs; Dependabot updates them.
