@@ -89,7 +89,11 @@ final class MagentoSampleImporterTest extends CommerceTestCase
         $bag = $this->product('24-MB01');
         self::assertGreaterThan(0, (int)$bag['rating_count'], 'reviews counted on the product');
         $free = $this->row('tx_wscommerce_domain_model_pricerule', ['pid' => $this->folder, 'rule_type' => 'cart', 'free_shipping' => 1]);
-        self::assertStringContainsString('"attribute":"subtotal","operator":">=","value":"50"', (string)$free['conditions']);
+        // decoded: MySQL normalizes JSON columns (key order, spaces), MariaDB keeps the text
+        self::assertContainsEquals(
+            ['type' => 'cart', 'attribute' => 'subtotal', 'operator' => '>=', 'value' => '50'],
+            json_decode((string)$free['conditions'], true)['conditions'] ?? []
+        );
         $coupon = $this->row('tx_wscommerce_domain_model_pricerule', ['pid' => $this->folder, 'coupon_code' => 'H20']);
         self::assertSame(['percent', '70.0000'], [$coupon['action_type'], bcadd((string)$coupon['discount'], '0', 4)]);
         self::assertSame('Michigan', $this->row('tx_wscommerce_domain_model_taxrate', ['pid' => $this->folder])['region']);

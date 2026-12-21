@@ -1,0 +1,13 @@
+# Keeps the pinned action SHAs of the workflows current (security fixes of the actions arrive as pull requests).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    # a release must be a week old: a hijacked action is usually found and pulled within days
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ['*']

@@ -60,7 +60,8 @@
             "version": "14.0.1",
             "Package": {
                 "providesPackages": {}
-            }
+            },
+            "web-dir": ".Build/public"
         }
     },
     "autoload-dev": {
@@ -69,7 +70,39 @@
         }
     },
     "require-dev": {
+        "meilisearch/meilisearch-php": "^1.17",
+        "phpstan/extension-installer": "^1.4",
+        "phpstan/phpstan": "^2.4",
+        "phpunit/phpunit": "^11.5 || ^12",
+        "saschaegerer/phpstan-typo3": "^3.1",
+        "typo3/cms-dashboard": "^14.3",
+        "typo3/cms-felogin": "^14.3",
+        "typo3/cms-scheduler": "^14.3",
+        "typo3/cms-seo": "^14.3",
         "typo3/testing-framework": "^9.2",
-        "phpunit/phpunit": "^11.5 || ^12"
+        "vimeo/psalm": "^7.46"
+    },
+    "config": {
+        "vendor-dir": ".Build/vendor",
+        "bin-dir": ".Build/bin",
+        "sort-packages": true,
+        "allow-plugins": {
+            "typo3/class-alias-loader": true,
+            "typo3/cms-composer-installers": true,
+            "phpstan/extension-installer": true
+        }
+    },
+    "scripts": {
+        "security:audit": "@composer audit",
+        "security:psalm": "psalm -c Build/psalm/psalm.xml --taint-analysis --no-progress --threads=4",
+        "security:phpstan": "phpstan analyse -c Build/phpstan/phpstan.neon --no-progress --memory-limit=2G",
+        "security": [
+            "@security:audit",
+            "@security:psalm",
+            "@security:phpstan"
+        ]
+    },
+    "scripts-descriptions": {
+        "security": "Security checks of the CI workflow (.github/workflows/security.yml): composer audit, Psalm taint analysis, PHPStan"
     }
 }

@@ -153,11 +153,12 @@ final class ReportModuleController
     private function csvResponse(string $export, int $folder, int $from, int $to, array $summary): ResponseInterface
     {
         $currencies = array_keys($summary['currencies']);
+        $bestsellers = $export === 'bestsellers' ? $this->report->bestsellers($folder, $from, $to, 1000) : [];
         $lines = match ($export) {
             'bestsellers' => [
                 ['rank', 'sku', 'title', 'pieces', 'orders', 'net_revenue', 'currency'],
                 ...array_map(static fn(array $row, int $i) => [$i + 1, $row['sku'], $row['title'], $row['quantity'], $row['orders'], $row['revenue'], $row['currency']],
-                    $bestsellers = $this->report->bestsellers($folder, $from, $to, 1000), array_keys($bestsellers)),
+                    $bestsellers, array_keys($bestsellers)),
             ],
             'payment' => [
                 ['payment_method', 'orders', ...array_map(static fn(string $c) => 'revenue_' . $c, $currencies)],

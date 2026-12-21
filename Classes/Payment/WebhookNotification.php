@@ -10,7 +10,7 @@ namespace WapplerSystems\Commerce\Payment;
  */
 final readonly class WebhookNotification
 {
-    /** @param 'paid'|'pending'|'failed' $status of the sale; with $refund the status of the refund */
+    /** @param string $status of the sale ('paid', 'pending', 'failed'); with $refund the status of the refund ('refunded', 'pending', 'failed') */
     public function __construct(
         /** unique id of the event at the provider (duplicates are processed once) */
         public string $eventId,

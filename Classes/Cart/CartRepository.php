@@ -171,7 +171,7 @@ final class CartRepository
         );
     }
 
-    /** @return array{data?: array<string, mixed>, errors?: array<string, string>} checkout state on the cart */
+    /** @return array<string, mixed> checkout state on the cart (data, errors, shown, coupon …) */
     public function getCheckout(int $cart): array
     {
         $json = (string)($this->findCart($cart)['checkout'] ?? '');

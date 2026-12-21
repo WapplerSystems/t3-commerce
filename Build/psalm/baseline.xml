@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<files psalm-version="7.46.0@69850554cd4efebc0a06623f867636578b9e2982">
+  <file src="../../Classes/Alert/AlertMiddleware.php">
+    <TaintedUrlScheme>
+      <code><![CDATA[htmlspecialchars($back)]]></code>
+    </TaintedUrlScheme>
+  </file>
+  <file src="../../Classes/Backend/Form/Element/VariantListElement.php">
+    <TaintedUrlScheme>
+      <code><![CDATA[htmlspecialchars($edit)]]></code>
+      <code><![CDATA[htmlspecialchars($this->url('commerce_products', ['id' => $pid, 'action' => 'variants', 'product' => $uid, 'returnUrl' => $returnUrl]))]]></code>
+      <code><![CDATA[htmlspecialchars($this->url('record_edit', [
+            'edit' => [self::TABLE => [$pid => 'new']],
+            'defVals' => [self::TABLE => ['product_type' => 'simple', 'parent' => $uid, 'attribute_set' => $set, 'visibility' => 1]],
+            'returnUrl' => $returnUrl,
+        ]))]]></code>
+    </TaintedUrlScheme>
+  </file>
+  <file src="../../Classes/Cart/CartReminderResponder.php">
+    <TaintedRedirect>
+      <code><![CDATA[$target]]></code>
+    </TaintedRedirect>
+    <TaintedUrlScheme>
+      <code><![CDATA[$back]]></code>
+    </TaintedUrlScheme>
+  </file>
+  <file src="../../Classes/Controller/Backend/AttributeSetModuleController.php">
+    <TaintedRedirect>
+      <code><![CDATA[$this->url(['id' => $id, 'set' => $result['uid']])]]></code>
+      <code><![CDATA[$this->url(['id' => $id, 'set' => $set])]]></code>
+      <code><![CDATA[$this->url(['id' => $id, 'set' => $set])]]></code>
+      <code><![CDATA[$this->url(['id' => $id])]]></code>
+      <code><![CDATA[$this->url(['id' => $id])]]></code>
+      <code><![CDATA[$this->url(['id' => $id])]]></code>
+      <code><![CDATA[$this->url(['id' => $id])]]></code>
+      <code><![CDATA[$this->url(['id' => $id])]]></code>
+    </TaintedRedirect>
+  </file>
+  <file src="../../Classes/Controller/Backend/OrderModuleController.php">
+    <TaintedRedirect>
+      <code><![CDATA[$back]]></code>
+      <code><![CDATA[$back]]></code>
+      <code><![CDATA[$back]]></code>
+      <code><![CDATA[$back]]></code>
+      <code><![CDATA[$back]]></code>
+      <code><![CDATA[$back]]></code>
+      <code><![CDATA[$back]]></code>
+      <code><![CDATA[$back]]></code>
+      <code><![CDATA[$back]]></code>
+      <code><![CDATA[$back]]></code>
+      <code><![CDATA[$back]]></code>
+      <code><![CDATA[$back]]></code>
+      <code><![CDATA[$back]]></code>
+      <code><![CDATA[$back]]></code>
+      <code><![CDATA[$back]]></code>
+      <code><![CDATA[$back]]></code>
+      <code><![CDATA[$back]]></code>
+      <code><![CDATA[$back]]></code>
+      <code><![CDATA[$back]]></code>
+      <code><![CDATA[$back]]></code>
+      <code><![CDATA[$back]]></code>
+      <code><![CDATA[$back]]></code>
+      <code><![CDATA[$back]]></code>
+      <code><![CDATA[$back]]></code>
+      <code><![CDATA[$back]]></code>
+      <code><![CDATA[$this->url(['id' => $id, 'action' => 'show', 'order' => $uid])]]></code>
+      <code><![CDATA[$this->url(['id' => $id, 'action' => 'show', 'order' => $uid])]]></code>
+      <code><![CDATA[$this->url(['id' => $id])]]></code>
+      <code><![CDATA[$this->url(['id' => $id])]]></code>
+      <code><![CDATA[$this->url(['id' => $id])]]></code>
+      <code><![CDATA[$this->url(['id' => $id])]]></code>
+      <code><![CDATA[$this->url(['id' => $id])]]></code>
+      <code><![CDATA[$this->url(['id' => $id])]]></code>
+      <code><![CDATA[$this->url(['id' => (int)$order['pid'], 'action' => 'show', 'order' => (int)$order['uid']])]]></code>
+    </TaintedRedirect>
+  </file>
+  <file src="../../Classes/Controller/Backend/ProductModuleController.php">
+    <TaintedRedirect>
+      <code><![CDATA[$back]]></code>
+    </TaintedRedirect>
+  </file>
+  <file src="../../Classes/Form/Finisher/PlaceOrderFinisher.php">
+    <TaintedRedirect>
+      <code><![CDATA[$target]]></code>
+      <code><![CDATA[$target]]></code>
+      <code><![CDATA[$target]]></code>
+      <code><![CDATA[$target]]></code>
+    </TaintedRedirect>
+  </file>
+  <file src="../../Classes/Payment/PaymentMiddleware.php">
+    <TaintedRedirect>
+      <code><![CDATA[$result->redirectUrl]]></code>
+      <code><![CDATA[$result->redirectUrl]]></code>
+      <code><![CDATA[$result->redirectUrl]]></code>
+      <code><![CDATA[$result->redirectUrl]]></code>
+      <code><![CDATA[(string)$uri]]></code>
+    </TaintedRedirect>
+    <TaintedUrlScheme>
+      <code><![CDATA[$e($action)]]></code>
+      <code><![CDATA[$e($action)]]></code>
+    </TaintedUrlScheme>
+  </file>
+  <file src="../../Classes/Payment/Provider/PaypalProvider.php">
+    <TaintedSSRF>
+      <code><![CDATA[self::base($config) . $path]]></code>
+    </TaintedSSRF>
+  </file>
+  <file src="../../Classes/Search/ProductSearch.php">
+    <EmptyArrayAccess>
+      <code><![CDATA[array_keys($counts)]]></code>
+    </EmptyArrayAccess>
+  </file>
+  <file src="../../Classes/Warmup/WarmupFetcher.php">
+    <TaintedSSRF>
+      <code><![CDATA[$url]]></code>
+    </TaintedSSRF>
+  </file>
+</files>

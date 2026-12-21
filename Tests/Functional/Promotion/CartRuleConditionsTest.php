@@ -921,7 +921,8 @@ final class CartRuleConditionsTest extends CommerceTestCase
             [$row['action_type'] ?? null, (int)($row['free_shipping'] ?? -1)],
             'DataHandler: buy_x_get_y + free shipping 2 accepted'
         );
-        self::assertSame(
+        // assertEquals: MySQL stores JSON columns with sorted keys (MariaDB as sent) – the order of keys is no content
+        self::assertEquals(
             ['type' => 'group', 'aggregator' => 'all', 'value' => true, 'conditions' => [
                 $this->cartLeaf('subtotal', '>=', '10.5'),
             ]],

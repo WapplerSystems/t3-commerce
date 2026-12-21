@@ -1,0 +1,253 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Parameter \#1 \$array \(non\-empty\-list\<array\<mixed\>\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: ../../Classes/Api/Endpoint/CatalogWriter.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<array\{uid\?\: int, title\?\: string, attributes\?\: list\<int\>\}\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: ../../Classes/Attribute/AttributeSetEditor.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<non\-empty\-string\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 2
+			path: ../../Classes/Attribute/AttributeSetEditor.php
+
+		-
+			message: '#^Empty array passed to foreach\.$#'
+			identifier: foreach.emptyArray
+			count: 1
+			path: ../../Classes/Cart/BundleResolver.php
+
+		-
+			message: '#^Instanceof between TYPO3\\CMS\\Core\\Context\\LanguageAspect and TYPO3\\CMS\\Core\\Context\\LanguageAspect will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: ../../Classes/Cart/BundleResolver.php
+
+		-
+			message: '#^Method WapplerSystems\\Commerce\\Cart\\BundleResolver\:\:normalize\(\) should return array\<string, list\<array\{s\: int, q\: int\}\>\> but returns non\-empty\-array\<int, non\-empty\-list\<array\{s\: int\<1, max\>, q\: int\}\>\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../Classes/Cart/BundleResolver.php
+
+		-
+			message: '#^Offset decimal\-int\-string on array\<string, list\<array\{s\: int, q\: int\}\>\> on left side of \?\? does not exist\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: ../../Classes/Cart/BundleResolver.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<int\|string\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: ../../Classes/Cart/CartRepository.php
+
+		-
+			message: '#^Parameter &\$notices by\-ref type of method WapplerSystems\\Commerce\\Cart\\CartService\:\:bundleLines\(\) expects list\<array\{type\: string, key\: string, arguments\: list\<int\|string\>\}\>, non\-empty\-list\<array\> given\.$#'
+			identifier: parameterByRef.type
+			count: 4
+			path: ../../Classes/Cart/CartService.php
+
+		-
+			message: '#^Method WapplerSystems\\Commerce\\Cart\\CustomOptionResolver\:\:normalize\(\) should return array\<string, list\<int\>\|string\> but returns array\<int, non\-empty\-list\<int\>\|non\-empty\-string\>\.$#'
+			identifier: return.type
+			count: 1
+			path: ../../Classes/Cart/CustomOptionResolver.php
+
+		-
+			message: '#^Instanceof between TYPO3\\CMS\\Core\\Resource\\FileReference and TYPO3\\CMS\\Core\\Resource\\FileReference will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: ../../Classes/Catalog/ProductViewFactory.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<int\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: ../../Classes/Catalog/ProductViewFactory.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<array\<string, mixed\>\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: ../../Classes/Checkout/Event/ModifyPaymentMethodsEvent.php
+
+		-
+			message: '#^Parameter \#1 \$array \(list\<array\<string, mixed\>\>\) of array_values is already a list, call has no effect\.$#'
+			identifier: arrayValues.list
+			count: 1
+			path: ../../Classes/Checkout/Event/ModifyShippingMethodsEvent.php
+
+		-
+			message: '#^Instanceof between TYPO3\\CMS\\Core\\Context\\LanguageAspect and TYPO3\\CMS\\Core\\Context\\LanguageAspect will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: ../../Classes/Checkout/MethodRecordRepository.php
+
+		-
+			message: '#^Instanceof between TYPO3\\CMS\\Core\\Site\\Entity\\Site and TYPO3\\CMS\\Core\\Site\\Entity\\Site will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: ../../Classes/Command/WarmupCommand.php
+
+		-
+			message: '#^Offset ''allowed'' on array\{allowed\: bool, reason\: string, until\: int, items\: array\<int, array\{item\: array\<string, mixed\>, quantity\: int\}\>\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: ../../Classes/Controller/AccountController.php
+
+		-
+			message: '#^Offset ''errors'' on array\{summary\: WapplerSystems\\Commerce\\Checkout\\CheckoutSummary\|null, errors\: list\<array\{key\: string, arguments\: list\<int\|string\>, cart\?\: array\{reason\: string, arguments\: list\<int\|string\>\}\}\>\}\|array\{summary\: WapplerSystems\\Commerce\\Checkout\\CheckoutSummary\|null, errors\: list\<array\{key\: string, arguments\: list\<int\|string\>\}\>, order\?\: array\<string, mixed\>\} on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: ../../Classes/Controller/Backend/OrderModuleController.php
+
+		-
+			message: '#^Offset ''returns'' does not exist on array\{status\: string, payment\: string, search\: string\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: ../../Classes/Controller/Backend/OrderModuleController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>paymentMethods" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: ../../Classes/Controller/Backend/OrderModuleController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>shippingMethods" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: ../../Classes/Controller/Backend/OrderModuleController.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between WapplerSystems\\Commerce\\Promotion\\CartDiscountResult and null will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 1
+			path: ../../Classes/Controller/CartController.php
+
+		-
+			message: '#^Strict comparison using \=\=\= between WapplerSystems\\Commerce\\Promotion\\CartDiscountResult and null will always evaluate to false\.$#'
+			identifier: identical.alwaysFalse
+			count: 1
+			path: ../../Classes/Controller/CartController.php
+
+		-
+			message: '#^Offset 0 on non\-empty\-list\<string\> on left side of \?\? always exists and is not nullable\.$#'
+			identifier: nullCoalesce.offset
+			count: 1
+			path: ../../Classes/Controller/CheckoutController.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>text" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: ../../Classes/Controller/CompareController.php
+
+		-
+			message: '#^Offset ''label'' does not exist on array\{value\: string, count\: int, selected\: true\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: ../../Classes/Controller/ProductController.php
+
+		-
+			message: '#^Call to function in_array\(\) with arguments ''billing''\|''shipping'', array\{''billing'', ''shipping''\} and true will always evaluate to true\.$#'
+			identifier: function.alreadyNarrowedType
+			count: 1
+			path: ../../Classes/Customer/AddressBook.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>text" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: ../../Classes/Feed/ProductFeedBuilder.php
+
+		-
+			message: '#^Offset ''uid'' on non\-empty\-array\<string, mixed\> in isset\(\) always exists and is not nullable\.$#'
+			identifier: isset.offset
+			count: 1
+			path: ../../Classes/Invoice/EventListener/AttachInvoicePdf.php
+
+		-
+			message: '#^Offset ''sets'' does not exist on array\{uid\: int, code\: string, input\: string\}\.$#'
+			identifier: offsetAccess.notFound
+			count: 1
+			path: ../../Classes/Magento/MagentoSampleImporter.php
+
+		-
+			message: '#^Property WapplerSystems\\Commerce\\Magento\\MagentoSampleImporter\:\:\$categoriesByKey is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: ../../Classes/Magento/MagentoSampleImporter.php
+
+		-
+			message: '#^Property WapplerSystems\\Commerce\\Order\\OrderService\:\:\$orders is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: ../../Classes/Order/OrderService.php
+
+		-
+			message: '#^PHPDoc tag @var with type WapplerSystems\\Commerce\\Payment\\RefundingProviderInterface is not subtype of native type WapplerSystems\\Commerce\\Payment\\PaymentProviderInterface\.$#'
+			identifier: varTag.nativeType
+			count: 1
+			path: ../../Classes/Payment/OnlineRefundService.php
+
+		-
+			message: '#^Method WapplerSystems\\Commerce\\Payment\\Provider\\TestProvider\:\:parseWebhook\(\) never returns null so it can be removed from the return type\.$#'
+			identifier: return.unusedType
+			count: 1
+			path: ../../Classes/Payment/Provider/TestProvider.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>isFrom" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 1
+			path: ../../Classes/Pricing/PriceIndex/PriceIndexer.php
+
+		-
+			message: '#^Instanceof between TYPO3\\CMS\\Core\\Context\\LanguageAspect and TYPO3\\CMS\\Core\\Context\\LanguageAspect will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: ../../Classes/Product/CustomOptionRepository.php
+
+		-
+			message: '#^Instanceof between TYPO3\\CMS\\Core\\Context\\LanguageAspect and TYPO3\\CMS\\Core\\Context\\LanguageAspect will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: ../../Classes/Product/DownloadableLinkRepository.php
+
+		-
+			message: '#^Instanceof between TYPO3\\CMS\\Core\\Resource\\FileReference and TYPO3\\CMS\\Core\\Resource\\FileReference will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: ../../Classes/Product/DownloadableLinkRepository.php
+
+		-
+			message: '#^Using nullsafe property access "\?\-\>label" on left side of \?\? is unnecessary\. Use \-\> instead\.$#'
+			identifier: nullsafe.neverNull
+			count: 3
+			path: ../../Classes/Product/VariantMatrix.php
+
+		-
+			message: '#^Instanceof between TYPO3\\CMS\\Core\\Context\\LanguageAspect and TYPO3\\CMS\\Core\\Context\\LanguageAspect will always evaluate to true\.$#'
+			identifier: instanceof.alwaysTrue
+			count: 1
+			path: ../../Classes/Search/ProductIndexer.php
+
+		-
+			message: '#^Template type T of method WapplerSystems\\Commerce\\Search\\ProductIndexer\:\:inStore\(\) is not referenced in a parameter\.$#'
+			identifier: method.templateTypeNotInParameter
+			count: 1
+			path: ../../Classes/Search/ProductIndexer.php
+
+		-
+			message: '#^Property WapplerSystems\\Commerce\\Search\\SearchIndexQueue\:\:\$indexer is never read, only written\.$#'
+			identifier: property.onlyWritten
+			count: 1
+			path: ../../Classes/Search/SearchIndexQueue.php

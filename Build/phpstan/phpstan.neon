@@ -1,0 +1,10 @@
+# Static analysis: composer security:phpstan (CI: .github/workflows/security.yml).
+# Known findings are in baseline.neon; new ones fail the build.
+includes:
+    - baseline.neon
+parameters:
+    level: 5
+    paths:
+        - ../../Classes
+    tmpDir: ../../.cache/phpstan
+    reportUnmatchedIgnoredErrors: true

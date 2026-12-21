@@ -1,0 +1,30 @@
+<?xml version="1.0"?>
+<!--
+  Security analysis: composer security:psalm (CI: .github/workflows/security.yml).
+  Taint analysis follows request data (sources) into SQL, HTML, headers, file paths, shell, unserialize … (sinks).
+  Accepted findings live in baseline.xml – every new finding fails the build.
+-->
+<psalm
+    errorLevel="8"
+    resolveFromConfigFile="true"
+    findUnusedBaselineEntry="true"
+    findUnusedCode="false"
+    errorBaseline="baseline.xml"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xmlns="https://getpsalm.org/schema/config"
+    xsi:schemaLocation="https://getpsalm.org/schema/config ../../.Build/vendor/vimeo/psalm/config.xsd"
+>
+    <projectFiles>
+        <directory name="../../Classes"/>
+        <ignoreFiles>
+            <directory name="../../.Build"/>
+        </ignoreFiles>
+    </projectFiles>
+    <stubs>
+        <file name="typo3.phpstub"/>
+    </stubs>
+    <issueHandlers>
+        <!-- this configuration is for the taint analysis; code style findings are not its business -->
+        <MissingOverrideAttribute errorLevel="suppress"/>
+    </issueHandlers>
+</psalm>

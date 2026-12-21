@@ -1,0 +1,125 @@
+<?php
+
+// Taint sinks of TYPO3 and Doctrine DBAL that Psalm does not know: every place where a string ends up in SQL, HTML,
+// a redirect or an outgoing request unescaped. Request data (PSR-7) is a source through Psalm's own stubs.
+// Only the methods listed here are refined; the rest of each class keeps its real signature.
+
+namespace TYPO3\CMS\Core\Database\Query
+{
+    class QueryBuilder
+    {
+        /** @psalm-taint-sink sql $predicates */
+        public function where(...$predicates): QueryBuilder {}
+
+        /** @psalm-taint-sink sql $predicates */
+        public function andWhere(...$predicates): QueryBuilder {}
+
+        /** @psalm-taint-sink sql $predicates */
+        public function orWhere(...$predicates): QueryBuilder {}
+
+        /** @psalm-taint-sink sql $predicates */
+        public function having(...$predicates): QueryBuilder {}
+
+        /** @psalm-taint-sink sql $selects */
+        public function selectLiteral(string ...$selects): QueryBuilder {}
+
+        /** @psalm-taint-sink sql $selects */
+        public function addSelectLiteral(string ...$selects): QueryBuilder {}
+
+        /**
+         * The field name is quoted as identifier, the direction goes into the SQL as it is.
+         *
+         * @psalm-taint-sink sql $order
+         */
+        public function orderBy(string $fieldName, ?string $order = null): QueryBuilder {}
+
+        /** @psalm-taint-sink sql $order */
+        public function addOrderBy(string $fieldName, ?string $order = null): QueryBuilder {}
+    }
+}
+
+namespace TYPO3\CMS\Core\Database\Query\Expression
+{
+    // The value of a comparison is inserted literally: it must be a named parameter (createNamedParameter) or a quoted
+    // identifier, never the raw input.
+    class ExpressionBuilder
+    {
+        /** @psalm-taint-sink sql $value */
+        public function eq(string $fieldName, $value): string {}
+
+        /** @psalm-taint-sink sql $value */
+        public function neq(string $fieldName, $value): string {}
+
+        /** @psalm-taint-sink sql $value */
+        public function lt(string $fieldName, $value): string {}
+
+        /** @psalm-taint-sink sql $value */
+        public function lte(string $fieldName, $value): string {}
+
+        /** @psalm-taint-sink sql $value */
+        public function gt(string $fieldName, $value): string {}
+
+        /** @psalm-taint-sink sql $value */
+        public function gte(string $fieldName, $value): string {}
+
+        /** @psalm-taint-sink sql $value */
+        public function like(string $fieldName, mixed $value, ?string $escapeChar = null): string {}
+
+        /** @psalm-taint-sink sql $value */
+        public function notLike(string $fieldName, mixed $value, ?string $escapeChar = null): string {}
+
+        /** @psalm-taint-sink sql $value */
+        public function in(string $fieldName, $value): string {}
+
+        /** @psalm-taint-sink sql $value */
+        public function notIn(string $fieldName, $value): string {}
+
+        /**
+         * @psalm-taint-sink sql $leftExpression
+         * @psalm-taint-sink sql $rightExpression
+         */
+        public function comparison($leftExpression, string $operator, $rightExpression): string {}
+    }
+}
+
+namespace Doctrine\DBAL
+{
+    class Connection
+    {
+        /** @psalm-taint-sink sql $sql */
+        public function executeQuery(string $sql, array $params = [], $types = [], ?Cache\QueryCacheProfile $qcp = null): Result {}
+
+        /** @psalm-taint-sink sql $sql */
+        public function executeStatement(string $sql, array $params = [], array $types = []): int|string {}
+    }
+}
+
+namespace TYPO3\CMS\Core\Http
+{
+    class HtmlResponse
+    {
+        /** @psalm-taint-sink html $content */
+        public function __construct(string $content, int $status = 200, array $headers = []) {}
+    }
+
+    class RedirectResponse
+    {
+        /** @psalm-taint-sink redirect $uri */
+        public function __construct(string|\Psr\Http\Message\UriInterface $uri, int $status = 302, array $headers = []) {}
+    }
+
+    class RequestFactory
+    {
+        /** @psalm-taint-sink ssrf $uri */
+        public function request(string $uri, string $method = 'GET', array $options = [], ?string $context = null): \Psr\Http\Message\ResponseInterface {}
+    }
+}
+
+namespace TYPO3\CMS\Core\Utility
+{
+    class GeneralUtility
+    {
+        /** @psalm-taint-sink ssrf $url */
+        public static function getUrl(string $url): string|false {}
+    }
+}
