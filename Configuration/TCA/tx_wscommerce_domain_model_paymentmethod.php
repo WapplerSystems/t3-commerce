@@ -51,7 +51,7 @@ return [
             'label' => $ll . '.provider_methods',
             'description' => $ll . '.provider_methods.description',
             'l10n_mode' => 'exclude',
-            'displayCond' => 'FIELD:provider:IN:stripe,paypal',
+            'displayCond' => 'FIELD:provider:IN:stripe,paypal,mollie',
             'config' => ['type' => 'input', 'size' => 30, 'max' => 255, 'placeholder' => 'wero', 'eval' => 'trim,lower,nospace'],
         ],
         'fee' => [

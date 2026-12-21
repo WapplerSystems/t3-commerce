@@ -471,7 +471,7 @@
 				<source>Payment methods at the provider</source>
 			</trans-unit>
 			<trans-unit id="paymentmethod.provider_methods.description">
-				<source>Stripe: only these methods on Stripe's payment page, comma-separated Stripe type names – e.g. wero for a "Wero" payment method, card for cards only; empty = every method enabled in the Stripe Dashboard. PayPal: one local method PayPal processes instead of the PayPal login – bancontact, blik, eps, ideal, mybank or p24. Mind the currency of the method (Wero, eps, Bancontact, iDEAL: EUR; BLIK, Przelewy24: PLN) and set the currency condition.</source>
+				<source>Stripe: only these methods on Stripe's payment page, comma-separated Stripe type names – e.g. wero for a "Wero" payment method, card for cards only; empty = every method enabled in the Stripe Dashboard. PayPal: one local method PayPal processes instead of the PayPal login – bancontact, blik, eps, ideal, mybank or p24. Mollie: Mollie method ids, comma-separated – one skips Mollie's selection screen (e.g. ideal), several limit it (e.g. bancontact,eps); empty = every method enabled in the Mollie dashboard. Mind the currency of the method (Wero, eps, Bancontact, iDEAL: EUR; BLIK, Przelewy24: PLN) and set the currency condition.</source>
 			</trans-unit>
 			<trans-unit id="paymentmethod.currencies">
 				<source>Currencies</source>
@@ -1156,6 +1156,9 @@
 			</trans-unit>
 			<trans-unit id="paymentmethod.provider.paypal">
 				<source>PayPal</source>
+			</trans-unit>
+			<trans-unit id="paymentmethod.provider.mollie">
+				<source>Mollie</source>
 			</trans-unit>
 			<trans-unit id="paymentmethod.provider.stripe">
 				<source>Stripe</source>

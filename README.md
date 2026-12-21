@@ -861,7 +861,7 @@ to the customer. Several partial credit memos per order are possible; each gets 
 - Each credit memo is a credit note (type 381) referring to the invoice: HTML, ZUGFeRD PDF and XRechnung, in the order
   module and in the customer account (`…/credit-note/<n>`).
 - **Online refund** (Magento: "Refund" vs. "Refund Offline"): if the order was paid online through a provider that
-  implements `RefundingProviderInterface` (built in: PayPal, Stripe), the form offers *Refund the amount through …* (checked by
+  implements `RefundingProviderInterface` (built in: PayPal, Stripe, Mollie), the form offers *Refund the amount through …* (checked by
   default; also when completing a return). The credit memo total is then refunded at the provider inside the same
   transaction – if the provider refuses, no credit memo is written and the error is shown. Each refund is a row of type
   `refund` in `tx_wscommerce_payment_transaction` (parent = the sale); the credit memo stores `refund_status`
@@ -1212,9 +1212,23 @@ Stripe dashboard and disputes are recorded on the order – see *Refunds reporte
 forwards test webhooks without a public URL (since CLI 1.57 the events must be named) and prints the signing secret
 to use; `STRIPE_API_KEY` with the test key spares `stripe login`.
 
+**Mollie** (built in, provider `mollie`): Mollie Payments API v2 with its hosted checkout. Set `commerce.mollie.apiKey`
+per site (better `%env(MOLLIE_API_KEY)%`; `test_…` = test mode, `live_…` = live), then a payment method with provider
+"Mollie". *Payment methods at the provider* takes Mollie method ids: one (`ideal`) skips Mollie's selection screen,
+several (`bancontact,eps`) limit it, empty = every method enabled in the Mollie dashboard. Flow: a payment is created for
+the order total (`Idempotency-Key` per transaction) with the return, cancel and webhook URL; on return the shop reads
+the payment and checks amount and currency. Mollie's webhook (`<site base>_commerce/payment/webhook/mollie`, sent with
+every payment – it must be reachable from the internet, so locally only with a tunnel) posts nothing but the payment
+id, without status or signature: the shop reads the payment with its own key, including refunds and chargebacks, and
+records every state it finds once (event ids `<id>:<status>`); an id unknown to the account is answered with 200, an
+unreachable API with an error, so Mollie delivers again. Authorized, pending and open bank-transfer payments count as
+on their way for `wscommerce:payment:expire`. Credit memos refund online through `/v2/payments/{id}/refunds`
+(partial refunds possible, request id as idempotency key and in the refund's metadata); refunds made in the Mollie
+dashboard and chargebacks are recorded on the order.
+
 **Listing the payment methods** (footer, info page): `{commerce:paymentMethods()}` returns the visible payment
 methods of the site's storage folders in the page's language – `uid`, `title`, `description`, `provider` – without
-those whose provider cannot take a payment here (PayPal or Stripe without access data, a provider that does not take
+those whose provider cannot take a payment here (PayPal, Stripe or Mollie without access data, a provider that does not take
 the shop currency). Limits only the checkout knows (countries, shipping methods, order total, customer groups) do not
 hide a method: the list says what the shop accepts at all.
 

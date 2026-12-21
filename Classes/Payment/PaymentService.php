@@ -145,14 +145,24 @@ final readonly class PaymentService
             return 404;
         }
         try {
-            $notification = $provider->parseWebhook($request);
+            $notifications = $provider instanceof WebhookStatesProviderInterface
+                ? $provider->parseWebhookStates($request)
+                : array_filter([$provider->parseWebhook($request)]);
         } catch (\Throwable $e) {
             $this->logger->warning('Payment webhook {provider} refused: {message}', ['provider' => $providerId, 'message' => $e->getMessage()]);
             return 400;
         }
-        if ($notification === null) {
-            return 200;
+        $answer = 200;
+        foreach ($notifications as $notification) {
+            // one that came too early is delivered again; the others of the call are kept (event ids skip them then)
+            $answer = max($answer, $this->processNotification($providerId, $notification));
         }
+        return $answer;
+    }
+
+    /** @return int HTTP status for the provider: 200 done (or seen before), 503 deliver again */
+    private function processNotification(string $providerId, WebhookNotification $notification): int
+    {
         $transaction = $this->transactions->findByReference($providerId, $notification->reference);
         if (!$this->transactions->recordEvent($providerId, $notification, (int)($transaction['uid'] ?? 0), $this->now())) {
             return 200; // seen before

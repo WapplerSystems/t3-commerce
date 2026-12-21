@@ -16,6 +16,9 @@ categories:
   commerce.paypal:
     label: 'PayPal'
     parent: commerce
+  commerce.mollie:
+    label: 'Mollie'
+    parent: commerce
   commerce.stripe:
     label: 'Stripe'
     parent: commerce
@@ -340,6 +343,12 @@ settings:
   commerce.paypal.brandName:
     label: 'PayPal: shop name on the PayPal page'
     category: commerce.paypal
+    type: string
+    default: ''
+  commerce.mollie.apiKey:
+    label: 'Mollie: API key'
+    description: 'Dashboard → Developers → API keys. test_… = test mode (no real money), live_… = live. Better as environment variable: %env(MOLLIE_API_KEY)%. Then create a payment method with provider "Mollie". Mollie reports payments, refunds and chargebacks to <site base>_commerce/payment/webhook/mollie – the URL goes with every payment and must be reachable from the internet.'
+    category: commerce.mollie
     type: string
     default: ''
   commerce.stripe.secretKey:
