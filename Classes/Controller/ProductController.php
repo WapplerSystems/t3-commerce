@@ -40,6 +40,7 @@ final class ProductController extends ActionController
         private readonly \TYPO3\CMS\Core\Page\PageRenderer $pageRenderer,
         private readonly \WapplerSystems\Commerce\Review\ReviewRepository $reviews,
         private readonly \WapplerSystems\Commerce\Search\ProductSearch $search,
+        private readonly \WapplerSystems\Commerce\Search\SearchResultCache $searchCache,
         private readonly ?\Psr\Log\LoggerInterface $logger = null,
     ) {}
 
@@ -137,7 +138,8 @@ final class ProductController extends ActionController
     }
 
     /**
-     * Product search (plugin "ProductSearch", not cached): text, facets, sorting incl. price, pages – from the
+     * Product search (plugin "ProductSearch", not in the page cache; results in SearchResultCache): text, facets,
+     * sorting incl. price, pages – from the
      * Meilisearch index of the site language. Without index (switched off, unreachable) the database listing of the
      * same folders/categories is shown, without text search and facets.
      *
@@ -163,11 +165,29 @@ final class ProductController extends ActionController
             $pmax,
         );
         $priceContext = PriceContext::fromContext($this->context);
+        // everything the output depends on; prices: the customer groups (like the page cache)
+        $cacheIdentifier = \WapplerSystems\Commerce\Search\SearchResultCache::identifier([
+            $site->getIdentifier(),
+            $this->siteLanguage()->getLanguageId(),
+            (int)($this->request->getAttribute('currentContentObject')?->data['uid'] ?? 0),
+            $this->settings,
+            $storage,
+            $categories,
+            get_object_vars($query),
+            $priceContext->customerGroups,
+        ]);
         $result = null;
+        $cacheable = false;
         if ($this->search->isEnabled($site)) {
+            $cached = $this->searchCache->get($cacheIdentifier);
+            if ($cached !== null) {
+                return $this->htmlResponse($cached)->withHeader('Cache-Control', 'private, no-store');
+            }
             try {
                 $result = $this->search->search($site, $this->siteLanguage(), $query, $priceContext);
                 $rows = $this->catalog->findByUids($result->uids);
+                // only answers of the index: the database fallback below is no search result worth keeping
+                $cacheable = true;
             } catch (\Throwable $e) {
                 $this->logger?->error('Product search failed, database listing shown: {message}', ['message' => $e->getMessage()]);
                 $result = null;
@@ -200,7 +220,13 @@ final class ProductController extends ActionController
             'currency' => $this->currency(),
             'currencies' => $this->displayCurrencies(),
         ]);
-        return $this->htmlResponse()->withHeader('Cache-Control', 'private, no-store');
+        if (!$cacheable) {
+            return $this->htmlResponse()->withHeader('Cache-Control', 'private, no-store');
+        }
+        $assetsBefore = $this->searchCache->assetSnapshot();
+        $html = $this->view->render();
+        $this->searchCache->set($cacheIdentifier, $html, $assetsBefore);
+        return $this->htmlResponse($html)->withHeader('Cache-Control', 'private, no-store');
     }
 
     /**

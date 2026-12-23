@@ -48,6 +48,7 @@ final class ProductIndexer
         private readonly \WapplerSystems\Commerce\Inventory\StockRepository $stocks,
         private readonly \WapplerSystems\Commerce\Pricing\PriceGroups $priceGroups,
         private readonly RebuildGuard $guard,
+        private readonly SearchResultCache $resultCache,
     ) {}
 
     /** @return list<Site> sites with product search */
@@ -73,6 +74,7 @@ final class ProductIndexer
             }
             $count += (int)$written;
         }
+        $this->resultCache->flush();
         return $count;
     }
 
@@ -149,6 +151,8 @@ final class ProductIndexer
                 });
             }
         }
+        // the page cache was flushed when the products changed – results cached until the index caught up go now
+        $this->resultCache->flush();
         return $count;
     }
 
@@ -229,6 +233,7 @@ final class ProductIndexer
                 }
             }
         }
+        $this->resultCache->flush();
         return $count;
     }
 

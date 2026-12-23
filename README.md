@@ -1497,7 +1497,7 @@ without login opens it, so the cache is full before visitors come:
 
 ## Product search (Meilisearch)
 
-Content element **Product search** (`wscommerce_productsearch`, not cached): text search with typo tolerance, filters
+Content element **Product search** (`wscommerce_productsearch`, not in the page cache): text search with typo tolerance, filters
 (facets) for every attribute flagged *filterable*, sorting (recommended, relevance, price up/down, name, newest), pages.
 Folders and categories as in the product list. Site settings `commerce.search.*`: `enabled`, URL and API key (empty:
 those of ws_meilisearch, `meilisearch.url` / `meilisearch.apiKey`), index prefix, product folders.
@@ -1534,6 +1534,14 @@ those of ws_meilisearch, `meilisearch.url` / `meilisearch.apiKey`), index prefix
   the current selection stands as removable chips ("Now shopping by") with *Reset filters*, next to the count and the
   sort order. The results stand outside the search form (the cards carry their own forms; forms must not nest) – the
   sort select joins it via `form="…"`.
+- **Result cache** (`ws_commerce_search`, group `pages`): a search answered by Meilisearch is kept as rendered HTML
+  with the assets its templates registered, per site, language, element, plugin settings, all search arguments and
+  customer groups (prices). The entries carry the tags of the cached listings, so whatever flushes those – saving
+  products or price rules, the price index, orders, refunds, the API – flushes them too; the indexer empties the cache
+  after every write to Meilisearch, lifetime at most one hour. The database fallback is not cached. Default backend is
+  the database: run the database compare after the update (`vendor/bin/typo3 extension:setup` without `-e`) – until
+  then the search runs uncached and logs a warning. Larger stores point it to Redis in `config/system/settings.php`
+  (`['SYS']['caching']['cacheConfigurations']['ws_commerce_search']['backend']`, own Redis database).
 - **Suggestions while typing**: `GET <site base>_commerce/search/suggest?q=…&language=…` (middleware, no page
   rendering, from two characters) answers with up to six products (title, link, customer's price) and the three
   categories with the most hits. `search.js` shows them as ARIA combobox (arrow keys, Enter, Escape, the number is

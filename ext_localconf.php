@@ -177,6 +177,11 @@ $GLOBALS['TYPO3_CONF_VARS']['SYS']['formEngine']['nodeRegistry'][1765720001] = [
 ];
 
 // product feed (ProductFeedMiddleware): built once per commerce.feed.lifetime; group "pages" so cache:flush empties it
+// rendered product search results (Search\SearchResultCache); group "pages": flushed with the product cache tags.
+// Default backend is the database – point it to Redis in larger stores. Key by key: a backend configured in
+// settings.php must not drop the group, or product changes would no longer reach the cached results.
+$GLOBALS['TYPO3_CONF_VARS']['SYS']['caching']['cacheConfigurations']['ws_commerce_search']['frontend'] ??= \TYPO3\CMS\Core\Cache\Frontend\VariableFrontend::class;
+$GLOBALS['TYPO3_CONF_VARS']['SYS']['caching']['cacheConfigurations']['ws_commerce_search']['groups'] ??= ['pages'];
 $GLOBALS['TYPO3_CONF_VARS']['SYS']['caching']['cacheConfigurations']['ws_commerce_feed'] ??= [
     'frontend' => \TYPO3\CMS\Core\Cache\Frontend\VariableFrontend::class,
     'backend' => \TYPO3\CMS\Core\Cache\Backend\FileBackend::class,
