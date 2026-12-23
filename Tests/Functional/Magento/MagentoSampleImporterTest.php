@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace WapplerSystems\Commerce\Tests\Functional\Magento;
 
 use PHPUnit\Framework\Attributes\Test;
+use Symfony\Component\Filesystem\Path;
 use TYPO3\CMS\Core\Core\Environment;
 use WapplerSystems\Commerce\Attribute\AttributeDefinitionRepository;
 use WapplerSystems\Commerce\Customer\AddressBook;
@@ -119,5 +120,19 @@ final class MagentoSampleImporterTest extends CommerceTestCase
         $order = $this->row('tx_wscommerce_order', ['order_number' => $numbers[0]]);
         self::assertSame([(int)$customer['uid'], 'MI', 'refunded'], [(int)$order['fe_user'], $order['billing_region'], $order['payment_status']]);
         self::assertSame('MH01-XS-Black', $this->row('tx_wscommerce_order_item', ['order_uid' => (int)$order['uid']])['sku']);
+    }
+
+    #[Test]
+    public function relativeCheckoutPathFindsEveryFile(): void
+    {
+        // the files found by glob() (simple products, bundle, images) were skipped silently with a relative path
+        $this->getConnectionPool()->getConnectionForTable('pages')->insert('pages', ['pid' => 1, 'title' => 'Second catalog', 'doktype' => 254, 'perms_everybody' => 31]);
+        $folder = (int)$this->getConnectionPool()->getConnectionForTable('pages')->lastInsertId();
+        $relative = Path::makeRelative((string)realpath(self::SAMPLE), (string)getcwd());
+        self::assertFalse(Path::isAbsolute($relative));
+        $this->get(MagentoSampleImporter::class)->import($relative, $folder, self::SITE, 1, 0, static fn() => null);
+        foreach (['24-MB01', '24-WG080', 'MH01'] as $sku) {
+            self::assertNotEmpty($this->row('tx_wscommerce_domain_model_product', ['sku' => $sku, 'pid' => $folder, 'sys_language_uid' => 0]), $sku);
+        }
     }
 }

@@ -82,8 +82,10 @@ final class MagentoSampleImporter
      */
     public function import(string $dir, int $folder, string $site, int $imageStorage, int $downloadStorage, \Closure $log): array
     {
-        $this->dir = rtrim($dir, '/');
-        if (!is_dir($this->dir . '/app/code/Magento/ConfigurableSampleData/fixtures')) {
+        // absolute: csv() treats a relative name as relative to app/code/Magento, so the glob() results
+        // (SimpleProduct, downloadable, bundle, grouped, images) of a relative checkout path were skipped silently
+        $this->dir = rtrim((string)realpath($dir), '/');
+        if ($this->dir === '' || !is_dir($this->dir . '/app/code/Magento/ConfigurableSampleData/fixtures')) {
             throw new \InvalidArgumentException('Not a magento2-sample-data checkout: ' . $dir, 1797300001);
         }
         $this->folder = $folder;
