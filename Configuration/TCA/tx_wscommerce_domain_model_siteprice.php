@@ -15,7 +15,7 @@ return [
         'delete' => 'deleted',
         'default_sortby' => 'site',
         'hideTable' => true,
-        'typeicon_classes' => ['default' => 'actions-currency-euro'],
+        'typeicon_classes' => ['default' => 'actions-money'],
     ],
     'columns' => [
         'product' => ['config' => ['type' => 'passthrough']],
