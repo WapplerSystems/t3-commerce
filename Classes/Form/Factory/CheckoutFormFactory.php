@@ -57,6 +57,26 @@ class CheckoutFormFactory extends AbstractCommerceFormFactory
         if (array_intersect(array_map('strval', array_keys($countries)), \WapplerSystems\Commerce\Address\Regions::countries()) === []) {
             array_push($remove, 'billing_region', 'shipping_region');
         }
+        if ((bool)($context['singlePage'] ?? false)) {
+            $configuration = self::onePage($configuration);
+        }
+        if ((bool)($context['editItems'] ?? false) && isset($configuration['renderables'][0]['renderables'])) {
+            // the items first, after the hidden "recalculate" (Enter in a field recalculates instead of ordering)
+            $first = $configuration['renderables'][0]['renderables'];
+            $at = ($first[0]['type'] ?? '') === 'CommerceRecalculate' ? 1 : 0;
+            array_splice($first, $at, 0, [[
+                'type' => 'CommerceItems',
+                'identifier' => 'cart_items',
+                'label' => 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang.xlf:checkout.items',
+                'properties' => [
+                    'items' => $context['items'] ?? [],
+                    'subtotal' => (string)($context['itemsSubtotal'] ?? '0'),
+                    'currency' => (string)($context['currency'] ?? ''),
+                    'argumentName' => (string)($context['recalculateName'] ?? ''),
+                ],
+            ]]);
+            $configuration['renderables'][0]['renderables'] = $first;
+        }
         foreach ((array)($context['hiddenFields'] ?? []) as $identifier) {
             if (!in_array($identifier, self::ESSENTIAL, true)) {
                 $remove[] = (string)$identifier;
@@ -164,6 +184,92 @@ class CheckoutFormFactory extends AbstractCommerceFormFactory
      * @param array<string, mixed> $element
      * @param callable(array<string, mixed>): array<string, mixed> $callback
      */
+    /**
+     * One page: the elements of the following pages (terms, own fields) go below those of the first, the review
+     * element is left out – the order button stands directly under the entries.
+     */
+    private static function onePage(array $configuration): array
+    {
+        $pages = array_values((array)($configuration['renderables'] ?? []));
+        if (count($pages) < 2) {
+            return $configuration;
+        }
+        $first = array_shift($pages);
+        foreach ($pages as $page) {
+            foreach ((array)($page['renderables'] ?? []) as $element) {
+                if (($element['type'] ?? '') !== 'CommerceReview') {
+                    $first['renderables'][] = $element;
+                }
+            }
+        }
+        unset($first['renderingOptions']['nextButtonLabel']);
+        $configuration['renderables'] = [$first];
+        return $configuration;
+    }
+
+    protected function afterModify(array $configuration, array $context): array
+    {
+        $values = is_array($context['values'] ?? null) ? $context['values'] : [];
+        $review = is_array($context['review'] ?? null) ? $context['review'] : null;
+        $additional = $review !== null ? self::additionalFields($configuration, (array)($review['values'] ?? $values)) : [];
+        $locked = array_map('strval', (array)($context['lockedFields'] ?? []));
+        return self::walk($configuration, static function (array $element) use ($values, $review, $additional, $locked): array {
+            $identifier = (string)($element['identifier'] ?? '');
+            if (array_key_exists($identifier, $locked)) {
+                // locked by a listener: shown, not changeable (the server takes the locked value anyway)
+                $element['defaultValue'] = $locked[$identifier];
+                $element['properties']['fluidAdditionalAttributes']['aria-readonly'] = 'true';
+                $element['properties']['fluidAdditionalAttributes']['data-wsc-locked'] = '1';
+                if (isset($element['properties']['options']) && is_array($element['properties']['options'])) {
+                    // a select has no readonly: it only offers the locked option
+                    $options = $element['properties']['options'];
+                    $element['properties']['options'] = [$locked[$identifier] => (string)($options[$locked[$identifier]] ?? $locked[$identifier])];
+                    unset($element['properties']['prependOptionLabel']);
+                } else {
+                    $element['properties']['fluidAdditionalAttributes']['readonly'] = 'readonly';
+                }
+                $values[$identifier] = $locked[$identifier];
+            }
+            // fields of listeners: the entered value comes back (review page → "change details", form errors)
+            if ($identifier !== '' && array_key_exists($identifier, $values)
+                && !in_array($element['type'] ?? '', \WapplerSystems\Commerce\Checkout\CheckoutFormValues::NO_VALUE_TYPES, true)) {
+                $element['defaultValue'] = $values[$identifier];
+            }
+            if ($review !== null && ($element['type'] ?? '') === 'CommerceReview') {
+                // fields added by the integrator, as the order will store them (label + value, option labels)
+                $element['properties']['review']['additionalFields'] = $additional;
+            }
+            return $element;
+        });
+    }
+
+    /** @return list<array{label: string, value: string, type?: string}> */
+    private static function additionalFields(array $element, array $values): array
+    {
+        $result = [];
+        foreach ((array)($element['renderables'] ?? []) as $child) {
+            $identifier = (string)($child['identifier'] ?? '');
+            $type = (string)($child['type'] ?? '');
+            if ($identifier !== '' && !in_array($type, \WapplerSystems\Commerce\Checkout\CheckoutFormValues::NO_VALUE_TYPES, true)
+                && !\WapplerSystems\Commerce\Checkout\CheckoutFormValues::isKnown($identifier)) {
+                $value = $values[$identifier] ?? '';
+                $options = (array)($child['properties']['options'] ?? []);
+                $value = is_array($value)
+                    ? implode(', ', array_map(static fn($v) => (string)($options[$v] ?? $v), $value))
+                    : (is_scalar($value) ? (string)($options[(string)$value] ?? $value) : '');
+                if (trim($value) !== '' && !($type === 'Checkbox' && $value === '0')) {
+                    $label = (string)($child['label'] ?? '');
+                    if (str_starts_with($label, 'LLL:')) {
+                        $label = (string)(\TYPO3\CMS\Extbase\Utility\LocalizationUtility::translate($label) ?? $label);
+                    }
+                    $result[] = ['label' => $label, 'value' => $value] + ($type === 'Checkbox' ? ['type' => 'checkbox'] : []);
+                }
+            }
+            array_push($result, ...self::additionalFields($child, $values));
+        }
+        return $result;
+    }
+
     private static function walk(array $element, callable $callback): array
     {
         if (isset($element['renderables']) && is_array($element['renderables'])) {

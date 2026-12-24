@@ -279,10 +279,12 @@ final class OrderWorkflow
         )->fetchAllAssociative() as $row) {
             $alreadyRestocked[(int)$row['order_item']] = (int)$row['quantity'];
         }
-        foreach ($this->orders->findItems($orderUid) as $item) {
+        $items = $this->orders->findItems($orderUid);
+        $unmanaged = $this->stocks->unmanaged(array_map(static fn(array $item) => (int)$item['product'], $items));
+        foreach ($items as $item) {
             $type = (string)$item['product_type'];
             $quantity = (int)$item['quantity'] - ($alreadyRestocked[(int)$item['uid']] ?? 0);
-            if ($quantity <= 0 || !$this->types->has($type) || !$this->types->get($type)->hasOwnStock()) {
+            if ($quantity <= 0 || !$this->types->has($type) || !$this->types->get($type)->hasOwnStock() || in_array((int)$item['product'], $unmanaged, true)) {
                 continue;
             }
             $this->stocks->restock($connection, (int)$item['product'], $quantity, $inventoryStock);

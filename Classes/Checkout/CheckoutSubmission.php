@@ -24,6 +24,7 @@ final readonly class CheckoutSubmission
         private Context $context,
         private \WapplerSystems\Commerce\Cart\CartSession $session,
         private \WapplerSystems\Commerce\Cart\CartRepository $carts,
+        private LockedCheckoutValues $locked,
     ) {}
 
     /**
@@ -54,6 +55,8 @@ final readonly class CheckoutSubmission
         /** @var Site $site */
         $site = $request->getAttribute('site');
         $settings = CheckoutSettings::fromSite($site);
+        // values a listener locked (B2B account address): what was submitted for them does not count
+        $values = $this->locked->apply($values, $request);
         $data = CheckoutFormValues::toData($values, $form);
         $summary = $this->calculator->calculate($data, $settings, PriceContext::fromContext($this->context), $request->getAttribute('language'), false, self::feUser($request));
 

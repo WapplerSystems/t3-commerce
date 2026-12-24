@@ -97,14 +97,40 @@ final class StockRepository
     {
         $stock = $this->stockForSite($site);
         if ($stock === 0) {
-            return (string)$qb->expr()->or($qb->expr()->gt($alias . '.stock', 0), $qb->expr()->eq($alias . '.backorders', 1));
+            return (string)$qb->expr()->or($qb->expr()->gt($alias . '.stock', 0), $qb->expr()->eq($alias . '.backorders', 1), $qb->expr()->eq($alias . '.manage_stock', 0));
         }
         $sub = $this->itemQueryBuilder();
         $sub->select('si.product')->from(self::ITEM_TABLE, 'si')->where(
             $sub->expr()->eq('si.stock', $qb->createNamedParameter($stock, Connection::PARAM_INT)),
             $sub->expr()->gt('si.qty', 0),
         );
-        return (string)$qb->expr()->or($qb->expr()->in($alias . '.uid', $sub->getSQL()), $qb->expr()->eq($alias . '.backorders', 1));
+        return (string)$qb->expr()->or($qb->expr()->in($alias . '.uid', $sub->getSQL()), $qb->expr()->eq($alias . '.backorders', 1), $qb->expr()->eq($alias . '.manage_stock', 0));
+    }
+
+    /** Does the product keep stock? Off for licences, vouchers, courses: always available, nothing booked or shown. */
+    public static function isManaged(array $row): bool
+    {
+        return (int)($row['manage_stock'] ?? 1) === 1;
+    }
+
+    /**
+     * Of these products the ones that keep no stock (manage_stock = 0).
+     *
+     * @param list<int> $products
+     * @return list<int>
+     */
+    public function unmanaged(array $products): array
+    {
+        $products = array_values(array_unique(array_filter(array_map('intval', $products))));
+        if ($products === []) {
+            return [];
+        }
+        $qb = $this->connectionPool->getQueryBuilderForTable(ProductRowRepository::TABLE);
+        $qb->getRestrictions()->removeAll();
+        return array_map('intval', $qb->select('uid')->from(ProductRowRepository::TABLE)->where(
+            $qb->expr()->in('uid', $qb->createNamedParameter($products, ArrayParameterType::INTEGER)),
+            $qb->expr()->eq('manage_stock', 0),
+        )->executeQuery()->fetchFirstColumn());
     }
 
     /**

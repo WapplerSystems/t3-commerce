@@ -56,6 +56,15 @@ prototypes:
           elementErrorClassAttribute: 'is-invalid'
           buttonClassAttribute: 'btn btn-outline-primary'
           argumentName: ''
+      # checkout: the items with quantity fields, "remove" and "discard order" (commerce.checkout.editItems)
+      CommerceItems:
+        implementationClassName: TYPO3\CMS\Form\Domain\Model\FormElements\GenericFormElement
+        properties:
+          containerClassAttribute: 'wsc-items mb-3'
+          items: {  }
+          subtotal: ''
+          currency: ''
+          argumentName: ''
       # checkout: review page – entries, items and totals (CheckoutFormFactory fills properties.review)
       CommerceReview:
         implementationClassName: TYPO3\CMS\Form\Domain\Model\FormElements\GenericFormElement

@@ -43,6 +43,18 @@
 				<source>Shipping and payment</source>
 				<target>Versand und Zahlung</target>
 			</trans-unit>
+			<trans-unit id="checkout.items" approved="yes">
+				<source>Items</source>
+				<target>Positionen</target>
+			</trans-unit>
+			<trans-unit id="checkout.items.discard" approved="yes">
+				<source>Discard order</source>
+				<target>Bestellung verwerfen</target>
+			</trans-unit>
+			<trans-unit id="checkout.items.discardConfirm" approved="yes">
+				<source>Remove all items and entries?</source>
+				<target>Alle Positionen und Eingaben entfernen?</target>
+			</trans-unit>
 			<trans-unit id="checkout.review.items" approved="yes">
 				<source>Your order</source>
 				<target>Ihre Bestellung</target>

@@ -33,6 +33,15 @@
 			<trans-unit id="checkout.review.methods">
 				<source>Shipping and payment</source>
 			</trans-unit>
+			<trans-unit id="checkout.items">
+				<source>Items</source>
+			</trans-unit>
+			<trans-unit id="checkout.items.discard">
+				<source>Discard order</source>
+			</trans-unit>
+			<trans-unit id="checkout.items.discardConfirm">
+				<source>Remove all items and entries?</source>
+			</trans-unit>
 			<trans-unit id="checkout.review.items">
 				<source>Your order</source>
 			</trans-unit>

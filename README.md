@@ -354,6 +354,9 @@ one-click POST): the address is blocked for good, stored as sha256 only.
 
 - Products with own stock (simple, variants) cannot be put into the cart beyond it. **Backorders** (product field):
   orderable without limit, the stock goes below 0, the product shows "available with delivery time".
+- **Manage stock** (product field `manage_stock`, on by default, CSV column of the same name): off for licences,
+  vouchers, courses and services – always available, nothing is booked or given back, no stock line on the card, the
+  detail page or the variant choice. A configurable product shows no stock when none of its variants keeps stock.
 - Placing an order books the stock in the order transaction (no overselling); canceling gives it back.
 - **Low-stock mail** (`commerce.lowStockThreshold`, 0 = off): when an order brings a product to the threshold or below,
   the shop e-mail gets a message – once per crossing, not for every further order.
@@ -487,6 +490,25 @@ module and in the CSV export – no further code. Fields with `NotEmpty` get the
 Field rules without code (site settings, comma-separated identifiers): `commerce.checkout.requiredFields`,
 `commerce.checkout.optionalFields`, `commerce.checkout.hiddenFields` (e.g. `phone`, `comment`, `buyer_reference`;
 email, names, country, methods and terms cannot be hidden).
+
+The review page lists the integrator's fields (label and value, option labels) and leaves out the delivery address when
+nothing is shipped. Fields a `ModifyCommerceFormEvent` listener adds keep the entered values like the shop's own.
+
+### B2B order form
+
+For trade portals the checkout can replace cart and review page:
+
+- `commerce.checkout.singlePage`: one page – the terms and the order button stand below the entries, no review page.
+- `commerce.checkout.editItems`: the checkout lists the items (item no., product, quantity, regular and unit price, row
+  total) with quantity fields, "remove" per line and "discard order" (asks first, empties items and entries). A changed
+  quantity recalculates at once; a change sent with the order button is applied and the form shown again – nothing is
+  ordered with the old items. "Add to cart" on product pages then returns to the checkout instead of the cart page
+  (element `CommerceItems`, partial `Resources/Private/Forms/Partials/CommerceItems.fluid.html`).
+- **Locked account data** (`Checkout\Event\CollectLockedCheckoutValuesEvent`): a listener locks values by form
+  identifier, e.g. the billing company, names, country and e-mail from an ERP or identity provider. The fields are shown
+  read-only (a select offers only the locked option); the server takes the locked value whatever is submitted – review
+  page, validation and order. Fields the account does not need go with `commerce.checkout.hiddenFields`.
+- **Company orders** (`Order\Event\ResolveCustomerOrderScopeEvent`, see *Customer account*).
 
 ### Newsletter sign-up at checkout
 
@@ -964,7 +986,9 @@ is a felogin element on the same page. Set the page as `commerce.accountPid` –
 - **Orders:** list of the customer's orders on the current site (newest first, 20 per page) with status and payment
   badges; detail with items, totals, addresses, methods, tracking number and – for pending prepayment – the bank details.
   Only orders placed while logged in belong to the account (`order.fe_user`); guest orders with the same e-mail address
-  are *not* attached, the address was never verified.
+  are *not* attached, the address was never verified. B2B: `Order\Event\ResolveCustomerOrderScopeEvent` widens this
+  to the company – `setScope('tx_myext_customer_no', '10042')` shows every order with that value in an own order column
+  (list, detail, invoice and download links). The checkout prefill keeps using the customer's own last order.
 - **Downloads:** every released file with usage, limit and expiry. The button posts to
   `<site base>_commerce/download/account/<purchase uid>`: the download middleware checks that the logged-in customer
   owns the order (no token needed – the mail tokens are stored as hashes only), counts and streams the file. POST only and
@@ -1114,7 +1138,8 @@ host can be protected on its own – firewall / IP allowlist, VPN, client certif
   `commerce.api.rateLimit` limits requests per minute and key (default 300, 429 above).
 - **Keys:** records "API key" on the root level (administrators). The secret (`wsc_…`) is shown once after saving and
   stored as sha256 only; "generate a new secret" replaces it. Per key: **permissions** (`orders:read`,
-  `orders:write`, `stock:write`, `prices:write`, `products:read`, `products:write`), **stores**, allowed addresses
+  `orders:write`, `stock:write`, `prices:write`, `products:read`, `products:write`, plus own ones an extension adds
+  to the TCA select `tx_wscommerce_apikey.scopes` for its endpoints, see `CollectApiRoutesEvent`), **stores**, allowed addresses
   (lines, CIDR / wildcards), valid until, disabled. Sent as `Authorization: Bearer wsc_…`. A missing permission is a
   403 naming it; a store the key may not see is a 403 in the path and a 404 for its orders (no hint they exist).
 - **Paths:** `/v1/…` for a key with one store, `/v1/stores/{store}/…` to name the store (site identifier).
@@ -1313,7 +1338,9 @@ Register listeners with `#[AsEventListener]`. Namespace prefix `WapplerSystems\C
 | `Checkout\Event\ModifyShippingMethodsEvent` | shipping methods with costs | remove, reprice, sort |
 | `Checkout\Event\ModifyPaymentMethodsEvent` | payment methods with fees | remove (e.g. invoice for new customers), change fees |
 | `Checkout\Event\AfterCheckoutCalculatedEvent` | finished calculation | read only (logging, tracking) |
-| `Order\Event\BeforeOrderPlacedEvent` | before the order transaction | `refuse()` with a reason, `addFields()` for own order columns, `addItemFields()` for own order item columns |
+| `Order\Event\BeforeOrderPlacedEvent` | before the order transaction | `refuse()` with a reason (a label key below `checkout.error.cart.` or the text as it is), `addFields()` for own order columns, `addItemFields()` for own order item columns |
+| `Order\Event\ResolveCustomerOrderScopeEvent` | account orders, invoices, downloads | orders per company instead of per fe_users account |
+| `Checkout\Event\CollectLockedCheckoutValuesEvent` | checkout display, validation, order | lock values (account data from an ERP): read-only, enforced on the server |
 | `Order\Event\OrderPlacedEvent` | order committed, before payment and mails | ERP export, notifications |
 | `Order\Event\AfterStockBookedEvent` | after the commit | remaining stock, sold out, low stock |
 | `Order\Event\OrderStatusChangedEvent` | status change (module, API) | follow-up actions |

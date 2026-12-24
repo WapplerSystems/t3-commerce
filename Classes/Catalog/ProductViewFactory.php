@@ -170,10 +170,11 @@ final class ProductViewFactory
                     $this->displayPrice($variant, $priceContext, (bool)($row['request_only'] ?? false)),
                     self::available($variant),
                     implode(', ', array_map(static fn($v) => $v->text, $axisValues)),
-                    (int)$variant['stock'] <= 0 && (bool)($variant['backorders'] ?? false),
+                    (int)$variant['stock'] <= 0 && (bool)($variant['backorders'] ?? false) && \WapplerSystems\Commerce\Inventory\StockRepository::isManaged($variant),
                     $variantImages[(int)$variant['uid']][0] ?? null,
                     array_values(array_merge(...array_map(static fn($v) => array_map(static fn($o) => $o->uid, $v->options), array_values($axisValues)))),
                     $variantImages[(int)$variant['uid']] ?? [],
+                    \WapplerSystems\Commerce\Inventory\StockRepository::isManaged($variant),
                 );
             }
             // the options of each axis for the swatches of the variant choice, in the order of the option list
@@ -313,7 +314,7 @@ final class ProductViewFactory
         $swatches = [];
         $variantCount = 0;
         $inStock = self::available($row);
-        $backorder = $inStock && (int)$row['stock'] <= 0;
+        $backorder = $inStock && (int)$row['stock'] <= 0 && \WapplerSystems\Commerce\Inventory\StockRepository::isManaged($row);
         $indexed = $live ? null : $this->priceIndex->find((int)$row['uid']);
         $price = null;
         if ($indexed !== null) {
@@ -335,7 +336,9 @@ final class ProductViewFactory
             $variantCount = count($variants);
             $inStock = array_filter($variants, self::available(...)) !== [];
             // only variants on backorder are left
-            $backorder = $inStock && array_filter($variants, static fn(array $v) => (int)$v['stock'] > 0) === [];
+            $backorder = $inStock && array_filter($variants, static fn(array $v) => (int)$v['stock'] > 0 || !\WapplerSystems\Commerce\Inventory\StockRepository::isManaged($v)) === [];
+            // variants that keep no stock (licences): no stock line on the card
+            $managedVariants = array_filter($variants, \WapplerSystems\Commerce\Inventory\StockRepository::isManaged(...)) !== [];
             $swatches = $this->swatches((int)$row['attribute_set'], $variants);
         } elseif (!$this->types->has($type) || !$this->types->get($type)->hasOwnStock()) {
             // grouped/bundle: availability is decided per part
@@ -343,7 +346,9 @@ final class ProductViewFactory
             $backorder = false;
         }
         $images = array_key_exists((int)$row['uid'], $this->cardImages) ? array_filter([$this->cardImages[(int)$row['uid']]]) : $this->images($row);
-        $tracksStock = $type === 'configurable' || ($this->types->has($type) && $this->types->get($type)->hasOwnStock());
+        $tracksStock = $type === 'configurable'
+            ? ($managedVariants ?? true)
+            : ($this->types->has($type) && $this->types->get($type)->hasOwnStock() && \WapplerSystems\Commerce\Inventory\StockRepository::isManaged($row));
         if ($indexed === null) {
             $price = $this->displayPrice($row, $priceContext);
         }
@@ -447,6 +452,6 @@ final class ProductViewFactory
     /** In stock, or out of stock with backorders allowed: can be bought. */
     private static function available(array $row): bool
     {
-        return (int)$row['stock'] > 0 || (bool)($row['backorders'] ?? false);
+        return (int)$row['stock'] > 0 || (bool)($row['backorders'] ?? false) || !\WapplerSystems\Commerce\Inventory\StockRepository::isManaged($row);
     }
 }

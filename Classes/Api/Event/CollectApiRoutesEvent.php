@@ -18,7 +18,7 @@ final class CollectApiRoutesEvent
     /**
      * @param string $method GET, POST, PUT, PATCH, DELETE
      * @param string $pattern regex on the path after "v1/", named groups become parameters, e.g. '#^erp/orders/(?<id>[^/]+)/ack$#'
-     * @param string $scope scope the key needs (one of ApiKey::SCOPES)
+     * @param string $scope scope the key needs (ApiKey::SCOPES, or an own one added to the TCA select tx_wscommerce_apikey.scopes)
      * @param callable(ApiRequest): \Psr\Http\Message\ResponseInterface $handler
      */
     public function addRoute(string $method, string $pattern, string $scope, callable $handler): void

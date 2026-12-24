@@ -55,7 +55,8 @@ final class PlaceOrderFinisher extends AbstractFinisher
         try {
             $placed = $this->orders->place($result['data'], $result['summary'], $result['settings'], $request->getAttribute('site'), $request->getAttribute('language'), CheckoutSubmission::feUser($request));
         } catch (CartException $e) {
-            $this->back('checkout.error.cart.' . $e->reason, $e->arguments, $context);
+            // a refusal of a listener (BeforeOrderPlacedEvent): a label key below checkout.error.cart. or the text as it is
+            $this->back('checkout.error.cart.' . $e->reason, $e->arguments, $context, $e->arguments !== [] ? vsprintf($e->reason, $e->arguments) : $e->reason);
         }
         // customer account: the addresses of the order go into the address book (no duplicates)
         $feUser = CheckoutSubmission::feUser($request);
@@ -76,9 +77,9 @@ final class PlaceOrderFinisher extends AbstractFinisher
     }
 
     /** @return never */
-    private function back(string $key, array $arguments, array $context): void
+    private function back(string $key, array $arguments, array $context, ?string $fallback = null): void
     {
-        $message = LocalizationUtility::translate($key, 'WsCommerce', $arguments) ?? $key;
+        $message = LocalizationUtility::translate($key, 'WsCommerce', $arguments) ?? $fallback ?? $key;
         $this->flashMessageService->getMessageQueueByIdentifier((string)($context['flashQueue'] ?? 'core.template.flashMessages'))
             ->enqueue(new FlashMessage($message, '', ContextualFeedbackSeverity::ERROR, true));
         throw new PropagateResponseException(new RedirectResponse((string)($context['redirect'] ?? '/'), 303), 1765960103);

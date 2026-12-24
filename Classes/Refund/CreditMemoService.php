@@ -66,13 +66,15 @@ final readonly class CreditMemoService
     {
         $refunded = $this->memos->refundedItems((int)$order['uid']);
         $items = [];
-        foreach ($this->orders->findItems((int)$order['uid']) as $item) {
+        $orderItems = $this->orders->findItems((int)$order['uid']);
+        $unmanaged = $this->stocks->unmanaged(array_map(static fn(array $item) => (int)$item['product'], $orderItems));
+        foreach ($orderItems as $item) {
             $left = (int)$item['quantity'] - ($refunded[(int)$item['uid']]['quantity'] ?? 0);
             $type = (string)$item['product_type'];
             $items[(int)$item['uid']] = [
                 'item' => $item,
                 'quantity' => max(0, $left),
-                'restockable' => $this->types->has($type) && $this->types->get($type)->hasOwnStock(),
+                'restockable' => $this->types->has($type) && $this->types->get($type)->hasOwnStock() && !in_array((int)$item['product'], $unmanaged, true),
             ];
         }
         $refunded = $this->memos->refundedShipping((int)$order['uid']);

@@ -99,7 +99,7 @@
                                     </f:for>
                                     <td>{variant.sku}</td>
                                     <td class="wsc-table__num"><f:render partial="Product/Price" arguments="{price: variant.price, currency: currency, onRequest: product.onRequest}" /></td>
-                                    <td><f:render partial="Product/Stock" arguments="{inStock: variant.inStock, backorder: variant.backorder, inline: 1}" /></td>
+                                    <td><f:if condition="{variant.tracksStock}"><f:render partial="Product/Stock" arguments="{inStock: variant.inStock, backorder: variant.backorder, inline: 1}" /></f:if></td>
                                 </tr>
                             </f:for>
                         </tbody>

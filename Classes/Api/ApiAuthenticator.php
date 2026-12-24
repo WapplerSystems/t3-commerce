@@ -47,7 +47,7 @@ final readonly class ApiAuthenticator
         return new ApiKey(
             (int)$row['uid'],
             (string)$row['title'],
-            array_values(array_intersect(ApiKey::SCOPES, GeneralUtility::trimExplode(',', (string)$row['scopes'], true))),
+            array_values(array_intersect(ApiKey::knownScopes(), GeneralUtility::trimExplode(',', (string)$row['scopes'], true))),
             GeneralUtility::trimExplode(',', (string)$row['stores'], true),
             (int)($row['be_user'] ?? 0),
             (int)($row['product_folder'] ?? 0),

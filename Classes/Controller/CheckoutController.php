@@ -42,7 +42,9 @@ final class CheckoutController extends ActionController
         private readonly \WapplerSystems\Commerce\Payment\PaymentService $payments,
         private readonly \WapplerSystems\Commerce\Checkout\CheckoutSubmission $submission,
         private readonly \WapplerSystems\Commerce\Customer\AddressBook $addressBook,
+        private readonly \WapplerSystems\Commerce\Checkout\LockedCheckoutValues $lockedValues,
         private readonly \WapplerSystems\Commerce\Cart\CartReminder $reminder,
+        private readonly \WapplerSystems\Commerce\Cart\CartService $cartService,
     ) {}
 
     public function showAction(): ResponseInterface
@@ -51,6 +53,10 @@ final class CheckoutController extends ActionController
         $cart = $this->session->getCart();
         $state = $cart !== null ? $this->carts->getCheckout((int)$cart['uid']) : [];
         $submitted = $this->submittedValues();
+        if ($submitted !== null && $cart !== null && $this->applyItemChanges($submitted, $state)) {
+            // items changed in the checkout (editItems): no order with the old items – shown again with the entries kept
+            return $this->backToCheckout();
+        }
         if ($submitted !== null && $cart !== null) {
             // two pages: the review page submits only its own fields (terms) – the entries of the first page stay
             $submitted += $this->storedValues($state, (int)$cart['uid']);
@@ -60,6 +66,7 @@ final class CheckoutController extends ActionController
             $this->rememberConsent((int)$cart['uid'], $submitted);
         }
         $data = isset($state['data']) ? CheckoutData::fromArray($state['data']) : $this->prefill($settings);
+        $data = $this->lockedValues->applyToData($data, $this->request);
         if (!isset($state['data']) && ($state['coupon'] ?? '') !== '') {
             // redeemed on the cart page
             $data = CheckoutData::fromArray(['coupon' => (string)$state['coupon']] + $data->toArray());
@@ -91,6 +98,9 @@ final class CheckoutController extends ActionController
         $submitted = $this->submittedValues();
         if ($this->isPost() && $submitted !== null && ($cart = $this->session->getCart()) !== null) {
             $state = $this->carts->getCheckout((int)$cart['uid']);
+            if ($this->applyItemChanges($submitted, $state)) {
+                return $this->backToCheckout();
+            }
             $this->carts->setCheckout((int)$cart['uid'], ['data' => CheckoutFormValues::toData($this->fromAddressBook($submitted))->toArray(), 'extra' => self::extra($submitted)] + $state);
             $this->rememberConsent((int)$cart['uid'], $submitted);
         }
@@ -145,6 +155,13 @@ final class CheckoutController extends ActionController
                         $this->addressBook->findForUser($this->feUser())
                     ), 'label', 'uid'),
                     'belowMinimum' => $summary->belowMinimum,
+                    'singlePage' => (bool)$siteSettings->get('commerce.checkout.singlePage', false),
+                    // the items with quantity fields in the form (the order form replaces the cart page)
+                    'editItems' => (bool)$siteSettings->get('commerce.checkout.editItems', false),
+                    'items' => array_values(array_filter($summary->cart->lines, static fn($line) => !$line->gift && $line->bundleItem === 0)),
+                    'itemsSubtotal' => $summary->cart->subtotal,
+                    // fields a listener locked (CollectLockedCheckoutValuesEvent): shown read-only
+                    'lockedFields' => $this->lockedValues->forRequest($this->request),
                     // review page (CommerceReview): what the order will contain
                     'review' => [
                         'values' => $values,
@@ -152,6 +169,8 @@ final class CheckoutController extends ActionController
                         'currency' => $settings->currency,
                         'countries' => $this->countries($settings),
                         'shippingSame' => $data->shippingSame || !$summary->needsShippingAddress,
+                        // nothing is shipped (downloads, licences, services): no delivery address block
+                        'needsShippingAddress' => $summary->needsShippingAddress,
                         'shippingMethod' => $summary->needsShipping && $summary->shippingMethod !== null ? (string)$summary->shippingMethod['title'] : '',
                         'paymentMethod' => $summary->paymentMethod !== null ? (string)$summary->paymentMethod['title'] : '',
                         'sepa' => $summary->paymentMethod !== null && ($summary->paymentMethod['provider'] ?? '') === \WapplerSystems\Commerce\Payment\Provider\SepaDebitProvider::IDENTIFIER && $data->sepaIban !== ''
@@ -376,6 +395,50 @@ final class CheckoutController extends ActionController
     private function isPost(): bool
     {
         return $this->request->getMethod() === 'POST';
+    }
+
+    /**
+     * The item block of the order form (commerce.checkout.editItems): changed quantities, "remove", "discard order".
+     * The entries are kept for the next display, except after "discard order".
+     *
+     * @param array<string, mixed> $submitted
+     * @param array<string, mixed> $state checkout state of the cart
+     * @return bool true = the items changed (the form is shown again, nothing is ordered)
+     */
+    private function applyItemChanges(array $submitted, array $state): bool
+    {
+        $cart = $this->session->getCart();
+        if ($cart === null || !(bool)\WapplerSystems\Commerce\Store\StoreSettings::of($this->site())->get('commerce.checkout.editItems', false)) {
+            return false;
+        }
+        $cartUid = (int)$cart['uid'];
+        if ((string)($submitted['cart_discard'] ?? '') !== '') {
+            foreach ($this->carts->findItems($cartUid) as $item) {
+                $this->carts->removeItem($cartUid, (int)$item['uid']);
+            }
+            $this->carts->setCheckout($cartUid, []);
+            $this->carts->touch($cartUid);
+            $this->session->changed();
+            return true;
+        }
+        $changes = [];
+        $remove = (int)($submitted['cart_remove'] ?? 0);
+        if ($remove > 0) {
+            $changes[$remove] = 0;
+        }
+        foreach ((array)($submitted['cart_quantities'] ?? []) as $item => $quantity) {
+            $current = $this->carts->findItem($cartUid, (int)$item);
+            if ($current !== null && is_numeric($quantity) && (int)$quantity !== (int)$current['quantity'] && !isset($changes[(int)$item])) {
+                $changes[(int)$item] = (int)$quantity;
+            }
+        }
+        if ($changes === []) {
+            return false;
+        }
+        $this->cartService->update($changes);
+        // the entries of the form stay
+        $this->carts->setCheckout($cartUid, ['data' => CheckoutFormValues::toData($submitted)->toArray(), 'extra' => self::extra($submitted)] + $state);
+        return true;
     }
 
     private function backToCheckout(): ResponseInterface

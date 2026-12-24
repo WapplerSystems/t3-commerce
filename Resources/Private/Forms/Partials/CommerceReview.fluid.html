@@ -2,8 +2,8 @@
 <f:comment>
     Review page of the checkout: what the order will contain – contact, addresses, methods, comment, then items and
     totals – directly before terms and the order button. properties.review comes from the CheckoutController:
-    values (form values by identifier), summary (CheckoutSummary), currency, countries, shippingSame, shippingMethod,
-    paymentMethod. Changing the entries: the page's back button.
+    values (form values by identifier), summary (CheckoutSummary), currency, countries, shippingSame, needsShippingAddress,
+    shippingMethod, paymentMethod, additionalFields (label/value of the integrator's fields). Changing the entries: the page's back button.
 </f:comment>
 <f:variable name="review" value="{element.properties.review}" />
 <f:variable name="values" value="{review.values}" />
@@ -34,13 +34,15 @@
                 </p>
             </f:if>
         </section>
-        <section class="wsc-review__block">
-            <h3 class="wsc-review__title"><f:translate key="checkout.shipping" extensionName="WsCommerce" /></h3>
-            <f:if condition="{review.shippingSame}">
-                <f:then><p><f:translate key="checkout.review.sameAddress" extensionName="WsCommerce" /></p></f:then>
-                <f:else><p><f:render partial="Checkout/AddressText" arguments="{order: values, prefix: 'shipping', countries: review.countries}" /></p></f:else>
-            </f:if>
-        </section>
+        <f:if condition="{review.needsShippingAddress}">
+            <section class="wsc-review__block">
+                <h3 class="wsc-review__title"><f:translate key="checkout.shipping" extensionName="WsCommerce" /></h3>
+                <f:if condition="{review.shippingSame}">
+                    <f:then><p><f:translate key="checkout.review.sameAddress" extensionName="WsCommerce" /></p></f:then>
+                    <f:else><p><f:render partial="Checkout/AddressText" arguments="{order: values, prefix: 'shipping', countries: review.countries}" /></p></f:else>
+                </f:if>
+            </section>
+        </f:if>
         <section class="wsc-review__block">
             <h3 class="wsc-review__title"><f:translate key="checkout.review.methods" extensionName="WsCommerce" /></h3>
             <p>
@@ -49,6 +51,13 @@
                 <f:if condition="{review.sepa}"><br><f:translate key="checkout.sepa.review" extensionName="WsCommerce" arguments="{0: review.sepa.holder, 1: review.sepa.iban}" /></f:if>
             </p>
         </section>
+        <f:if condition="{review.additionalFields}">
+            <section class="wsc-review__block wsc-review__block--wide">
+                <dl class="wsc-additional-fields">
+                    <f:for each="{review.additionalFields}" as="field"><div><dt>{field.label}</dt><dd><f:if condition="{field.type} == 'checkbox'"><f:then><f:translate key="additionalField.checked" extensionName="WsCommerce" /></f:then><f:else><f:format.nl2br>{field.value}</f:format.nl2br></f:else></f:if></dd></div></f:for>
+                </dl>
+            </section>
+        </f:if>
         <f:if condition="{values.comment}">
             <section class="wsc-review__block wsc-review__block--wide">
                 <h3 class="wsc-review__title"><f:translate key="checkout.comment" extensionName="WsCommerce" /></h3>

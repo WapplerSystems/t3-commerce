@@ -32,6 +32,8 @@ CREATE TABLE tx_wscommerce_domain_model_product (
 	qty_increments int(11) unsigned DEFAULT '0' NOT NULL,
 	# may be ordered when the stock is used up (stock goes below 0, "available with delivery time")
 	backorders smallint(5) unsigned DEFAULT '0' NOT NULL,
+	# 0 = no stock is kept (licences, vouchers, courses): always available, nothing booked, no stock shown
+	manage_stock smallint(5) unsigned DEFAULT '1' NOT NULL,
 	weight decimal(12,4) DEFAULT '0.0000' NOT NULL,
 	# price on request: no price shown, cannot be ordered directly – only through a quote request
 	request_only smallint(5) unsigned DEFAULT '0' NOT NULL,

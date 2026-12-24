@@ -80,10 +80,12 @@ final class OrderService
         // the store's stock (warehouse); 0 = quantity on the product
         $inventoryStock = $this->stocks->stockForSite($site->getIdentifier());
 
+        // products that keep no stock (licences, vouchers) are not booked
+        $unmanaged = $this->stocks->unmanaged(array_map(static fn($line) => $line->productUid, $summary->cart->lines));
         $connection->beginTransaction();
         try {
             foreach ($summary->cart->lines as $line) {
-                if (!$this->types->has($line->productType) || !$this->types->get($line->productType)->hasOwnStock()) {
+                if (!$this->types->has($line->productType) || !$this->types->get($line->productType)->hasOwnStock() || in_array($line->productUid, $unmanaged, true)) {
                     continue;
                 }
                 // with backorders the stock may go below 0

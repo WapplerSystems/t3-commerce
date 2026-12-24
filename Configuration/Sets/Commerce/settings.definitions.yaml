@@ -244,6 +244,18 @@ settings:
     category: commerce.forms
     type: string
     default: 'EXT:ws_commerce/Resources/Private/Forms/Checkout.form.yaml'
+  commerce.checkout.singlePage:
+    label: 'Checkout: one page'
+    description: 'No review page: terms and the order button stand below the entries (B2B order forms). Off: details, then a review page.'
+    category: commerce.forms
+    type: bool
+    default: false
+  commerce.checkout.editItems:
+    label: 'Checkout: change items in the checkout'
+    description: 'The checkout lists the items with quantity fields, "remove" and "discard order" – the order form replaces the cart page (B2B order forms).'
+    category: commerce.forms
+    type: bool
+    default: false
   commerce.checkout.requiredFields:
     label: 'Checkout: required fields'
     description: 'Comma-separated field identifiers that must be filled in, e.g. phone,billing_company.'

@@ -19,9 +19,9 @@ final class CheckoutFormValues
         'buyer_reference', 'buyer_vat_id', 'sepa_account_holder', 'sepa_iban', 'sepa_mandate',
     ];
     /** form-internal values that are neither checkout data nor additional fields */
-    public const INTERNAL = ['billing_book', 'shipping_book', 'save_addresses', 'cart_reminder'];
+    public const INTERNAL = ['billing_book', 'shipping_book', 'save_addresses', 'cart_reminder', 'cart_quantities', 'cart_remove', 'cart_discard'];
     /** element types without a value of their own */
-    private const NO_VALUE_TYPES = ['Page', 'SummaryPage', 'Fieldset', 'GridRow', 'GridColumn', 'StaticText', 'ContentElement', 'Honeypot', 'Hidden', 'CommerceRecalculate', 'CommerceDetails', 'CommerceFieldset', 'CommerceReview'];
+    public const NO_VALUE_TYPES = ['Page', 'SummaryPage', 'Fieldset', 'GridRow', 'GridColumn', 'StaticText', 'ContentElement', 'Honeypot', 'Hidden', 'CommerceRecalculate', 'CommerceDetails', 'CommerceFieldset', 'CommerceReview', 'CommerceItems'];
 
     /** @return array<string, mixed> identifier => value (for defaultValue) */
     public static function fromData(CheckoutData $data): array

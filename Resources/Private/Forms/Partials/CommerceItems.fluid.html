@@ -1,0 +1,61 @@
+<html xmlns:f="http://typo3.org/ns/TYPO3/CMS/Fluid/ViewHelpers" xmlns:formvh="http://typo3.org/ns/TYPO3/CMS/Form/ViewHelpers" xmlns:commerce="http://typo3.org/ns/WapplerSystems/Commerce/ViewHelpers" data-namespace-typo3-fluid="true">
+<f:comment>
+    Checkout with commerce.checkout.editItems: the items inside the order form – quantity fields (a change recalculates,
+    checkout.js), "remove" per line and "discard order". The buttons submit the form to the checkout, which changes the
+    cart, keeps the entries and shows the form again (CheckoutController::applyItemChanges) – nothing is ordered then.
+    properties: items (CartLineView list), subtotal, currency, argumentName (request argument of "recalculate").
+</f:comment>
+<formvh:renderRenderable renderable="{element}">
+    <f:variable name="currency" value="{element.properties.currency}" />
+    <section class="{element.properties.containerClassAttribute}" id="{element.uniqueIdentifier}" aria-labelledby="{element.uniqueIdentifier}-title">
+        <h2 class="wsc-section__title" id="{element.uniqueIdentifier}-title">{formvh:translateElementProperty(element: element, property: 'label')}</h2>
+        <f:if condition="{element.properties.items}">
+            <f:then>
+                <table class="wsc-table wsc-items__table">
+                    <thead>
+                        <tr>
+                            <th scope="col"><f:translate key="sku" extensionName="WsCommerce" /></th>
+                            <th scope="col"><f:translate key="detail.product" extensionName="WsCommerce" /></th>
+                            <th scope="col" class="wsc-table__num"><f:translate key="detail.quantity" extensionName="WsCommerce" /></th>
+                            <th scope="col" class="wsc-table__num"><f:translate key="price.regular" extensionName="WsCommerce" /></th>
+                            <th scope="col" class="wsc-table__num"><f:translate key="cart.unitPrice" extensionName="WsCommerce" /></th>
+                            <th scope="col" class="wsc-table__num"><f:translate key="cart.rowTotal" extensionName="WsCommerce" /></th>
+                            <th scope="col"><span class="wsc-visually-hidden"><f:translate key="cart.remove" extensionName="WsCommerce" /></span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <f:for each="{element.properties.items}" as="line">
+                            <tr>
+                                <td>{line.sku}</td>
+                                <td>
+                                    {line.title}
+                                    <f:for each="{line.variant}" as="axis"><br><small>{axis.label}: {axis.text}</small></f:for>
+                                </td>
+                                <td class="wsc-table__num">
+                                    <label class="wsc-visually-hidden" for="{element.uniqueIdentifier}-qty-{line.uid}"><f:translate key="detail.quantity" extensionName="WsCommerce" />: {line.title}</label>
+                                    <f:form.textfield type="number" id="{element.uniqueIdentifier}-qty-{line.uid}" name="{element.rootForm.identifier}[cart_quantities][{line.uid}]" value="{line.quantity}" class="wsc-input wsc-input--qty form-control" additionalAttributes="{min: 0, max: line.maxQuantity, step: line.quantityStep, inputmode: 'numeric', data-wsc-recalculate: '1'}" />
+                                </td>
+                                <td class="wsc-table__num"><commerce:price amount="{line.regularUnitPrice}" currency="{currency}" /></td>
+                                <td class="wsc-table__num"><commerce:price amount="{line.unitPrice}" currency="{currency}" /></td>
+                                <td class="wsc-table__num"><commerce:price amount="{line.rowTotal}" currency="{currency}" /></td>
+                                <td><f:form.button type="submit" name="{element.rootForm.identifier}[cart_remove]" value="{line.uid}" class="wsc-button wsc-button--link" additionalAttributes="{formnovalidate: 'formnovalidate'}"><f:translate key="cart.remove" extensionName="WsCommerce" /><span class="wsc-visually-hidden">: {line.title}</span></f:form.button></td>
+                            </tr>
+                        </f:for>
+                    </tbody>
+                    <tfoot>
+                        <tr>
+                            <th scope="row" colspan="5"><f:translate key="cart.subtotal" extensionName="WsCommerce" /></th>
+                            <td class="wsc-table__num"><commerce:price amount="{element.properties.subtotal}" currency="{currency}" /></td>
+                            <td></td>
+                        </tr>
+                    </tfoot>
+                </table>
+                <p class="wsc-items__actions">
+                    <f:form.button type="submit" name="{element.rootForm.identifier}[cart_discard]" value="1" class="wsc-button wsc-button--secondary" additionalAttributes="{formnovalidate: 'formnovalidate', data-wsc-confirm: '{f:translate(key: \'checkout.items.discardConfirm\', extensionName: \'WsCommerce\')}'}"><f:translate key="checkout.items.discard" extensionName="WsCommerce" /></f:form.button>
+                </p>
+            </f:then>
+            <f:else><p><f:translate key="cart.empty" extensionName="WsCommerce" /></p></f:else>
+        </f:if>
+    </section>
+</formvh:renderRenderable>
+</html>

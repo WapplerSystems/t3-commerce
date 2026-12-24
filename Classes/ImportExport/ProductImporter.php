@@ -38,6 +38,8 @@ final class ProductImporter
 
     private ImportResult $result;
     private int $pid = 0;
+    /** product created last in this run: the next new one goes after it (CSV order = sorting) */
+    private int $lastCreated = 0;
     /** @var array<string, int> sku => uid (folder + created in this run) */
     private array $skus = [];
     /** @var array<string, int> */
@@ -70,6 +72,7 @@ final class ProductImporter
     {
         $this->result = new ImportResult($dryRun);
         $this->pid = $pid;
+        $this->lastCreated = 0;
         $rows = $this->read($file);
         if ($rows === null) {
             return $this->result;
@@ -291,7 +294,8 @@ final class ProductImporter
 
         $datamap = [];
         $id = $uid > 0 ? $uid : 'NEWproduct';
-        $record += $uid > 0 ? [] : ['pid' => $this->pid, 'sku' => $sku, 'product_type' => 'simple', 'hidden' => 0];
+        // a new product goes after the one created before it (a positive pid would put each at the top: reversed order)
+        $record += $uid > 0 ? [] : ['pid' => $this->lastCreated > 0 ? -$this->lastCreated : $this->pid, 'sku' => $sku, 'product_type' => 'simple', 'hidden' => 0];
         // old file references go after the new ones are written (datamap first, then the delete commands)
         $commands = [];
         if ($images !== null) {
@@ -314,6 +318,7 @@ final class ProductImporter
         }
         if ($uid === 0) {
             $this->skus[$sku] = (int)$ids['NEWproduct'];
+            $this->lastCreated = $this->skus[$sku];
             $this->result->created++;
         } else {
             $this->result->updated++;
@@ -620,7 +625,7 @@ final class ProductImporter
             'special_from', 'special_to' => self::timestamp($value) !== null ? null : sprintf('%s "%s" is not a date (YYYY-MM-DD or YYYY-MM-DD HH:MM)', $field, $value),
             'min_sale_qty', 'max_sale_qty', 'qty_increments' => preg_match('/^\d+$/', $value) ? null : sprintf('%s "%s" is not a whole number ≥ 0', $field, $value),
             'stock' => preg_match('/^-?\d+$/', $value) ? null : sprintf('stock "%s" is not a whole number', $value),
-            'backorders', 'request_only', 'hidden' => in_array($value, ['0', '1'], true) ? null : sprintf('%s must be 0 or 1', $field),
+            'backorders', 'manage_stock', 'request_only', 'hidden' => in_array($value, ['0', '1'], true) ? null : sprintf('%s must be 0 or 1', $field),
             'price_type' => in_array($value, ['dynamic', 'fixed'], true) ? null : 'price_type must be dynamic or fixed',
             'visibility' => in_array($value, ['1', '2', '3', '4'], true) ? null : 'visibility must be 1 (not individually), 2 (catalog), 3 (search) or 4 (both)',
             'tax_class' => in_array($value, array_column(TaxClass::tcaItems(), 'value'), true) ? null : sprintf('unknown tax class "%s"', $value),

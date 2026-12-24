@@ -26,5 +26,7 @@ final readonly class VariantView
         public array $optionUids = [],
         /** @var list<\TYPO3\CMS\Core\Resource\FileReference> all images of the variant: its gallery on the detail page */
         public array $images = [],
+        /** keeps stock: false for licences, vouchers, courses – no stock line is shown */
+        public bool $tracksStock = true,
     ) {}
 }

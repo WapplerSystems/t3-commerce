@@ -1,6 +1,7 @@
 /*
  * ws_commerce checkout: progressive enhancement of the checkout form (EXT:form); it works without this file.
- * - A changed country, shipping or payment method or the "same address" checkbox recalculates at once (submits the
+ * - "Discard order" (commerce.checkout.editItems) asks for confirmation (data-wsc-confirm).
+ * - A changed country shipping or payment method or the "same address" checkbox recalculates at once (submits the
  *   "recalculate" button of the form): costs, available methods and tax depend on them. The visible "recalculate"
  *   button is then only needed for the coupon field.
  * - The order button cannot be clicked twice, and is disabled below the minimum order value.
@@ -36,6 +37,11 @@
     form.addEventListener('submit', (event) => {
         const submitter = event.submitter;
         if (!submitter || submitter.matches('[data-wsc-recalculate-default], [data-wsc-recalculate-button]')) {
+            return;
+        }
+        // "discard order" (items in the checkout) asks first
+        if (submitter.dataset.wscConfirm && !window.confirm(submitter.dataset.wscConfirm)) {
+            event.preventDefault();
             return;
         }
         // no double orders by double clicks

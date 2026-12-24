@@ -197,6 +197,12 @@ final class CartController extends ActionController
 
     private function backToCart(): ResponseInterface
     {
+        // the order form replaces the cart page (commerce.checkout.editItems): back to the checkout
+        $settings = \WapplerSystems\Commerce\Store\StoreSettings::of($this->request->getAttribute('site'));
+        $checkoutPid = (int)$settings->get('commerce.checkoutPid', 0);
+        if ($checkoutPid > 0 && (bool)$settings->get('commerce.checkout.editItems', false)) {
+            return $this->redirectToUri($this->uriBuilder->reset()->setTargetPageUid($checkoutPid)->setCreateAbsoluteUri(true)->build(), null, 303);
+        }
         // the cart page itself, without plugin arguments (and so without cHash)
         return $this->redirectToUri($this->uriBuilder->reset()->setCreateAbsoluteUri(true)->build(), null, 303);
     }

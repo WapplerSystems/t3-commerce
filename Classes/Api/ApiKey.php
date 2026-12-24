@@ -10,6 +10,19 @@ final readonly class ApiKey
     public const SCOPES = ['orders:read', 'orders:write', 'stock:write', 'prices:write', 'products:read', 'products:write'];
 
     /**
+     * Scopes a key can have: the shop's own plus those an extension adds to the TCA select of
+     * tx_wscommerce_apikey.scopes (Configuration/TCA/Overrides) for its endpoints (CollectApiRoutesEvent).
+     *
+     * @return list<string>
+     */
+    public static function knownScopes(): array
+    {
+        $items = $GLOBALS['TCA']['tx_wscommerce_apikey']['columns']['scopes']['config']['items'] ?? [];
+        $fromTca = array_values(array_filter(array_map(static fn($item) => is_array($item) ? (string)($item['value'] ?? '') : '', $items)));
+        return array_values(array_unique([...self::SCOPES, ...$fromTca]));
+    }
+
+    /**
      * @param list<string> $scopes
      * @param list<string> $stores
      */

@@ -36,7 +36,7 @@
     <f:for each="{detail.variants}" as="variant">
         <template data-wsc-variant="{variant.uid}" data-wsc-options="{variant.optionUids -> f:join(separator: ' ')}" data-wsc-in-stock="{f:if(condition: variant.inStock, then: '1', else: '0')}">
             <div data-part="price"><f:render partial="Product/Price" arguments="{price: variant.price, currency: currency, onRequest: product.onRequest}" /></div>
-            <div data-part="stock"><f:render partial="Product/Stock" arguments="{inStock: variant.inStock, backorder: variant.backorder}" /></div>
+            <div data-part="stock"><f:if condition="{variant.tracksStock}"><f:render partial="Product/Stock" arguments="{inStock: variant.inStock, backorder: variant.backorder}" /></f:if></div>
             <f:if condition="{variant.images}"><div data-part="gallery"><f:render partial="Product/Gallery" arguments="{images: variant.images, title: product.title}" /></div></f:if>
         </template>
     </f:for>

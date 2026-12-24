@@ -50,12 +50,25 @@ abstract class AbstractCommerceFormFactory extends ArrayFormFactory
      */
     abstract protected function extend(array $configuration, array $context, ?ServerRequestInterface $request): array;
 
+    /**
+     * After the listeners: the parts that must also cover fields a listener added (default values, review page).
+     *
+     * @param array<string, mixed> $configuration
+     * @param array<string, mixed> $context
+     * @return array<string, mixed>
+     */
+    protected function afterModify(array $configuration, array $context): array
+    {
+        return $configuration;
+    }
+
     public function build(array $configuration, ?string $prototypeName = null, ?ServerRequestInterface $request = null): FormDefinition
     {
         $context = is_array($configuration[self::CONTEXT] ?? null) ? $configuration[self::CONTEXT] : [];
         unset($configuration[self::CONTEXT]);
         $configuration = $this->extend($configuration, $context, $request);
         $configuration = $this->commerceEventDispatcher->dispatch(new ModifyCommerceFormEvent($this->getFormType(), $configuration, $context, $request))->configuration;
+        $configuration = $this->afterModify($configuration, $context);
         $configuration = $this->translate($configuration, $request);
         $configuration = self::markRequired($configuration);
         $configuration['renderingOptions'][self::CONTEXT] = $context;

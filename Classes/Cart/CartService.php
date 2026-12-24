@@ -596,11 +596,11 @@ final class CartService
         return $quantity;
     }
 
-    /** null = no stock limit (type without own stock, e.g. downloadable, or backorders allowed) */
+    /** null = no stock limit (type without own stock, e.g. downloadable, backorders allowed, or no stock kept) */
     private function stock(array $row): ?int
     {
         $type = (string)$row['product_type'];
-        if (!$this->types->has($type) || !$this->types->get($type)->hasOwnStock() || (bool)($row['backorders'] ?? false)) {
+        if (!$this->types->has($type) || !$this->types->get($type)->hasOwnStock() || (bool)($row['backorders'] ?? false) || !\WapplerSystems\Commerce\Inventory\StockRepository::isManaged($row)) {
             return null;
         }
         return max(0, (int)$row['stock']);
