@@ -204,6 +204,8 @@ final class OrderService
                     'gift' => (int)$line->gift,
                     'bundle' => $line->bundleRole === '' ? '' : (string)json_encode(['product' => $line->bundleProduct, 'qty' => $line->bundleQty, 'key' => $line->bundleItem, 'role' => $line->bundleRole, 'choice' => $line->bundleChoice]),
                 ];
+                // own columns of a listener; the shop's own columns win
+                $item += $before->getAdditionalItemFields($line->uid);
                 $connection->insert(OrderRepository::ITEM_TABLE, $item);
                 $item['uid'] = (int)$connection->lastInsertId();
                 $items[] = $item;

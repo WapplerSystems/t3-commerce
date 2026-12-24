@@ -119,7 +119,8 @@ final readonly class CheckoutData
                 'identifier' => self::clean($field['identifier'], 100),
                 'label' => self::clean($field['label'] ?? '', 255),
                 'value' => self::clean($field['value'] ?? '', 5000, true),
-            ] + (($field['type'] ?? '') === 'checkbox' ? ['type' => 'checkbox'] : []);
+            ] + (is_scalar($field['raw'] ?? null) ? ['raw' => self::clean($field['raw'], 5000)] : [])
+              + (($field['type'] ?? '') === 'checkbox' ? ['type' => 'checkbox'] : []);
         }
         return $result;
     }

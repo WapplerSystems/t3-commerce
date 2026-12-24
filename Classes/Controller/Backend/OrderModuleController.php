@@ -48,6 +48,7 @@ final class OrderModuleController
     private const LL = 'LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:';
 
     public function __construct(
+        private readonly \Psr\EventDispatcher\EventDispatcherInterface $eventDispatcher,
         private readonly ModuleTemplateFactory $moduleTemplateFactory,
         private readonly ConnectionPool $connectionPool,
         private readonly OrderRepository $orders,
@@ -73,8 +74,12 @@ final class OrderModuleController
         private readonly \TYPO3\CMS\Backend\Template\Components\ComponentFactory $componentFactory,
     ) {}
 
+    /** the current request, for ModifyOrderModuleViewEvent */
+    private ?ServerRequestInterface $request = null;
+
     public function handleRequest(ServerRequestInterface $request): ResponseInterface
     {
+        $this->request = $request;
         $params = array_merge($request->getQueryParams(), (array)($request->getParsedBody() ?? []));
         $id = (int)($params['id'] ?? 0);
         $view = $this->moduleTemplateFactory->create($request);
@@ -171,6 +176,8 @@ final class OrderModuleController
                 'next' => $current < $pages ? $this->url(['id' => $id, 'page' => $current + 1] + array_filter($filter)) : null,
             ],
         ]);
+        $extension = $this->eventDispatcher->dispatch(new Event\ModifyOrderModuleViewEvent('list', $rows, $id, $this->request));
+        $view->assign('extraColumns', $extension->getColumns());
         return $view->renderResponse('Backend/Order/List');
     }
 
@@ -232,6 +239,7 @@ final class OrderModuleController
             'hasActiveDownloads' => in_array('active', array_column($downloads, 'status'), true),
             'hasDownloadItems' => array_filter($this->orders->findItems($uid), static fn(array $i) => (string)$i['downloadable_links'] !== '') !== [],
         ]);
+        $view->assign('extraPanels', $this->eventDispatcher->dispatch(new Event\ModifyOrderModuleViewEvent('show', [$order], $id, $this->request))->getPanels());
         return $view->renderResponse('Backend/Order/Show');
     }
 

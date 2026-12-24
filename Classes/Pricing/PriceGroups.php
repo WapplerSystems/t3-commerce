@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace WapplerSystems\Commerce\Pricing;
 
+use Psr\EventDispatcher\EventDispatcherInterface;
 use TYPO3\CMS\Core\Database\ConnectionPool;
 use TYPO3\CMS\Core\Database\Query\Restriction\DeletedRestriction;
 use TYPO3\CMS\Core\Utility\GeneralUtility;
+use WapplerSystems\Commerce\Pricing\Event\CollectPriceGroupsEvent;
 use WapplerSystems\Commerce\Promotion\PriceRuleRepository;
 
 /**
@@ -15,7 +17,7 @@ use WapplerSystems\Commerce\Promotion\PriceRuleRepository;
  */
 final readonly class PriceGroups
 {
-    public function __construct(private ConnectionPool $connectionPool) {}
+    public function __construct(private ConnectionPool $connectionPool, private EventDispatcherInterface $eventDispatcher) {}
 
     /** @return list<int> sorted, always with 0 */
     public function all(): array
@@ -38,7 +40,7 @@ final readonly class PriceGroups
                 }
             }
         }
-        $groups = array_values(array_unique($groups));
+        $groups = $this->eventDispatcher->dispatch(new CollectPriceGroupsEvent(array_values(array_unique($groups))))->getGroups();
         sort($groups);
         return $groups;
     }

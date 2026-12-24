@@ -481,7 +481,7 @@ public function __invoke(ModifyCommerceFormEvent $event): void
 ```
 
 Fields of the checkout the shop does not know are stored with the order as **additional fields** (label and value,
-column `additional_fields`) and shown on the confirmation page, in the account, in the order mail, in the order
+column `additional_fields`; select, radio and multi fields keep the option key as `raw` next to the label) and shown on the confirmation page, in the account, in the order mail, in the order
 module and in the CSV export – no further code. Fields with `NotEmpty` get the HTML `required` attribute.
 
 Field rules without code (site settings, comma-separated identifiers): `commerce.checkout.requiredFields`,
@@ -1305,13 +1305,15 @@ Register listeners with `#[AsEventListener]`. Namespace prefix `WapplerSystems\C
 | Event | When | What a listener can do |
 |---|---|---|
 | `Pricing\Event\ModifyCalculatedPriceEvent` | every unit price (list, detail, cart, checkout) | replace the price result (ERP prices) |
+| `Pricing\Event\CollectPriceGroupsEvent` | building the price and search index | add customer groups your price listener prices differently, so listings and filters show them their price |
+| `Pricing\Event\ModifyDisplayPriceEvent` | listing / "from" price / price index | change or remove the shown price (e.g. leave free trial variants out of the "from" price) |
 | `Catalog\Event\ModifyCatalogQueryEvent` | product listing query (count and page) | add conditions or joins (alias `p`) |
 | `Cart\Event\CartChangedEvent` | add, update, remove, merge on login | react (tracking, ERP reservation) |
 | `Promotion\Event\ModifyCartDiscountEvent` | result of the cart rules | add/remove discounts, free shipping |
 | `Checkout\Event\ModifyShippingMethodsEvent` | shipping methods with costs | remove, reprice, sort |
 | `Checkout\Event\ModifyPaymentMethodsEvent` | payment methods with fees | remove (e.g. invoice for new customers), change fees |
 | `Checkout\Event\AfterCheckoutCalculatedEvent` | finished calculation | read only (logging, tracking) |
-| `Order\Event\BeforeOrderPlacedEvent` | before the order transaction | `refuse()` with a reason, `addFields()` for own order columns |
+| `Order\Event\BeforeOrderPlacedEvent` | before the order transaction | `refuse()` with a reason, `addFields()` for own order columns, `addItemFields()` for own order item columns |
 | `Order\Event\OrderPlacedEvent` | order committed, before payment and mails | ERP export, notifications |
 | `Order\Event\AfterStockBookedEvent` | after the commit | remaining stock, sold out, low stock |
 | `Order\Event\OrderStatusChangedEvent` | status change (module, API) | follow-up actions |
@@ -1321,6 +1323,8 @@ Register listeners with `#[AsEventListener]`. Namespace prefix `WapplerSystems\C
 | `Download\Event\DownloadsReleasedEvent` | new download purchases after payment | licence keys, ERP |
 | `Product\Event\ProductValuesChangedEvent` | attribute values saved | reindex |
 | `Refund\Event\CreditMemoCreatedEvent` | credit memo created (after the commit) | refund at the payment provider, ERP |
+| `Api\Event\CollectApiRoutesEvent` | every API request | own endpoints below `/v1/` with the shop's keys, IP allowlist, rate limit and Idempotency-Key |
+| `Controller\Backend\Event\ModifyOrderModuleViewEvent` | list and order page of Shop › Orders | extra list columns and panels (e.g. ERP transfer state with a "send again" button) |
 | `Returns\Event\ReturnStatusChangedEvent` | return requested, approved, rejected, completed | return label, warehouse, ERP |
 
 A refusal reason of `BeforeOrderPlacedEvent` is shown on the checkout page: translated if

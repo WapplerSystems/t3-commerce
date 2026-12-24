@@ -89,6 +89,7 @@
                             <th><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:status" /></th>
                             <th><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:payment_status" /></th>
                             <th><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:methods" /></th>
+                            <f:for each="{extraColumns}" as="column"><th>{column.label}</th></f:for>
                         </tr>
                     </thead>
                     <tbody>
@@ -101,6 +102,7 @@
                                 <td><f:render partial="Backend/OrderBadge" arguments="{field: 'status', value: order.status}" /></td>
                                 <td><f:render partial="Backend/OrderBadge" arguments="{field: 'payment_status', value: order.payment_status}" /></td>
                                 <td><small>{order.shipping_title}<f:if condition="{order.shipping_title}"><br></f:if>{order.payment_title}</small></td>
+                                <f:for each="{extraColumns}" as="column"><td><f:format.raw>{column.cells.{order.uid}}</f:format.raw></td></f:for>
                             </tr>
                         </f:for>
                     </tbody>

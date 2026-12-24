@@ -40,6 +40,7 @@ final class ApiMiddleware implements MiddlewareInterface
         Endpoint\StockEndpoint $stock,
         Endpoint\PriceEndpoint $prices,
         Endpoint\ProductEndpoint $products,
+        private readonly \Psr\EventDispatcher\EventDispatcherInterface $eventDispatcher,
     ) {
         $this->routes = [
             ['GET', '#^orders$#', 'orders:read', $orders->list(...)],
@@ -106,7 +107,8 @@ final class ApiMiddleware implements MiddlewareInterface
         }
         $method = $request->getMethod();
         $allowed = [];
-        foreach ($this->routes as [$routeMethod, $pattern, $scope, $callable]) {
+        $routes = [...$this->routes, ...$this->eventDispatcher->dispatch(new Event\CollectApiRoutesEvent())->getRoutes()];
+        foreach ($routes as [$routeMethod, $pattern, $scope, $callable]) {
             if (preg_match($pattern, $path, $params) !== 1) {
                 continue;
             }

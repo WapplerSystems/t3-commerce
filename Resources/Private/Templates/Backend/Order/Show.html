@@ -446,6 +446,11 @@
                 </form>
             </f:if>
 
+            <f:for each="{extraPanels}" as="panel">
+                <h2 class="h4 mt-4">{panel.title}</h2>
+                <f:format.raw>{panel.html}</f:format.raw>
+            </f:for>
+
             <h2 class="h4 mt-4"><f:translate key="LLL:EXT:ws_commerce/Resources/Private/Language/locallang_mod.xlf:history" /></h2>
             <f:if condition="{history}">
                 <f:then>

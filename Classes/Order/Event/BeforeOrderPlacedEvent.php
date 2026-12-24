@@ -20,6 +20,8 @@ final class BeforeOrderPlacedEvent
     private array $refusalArguments = [];
     /** @var array<string, mixed> */
     private array $additionalFields = [];
+    /** @var array<int, array<string, mixed>> cart line uid => own columns of tx_wscommerce_order_item */
+    private array $additionalItemFields = [];
 
     public function __construct(
         public readonly CheckoutData $data,
@@ -57,5 +59,22 @@ final class BeforeOrderPlacedEvent
     public function getAdditionalFields(): array
     {
         return $this->additionalFields;
+    }
+
+    /**
+     * Values for own columns of the order item table, per cart line ($summary->cart->lines[*]->uid), e.g. an ERP
+     * article key or the list price the partner discount was taken from. The shop's own columns cannot be overwritten.
+     *
+     * @param array<string, mixed> $fields
+     */
+    public function addItemFields(int $cartLineUid, array $fields): void
+    {
+        $this->additionalItemFields[$cartLineUid] = array_replace($this->additionalItemFields[$cartLineUid] ?? [], $fields);
+    }
+
+    /** @return array<string, mixed> */
+    public function getAdditionalItemFields(int $cartLineUid): array
+    {
+        return $this->additionalItemFields[$cartLineUid] ?? [];
     }
 }

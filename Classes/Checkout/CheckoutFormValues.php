@@ -104,8 +104,11 @@ final class CheckoutFormValues
                 continue;
             }
             $value = $values[$identifier];
+            // option keys of select/radio/multi fields: what code reads (the label is for people and may be translated)
+            $raw = null;
             if (is_array($value)) {
                 $options = $element->getProperties()['options'] ?? [];
+                $raw = implode(',', array_map('strval', $value));
                 $value = implode(', ', array_map(static fn($v) => (string)($options[$v] ?? $v), $value));
             } elseif (is_bool($value)) {
                 $value = $value ? '1' : '0';
@@ -115,7 +118,12 @@ final class CheckoutFormValues
                 continue;
             } else {
                 $options = $element->getProperties()['options'] ?? [];
-                $value = is_array($options) && isset($options[(string)$value]) ? (string)$options[(string)$value] : (string)$value;
+                if (is_array($options) && isset($options[(string)$value])) {
+                    $raw = (string)$value;
+                    $value = (string)$options[(string)$value];
+                } else {
+                    $value = (string)$value;
+                }
             }
             $checkbox = $element->getType() === 'Checkbox';
             if ($checkbox) {
@@ -124,7 +132,9 @@ final class CheckoutFormValues
             if (trim($value) === '') {
                 continue;
             }
-            $result[] = ['identifier' => $identifier, 'label' => (string)$element->getLabel(), 'value' => $value] + ($checkbox ? ['type' => 'checkbox'] : []);
+            $result[] = ['identifier' => $identifier, 'label' => (string)$element->getLabel(), 'value' => $value]
+                + ($raw !== null && $raw !== $value ? ['raw' => $raw] : [])
+                + ($checkbox ? ['type' => 'checkbox'] : []);
         }
         return $result;
     }

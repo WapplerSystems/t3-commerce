@@ -46,6 +46,7 @@ final class ProductViewFactory
         private readonly \WapplerSystems\Commerce\Cart\BundleResolver $bundles,
         private readonly \WapplerSystems\Commerce\Pricing\PriceIndex\PriceIndexRepository $priceIndex,
         private readonly \WapplerSystems\Commerce\Product\ProductImages $productImages,
+        private readonly \Psr\EventDispatcher\EventDispatcherInterface $eventDispatcher,
         private readonly \WapplerSystems\Commerce\Pricing\PriceCalculator $priceCalculator,
         private readonly \WapplerSystems\Commerce\Promotion\ProductFactsProvider $facts,
     ) {}
@@ -382,7 +383,8 @@ final class ProductViewFactory
             return null;
         }
         try {
-            return $this->types->get($type)->calculateDisplayPrice($row, $priceContext);
+            $price = $this->types->get($type)->calculateDisplayPrice($row, $priceContext);
+            return $this->eventDispatcher->dispatch(new \WapplerSystems\Commerce\Pricing\Event\ModifyDisplayPriceEvent($row, $priceContext, $price))->getDisplayPrice();
         } catch (NotPriceableException|SelectionRequiredException $e) {
             $this->logger->warning('No display price for product {uid}: {message}', ['uid' => $row['uid'], 'message' => $e->getMessage()]);
             return null;
