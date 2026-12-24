@@ -11,6 +11,7 @@
         <h2 class="wsc-section__title" id="{element.uniqueIdentifier}-title">{formvh:translateElementProperty(element: element, property: 'label')}</h2>
         <f:if condition="{element.properties.items}">
             <f:then>
+                <div class="wsc-table-wrap">
                 <table class="wsc-table wsc-items__table">
                     <thead>
                         <tr>
@@ -50,6 +51,7 @@
                         </tr>
                     </tfoot>
                 </table>
+                </div>
                 <p class="wsc-items__actions">
                     <f:form.button type="submit" name="{element.rootForm.identifier}[cart_discard]" value="1" class="wsc-button wsc-button--secondary" additionalAttributes="{formnovalidate: 'formnovalidate', data-wsc-confirm: '{f:translate(key: \'checkout.items.discardConfirm\', extensionName: \'WsCommerce\')}'}"><f:translate key="checkout.items.discard" extensionName="WsCommerce" /></f:form.button>
                 </p>
