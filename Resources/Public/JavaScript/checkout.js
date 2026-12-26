@@ -6,10 +6,25 @@
  *   button is then only needed for the coupon field.
  * - The order button cannot be clicked twice, and is disabled below the minimum order value.
  * - After a redirect with an error message the message gets the focus.
+ * - The order summary is folded to one line with the total on phones.
  * Showing and hiding the different shipping address is done by EXT:form's live conditions.
  */
 (() => {
     'use strict';
+
+    // Order summary: folded to one line with the total on phones, always open beside the form on wide screens
+    const summary = document.querySelector('#wsc-checkout [data-wsc-summary]');
+    if (summary) {
+        const wide = window.matchMedia('(min-width: 60rem)');
+        const apply = () => { summary.open = wide.matches; };
+        apply();
+        wide.addEventListener('change', apply);
+        summary.querySelector('summary').addEventListener('click', (event) => {
+            if (wide.matches) {
+                event.preventDefault();
+            }
+        });
+    }
 
     const form = document.querySelector('#wsc-checkout form');
     if (!form) {

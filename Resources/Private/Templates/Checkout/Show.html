@@ -19,6 +19,30 @@
         </div>
     </f:flashMessages>
     <div class="wsc-checkout" id="wsc-checkout">
+        <f:comment>
+            Before the form in the document: on phones the summary comes first, folded to one line with the total
+            (checkout.js folds it there; without JavaScript it stays open). From 60rem it is the right-hand column.
+        </f:comment>
+        <aside class="wsc-checkout__summary" aria-labelledby="wsc-co-summary-title">
+            <details class="wsc-checkout__details" open="open" data-wsc-summary="">
+                <summary class="wsc-checkout__toggle">
+                    <h2 class="wsc-section__title" id="wsc-co-summary-title"><f:translate key="checkout.summary" extensionName="WsCommerce" /></h2>
+                    <span class="wsc-checkout__toggle-total"><commerce:price amount="{summary.grandTotal}" currency="{currency}" /></span>
+                </summary>
+                <div class="wsc-checkout__details-body">
+                    <f:render partial="Checkout/Summary" arguments="{summary: summary, currency: currency}" />
+                    <f:if condition="{checkout.privacyPid}">
+                        <p class="wsc-field__hint"><f:link.page pageUid="{checkout.privacyPid}"><f:translate key="checkout.privacy" extensionName="WsCommerce" /></f:link.page></p>
+                    </f:if>
+                    <f:if condition="{checkout.cartPid}"><p class="wsc-field__hint"><f:link.page pageUid="{checkout.cartPid}"><f:translate key="checkout.backToCart" extensionName="WsCommerce" /></f:link.page></p></f:if>
+                    <f:variable name="guarantee" value="{commerce:legalGuarantee()}" />
+                    <f:if condition="{guarantee}"><f:render partial="Product/LegalGuarantee" arguments="{guarantee: guarantee, compact: 1}" /></f:if>
+                </div>
+            </details>
+            <f:if condition="{summary.belowMinimum}">
+                <p class="wsc-notice wsc-notice--warning" id="wsc-minimum" role="status"><f:translate key="checkout.minimum" extensionName="WsCommerce" arguments="{0: '{commerce:price(amount: summary.minimumOrderTotal, currency: summary.currency)}'}" /></p>
+            </f:if>
+        </aside>
         <div class="wsc-checkout__main wsc-form">
             <f:if condition="{onRequest}">
                 <f:then>
@@ -30,20 +54,6 @@
                 </f:else>
             </f:if>
         </div>
-        <aside class="wsc-checkout__summary" aria-labelledby="wsc-co-summary-title">
-            <h2 class="wsc-section__title" id="wsc-co-summary-title"><f:translate key="checkout.summary" extensionName="WsCommerce" /></h2>
-            <f:render partial="Checkout/Summary" arguments="{summary: summary, currency: currency}" />
-
-            <f:if condition="{summary.belowMinimum}">
-                <p class="wsc-notice wsc-notice--warning" id="wsc-minimum" role="status"><f:translate key="checkout.minimum" extensionName="WsCommerce" arguments="{0: '{commerce:price(amount: summary.minimumOrderTotal, currency: summary.currency)}'}" /></p>
-            </f:if>
-            <f:if condition="{checkout.privacyPid}">
-                <p class="wsc-field__hint"><f:link.page pageUid="{checkout.privacyPid}"><f:translate key="checkout.privacy" extensionName="WsCommerce" /></f:link.page></p>
-            </f:if>
-            <f:if condition="{checkout.cartPid}"><p class="wsc-field__hint"><f:link.page pageUid="{checkout.cartPid}"><f:translate key="checkout.backToCart" extensionName="WsCommerce" /></f:link.page></p></f:if>
-            <f:variable name="guarantee" value="{commerce:legalGuarantee()}" />
-            <f:if condition="{guarantee}"><f:render partial="Product/LegalGuarantee" arguments="{guarantee: guarantee, compact: 1}" /></f:if>
-        </aside>
     </div>
 </f:section>
 </html>

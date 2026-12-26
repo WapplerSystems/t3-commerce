@@ -75,7 +75,10 @@ prototypes:
       CommerceMethod:
         implementationClassName: TYPO3\CMS\Form\Domain\Model\FormElements\GenericFormElement
         properties:
-          containerClassAttribute: 'form-check wsc-choice'
+          # the field wrapper around the whole group; each option gets optionClassAttribute (the partial).
+          # One class for both drew the option frame a second time around the group.
+          containerClassAttribute: 'wsc-method-group'
+          optionClassAttribute: 'form-check wsc-choice'
           elementClassAttribute: form-check-input
           labelTextClassAttribute: 'form-check-label wsc-choice__label'
           options: {  }

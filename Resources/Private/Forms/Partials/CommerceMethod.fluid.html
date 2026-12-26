@@ -8,13 +8,13 @@
     <f:render partial="Field/Field" arguments="{element: element, renderFieldset: 1}" contentAs="elementContent">
         <f:form.validationResults for="{element.rootForm.identifier}.{element.identifier}">
             <f:variable name="errorClass">{f:if(condition: '{validationResults.errors}', then: ' {element.rootForm.renderingOptions.fieldProperties.errorClassAttribute}')}</f:variable>
-            <div id="{element.uniqueIdentifier}" class="wsc-methods{errorClass}" role="radiogroup">
+            <div id="{element.uniqueIdentifier}" class="wsc-methods{errorClass}" role="radiogroup" aria-label="{formvh:translateElementProperty(element: element, property: 'label')}">
                 <f:for each="{element.properties.options}" as="label" key="value" iteration="i">
                     <f:variable name="aria" value="{}" />
                     <f:if condition="{validationResults.errors} && {i.isFirst}">
                         <f:variable name="aria" value="{invalid: 'true', describedby: '{element.uniqueIdentifier}-errors'}" />
                     </f:if>
-                    <div class="{element.properties.containerClassAttribute}">
+                    <div class="{element.properties.optionClassAttribute}">
                         <f:form.radio
                             property="{element.identifier}"
                             id="{element.uniqueIdentifier}-{i.index}"
