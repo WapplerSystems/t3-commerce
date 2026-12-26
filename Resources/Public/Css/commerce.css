@@ -191,6 +191,14 @@
 .wsc-table th, .wsc-table td { padding: .55rem .6rem; border-bottom: 1px solid var(--wsc-border); text-align: left; vertical-align: top; }
 .wsc-table thead th { font-size: .85rem; color: var(--wsc-muted); font-weight: 600; }
 .wsc-table__num { text-align: right !important; white-space: nowrap; }
+/* variant table on phones: four or five columns squeezed the SKU (e.g. KAF-ESP-NAPOLI-1000) into three lines;
+   there the SKU moves under the first axis and the stock under the price */
+.wsc-table__sku-line, .wsc-table__stock-line { display: none; }
+@media (max-width: 35.99rem) {
+    .wsc-table .wsc-table__sku, .wsc-table .wsc-table__stock { display: none; }
+    .wsc-table__stock-line { display: block; margin-top: .15rem; font-size: .85rem; white-space: normal; }
+    .wsc-table__sku-line { display: block; margin-top: .15rem; font-size: .8rem; color: var(--wsc-muted); }
+}
 
 .wsc-attributes { margin: 0; display: grid; }
 .wsc-attributes__row { display: grid; grid-template-columns: minmax(8rem, 1fr) 2fr; gap: 1rem; padding: .5rem 0; border-bottom: 1px solid var(--wsc-border); }

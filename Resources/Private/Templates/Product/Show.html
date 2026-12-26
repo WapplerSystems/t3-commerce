@@ -80,26 +80,32 @@
                         <thead>
                             <tr>
                                 <f:for each="{detail.axes}" as="axis"><th scope="col">{axis.label}</th></f:for>
-                                <th scope="col"><f:translate key="sku" extensionName="WsCommerce" /></th>
+                                <th scope="col" class="wsc-table__sku"><f:translate key="sku" extensionName="WsCommerce" /></th>
                                 <th scope="col" class="wsc-table__num"><f:translate key="detail.price" extensionName="WsCommerce" /></th>
-                                <th scope="col"><f:translate key="detail.availability" extensionName="WsCommerce" /></th>
+                                <th scope="col" class="wsc-table__stock"><f:translate key="detail.availability" extensionName="WsCommerce" /></th>
                             </tr>
                         </thead>
                         <tbody>
                             <f:for each="{detail.variants}" as="variant">
                                 <tr>
-                                    <f:for each="{detail.axes}" as="axis">
+                                    <f:for each="{detail.axes}" as="axis" iteration="axisIteration">
                                         <f:variable name="value" value="{variant.axisValues.{axis.uid}}" />
                                         <td>
                                             <f:if condition="{value}">
                                                 <f:for each="{value.options}" as="option"><f:if condition="{option.swatch}"><svg class="wsc-swatch wsc-swatch--inline" width="14" height="14" viewBox="0 0 18 18" aria-hidden="true" focusable="false"><circle cx="9" cy="9" r="8" fill="{option.swatch}" /></svg></f:if></f:for>
                                                 {value.text}
                                             </f:if>
+                                            <f:comment>phones: the SKU column is hidden, the SKU stands as a small line under the first axis</f:comment>
+                                            <f:if condition="{axisIteration.isFirst} && {variant.sku}"><span class="wsc-table__sku-line"><span class="wsc-visually-hidden"><f:translate key="sku" extensionName="WsCommerce" /> </span>{variant.sku}</span></f:if>
                                         </td>
                                     </f:for>
-                                    <td>{variant.sku}</td>
-                                    <td class="wsc-table__num"><f:render partial="Product/Price" arguments="{price: variant.price, currency: currency, onRequest: product.onRequest}" /></td>
-                                    <td><f:if condition="{variant.tracksStock}"><f:render partial="Product/Stock" arguments="{inStock: variant.inStock, backorder: variant.backorder, inline: 1}" /></f:if></td>
+                                    <td class="wsc-table__sku">{variant.sku}</td>
+                                    <td class="wsc-table__num">
+                                        <f:render partial="Product/Price" arguments="{price: variant.price, currency: currency, onRequest: product.onRequest}" />
+                                        <f:comment>phones: the availability column is hidden, the stock stands under the price</f:comment>
+                                        <f:if condition="{variant.tracksStock}"><span class="wsc-table__stock-line"><f:render partial="Product/Stock" arguments="{inStock: variant.inStock, backorder: variant.backorder, inline: 1}" /></span></f:if>
+                                    </td>
+                                    <td class="wsc-table__stock"><f:if condition="{variant.tracksStock}"><f:render partial="Product/Stock" arguments="{inStock: variant.inStock, backorder: variant.backorder, inline: 1}" /></f:if></td>
                                 </tr>
                             </f:for>
                         </tbody>
