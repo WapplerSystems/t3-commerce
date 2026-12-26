@@ -57,6 +57,17 @@
 }
 .wsc-grid--small { grid-template-columns: repeat(auto-fill, minmax(min(100%, 12rem), 1fr)); }
 .wsc-grid__item { display: flex; }
+/* phones: two compact tiles per row instead of one tile the height of the screen */
+@media (max-width: 35.99rem) {
+    .wsc-grid, .wsc-grid--small { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+    .wsc-grid .wsc-card__body { padding: .65rem .7rem .75rem; gap: .25rem; }
+    .wsc-grid .wsc-card__title { font-size: .95rem; hyphens: auto; overflow-wrap: break-word; }
+    .wsc-grid .wsc-card__sku { display: none; }
+    .wsc-grid .wsc-card__rating { margin: 0; font-size: .8rem; }
+    .wsc-grid .wsc-price__current { font-size: 1.05rem; }
+    .wsc-grid .wsc-compare-add--compact { top: .35rem; right: .35rem; }
+    .wsc-grid .wsc-compare-add--compact .wsc-compare-add__button { width: 2.25rem; height: 2.25rem; font-size: .95rem; }
+}
 
 /* card */
 .wsc-card {
@@ -538,6 +549,7 @@ a.wsc-button { text-decoration: none; }
 .wsc-alert__result--error { border-left-color: var(--wsc-sale); }
 
 /* wishlist */
+.wsc-wishlist .wsc-grid__item { flex-direction: column; }
 .wsc-wishlist__remove { margin-top: .3rem; }
 
 /* compare */
