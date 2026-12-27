@@ -432,6 +432,13 @@ a.wsc-button { text-decoration: none; }
 .wsc-facet[open] > .wsc-facet__title::after { transform: rotate(-135deg); margin-bottom: -.2rem; }
 .wsc-facet__body { border: 0; margin: .35rem 0 0; padding: 0; min-width: 0; }
 .wsc-facet .wsc-check { margin: .2rem 0; }
+/* touch: the whole row is the target (at least 44 px high, label across the width), larger box and facet titles */
+@media (pointer: coarse) {
+    .wsc-check input { width: 1.35rem; height: 1.35rem; flex: none; }
+    .wsc-facet .wsc-check { margin: 0; min-height: 2.75rem; }
+    .wsc-facet .wsc-check label { flex: 1 1 auto; padding: .55rem 0; }
+    .wsc-facet__title { padding: .6rem 0; }
+}
 /* colour facet: round swatches, the ticked one with a ring in the accent */
 .wsc-facet__body--swatches { display: flex; flex-wrap: wrap; gap: .5rem; }
 .wsc-facet-swatch label { display: block; cursor: pointer; border-radius: 50%; padding: 3px; border: 2px solid transparent; }

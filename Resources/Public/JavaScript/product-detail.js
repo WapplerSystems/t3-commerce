@@ -124,7 +124,10 @@
         if (missing.length > 0) {
             const names = missing.map((axis) => axis.querySelector('legend').firstChild.textContent.trim());
             message.textContent = choice.dataset.wscTextChoose.replace('%s', names.join(', '));
-            missing[0].querySelector('input').focus();
+            // into the middle of the screen: focus() alone may leave the axis under a sticky header and the message
+            // below it out of view
+            missing[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
+            missing[0].querySelector('input').focus({ preventScroll: true });
         } else {
             message.textContent = choice.dataset.wscTextUnavailable;
         }
