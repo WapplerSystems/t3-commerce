@@ -308,6 +308,29 @@ locale `de_CH` takes those and falls back to `de` for everything else.
   3600, cache `ws_commerce_feed`, emptied by `cache:flush`); `commerce.feed.token` restricts it to URLs with
   `?token=…`.
 
+### Matomo e-commerce tracking
+
+With `commerce.analytics.matomo` the shop reports to Matomo what its e-commerce reports need: product views
+(`setEcommerceView` with SKU, name, categories, price), category views (pages whose product list or search is limited to
+one category, see "Breadcrumb and mega menu"), cart updates (`trackEcommerceCartUpdate`) and orders
+(`trackEcommerceOrder` on the confirmation page: order number, grand total, subtotal, tax, shipping, discount, items).
+Turn on "Ecommerce" for the site in Matomo.
+
+- The shop only fills `window._paq` – the site loads the tracker itself (own snippet, Tag Manager or an extension). It
+  sets no cookies of its own; with `disableCookies` in the snippet no consent banner is needed.
+- `matomo.js` is put in the `<head>` with asset priority and without `defer`, so it runs before the page's own scripts:
+  Matomo only takes a product view together with the page view, and `setEcommerceView` must be in the queue before the
+  snippet calls `trackPageView`. If the snippet ran earlier anyway, the view is put in front of its `trackPageView`
+  while the queue is still waiting for the tracker. The data travels in data attributes of the script tag (no inline
+  script, CSP) and is cached with the page.
+- Cart: when `cart-sync.js` announces a cart version the browser has not reported yet, the cart comes from the summary
+  endpoint (`&analytics=1`); the last reported version is kept in `localStorage` (`wsc-matomo-cart`), so open tabs
+  report a change once. This needs the header elements or the cart page (they carry `data-wsc-summary-url`).
+- Names and categories are those of the default language (one product, one row in the reports, whatever language was
+  browsed); a variant has the categories of its configurable parent. At most five categories, Matomo's limit.
+- Matomo counts an order id once per site: reloading the confirmation page does not count twice. Products on request are
+  left out of the cart.
+
 ## Cart
 
 Magento's quote model: a cart (`tx_wscommerce_cart`) with lines (`tx_wscommerce_cart_item`), no TCA.

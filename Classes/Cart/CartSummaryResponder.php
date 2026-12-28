@@ -20,7 +20,8 @@ use WapplerSystems\Commerce\Pricing\PriceContext;
  *
  * &lines=1 adds the cart lines for the mini cart drawer (image, title, variant, quantity, total, product page; a bundle
  * as one line), &notices=1 also hands over – and so consumes – the notices of the last change ("added", "only 3 in
- * stock"), which the drawer shows instead of the cart page.
+ * stock"), which the drawer shows instead of the cart page. &analytics=1 adds the cart for Matomo's
+ * trackEcommerceCartUpdate (only with commerce.analytics.matomo).
  */
 final readonly class CartSummaryResponder
 {
@@ -30,6 +31,7 @@ final readonly class CartSummaryResponder
         private CartService $cart,
         private Context $context,
         private \WapplerSystems\Commerce\Wishlist\WishlistRepository $wishlist,
+        private \WapplerSystems\Commerce\Analytics\MatomoTracking $matomo,
     ) {}
 
     public static function path(Site $site): string
@@ -65,6 +67,10 @@ final readonly class CartSummaryResponder
         $feUser = $user instanceof \TYPO3\CMS\Frontend\Authentication\FrontendUserAuthentication && is_array($user->user) ? (int)($user->user['uid'] ?? 0) : 0;
 
         $extra = $withLines ? ['lines' => $this->lines($view, $site, $language, $formatter, $currency), 'notices' => $this->notices($view, $language)] : [];
+        // Matomo e-commerce (matomo.js): the cart with SKU, default-language name, categories, price, quantity
+        if (!empty($params['analytics']) && \WapplerSystems\Commerce\Analytics\MatomoTracking::enabled($site)) {
+            $extra['analytics'] = $this->matomo->cart($view);
+        }
 
         return (new JsonResponse($extra + [
             'version' => $view->version,

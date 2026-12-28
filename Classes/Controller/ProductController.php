@@ -41,6 +41,7 @@ final class ProductController extends ActionController
         private readonly \WapplerSystems\Commerce\Review\ReviewRepository $reviews,
         private readonly \WapplerSystems\Commerce\Search\ProductSearch $search,
         private readonly \WapplerSystems\Commerce\Search\SearchResultCache $searchCache,
+        private readonly \WapplerSystems\Commerce\Analytics\MatomoTracking $matomo,
         private readonly ?\Psr\Log\LoggerInterface $logger = null,
     ) {}
 
@@ -72,6 +73,7 @@ final class ProductController extends ActionController
             $currentPage = 1;
         }
         $paginator = new CatalogPaginator($this->catalog, $query, max(1, $currentPage), max(1, (int)($this->settings['itemsPerPage'] ?? 12)));
+        $this->matomo->categoryView($this->request->getAttribute('site'), $this->currentPageUid());
         $this->addCacheTags([ProductRowRepository::TABLE, PriceRuleRepository::TABLE]);
 
         $this->view->assignMultiple([
@@ -110,6 +112,7 @@ final class ProductController extends ActionController
         $this->pageRenderer->addHeaderData($this->structuredData->scriptTag(
             $this->structuredData->build($detail, $url, $this->currency(), (string)$this->request->getAttribute('site')->getBase(), $reviews)
         ));
+        $this->matomo->productView($this->request->getAttribute('site'), $detail, (int)$row['uid']);
         $distribution = $reviewSettings->enabled && $detail->product->ratingCount > 0 ? $this->reviews->distribution($reviewProduct) : [];
         $site = $this->request->getAttribute('site');
         $language = $this->siteLanguage();
@@ -164,6 +167,10 @@ final class ProductController extends ActionController
             $pmin,
             $pmax,
         );
+        // browsing a category page (no search text): a category view
+        if (trim($q) === '') {
+            $this->matomo->categoryView($site, $this->currentPageUid());
+        }
         $priceContext = PriceContext::fromContext($this->context);
         // everything the output depends on; prices: the customer groups (like the page cache)
         $cacheIdentifier = \WapplerSystems\Commerce\Search\SearchResultCache::identifier([
@@ -308,5 +315,10 @@ final class ProductController extends ActionController
         $registry = GeneralUtility::makeInstance(\TYPO3\CMS\Core\MetaTag\MetaTagManagerRegistry::class);
         $registry->getManagerForProperty('description')->addProperty('description', $text, [], true);
         $registry->getManagerForProperty('og:description')->addProperty('og:description', $text, [], true);
+    }
+
+    private function currentPageUid(): int
+    {
+        return (int)($this->request->getAttribute('routing')?->getPageId() ?? 0);
     }
 }

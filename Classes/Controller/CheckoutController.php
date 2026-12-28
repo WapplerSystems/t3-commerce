@@ -45,6 +45,7 @@ final class CheckoutController extends ActionController
         private readonly \WapplerSystems\Commerce\Checkout\LockedCheckoutValues $lockedValues,
         private readonly \WapplerSystems\Commerce\Cart\CartReminder $reminder,
         private readonly \WapplerSystems\Commerce\Cart\CartService $cartService,
+        private readonly \WapplerSystems\Commerce\Analytics\MatomoTracking $matomo,
     ) {}
 
     public function showAction(): ResponseInterface
@@ -276,9 +277,13 @@ final class CheckoutController extends ActionController
     public function confirmationAction(string $order = ''): ResponseInterface
     {
         $row = $this->orderRepository->findByToken($order);
+        $items = $row !== null ? $this->orderRepository->findItems((int)$row['uid']) : [];
+        if ($row !== null) {
+            $this->matomo->order($this->site(), $row, $items);
+        }
         $this->view->assignMultiple([
             'order' => $row,
-            'items' => $row !== null ? $this->orderRepository->findItems((int)$row['uid']) : [],
+            'items' => $items,
             'taxLines' => $row !== null ? (json_decode((string)$row['tax_breakdown'], true) ?: []) : [],
             'checkout' => $this->checkoutSettings(),
             'countries' => $this->countries($this->checkoutSettings()),

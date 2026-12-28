@@ -109,6 +109,12 @@ settings:
     category: commerce
     type: bool
     default: false
+  commerce.analytics.matomo:
+    label: 'Matomo e-commerce tracking'
+    description: 'Product and category views, cart updates and orders go to Matomo (window._paq: setEcommerceView, trackEcommerceCartUpdate, trackEcommerceOrder). The site loads the Matomo tracker itself (own snippet or extension); turn on "Ecommerce" for the site in Matomo.'
+    category: commerce
+    type: bool
+    default: false
   commerce.detail.buyBar:
     label: 'Buy bar on phones'
     description: 'Product pages on narrow screens show a bar at the bottom with title, price and "Add to cart" once the add-to-cart button has scrolled out of view. With a variant still to choose, the button leads back to the choice.'
